@@ -85,6 +85,8 @@ button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96e
   border-image:url(img/ui/kofuda.png) 0 73 0 77 fill / 0 2.05em 0 2.17em stretch}
 .koban{display:inline-block;width:1.25em;height:1.16em;vertical-align:-.2em;margin-right:.15em;
   background:url(img/ui/koban.png) center/contain no-repeat}
+.utabs{margin:-.3em 0 .2em}
+.utabs>div{cursor:pointer}
 .kobanrow{font-size:1em;text-align:center}
 .kobanrow b{font-size:1.5em;margin-right:.4em}
 .box.withpic{display:flex;gap:.5em;align-items:center}
@@ -550,7 +552,7 @@ function lvOf(t){if(!S.lv[t])S.lv[t]={l:1,x:0};return S.lv[t];}
 function makeUnit(type,slot){
   var b=UT[type],p=lvOf(type),hp=b.hp*Math.pow(1.12,p.l-1);
   if(type!=='tono'&&S.helper==='yoshimoto')hp*=1.15;
-  return {type:type,b:b,slot:slot,x:SLOT_X[slot],y:UY,hp:hp,max:hp,atkMul:Math.pow(1.15,p.l-1),pow:1,spd:1,lvl:p.l,xp:p.x,
+  return {type:type,b:b,slot:slot,x:SLOT_X[slot],y:UY,hp:hp,max:hp,max0:hp,atkMul:Math.pow(1.15,p.l-1),pow:1,spd:1,lvl:p.l,xp:p.x,
           multi:0,pierce:b.pierce||0,rb:0,rng:1,crit:0,leech:0,slow:0,charge:1,t:.3,sk:b.scd*.6,buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
 }
 function startBattle(n){
@@ -749,7 +751,7 @@ function useSkill(u){
       healUnit(t,t.max*.6,u);ring(t.x,t.y,34,'#ffb7d0');}
     if(perk(u,1))summon('jijo',UY-250,20);
   }else if(u.type==='kiba'){
-    u.dash=.5;l=inRange(u.x,u.y,900);
+    u.dashM=u.dash=.5;u.dashTx=null;u.dashHits=null;l=inRange(u.x,u.y,900);
     for(i=0;i<l.length;i++){o=atkOf(u,l[i].e);if(l[i].e.type!=='boss')l[i].e.y-=40;hit(l[i].e,o.a*3.5,u,o.good);if(perk(u,1)&&l[i].e.type!=='boss')l[i].e.slowT=Math.max(l[i].e.slowT,4);}
     G.shake=.25;
   }else if(u.type==='teppo'){
@@ -850,7 +852,7 @@ function update(dt){
     }
   }
   for(i=0;i<5;i++){u=G.units[i];if(!u)continue;
-    if(u.flash>0)u.flash-=dt;if(u.dash>0)u.dash-=dt;if(u.atkT>0)u.atkT-=dt;if(u.hitT>0)u.hitT-=dt;
+    if(u.flash>0)u.flash-=dt;if(u.dash>0){u.dash-=dt;if(u.dashHits)for(var dh=0;dh<u.dashHits.length;dh++){var dq=u.dashHits[dh];if(!dq.done&&u.dash<=dq.at){dq.done=1;slash(dq.x,dq.y,'#fff1c0',u.face,true);spark(dq.x,dq.y-6,'#ffd84a',true);}}}if(u.atkT>0)u.atkT-=dt;if(u.hitT>0)u.hitT-=dt;
     if(u.downT>0){u.downT-=dt;if(u.downT<=0){u.hp=u.max*.5;txt(u.x,u.y-52,'復帰','#bff0a8',true);}continue;}
     u.hp=Math.min(u.max,u.hp+u.max*(u.type==='tono'?.01:.004)*dt);
     if(u.weakT>0){u.weakT-=dt;u.hp=Math.max(1,u.hp-u.max*.02*dt);}
@@ -879,7 +881,12 @@ function update(dt){
       else{u.t=.1;u.eng=false;}
     }else if(u.type==='kiba'){
       l=inBand(u,44,u.b.range*u.wm.range*u.rng);
-      if(l.length){u.dash=.4;u.atkT=.3;u.eng=true;for(j=0;j<l.length;j++){slash(l[j].x,l[j].y,'#fff1c0',1,true);strike(u,l[j],perk(u,2)?1.3:1);if(perk(u,0)&&l[j].type!=='boss')l[j].stun=Math.max(l[j].stun,.8);}u.t=cdOf(u);}
+      /* 騎馬兵: いちばん奥の敵まで駆けて行き、通りすがりに斬って台座に戻る。動くのは見た目だけで、当たり判定とダメージの時機は変えない。
+         dashTx/dashTy=駆けて行く先、dashHits=通りすがりに斬撃を出す場所と時機(at=dash の残りがこの値を切ったら出す) */
+      if(l.length){u.dashM=u.dash=.5;u.atkT=.3;u.eng=true;
+        var far=l[0],fd=1;for(j=0;j<l.length;j++)if(u.y-l[j].y>fd){fd=u.y-l[j].y;far=l[j];}
+        u.dashTx=far.x;u.dashTy=far.y;if(Math.abs(far.x-u.x)>6)u.face=far.x<u.x?-1:1;u.dashHits=[];
+        for(j=0;j<l.length;j++){u.dashHits.push({x:l[j].x,y:l[j].y,at:u.dashM*(1-.5*Math.max(0,u.y-l[j].y)/fd)});strike(u,l[j],perk(u,2)?1.3:1);if(perk(u,0)&&l[j].type!=='boss')l[j].stun=Math.max(l[j].stun,.8);}u.t=cdOf(u);}
       else{u.t=.15;u.eng=false;}
     }else{
       var rg=u.b.range*u.wm.range*u.rng,lc=u.type==='tono'?'#ffd84a':'#cfe3ff';
@@ -1043,6 +1050,66 @@ function countUp(node,n){
   function fin(){done=true;node.textContent='+'+n;}
   function step(){if(done)return;var q=Math.min(1,(Date.now()-t0)/600);k++;if(q>=1||k>120){fin();return;}node.textContent='+'+Math.round(n*q);setTimeout(step,30);}
   node.addEventListener('click',fin);setTimeout(step,30);
+}
+/* ===== コマの今の様子(戦闘中にコマを押すと開く。開いている間は戦いが止まる) =====
+   技が溜まっているコマは、押すと技が出る(今までどおり)。そのコマの様子は、ほかのコマから開いて上の顔で切り替える */
+function pct(v){return Math.round((v-1)*100);}
+/* いま働いている効果。[色, 見出し, 文] の並び。色は midori=有利、shu=不利 */
+function effectsOf(u){
+  var a=[],b=u.b,t=u.type,w=u.wm,st=G.st,wn=(st.tm==='夜'?'夜':'')+(st.wx!=='晴れ'?st.wx:'')||'天気';
+  if(nearTono(u))a.push(['midori','殿の隣','攻撃 +25%']);
+  if(w.atk>1)a.push(['midori',wn,'攻撃 +'+pct(w.atk)+'%']);if(w.atk<1)a.push(['shu',wn,'攻撃 '+pct(w.atk)+'%']);
+  if(w.range>1)a.push(['midori',wn,'射程 +'+pct(w.range)+'%']);if(w.range<1)a.push(['shu',wn,'射程 '+pct(w.range)+'%']);
+  if(w.spd<1)a.push(['shu',st.wx,'動きが鈍る']);
+  if(t!=='tono'&&S.helper==='yoshimoto')a.push(['midori','今川義元','体力 +15%']);
+  if(nearHime(u))a.push(['midori','姫の隣','攻撃の間隔が短くなる']);
+  if(nearGunshi(u)>1)a.push(['midori','軍師の隣','技が '+pct(nearGunshi(u))+'% 早く溜まる']);
+  if(G.drumT>0)a.push(['midori','陣太鼓','攻撃が1.5倍速い(あと'+Math.ceil(G.drumT)+'秒)']);
+  if(u.buffT>0)a.push(['midori','影分身','攻撃が3倍速い(あと'+Math.ceil(u.buffT)+'秒)']);
+  if(u.weakT>0)a.push(['shu','道三の毒','攻撃 −30%(あと'+Math.ceil(u.weakT)+'秒)。姫の技で消える']);
+  if(u.pow>1.001)a.push(['','強化',(t==='hime'?'回復':(t==='daiku'?'修理':(t==='gunshi'?'采配':'攻撃')))+' +'+pct(u.pow)+'%']);
+  if(u.spd>1.001)a.push(['','強化','速さ +'+pct(u.spd)+'%']);
+  if(u.max0&&u.max>u.max0*1.001)a.push(['','強化','体力 +'+pct(u.max/u.max0)+'%']);
+  if(u.multi>0)a.push(['','強化','複数攻撃(同時にもう'+u.multi+'体)']);
+  if(u.pierce>(b.pierce||0))a.push(['','強化','貫通(後ろの敵まで突き抜ける)']);
+  if(u.rng>1.001)a.push(['','強化','射程 +'+pct(u.rng)+'%']);
+  if(u.crit>0)a.push(['','強化','会心 '+Math.round(u.crit*100)+'%(2.5倍のダメージ)']);
+  if(u.leech>0)a.push(['','強化','吸収(与えたダメージの'+Math.round(u.leech*100)+'%を回復)']);
+  if(u.slow>0)a.push(['','強化','足止め(攻撃した敵の足が遅くなる)']);
+  if(u.charge>1.001)a.push(['','強化','気合(技が '+pct(u.charge)+'% 早く溜まる)']);
+  return a;
+}
+function closeUnitInfo(){$('ovTut').classList.remove('on');if(G&&G.mode==='info')G.mode='play';}
+function showUnitInfo(u){
+  if(!G||!u||(G.mode!=='play'&&G.mode!=='info'))return;
+  G.mode='info';
+  var o=$('ovTut'),b=u.b,t=u.type,down=u.downT>0,i;o.innerHTML='';
+  var pn=panel(o,b.name+' Lv'+u.lvl),tabs=el('div','row utabs');
+  G.units.forEach(function(v){if(!v)return;var w=wakuOf('img/ui/icon_'+v.type+'.png',v.b.name,null,'img/'+v.type+'.png',v!==u);
+    w.addEventListener('click',function(){showUnitInfo(v);});tabs.appendChild(w);});
+  pn.appendChild(tabs);
+  var hp=el('div','box');hp.appendChild(el('span','chip'+(down?' shu':''),down?'戦闘不能':'体力'));
+  hp.appendChild(document.createTextNode(down?'あと'+Math.ceil(u.downT)+'秒で復帰':Math.min(Math.ceil(u.hp),Math.round(u.max))+' / '+Math.round(u.max)));pn.appendChild(hp);
+  /* 技 */
+  var sk=el('div','box'),sd=(SKD[t]||(DEBUT[t]&&DEBUT[t].sk)||'').replace(/^[^:]*: /,''),got=hasSkill(u),rdy=got&&!down&&u.sk<=0;
+  sk.appendChild(el('span','chip'+(rdy?' midori':''),'技'));sk.appendChild(el('b',null,'「'+b.skill+'」 '));
+  sk.appendChild(document.createTextNode(got?(rdy?'使える':'あと'+Math.ceil(u.sk/(u.charge*nearGunshi(u)))+'秒'):(t==='tono'?'この戦いで目覚める':'Lv2で習得')));
+  if(sd)sk.appendChild(el('div',null,sd));pn.appendChild(sk);
+  /* 身につけた力(レベルで覚えたもの)。次に覚えるものを1つだけ薄く出す */
+  var pk=PERK[t]||[],shown=false;
+  if(pk.length){var pb=el('div','box');
+    for(i=0;i<pk.length;i++){var has=u.lvl>=pk[i].lv;if(!has&&shown)break;var d=el('div');d.appendChild(el('span','chip','力'));
+      d.appendChild(el('b',null,'「'+pk[i].name+'」 '));d.appendChild(document.createTextNode((has?'':'(Lv'+pk[i].lv+'で習得) ')+pk[i].d));
+      if(!has){d.style.opacity='.5';shown=true;}pb.appendChild(d);}
+    pn.appendChild(pb);}
+  /* いま働いている効果 */
+  pn.appendChild(el('div','kofuda','いま働いている効果'));
+  var ef=effectsOf(u),eb=el('div','box');
+  if(!ef.length)eb.appendChild(document.createTextNode('今は特別な効果なし'));
+  ef.forEach(function(x){var d=el('div');d.appendChild(el('span','chip'+(x[0]?' '+x[0]:''),x[1]));d.appendChild(document.createTextNode(x[2]));eb.appendChild(d);});
+  pn.appendChild(eb);
+  o.appendChild(btn('go','戦いに戻る',closeUnitInfo));
+  o.classList.add('on');
 }
 var KIND={shutsujin:['kon','出陣'],kyoka:['shu','強化'],kenchiku:['midori','建築']};
 function renderPick(){
@@ -1287,7 +1354,7 @@ cv.addEventListener('pointerdown',function(ev){
   if(x>=FAST.x-6&&x<=FAST.x+FAST.w+6&&y>=FAST.y-6&&y<=FAST.y+FAST.h+6){if(canFast()){S.fast=!S.fast;save();}else txt(W/2,120,'2倍速は課金した方だけが使えます','#f3ead8',true);return;}
   if(S.helper&&x>=HELP.x&&x<=HELP.x+HELP.w&&y>=HELP.y&&y<=HELP.y+HELP.h){useHelper();return;}
   var ibs=itemButtons();for(i=0;i<ibs.length;i++)if(x>=ibs[i].hx&&x<=ibs[i].hx+ibs[i].hw&&y>=ibs[i].hy&&y<ibs[i].hy+ibs[i].hh){if(!ITEMS[ibs[i].k].auto)useItem(ibs[i].k);return;}
-  for(i=0;i<5;i++){var u=G.units[i];if(u&&Math.abs(x-u.x)<34&&y>=u.y-u.b.h-30&&y<=u.y+40){useSkill(u);return;}}
+  for(i=0;i<5;i++){var u=G.units[i];if(u&&Math.abs(x-u.x)<34&&y>=u.y-u.b.h-30&&y<=u.y+40){if(!(u.downT>0)&&hasSkill(u)&&u.sk<=0)useSkill(u);else showUnitInfo(u);return;}}
 });
 
 /* ================= 描画 ================= */
@@ -1477,15 +1544,16 @@ function draw(){
   for(i=0;i<5;i++){u=G.units[i];if(!u)continue;
     var down=u.downT>0,rdy=!down&&hasSkill(u)&&u.sk<=0,cx=u.x,cy=u.y-u.b.h/2;
     if(u.weakT>0&&!down){ctx.fillStyle='rgba(176,108,255,'+(.22+.12*Math.sin(now/160))+')';ctx.beginPath();ctx.ellipse(u.x,UY+2,30,12,0,0,6.283);ctx.fill();}
-    var off=u.dash>0?-Math.sin(Math.PI*(1-u.dash/.4))*230:0;if(off>0)off=0;
+    var dpp=u.dash>0?Math.max(0,Math.sin(Math.PI*(1-u.dash/(u.dashM||.4)))):0,off=0,offx=0,urot=0;
+    if(dpp>0){if(u.dashTx!=null){offx=(u.dashTx-u.x)*dpp;off=(u.dashTy+16-UY)*dpp;urot=Math.atan2(u.dashTx-u.x,UY-u.dashTy)*.7;}else off=-dpp*230;}
     if(G.mode==='cheer'&&G.win&&!down)off=-Math.abs(Math.sin(now/170+i*1.3))*9;
-    var pk=poseKey(u),px=u.x;
+    var pk=poseKey(u),px=u.x+offx;
     if(!down&&G.mode!=='cheer'){
       if(u.atkT>0&&u.dash<=0)off-=Math.sin(Math.PI*Math.min(1,u.atkT/.2))*7;
       else if(u.hitT>0){off+=3;px+=Math.sin(now/22)*2.5;}
     }
     var upo=u.weakT>0&&!down,usd=u.sid||(u.sid=Math.random());
-    if(!sprite(pk,px,UY+6+off,u.b.h,down?(pk===u.type?.3:.8):1,u.face<0&&pk.indexOf('_b_')>0,0,0,upo?{col:STC.poison.col,a:.36}:null)){ctx.fillStyle=down?'#4a4540':'#d9a441';ctx.beginPath();ctx.arc(cx,cy,22,0,6.283);ctx.fill();ctx.fillStyle='#15110d';ctx.font='bold 18px sans-serif';ctx.fillText(u.b.name.charAt(0),cx,cy);}
+    if(!sprite(pk,px,UY+6+off,u.b.h,down?(pk===u.type?.3:.8):1,u.face<0&&pk.indexOf('_b_')>0,urot,0,upo?{col:STC.poison.col,a:.36}:null)){ctx.fillStyle=down?'#4a4540':'#d9a441';ctx.beginPath();ctx.arc(cx,cy,22,0,6.283);ctx.fill();ctx.fillStyle='#15110d';ctx.font='bold 18px sans-serif';ctx.fillText(u.b.name.charAt(0),cx,cy);}
     if(upo)rise(u.x,UY+6,u.b.h,36,now,usd,1,4);
     if(u.flash>0&&!down){ctx.fillStyle='rgba(255,80,60,.35)';ctx.beginPath();ctx.arc(cx,cy,24,0,6.283);ctx.fill();}
     if(u.buffT>0){ctx.strokeStyle='#c9a8ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,34,0,6.283);ctx.stroke();}
@@ -1605,7 +1673,7 @@ function loop(ts){
   if(G&&G.mode==='play'){update(dt);if(G&&G.mode==='play'&&isFast())update(dt);}else if(G&&G.mode==='cheer')cheerTick(dt);
   draw();window.requestAnimationFrame(loop);
 }
-window.__T={S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,hint:function(){return hintFor(G.st);},reset:function(){S=fresh();}};
+window.__T={S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
 showHome();
 window.requestAnimationFrame(loop);
 })();
