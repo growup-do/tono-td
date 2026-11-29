@@ -76,7 +76,12 @@ button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96e
 .hfuda .gauge i{position:absolute;left:-.56em;top:.25em;height:.25em;border-radius:.13em;background:linear-gradient(90deg,#c9861c,#ffe27a)}
 .hfuda.kane{width:6.5em;justify-content:center;gap:.3em;font:800 .94em sans-serif;color:#ffe2a0}
 .hfuda.kane i{width:1.4em;height:1.3em;background:url(img/ui/koban.png) center/contain no-repeat}
-.daiji{position:absolute;left:0;right:0;top:4.4em;text-align:center;z-index:4;pointer-events:none}
+/* 題字は筆文字の絵(daiji.png)。城の画面を開くと、少し大きい所からすっと収まる。絵が読めないときは、下の字の題字(.daiji.ji)に戻る */
+.daiji{position:absolute;left:0;right:0;top:3.9em;text-align:center;z-index:4;pointer-events:none}
+.daiji img{width:19.4em;height:auto;filter:drop-shadow(0 .25em .38em rgba(0,0,0,.7));animation:daijiIn .5s ease-out both}
+.daiji.shizuka img{animation:none}
+@keyframes daijiIn{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+.daiji.ji{top:4.4em}
 .daiji b{display:inline-block;font-size:2.06em;font-weight:900;line-height:1.1;transform:rotate(-3deg);
   background:linear-gradient(180deg,#fff3c4 0%,#ffd56a 38%,#d9921e 62%,#ffe7a0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 .06em 0 #3a2208) drop-shadow(0 0 .03em #3a2208) drop-shadow(0 0 .25em rgba(0,0,0,.8))}
@@ -1443,6 +1448,7 @@ function showHelperDebut(home){
   else o.appendChild(btn('go','頼もしい！',nextDebut));
   o.classList.add('on');
 }
+var homeQuiet=false;   /* true のときは、題字の出る動きを付けない(◀▶ や小窓で戦いを選び直しただけのとき) */
 var homeSel=0;   /* 城の画面で選んでいる戦い。0 は「まだ選んでいない」(負けた戦いか、次の戦いが選ばれる) */
 var KANSU='〇一二三四五六七八九';
 function kanNum(n){return n<10?KANSU.charAt(n):(n<20?'十':KANSU.charAt(Math.floor(n/10))+'十')+(n%10?KANSU.charAt(n%10):'');}
@@ -1464,7 +1470,9 @@ function showHome(){
   var kn=el('div','hfuda kane');kn.appendChild(el('i'));kn.appendChild(document.createTextNode(String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')));tp.appendChild(kn);
   o.appendChild(tp);
   /* 題字 */
-  var dj=el('div','daiji'),db=el('b',null,'殿、敵襲で');db.appendChild(el('em',null,'ござる！'));dj.appendChild(db);o.appendChild(dj);
+  var dj=el('div','daiji'+(homeQuiet?' shizuka':'')),di=el('img');homeQuiet=false;di.alt='殿、敵襲でござる！';
+  di.onerror=function(){if(this.parentNode)this.parentNode.removeChild(this);dj.className='daiji ji';var db=el('b',null,'殿、敵襲で');db.appendChild(el('em',null,'ござる！'));dj.appendChild(db);};
+  di.src='img/ui/daiji.png';dj.appendChild(di);o.appendChild(dj);
   /* 殿と家来(Lv の高い順に4人まで)。勝ったときの絵 */
   var gun=el('div','gun');gun.appendChild(el('div','kage'));
   var POS=[{left:'13%',h:6.6,b:.25,z:2,d:-.6},{right:'13%',h:6.5,b:.25,z:2,d:-.9},{left:'-1%',h:5.8,b:1.1,z:1,d:-1.2},{right:'-1%',h:5.9,b:1.1,z:1,d:-1.5}];
@@ -1483,11 +1491,11 @@ function showHome(){
   o.appendChild(ik);
   /* ◀ [出陣] ▶。上の赤い小札は、直前に負けた戦いなら「再挑戦」、もう勝った戦いなら「もう一度」 */
   var sh=el('div','hshita');
-  var pv=btn('ya','◀',function(){homeSel=n-1;showHome();});if(pv.setAttribute)pv.setAttribute('aria-label','前の戦へ');if(n<=1)pv.disabled=true;
+  var pv=btn('ya','◀',function(){homeSel=n-1;homeQuiet=true;showHome();});if(pv.setAttribute)pv.setAttribute('aria-label','前の戦へ');if(n<=1)pv.disabled=true;
   var go=btn('shutsujin','',function(){showIntro(n);});
   var tag=n===S.lastLost?'再挑戦':(n<=S.cleared?'もう一度':'');if(tag)go.appendChild(el('small',null,tag));
   go.appendChild(el('i','hana'));go.appendChild(el('b',null,'出陣'));go.appendChild(el('i','hana'));
-  var nx=btn('ya','▶',function(){homeSel=n+1;showHome();});if(nx.setAttribute)nx.setAttribute('aria-label','次の戦へ');if(n>=mx)nx.disabled=true;
+  var nx=btn('ya','▶',function(){homeSel=n+1;homeQuiet=true;showHome();});if(nx.setAttribute)nx.setAttribute('aria-label','次の戦へ');if(n>=mx)nx.disabled=true;
   sh.appendChild(pv);sh.appendChild(go);sh.appendChild(nx);o.appendChild(sh);
   /* いちばん下の入口の札。4つともいつも同じ場所に出し、まだ開いていないものは灰色 */
   var nav=el('div','hnav');
@@ -1511,7 +1519,7 @@ function showStageList(){
     b.appendChild(el('span','nm','第'+st.n+'戦 '+st.name));
     var cs=el('span','chips');cs.appendChild(chipOf(st.tm==='夜'?'shu':'',st.tm));cs.appendChild(chipOf(st.wx==='晴れ'?'':'shu',st.wx,st.tm==='夜'));
     if(st.boss)cs.appendChild(el('span','chip shu','武将'));b.appendChild(cs);
-    if(!open)b.disabled=true;b.addEventListener('click',function(){homeSel=st.n;showHome();});g.appendChild(b);if(st.n===homeSel)selB=b;});
+    if(!open)b.disabled=true;b.addEventListener('click',function(){homeSel=st.n;homeQuiet=true;showHome();});g.appendChild(b);if(st.n===homeSel)selB=b;});
   nk.appendChild(el('p','sub','試作版(第1〜'+STAGES.length+'戦)'));
   var rs=btn('sm','最初からやり直す',function(){if(!resetArmed){resetArmed=true;rs.textContent='もう一度押すと記録を消します';return;}S=fresh();save();homeSel=0;showHome();});
   rs.style.marginTop='.4em';nk.appendChild(rs);
