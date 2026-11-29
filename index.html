@@ -463,6 +463,19 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 .erabi3 .tamari b{color:#ffd56a}
 .erabi3 .shita{display:flex;justify-content:center;gap:.5em;margin-top:.5em}
 .erabi3 .shita button{margin:0;white-space:nowrap;width:auto;min-width:8em}
+/* 天気の効き目(23章)。枠は付けない。敵=朱の輪、味方=緑の輪 */
+.tenki{margin:.1em 0 .5em;display:flex;flex-direction:column;gap:.45em}
+.tenki .gyo{display:flex;align-items:flex-start;gap:.45em}
+.tenki .gyo>.chip{flex-shrink:0;width:3.2em;margin:.95em 0 0;text-align:center;font-size:.74em;letter-spacing:.1em}
+.tenki .narabi{display:flex;flex-wrap:wrap;gap:.2em .35em}
+.tenki .ko{display:flex;flex-direction:column;align-items:center;width:3.1em}
+.tenki .e{position:relative;width:2.4em;height:2.4em;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.07);box-shadow:0 0 0 .12em var(--c)}
+.tenki .teki{--c:#e0583f}.tenki .mikata{--c:#7fd36f}
+.tenki .e img{position:absolute;left:-25%;top:-4%;width:150%;height:auto}                      /* 家来の立ち絵は顔のあたりを大きく */
+.tenki .e img.w{left:12%;top:12%;width:76%;height:76%;object-fit:contain}                    /* 天気の印 */
+.tenki .e img.ei{left:0;top:0;width:100%;height:100%;object-fit:cover}                       /* 敵の印 */
+.tenki .w2{margin-top:.2em;font:800 .62em/1.1 sans-serif;color:#f3ead8;white-space:nowrap;text-align:center}
+.tenki .w2 i{font-style:normal;color:#ffd56a}
 </style>
 </head>
 <body>
@@ -723,6 +736,7 @@ var IMG={};
 ['jokyo_fuda','kofuda','maru_btn','maru_btn_on','waza_fuda','boss_waku','kikyo','otasuke','otasuke_full',
  'dodai','dodai_waza','dodai_oku','shirase_obi','obi_shori','obi_haiboku','obi_busho','item_btn','item_btn_off','koban',
  'item_herb','item_bomb','item_trap','item_revive','item_hyakusho','item_taiko','item_noroshi'
+ ,'shurui_shu','shurui_midori','shirushi_hiru','shirushi_yoru','shirushi_ame','shirushi_yuki','shirushi_kiri'
 ].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG['ui_'+k]=im;});
 /* エフェクトの絵(fxPic で使う)と、凍結の氷のかたまり */
 ['fx_zan','fx_yoko','fx_happo','fx_kemuri','fx_bakuhatsu','fx_hibana','fx_hibana_kin','fx_waza','st_kori','fx_wa','fx_ya','fx_hiya','fx_shuriken','fx_tsuki','fx_iai','fx_kaifuku','fx_kizetsu','fx_dageki','fx_kemuridama','fx_goko','fx_hanafubuki'].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG[k]=im;});
@@ -994,15 +1008,28 @@ function fogMiss(u,e){
   for(var i=0;i<5;i++){var g=G.units[i];if(alive(g)&&g.type==='gunshi')return false;}
   var dx=e.x-u.x,dy=e.y-u.y;return Math.sqrt(dx*dx+dy*dy)>rangeOf(u)*MISS_FAR&&Math.random()<MISS;
 }
-function wxLines(tm,wx){var a=[],gun=S.owned.indexOf('teppo')>=0||S.owned.indexOf('ozutsu')>=0;
-  if(tm==='夜')a.push('夜: 忍者が有利。弓兵は射程が縮む。敵の忍びも強くなる');
-  if(wx==='雨')a.push('雨: 敵の足が遅くなる。騎馬はさらに遅い。味方の騎馬兵は不利。堀の効果が上がる');
-  if(wx==='霧')a.push('霧: 遠くへの攻撃がときどき外れる。忍者は外れず、軍師が出陣していればだれも外れない');
-  if(wx==='雪')a.push('雪: 敵がときどき滑って転ぶ。味方は寒さで攻撃が遅くなる。足軽は寒さに強く有利。騎馬兵は不利');
-  if(gun&&tm==='夜')a.push('夜: 鉄砲隊と大筒は射程が縮む');
-  if(gun&&wx==='雨')a.push('雨: 鉄砲隊と大筒は火薬が湿って威力が落ちる');
-  if(S.owned.indexOf('gunshi')>=0&&wx==='霧')a.push('霧: 軍師の策が遠くまで届く');
-  return a;}   /* 補正が無いとき(昼の晴れなど)は空。画面には何も出さない */
+/* 天気の効き目を、敵と味方に分けた絵の一覧にする(23章)。has(種類) は、その家来を持っているか
+   1つ = {p:絵, c:'w'(天気の印)/'ei'(敵の印)/''(家来の立ち絵), ws:[短い言葉…]} */
+function wxIcons(tm,wx,has){
+  var T=[],M=[];
+  function W(k){return {p:'img/ui/shirushi_'+k+'.png',c:'w'};}
+  function E(k){return {p:'img/ui/eicon_'+k+'.png',c:'ei'};}
+  function U(k){return {p:'img/'+k+'.png',c:''};}
+  function put(a,o,w){
+    for(var i=0;i<a.length;i++)if(a[i].p===o.p){   /* 同じ相手に2つ。同じ言葉なら矢印を重ね、違う言葉なら2行 */
+      var ws=a[i].ws,k=w.replace(/[▲▼]+/,''),j;
+      for(j=0;j<ws.length;j++)if(ws[j].replace(/[▲▼]+/,'')===k){ws[j]+=w.slice(k.length);return;}
+      ws.push(w);return;}
+    a.push({p:o.p,c:o.c,ws:[w]});}
+  function t(o,w){put(T,o,w);}
+  function m(o,w,k){if(!k||has(k))put(M,o,w);}
+  if(tm==='夜'){t(E('shinobi'),'攻撃▲');t(E('enkyori'),'射程▼');m(U('ninja'),'攻撃▲','ninja');m(U('yumi'),'射程▼','yumi');m(U('teppo'),'射程▼','teppo');m(U('ozutsu'),'射程▼','ozutsu');}
+  if(wx==='雨'){t(W('ame'),'足▼');t(E('kiba'),'足▼▼');m(U('kiba'),'攻撃▼','kiba');m(U('teppo'),'攻撃▼','teppo');m(U('ozutsu'),'攻撃▼','ozutsu');}
+  if(wx==='雪'){t(W('yuki'),'転ぶ');m(W('yuki'),'速さ▼');m(U('ashigaru'),'攻撃▲','ashigaru');m(U('kiba'),'攻撃▼','kiba');}
+  if(wx==='霧'){t(W('kiri'),'外れ');if(tm!=='夜')t(E('shinobi'),'攻撃▲');m(W('kiri'),'外れ');m(U('ninja'),'攻撃▲','ninja');m(U('gunshi'),'外れ無し','gunshi');}
+  function mae(a){return a.filter(function(o){return o.c==='w';}).concat(a.filter(function(o){return o.c!=='w';}));}   /* 全体にかかるものを先に */
+  return {teki:mae(T),mikata:mae(M)};
+}
 
 /* ================= 戦闘 ================= */
 function need(l){return 1.8;}
@@ -2195,6 +2222,20 @@ function showStageList(){
   o.appendChild(m);
   if(selB&&selB.scrollIntoView)selB.scrollIntoView({block:'center'});
 }
+function tenkiBlock(tm,wx){
+  var d=wxIcons(tm,wx,function(k){return S.owned.indexOf(k)>=0;});
+  if(!d.teki.length&&!d.mikata.length)return null;
+  var box=el('div','tenki');
+  [['teki','shu','敵'],['mikata','midori','味方']].forEach(function(r){
+    var a=d[r[0]];if(!a.length)return;
+    var g=el('div','gyo '+r[0]);g.appendChild(el('span','chip '+r[1],r[2]));
+    var n=el('div','narabi');
+    a.forEach(function(o){
+      var k=el('div','ko'),e=el('div','e'),im=el('img',o.c||null);im.src=o.p;im.alt='';e.appendChild(im);k.appendChild(e);
+      var w=el('div','w2');w.innerHTML=o.ws.join('<br>').replace(/([▲▼]+)/g,'<i>$1</i>');k.appendChild(w);n.appendChild(k);});
+    g.appendChild(n);box.appendChild(g);});
+  return box;
+}
 function showIntro(n){
   var st=STAGES[n-1];hideAll();loadArmy(armyOf(n));if(st.boss)loadBoss(bossOf(st).img);
   var o=$('ovIntro');o.innerHTML='';
@@ -2214,11 +2255,7 @@ function showIntro(n){
     p.appendChild(yb);
     p.appendChild(el('div','box','戦い方: 大軍で押し寄せ、義元本人が兵を次々と呼び寄せる。侍は武将に強い。'));
   }
-  /* 天気の効き目。行の頭(夜: など)を小札にする。有利=緑、不利=朱、どちらでもない=紺 */
-  var w=el('div','box');wxLines(st.tm,st.wx).forEach(function(x){
-    var i=x.indexOf(': '),d=el('div'),body=i>0?x.slice(i+2):x,c=/有利|届く/.test(body)?' midori':(/不利|縮む|落ちる/.test(body)?' shu':'');
-    if(/有利/.test(body)&&/不利|縮む|落ちる/.test(body))c='';
-    if(i>0)d.appendChild(el('span','chip'+c,x.slice(0,i)));d.appendChild(document.createTextNode(body));w.appendChild(d);});if(wxLines(st.tm,st.wx).length)p.appendChild(w);
+  var tk=tenkiBlock(st.tm,st.wx);if(tk)p.appendChild(tk);   /* 天気の効き目は、敵と味方に分けた丸い絵と短い言葉で見せる */
   var er=el('div','row');
   Object.keys(st.mix).forEach(function(k){er.appendChild(wakuOf('img/ui/eicon_'+k+'.png',ET[k].name));});
   if(st.mid)er.appendChild(wakuOf('img/ui/eicon_mid.png',st.mid));
@@ -2631,10 +2668,28 @@ function draw(){
   ctx.restore();
   // 上部(状況札と小札。小判と「次の選択まで」は出さない)
   ctx.textBaseline='middle';ctx.textAlign='center';
-  if(uimg('jokyo_fuda',6,6,96,39)){ot('第'+st.n+'戦',54,22.5,'bold 11px sans-serif','#ffe2a0',76);ot(st.tm+'・'+st.wx,54,35.5,'bold 10px sans-serif','#fff',76);}
+  if(uimg('jokyo_fuda',6,6,96,39)){ot('第'+st.n+'戦',54,22.5,'bold 11px sans-serif','#ffe2a0',76);
+ /* 2行目: 天気の印(夜なら夜の印も)+天気の名前 */
+ var wks=[];if(st.tm==='夜')wks.push('yoru');if(st.wx!=='晴れ'||st.tm!=='夜')wks.push(SHIRUSHI[st.wx]);
+ var wlab=st.wx==='晴れ'?st.tm:st.wx;ctx.font='bold 10px sans-serif';
+ var wx0=54-(wks.length*13+ctx.measureText(wlab).width)/2;
+ wks.forEach(function(k,i){uimg('shirushi_'+k,wx0+i*13,29,12,12);});
+ ot(wlab,wx0+wks.length*13+1+ctx.measureText(wlab).width/2,35.5,'bold 10px sans-serif','#fff');}   /* ot は真ん中そろえなので、字の中心を渡す */
   else{ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,30);ctx.font='12px sans-serif';ctx.fillStyle='#f3ead8';ctx.textAlign='left';ctx.fillText('第'+st.n+'戦 '+st.tm+'・'+st.wx,8,15);ctx.textAlign='center';}
   if(!nine('kofuda',108,12,146,26,[0,73,0,77],[0,24.3,0,25.7])){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(108,15,146,20);}
   ot(G.wave+'/'+waveCount(st)+'波・残りの敵 '+(queueLeft()+G.enemies.length),181,25,'bold 10px sans-serif','#fff',112);
+  /* 小札の下: 敵と味方の全体にかかる天気の効き目(23章)。家来ごとの効き目は足元の ▲▼ で出している */
+  if(!G.wxTag){var wd=wxIcons(st.tm,st.wx,function(){return true;}),onlyW=function(a){return a.filter(function(o){return o.c==='w';});};
+    G.wxTag=[['shurui_shu','敵',onlyW(wd.teki)],['shurui_midori','味方',onlyW(wd.mikata)]];}
+  var tgx=110;
+  G.wxTag.forEach(function(r){r[2].forEach(function(o){
+    var w=o.ws.join(' ');ctx.font='bold 9px sans-serif';
+    var lw=ctx.measureText(r[1]+' ').width,ww=ctx.measureText(r[1]+' '+w).width+24;
+    if(!nine(r[0],tgx,40,ww,13,[0,14,0,15],[0,3.8,0,4.1])){ctx.fillStyle=r[0]==='shurui_shu'?'rgba(150,40,24,.85)':'rgba(40,110,40,.85)';ctx.fillRect(tgx,40,ww,13);}
+    uimg(o.p.replace(/^img\/ui\//,'').replace(/\.png$/,''),tgx+4,41.5,10,10);
+    ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff3d6';ctx.fillText(r[1]+' ',tgx+16,46.8);
+    var ax=tgx+16+lw;w.split(/([▲▼]+)/).forEach(function(p){if(!p)return;ctx.fillStyle=/[▲▼]/.test(p)?'#ffd56a':'#fff3d6';ctx.fillText(p,ax,46.8);ax+=ctx.measureText(p).width;});
+    ctx.restore();tgx+=ww+4;});});
   var bossE=null;for(i=0;i<G.enemies.length;i++)if(G.enemies[i].type==='boss'||G.enemies[i].type==='mid')bossE=G.enemies[i];
   if(bossE){var bp=Math.max(0,Math.min(1,bossE.hp/bossE.max)),bcol=bossE.type==='boss'?'#c0408a':'#d06a3a';
     if(nine('boss_waku',16,52,328,14,[0,47,0,48],[0,15.7,0,16])){ctx.fillStyle=bcol;ctx.fillRect(31.3,56.6,297.4*bp,4.7);}else bar(40,55,W-80,7,bp,bcol);
