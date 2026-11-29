@@ -19,6 +19,8 @@ p{font-size:.78em;line-height:1.65;margin:.2em 0 .6em;color:#d8cdb8}
 .sub{font-size:.72em;color:#b9ac94;text-align:center;margin:0 0 .6em}
 .box{font-size:.74em;line-height:1.7;background:#221a13;border:.08em solid #5a4630;border-radius:.5em;padding:.55em .7em;margin:.3em 0;color:#d8cdb8}
 .box b{color:#ffe2a0}
+.box.hint{text-align:left;border-color:#a8843f}
+.box.hint>b{display:block;text-align:center}
 button{font:inherit;color:#f3ead8;height:2.5em;width:100%;box-sizing:border-box;margin:.22em 0;padding:0 .9em;text-align:center;cursor:pointer;white-space:nowrap;flex-shrink:0;
   background:none;border-radius:0;border-style:solid;border-width:0 .71em 0 .77em;
   border-image:url(img/ui/btn_tsujo.png) 0 34 0 37 fill / 0 .71em 0 .77em stretch;
@@ -225,6 +227,70 @@ var STAGES=[
  {n:19,name:'姉川の雨',tm:'昼',wx:'雨',count:70,mix:{keiso:4,juso:3,kiba:2,enkyori:1,siege:.4},mid:'浅井の侍大将'},
  {n:20,name:'小谷城 浅井長政',tm:'昼',wx:'晴れ',count:72,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.5},boss:'nagamasa',reward:'ozutsu'}
 ];
+/* 負けたときのヒント。HINT=ステージごとの一言(手で書く)。hintFor が、おすすめの構成・道具・一言の3行を作る */
+var HINT={
+ 1:'殿の技「一閃」は、敵が殿の近くに集まってから使うと多く斬れる',
+ 2:'騎馬は足が速い。足軽は騎馬に強いので、4択で出陣を選ぶ',
+ 3:'夜は弓兵の射程が短くなる。足軽を殿の隣に置くと攻撃が上がる',
+ 4:'雨で敵の弓は弱る。騎馬には足軽、歩兵には弓兵を当てる',
+ 5:'霧で弓兵の攻撃が落ちる。野盗の頭には、侍の技「居合」が効く',
+ 6:'重装兵は硬い。侍を殿の隣に置いて、攻撃を上げて削る',
+ 7:'夜と雨で忍者が強い。今川の先鋒が出るまで、侍の技を取っておく',
+ 8:'雪で足軽が強くなる。弓の兵が多いので、姫で回復しながら粘る',
+ 9:'夜と霧で弓兵は苦手。忍者と侍を出し、侍大将に「居合」を当てる',
+ 10:'義元は家来を呼ぶ。殿の技と矢の雨は、家来が集まってから使う',
+ 11:'ここから敵が強くなる。ショップの道具を、ためらわずに使う',
+ 12:'忍びが多い。忍者は忍びに強い。夜は弓兵と鉄砲隊の射程が落ちる',
+ 13:'霧で忍者が強い。重装兵には鉄砲隊が効く',
+ 14:'雨で鉄砲隊と騎馬兵が弱る。足軽と侍で前を固め、姫で回復する',
+ 15:'道三の毒は、姫の技「祈り」で消える。姫を出して技を取っておく',
+ 16:'歩兵が多い。弓兵の「矢の雨」と爆弾で、まとめて倒す',
+ 17:'破城槌は柵を壊しに来る。雪で足軽が強いので、前を任せる',
+ 18:'夜と霧で忍者が強い。忍びが多いので、罠で足を止める',
+ 19:'雨で鉄砲隊が弱る。重装兵と破城槌は、陣太鼓の間に一気に削る',
+ 20:'長政の合図で左右から兵が来る。端の枠に、硬い足軽を置く'};
+/* 敵ごとの手ごわさ。歩兵はどのステージにも多いので軽く見て、そのステージならではの敵に合うコマを先に出す */
+var THREAT={keiso:.4,juso:1.6,kiba:1.3,enkyori:1.2,shinobi:1.3,siege:6};
+var KILL_HINT={enkyori:'弓の兵に遠くから削られた。射程の長いコマで先に倒す',shinobi:'忍びに一気に詰められた。足の速い敵は、罠か足軽の技で止める',
+ kiba:'騎馬に一気に詰められた。足軽は騎馬に強く、技で押し返せる',juso:'重装兵を削りきれなかった。攻撃の高いコマを殿の隣に置く'};
+function hintFor(st){
+  var mix=st.mix,tot=0,k,big=!!(st.boss||st.mid),out={army:'',item:'',word:''};
+  for(k in mix)tot+=mix[k];
+  function part(t){return (mix[t]||0)/tot;}
+  /* 構成: 持っているコマの中から、このステージの敵と天気に合う2体 */
+  var cand=S.owned.map(function(t){
+    var b=UT[t],sc=0,why='',wm=wmU(t,st.tm,st.wx);
+    if(b.strong==='boss'){if(big){sc+=3;why=(st.boss?'武将':'敵将')+'に強い';}}
+    else if(b.strong&&mix[b.strong]){sc+=part(b.strong)*10*(THREAT[b.strong]||1);why=ET[b.strong].name+'に強い';}
+    if(t==='hime'){if(st.boss==='dosan'){sc+=4;why='毒を消す';}else{sc+=1;why='回復役';}}
+    if(t==='daiku'){sc+=1.2;why='柵を建てる';}
+    if(t==='gunshi'){sc+=1;why='敵の足を鈍らせる';}
+    if(wm.sign>0){sc+=1.5;if(!why)why=(st.wx==='晴れ'?st.tm:st.wx)+'に強い';}
+    if(wm.sign<0)sc-=2.5;
+    return {t:t,sc:sc,why:why};
+  }).filter(function(c){return c.sc>0&&c.why;}).sort(function(a,b){return b.sc-a.sc;}).slice(0,2);
+  if(cand.length)out.army=cand.map(function(c){return UT[c.t].name+'('+c.why+')';}).join('、');
+  /* 道具: ショップが開いてから。持っているのに使わなかったときは、それを先に言う */
+  if(S.cleared>=SHOP_OPEN){
+    var have=ITEM_KEYS.filter(function(q){return !ITEMS[q].auto&&itemCount(q)>0;});
+    if(have.length&&G.used===0)out.item='持っている'+ITEMS[have[0]].short+'を使わなかった。左のボタンで使える';
+    else{
+      var isc={bomb:(part('keiso')+part('juso'))*2+st.count/100,trap:(part('kiba')+part('shinobi'))*8,herb:part('enkyori')*6+1,
+        taiko:(big?3:0)+part('siege')*10,revive:st.boss?4:(st.mid?2:0),hyakusho:st.side==='hyakusho'?0:2,noroshi:G.wave<=2?3:0};
+      out.item=Object.keys(isc).sort(function(a,b){return isc[b]-isc[a];}).slice(0,2).map(function(q){
+        return ITEMS[q].short+(itemCount(q)>0?'(持っている)':'(ショップで'+ITEMS[q].cost+'枚)');}).join('、');
+    }
+  }
+  /* 一言: 負け方から分かることがあればそれ、なければステージごとの一言 */
+  var n=0,i;for(i=0;i<5;i++)if(G.units[i])n++;
+  var bossOn=G.enemies.some(function(e){return e.type==='boss'||e.type==='mid';});
+  /* 殿が受けた傷の半分近くが同じ種類の敵からなら、その敵への手当てを言う */
+  var db=G.dmgBy||{},dsum=0,dtop=null;for(k in db){dsum+=db[k];if(!dtop||db[k]>db[dtop])dtop=k;}
+  if(n<5&&S.owned.length>=n)out.word='枠が'+(5-n)+'つ空いたままだった。4択では出陣を先に選ぶ';
+  else if(!bossOn&&dtop&&KILL_HINT[dtop]&&db[dtop]>=dsum*.45)out.word=KILL_HINT[dtop];
+  else out.word=HINT[st.n]||'';
+  return out;
+}
 var IMG={};
 ['tono','ashigaru','yumi','samurai','ninja','hime','kiba','teppo','daiku','gunshi','ozutsu','yoshimoto'].forEach(function(k){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});
 ['bg1','bg2'].forEach(function(k){var im=new Image();im.src='img/'+k+'.jpg';IMG[k]=im;});
@@ -821,7 +887,7 @@ function update(dt){
     if(atFence){
       e.t-=dt;if(e.t<=0){e.t=e.b.cd;e.atkT=.22;G.fence.hp-=dmg*(e.type==='siege'?6:(big?3:1));if(G.thorn>0)hit(e,G.thorn,null,false);ring(e.x,FENCE_Y,10,'#c9a36a');if(G.fence.hp<=0){G.fence.hp=0;txt(W/2,FENCE_Y-14,'柵が破られた','#ff8a8a',true);}}
     }else if(!ram&&d<=reach){
-      e.t-=dt;if(e.t<=0){e.t=e.b.cd;e.atkT=.22;if(rng>0)shot(e.x,e.y-e.r,tg.x,tg.y-tg.b.h*.5,'#ffb0a0',2);if(tg.b)slash(tg.x,tg.y-tg.b.h*.5,'#ff8a70',e.x<tg.x?1:-1,e.type==='mid'||e.type==='boss'||e.type==='juso');hurtUnit(tg,dmg);}
+      e.t-=dt;if(e.t<=0){e.t=e.b.cd;e.atkT=.22;if(rng>0)shot(e.x,e.y-e.r,tg.x,tg.y-tg.b.h*.5,'#ffb0a0',2);if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy[e.type]=(G.dmgBy[e.type]||0)+dmg;}if(tg.b)slash(tg.x,tg.y-tg.b.h*.5,'#ff8a70',e.x<tg.x?1:-1,e.type==='mid'||e.type==='boss'||e.type==='juso');hurtUnit(tg,dmg);}
     }else{
       var sp=e.b.spd*e.wm.spd*1.15;if(e.slowT>0)sp*=.6;
       if(slow>0&&e.y>MOAT_Y&&e.y<MOAT_Y+MOAT_H)sp*=(1-slow);
@@ -988,6 +1054,11 @@ function finish(win){
   o.appendChild(el('h1',null,win?'勝利！':'無念…'));
   o.appendChild(el('p','sub','第'+st.n+'戦 '+st.name+'・撃破 '+G.kills));
   lines.forEach(function(x){o.appendChild(el('div','box',x));});
+  if(!win){var hi=hintFor(st),hb=el('div','box hint');hb.appendChild(el('b',null,'次はこうする'));
+    if(hi.army){var h1=el('div');h1.appendChild(el('b',null,'構成 '));h1.appendChild(document.createTextNode(hi.army));hb.appendChild(h1);}
+    if(hi.item){var h2=el('div');h2.appendChild(el('b',null,'道具 '));h2.appendChild(document.createTextNode(hi.item));hb.appendChild(h2);}
+    if(hi.word){var h3=el('div');h3.appendChild(el('b',null,'一言 '));h3.appendChild(document.createTextNode(hi.word));hb.appendChild(h3);}
+    G.hint=hi;o.appendChild(hb);}
   if(win&&st.n<STAGES.length)o.appendChild(btn('go','次の戦へ',function(){showIntro(st.n+1);}));
   if(!win)o.appendChild(btn('go','もう一度',function(){showIntro(st.n);}));
   o.appendChild(btn('sm','城へ戻る',showHome));
@@ -1380,7 +1451,7 @@ function loop(ts){
   if(G&&G.mode==='play'){update(dt);if(G&&G.mode==='play'&&isFast())update(dt);}else if(G&&G.mode==='cheer')cheerTick(dt);
   draw();window.requestAnimationFrame(loop);
 }
-window.__T={S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,reset:function(){S=fresh();}};
+window.__T={S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,hint:function(){return hintFor(G.st);},reset:function(){S=fresh();}};
 showHome();
 window.requestAnimationFrame(loop);
 })();
