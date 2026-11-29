@@ -387,6 +387,30 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 .kido img{width:20em;filter:drop-shadow(0 .25em .38em rgba(0,0,0,.7));animation:daijiIn .5s ease-out both}
 .kido p{margin:1.6em 0 0;font:700 .82em sans-serif;letter-spacing:.25em;color:#ffe2a0;animation:tenmetsu 1.6s ease-in-out infinite}
 @keyframes tenmetsu{50%{opacity:.35}}
+/* 城の「お助け」の画面。武将1人が札1枚で、横に並べる(3人でも縦に送らない) */
+#ovTut.erabi3{padding:0 0 .62em;flex-direction:column;justify-content:flex-start;background:radial-gradient(ellipse at 50% 25%,#1d2440 0%,#0b0f1d 60%,#05070e 100%)}
+.erabi3 h2{margin:.88em 0 0;text-align:center;font-size:1.9em;font-weight:400;color:#fff6df;text-shadow:0 .12em 0 #000}
+.erabi3 .sub{margin:.25em 0 0;text-align:center;font:600 .7em sans-serif;color:#cdbf9f}
+.erabi3 .sub b{color:#ffe2a0}
+.mitari{flex:1;min-height:0;display:flex;justify-content:center;gap:.3em;margin:1.25em .38em 0}
+.mitari .fuda{position:relative;flex:1;min-width:0;max-width:11em;width:auto;height:auto;margin:0;white-space:normal;text-shadow:none;box-sizing:border-box;padding:.25em .12em .38em;text-align:center;cursor:pointer;background:none;color:inherit;font:inherit;
+  display:flex;flex-direction:column;align-items:center;border-style:solid;border-width:.62em;border-image:url(img/ui/item_btn.png) 30 fill / .62em stretch}
+.mitari .fuda.on{filter:drop-shadow(0 0 .56em rgba(255,214,110,.8))}
+.mitari .tag{position:absolute;left:50%;top:-1.2em;transform:translateX(-50%);padding:.06em .56em;border-radius:.56em;white-space:nowrap;
+  font:800 .62em sans-serif;letter-spacing:.15em;color:#fff;background:linear-gradient(#d3412f,#9a2416);box-shadow:0 0 0 1.5px #ffd56a}
+.mitari img{height:6em;max-width:100%;object-fit:contain;filter:drop-shadow(0 .19em .19em rgba(0,0,0,.6))}
+.mitari .kt{margin-top:.12em;font:700 .56em sans-serif;color:#d8b46a;white-space:nowrap}
+.mitari .nm{font-size:1.19em;line-height:1.15;color:#fff6df;white-space:nowrap}
+.mitari .ef{align-self:stretch;margin:.3em .12em 0;padding-top:.3em;border-top:1px dashed rgba(255,214,110,.35);font-size:.66em;line-height:1.4;text-align:left;color:#f3ead8}
+.mitari .ef em{display:block;font:800 .9em sans-serif;font-style:normal;color:#8fd18a}
+.mitari .ef em.kin{color:#ffd56a;margin-top:.2em}
+.mitari .tsure{margin-top:auto;box-sizing:border-box;width:100%;height:1.88em;display:flex;align-items:center;justify-content:center;font:900 .72em sans-serif;color:#2a1a05;
+  border-style:solid;border-width:0 .75em 0 .81em;border-image:url(img/ui/btn_kettei.png) 0 61 0 66 fill / 0 .75em 0 .81em stretch}
+.mitari .fuda.on .tsure{border-image-source:url(img/ui/btn_sho.png);border-image-slice:0 34 0 37 fill;color:#ffe2a0}
+.erabi3 .tamari{margin:.56em .75em 0;font:600 .66em/1.5 sans-serif;color:#cfc4ad;text-align:center}
+.erabi3 .tamari b{color:#ffd56a}
+.erabi3 .shita{display:flex;justify-content:center;gap:.5em;margin-top:.5em}
+.erabi3 .shita button{margin:0;white-space:nowrap;width:auto;min-width:8em}
 </style>
 </head>
 <body>
@@ -770,6 +794,18 @@ var POSE={
  samurai_down:{ax:0.496,h:0.896},
  samurai_hit:{ax:0.532,h:1.025},
  samurai_win:{ax:0.523,h:1.029},
+ side_fukuhei_atk:{ax:0.471,h:0.812},
+ side_fukuhei_idle:{ax:0.443,h:0.783},
+ side_hatamoto_atk:{ax:0.446,h:1.042},
+ side_hatamoto_idle:{ax:0.469,h:1.021},
+ side_hyakusho_atk:{ax:0.409,h:0.979},
+ side_hyakusho_idle:{ax:0.48,h:1.004},
+ side_jijo_atk:{ax:0.396,h:0.979},
+ side_jijo_idle:{ax:0.379,h:0.979},
+ side_ronin_atk:{ax:0.391,h:0.996},
+ side_ronin_idle:{ax:0.499,h:1.008},
+ side_yagura_atk:{ax:0.482,h:1.038},
+ side_yagura_idle:{ax:0.5,h:1.038},
  teppo_atk:{ax:0.395,h:0.992},
  teppo_b_atk:{ax:0.436,h:1.004},
  teppo_b_hit:{ax:0.478,h:0.996},
@@ -807,7 +843,7 @@ var POSE={
 var BOSS_RE=/^(yoshimoto|dosan|nagamasa)_/,BOSS_LOADED={};
 /* コマのポーズ絵も数が多いので、最初に読むのは殿だけ。ほかは家来になったとき、または出陣するときに読む(loadUnit) */
 var UNIT_RE=new RegExp('^('+Object.keys(UT).filter(function(k){return k!=='tono';}).join('|')+')_'),UNIT_LOADED={tono:true};
-Object.keys(POSE).forEach(function(k){if(BOSS_RE.test(k)||UNIT_RE.test(k))return;var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});
+Object.keys(POSE).forEach(function(k){if(BOSS_RE.test(k)||UNIT_RE.test(k)||/^side_/.test(k))return;var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});
 function loadUnit(t){if(!t||UNIT_LOADED[t]||!UT[t])return;UNIT_LOADED[t]=true;var i0=new Image();i0.src='img/'+t+'.png';IMG[t]=i0;
   Object.keys(POSE).forEach(function(k){if(k.indexOf(t+'_')===0){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;}});}
 function loadBoss(name){if(!name||BOSS_LOADED[name])return;BOSS_LOADED[name]=true;Object.keys(POSE).forEach(function(k){if(k.indexOf(name+'_')===0){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;}});}
@@ -948,7 +984,10 @@ function startBattle(n){
 }
 function waveMul(n,wv){return 1+(.05+(LATE.wave-.05)*lateF(n))*(wv-1);}
 /* 堀の帯(MOAT_Y〜MOAT_Y+MOAT_H)に体がかかる高さなら、堀の手前へずらす */
-function addSides(kind,y,ttl){if(y>MOAT_Y-6&&y<MOAT_Y+MOAT_H+24)y=MOAT_Y+MOAT_H+24;for(var k=0;k<2;k++)G.sides.push({kind:kind,b:SIDE[kind],x:k?W-64:64,y:y,t:.6+k*.4,atkT:0,face:k?-1:1,ttl:ttl||0,ttl0:ttl||0,tagT:SIDE_TAG});}
+/* 加勢の絵(side_<名前>_idle / _atk)は、その加勢が出るときに読む */
+var SIDE_LOADED={};
+function loadSide(kind){if(SIDE_LOADED[kind])return;SIDE_LOADED[kind]=true;['idle','atk'].forEach(function(q){var k='side_'+kind+'_'+q;if(!POSE[k])return;var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});}
+function addSides(kind,y,ttl){loadSide(kind);if(y>MOAT_Y-6&&y<MOAT_Y+MOAT_H+24)y=MOAT_Y+MOAT_H+24;for(var k=0;k<2;k++)G.sides.push({kind:kind,b:SIDE[kind],x:k?W-64:64,y:y,t:.6+k*.4,atkT:0,face:k?-1:1,ttl:ttl||0,ttl0:ttl||0,tagT:SIDE_TAG});}
 /* 加勢の知らせ。初めて見る種類は、戦いを止めて説明する(種類ごとに1回。S.seenSide)。2回目からは知らせの帯だけ。道具や技・奥義で呼んだ加勢は説明しない(緑の輪と名札だけ) */
 var SIDE_SETSU={
  hyakusho:{tag:'地の利',mi:'村の百姓が加勢！',what:'左右から石を投げて、敵を討ってくれる'},
@@ -961,8 +1000,9 @@ function sideNews(k,text){
   else G.banner={s:ss.tag+' '+(text||ss.mi).replace(/。$/,''),t:2.5,small:true};
 }
 function sideTag(sd){var str='味方 '+sd.b.name,y=sd.y-(sd.b.tower?56:52),a=Math.min(1,(sd.tagT||1)/.4);ctx.save();ctx.globalAlpha=a;ctx.font='bold 10px sans-serif';
-  var w=ctx.measureText(str).width+16,x=Math.max(w/2+4,Math.min(W-w/2-4,sd.x));rr(x-w/2,y-9,w,18,9);ctx.fillStyle='rgba(20,50,20,.85)';ctx.fill();ctx.strokeStyle='rgba(140,230,120,.9)';ctx.lineWidth=1;ctx.stroke();
-  ctx.beginPath();ctx.moveTo(sd.x-4,y+9);ctx.lineTo(sd.x,y+14);ctx.lineTo(sd.x+4,y+9);ctx.fillStyle='rgba(20,50,20,.85)';ctx.fill();
+  var w=ctx.measureText(str).width+16,x=Math.max(w/2+54,Math.min(W-w/2-56,sd.x));rr(x-w/2,y-9,w,18,9);   /* 左の道具の列と右のお助けの台に隠れないよう、内へ寄せる */
+  ctx.fillStyle='rgba(20,50,20,.85)';ctx.fill();ctx.strokeStyle='rgba(140,230,120,.9)';ctx.lineWidth=1;ctx.stroke();
+  var tx=Math.max(x-w/2+8,Math.min(x+w/2-8,sd.x));ctx.beginPath();ctx.moveTo(tx-4,y+9);ctx.lineTo(sd.x,y+14);ctx.lineTo(tx+4,y+9);ctx.fillStyle='rgba(20,50,20,.85)';ctx.fill();
   ctx.fillStyle='#bff0a8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(str,x,y+.5);ctx.restore();}
 function summon(kind,y,ttl){var f=false;for(var k=0;k<G.sides.length;k++)if(G.sides[k].kind===kind&&G.sides[k].ttl>0){G.sides[k].ttl=G.sides[k].ttl0=ttl;f=true;}if(!f)addSides(kind,y,ttl);txt(W/2,y-46,SIDE[kind].name+'、参上！','#ffe27a',true);}
 function setTrap(y,t){G.trapId=(G.trapId||0)+1;G.trap={y:y,t:t,m:t,id:G.trapId};}
@@ -1876,8 +1916,8 @@ function ikusaFont(st){return st.boss?'fude_a':'fude_b';}
 if(typeof document!=='undefined'&&document.fonts&&document.fonts.load){document.fonts.load('20px fude_a');document.fonts.load('20px fude_b');}   /* canvas で描く前に字体を読んでおく */
 function hideAll(){['ovHome','ovIntro','ovCastle','ovShop','ovPick','ovTut','ovRoul','ovEnd'].forEach(function(id){$(id).classList.remove('on');});tutPlain();}
 /* #ovTut を、ふつうの紹介の型(暗い幕の上の板)に戻す。加勢の場面(kasei)と選ぶ画面(erabi)は型が違うので、閉じるときに外す */
-function tutPlain(){var c=$('ovTut').classList;c.remove('kasei');c.remove('erabi');c.add('see');c.add('mid');}
-function tutBare(cls){var c=$('ovTut').classList;c.remove('see');c.remove('mid');c.remove('kasei');c.remove('erabi');c.add(cls);}
+function tutPlain(){var c=$('ovTut').classList;c.remove('kasei');c.remove('erabi');c.remove('erabi3');c.add('see');c.add('mid');}
+function tutBare(cls){var c=$('ovTut').classList;c.remove('see');c.remove('mid');c.remove('kasei');c.remove('erabi');c.remove('erabi3');c.add(cls);}
 var resetArmed=false;
 /* お助け武将が加わったときの紹介(武将を討ち取ったあと)。初めての1人には使い方を、2人目からは入れ換え方を伝える */
 function showHelperDebut(k){
@@ -1919,19 +1959,22 @@ function showHelperPick(k){
 }
 /* 城の画面の「お助け」。加わった武将を並べ、連れて行く1人を選ぶ */
 function showHelpers(){
-  var o=$('ovTut');hideAll();o.innerHTML='';
-  var pn=panel(o,'お助け武将');
-  pn.appendChild(el('p','sub','連れて行けるのは1人だけ。戦いの前に選ぶ'));
-  S.helpers.forEach(function(k){var h=HELPERS[k];if(!h)return;var on=S.helper===k;
-    var hd=el('div','box withpic');hd.appendChild(wakuOf('img/face_'+k+'.png','',null,h.pic));var tx=el('div');
-    tx.appendChild(el('b',null,h.name+(on?'(連れている)':'')));
-    var a1=el('div');a1.appendChild(el('span','chip midori','いつも'));a1.appendChild(document.createTextNode(h.always));tx.appendChild(a1);
-    var a2=el('div');a2.appendChild(el('span','chip midori','奥義'));a2.appendChild(document.createTextNode('「'+h.ougi+'」 '+h.odesc));tx.appendChild(a2);
-    hd.appendChild(tx);pn.appendChild(hd);
-    var b=btn('sm',on?'連れている':h.name+'を連れて行く',function(){S.helper=k;save();layout();showHelpers();});if(on)b.disabled=true;pn.appendChild(b);});
-  var d=el('div','box');d.appendChild(el('span','chip shu','溜まり方'));d.appendChild(document.createTextNode('奥義は、敵を'+HELP_NEED+'体倒すと使える。同じ戦いで使うたびに'+HELP_STEP+'体ずつ増える'));pn.appendChild(d);
-  var nb=btn('sm','だれも連れて行かない',function(){S.helper=null;save();layout();showHelpers();});if(!S.helper)nb.disabled=true;o.appendChild(nb);
-  o.appendChild(btn('go','戻る',showHome));
+  var o=$('ovTut');hideAll();o.innerHTML='';tutBare('erabi3');
+  o.appendChild(el('h2','fude_a','お助け武将'));
+  var sb=el('p','sub');sb.innerHTML='連れて行けるのは <b>1人だけ</b>。札を押して選ぶ';o.appendChild(sb);
+  var mt=el('div','mitari');
+  S.helpers.forEach(function(k){var h=HELPERS[k];if(!h)return;var on=S.helper===k,b=el('button','fuda'+(on?' on':''));
+    if(on)b.appendChild(el('span','tag','連れている'));
+    var im=el('img');im.src=h.pic;im.alt='';b.appendChild(im);
+    b.appendChild(el('div','kt',h.title));b.appendChild(el('div','nm fude_a',h.name));
+    var ef=el('div','ef');ef.appendChild(el('em',null,'いつも'));ef.appendChild(document.createTextNode(h.alwaysS));ef.appendChild(el('em','kin','奥義「'+h.ougi+'」'));ef.appendChild(document.createTextNode(h.odescS));b.appendChild(ef);
+    b.appendChild(el('span','tsure',on?'連れている':'連れて行く'));
+    b.addEventListener('click',function(){if(on)return;S.helper=k;save();layout();showHelpers();});
+    mt.appendChild(b);});
+  o.appendChild(mt);
+  var tm=el('p','tamari');tm.innerHTML='奥義は敵を<b>'+HELP_NEED+'体</b>倒すと使える(同じ戦いで使うたびに<b>+'+HELP_STEP+'体</b>)';o.appendChild(tm);
+  var sh=el('div','shita'),nb=btn('','だれも連れて行かない',function(){S.helper=null;save();layout();showHelpers();});if(!S.helper)nb.disabled=true;
+  sh.appendChild(nb);sh.appendChild(btn('','戻る',showHome));o.appendChild(sh);
   o.classList.add('on');
 }
 var homeQuiet=false;   /* true のときは、題字の出る動きを付けない(◀▶ や小窓で戦いを選び直しただけのとき) */
@@ -2336,6 +2379,9 @@ function drawSide(sd,now){
   ctx.save();ctx.strokeStyle='rgba(120,220,110,.9)';ctx.lineWidth=2;ctx.shadowColor='rgba(120,220,110,.9)';ctx.shadowBlur=6;ctx.beginPath();ctx.ellipse(sd.x,sd.y+(b.tower?20:1),15,5,0,0,6.283);ctx.stroke();ctx.restore();
   if(sd.tagT>0)sideTag(sd);
   if(sd.ttl>0&&sd.ttl<3&&Math.floor(now/160)%2)return;
+  /* 絵があれば絵で描く(コマより一回り小さく。櫓は櫓込みなので1.6倍)。右の端の加勢は左右を反転して内側を向かせる。読めるまでは下の図形 */
+  var sk='side_'+sd.kind+(sd.atkT>0&&ready('side_'+sd.kind+'_atk')?'_atk':'_idle');
+  if(ready(sk)){if(!b.tower){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(sd.x,sd.y+1,12,4,0,0,6.283);ctx.fill();}sprite(sk,sd.x,sd.y+(b.tower?22:3),b.tower?68:44,1,sd.face<0);return;}
   if(b.tower){ctx.fillStyle='#6b4a2a';ctx.fillRect(x-13,y-2,26,22);ctx.strokeStyle='#2a1c10';ctx.lineWidth=1.5;ctx.strokeRect(x-13,y-2,26,22);ctx.beginPath();ctx.moveTo(x-13,y+9);ctx.lineTo(x+13,y+9);ctx.stroke();}
   else{ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+1,12,4,0,0,6.283);ctx.fill();}
   rr(x-8,y-20,16,20,5);ctx.fillStyle=b.body;ctx.fill();ctx.strokeStyle='#15110d';ctx.lineWidth=1.5;ctx.stroke();
