@@ -367,6 +367,9 @@ button.kau.hikaru{box-shadow:0 0 0 2px rgba(255,214,110,.9),0 0 1em .3em rgba(25
 /* 筆文字。A(楷書)=名前と題、B(行書)=勢いの言葉(出陣・戦の名前・勝ち負け・台詞)。使う字だけを抜き出した字体なので、字を足したら UI に作り直してもらう。太字にしない(にじむ) */
 @font-face{font-family:fude_a;src:url(fonts/fude_a.woff2) format('woff2');font-display:swap}
 @font-face{font-family:fude_b;src:url(fonts/fude_b.woff2) format('woff2');font-display:swap}
+@font-face{font-family:fude_c;src:url(fonts/fude_c.woff2) format('woff2');font-display:swap}
+/* 新たに開いた画面の題字。字体C(勇獅子 Weight 7。使用許諾は fonts/OFL_fude_c.txt)。太いので、楷書より一回り大きく、字の間を詰める */
+.kasei .obi b.fude_c{font-family:fude_c,"Hiragino Mincho ProN",serif;font-weight:400;font-size:3.1em;line-height:1;letter-spacing:.04em;margin-top:-.04em;color:#1a1004;text-shadow:0 .03em 0 rgba(255,240,200,.5)}
 .fude_a{font-family:fude_a,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:400}
 .fude_b{font-family:fude_b,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:400}
 .ita h2,.endobi h1{font-weight:400}
@@ -676,7 +679,7 @@ var HINT={
  8:'雪で足軽が強くなる。弓の兵が多いので、姫で回復しながら粘る',
  9:'夜と霧で弓兵は苦手。忍者と侍を出し、侍大将に「居合」を当てる',
  10:'義元は家来を呼ぶ。殿の技と矢の雨は、家来が集まってから使う',
- 11:'ここから敵が強くなる。ショップの道具を、ためらわずに使う',
+ 11:'ここから敵が強くなる。よろず屋の道具を、ためらわずに使う',
  12:'忍びが多い。忍者は忍びに強い。夜は弓兵と鉄砲隊の射程が落ちる',
  13:'霧で忍者が強い。重装兵には鉄砲隊が効く',
  14:'雨で鉄砲隊と騎馬兵が弱る。足軽と侍で前を固め、姫で回復する',
@@ -715,7 +718,7 @@ function hintFor(st){
     var have=ITEM_KEYS.filter(function(q){return !ITEMS[q].auto&&itemCount(q)>0;});
     if(have.length&&G.used===0){out.itemK=[have[0]];out.item='持っている'+ITEMS[have[0]].short+'を使わなかった。左のボタンで使える';}
     else{out.itemK=Object.keys(isc).sort(function(a,b){return isc[b]-isc[a];}).slice(0,2);
-      out.item=out.itemK.map(function(q){return ITEMS[q].short+(itemCount(q)>0?'(持っている)':'(ショップで'+ITEMS[q].cost+'枚)');}).join('、');}
+      out.item=out.itemK.map(function(q){return ITEMS[q].short+(itemCount(q)>0?'(持っている)':'(よろず屋で'+ITEMS[q].cost+'枚)');}).join('、');}
   }
   /* 一言: 負け方から分かることがあればそれ、なければステージごとの一言 */
   var n=0,i;for(i=0;i<5;i++)if(G.units[i])n++;
@@ -1993,7 +1996,7 @@ function nextDebut(){
 /* 新しくできるようになったことの紹介。k='shop'(第5戦のあと)、'castle'(第10戦のあと) */
 /* 新しい仕組みが開いたときの場面。rows は [印, 見出し, 文]。印は 'items'(道具の絵3つ)か '色1,色2|字'(丸に1字)。文の <b> は決まった字だけ */
 var GUIDE={
- shop:{icon:'shop',name:'ショップ',small:'行商人が城に来た',hito:'小判で、戦いで使う道具を買える',ok:'さっそく見に行く',nav:'shop',
+ shop:{icon:'shop',name:'よろず屋',small:'行商人が城に来た',hito:'小判で、戦いで使う道具を買える',ok:'さっそく見に行く',nav:'shop',
    rows:[['items','道具','薬草・爆弾・罠など']]},
  castle:{icon:'kenchiku',name:'城の建築',small:'第十三戦に勝った褒美',hito:'小判で、城の守りを固められる',ok:'さっそく築きに行く',nav:'kenchiku',
    rows:[['#d7b37a,#9c7440|柵','','敵は壊すまで先へ進めない'],['#8fb6d8,#4d7699|堀','','通る敵の足が遅くなる']]}
@@ -2003,7 +2006,7 @@ function showGuide(k){
   o.appendChild(el('div','hikari'));o.appendChild(el('div','mi','―― 新たに開いた ――'));
   var mr=el('div','maru'),im=el('img');im.src='img/ui/shirushi_'+gd.icon+'.png';im.alt='';mr.appendChild(im);o.appendChild(mr);
   o.appendChild(el('div','fu l fude_a','封印'));o.appendChild(el('div','fu r fude_a','封印'));   /* 同じ札を2枚重ね、左半分と右半分に切って見せる。0.5秒で左右に破れて落ちる */
-  var ob=el('div','obi');ob.style.top='15.6em';ob.appendChild(el('small',null,gd.small));ob.appendChild(el('b','fude_a',gd.name));o.appendChild(ob);
+  var ob=el('div','obi');ob.style.top='15.6em';ob.appendChild(el('small',null,gd.small));ob.appendChild(el('b','fude_c',gd.name));o.appendChild(ob);
   o.appendChild(el('div','hito',gd.hito));
   var kk=el('div','kiki narabi');kk.style.top='24.6em';
   gd.rows.forEach(function(x){var g=el('div','gyo');
@@ -2165,7 +2168,7 @@ function showHome(){
   var nav=el('div','hnav');
   var nb=function(key,text,fn,open,lock){var b=btn('',null,fn);b.appendChild(shiImg(key));b.appendChild(document.createTextNode(text));if(!open){b.disabled=true;b.title=lock;}nav.appendChild(b);nbs[key]=b;return b;},nbs={};
   nb('kerai','家来',showUnits,S.owned.length>0,'第1戦に勝つと開く');
-  nb('shop','ショップ',showShop,S.cleared>=SHOP_OPEN,'第'+SHOP_OPEN+'戦に勝つと開く');
+  nb('shop','よろず屋',showShop,S.cleared>=SHOP_OPEN,'第'+SHOP_OPEN+'戦に勝つと開く');
   nb('kenchiku','城',showCastle,S.cleared>=CASTLE_OPEN,'第'+CASTLE_OPEN+'戦に勝つと開く');
   var nbO=nb('otasuke','お助け',showHelpers,S.helpers.length>0,'武将を倒すと開く');
   o.appendChild(nav);
@@ -2180,7 +2183,7 @@ function showHome(){
   if(S.shopTut&&S.navTut!=='shop')S.shopTut=false;
   if(S.helpers.length>=2&&!S.swapTut)nbO.classList.add('new');
   if(S.navTut==='kenchiku'&&!nbs.kenchiku.disabled){nbs.kenchiku.classList.add('new');coachHome(o,nbs.kenchiku,function(f){f.appendChild(el('span','mi','城の建築が開いた'));var d=el('div');d.innerHTML='まずは<b>柵を1段</b>築いてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.castleTut=true;save();}},showCastle);}
-  else if(S.navTut==='shop'&&!nbs.shop.disabled){nbs.shop.classList.add('new');coachHome(o,nbs.shop,function(f){f.appendChild(el('span','mi','ショップが開いた'));var d=el('div');d.innerHTML='まずは<b>薬草</b>を1つ買ってみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.shopTut=true;save();}},showShop);}
+  else if(S.navTut==='shop'&&!nbs.shop.disabled){nbs.shop.classList.add('new');coachHome(o,nbs.shop,function(f){f.appendChild(el('span','mi','よろず屋が開いた'));var d=el('div');d.innerHTML='まずは<b>薬草</b>を1つ買ってみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.shopTut=true;save();}},showShop);}
   else if(S.helpers.length>=2&&!S.swapTut)coachSwap(o,nbO);
 }
 /* 城の画面の案内。札 nb だけ明るく残し、吹き出しで言う。暗い所は押しを素通しにして、下の札をそのまま押せる。fn は吹き出しを押したときに開く画面 */
@@ -2293,7 +2296,7 @@ var shopNaka=null;   /* ショップの、縦に送る所。買ったあとに�
 function showShop(){
   var st0=(shopNaka&&$('ovShop').classList.contains('on'))?shopNaka.scrollTop:0;
   hideAll();var o=$('ovShop');o.innerHTML='';o.classList.add('shop');
-  var ue=el('div','ue');ue.appendChild(el('h2',null,'ショップ'));
+  var ue=el('div','ue');ue.appendChild(el('h2',null,'よろず屋'));
   var kn=el('div','kane');kn.appendChild(el('i'));kn.appendChild(document.createTextNode(String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')));kn.appendChild(el('small',null,'枚'));ue.appendChild(kn);o.appendChild(ue);
   var sb=el('p','sub','1回の戦いで持っていける道具は ');sb.appendChild(el('b',null,BAG_MAX+'つ'));sb.appendChild(document.createTextNode(' まで'));o.appendChild(sb);
   var nk=el('div','naka'),g=el('div','sgrid');nk.appendChild(g);o.appendChild(nk);
