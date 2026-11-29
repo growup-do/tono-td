@@ -48,11 +48,36 @@ button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96e
 .opt .ico{position:absolute;left:.1em;top:.56em;width:2.75em;height:2.75em;background:url(img/ui/e_waku.png) center/100% no-repeat}
 .opt .ico img{position:absolute;left:.24em;top:.24em;width:2.27em;height:2.27em;object-fit:contain;object-position:center;border-radius:.2em}
 .opt .ico img.tachi{object-fit:cover;object-position:center 15%}
-.shopFuda{position:relative;flex-shrink:0;height:4em;margin:.3em 0 .1em;padding:.6em .3em 0 .3em;box-sizing:border-box;border-style:solid;border-width:0 .71em 0 3.94em;
-  border-image:url(img/ui/shop_fuda.png) 0 34 0 189 fill / 0 .71em 0 3.94em stretch;font-size:1em;color:#d8cdb8}
-.shopFuda img{position:absolute;left:-2.64em;top:.95em;width:2.1em;height:2.1em;object-fit:contain}
-.shopFuda b{display:block;color:#ffe2a0;font-size:.8em;line-height:1.3}
-.shopFuda div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.6em;line-height:1.35}
+/* ショップ(手順書 13)。2列に並べ、細い線で区切る。小判は上に、戻るは下に留め、道具の所だけ縦に送る。金のボタンは「買う」だけ。
+   #ovShop は家来の画面でも使うので、ショップのときだけ shop を付ける */
+#ovShop.shop{padding:0;overflow:hidden}
+#ovShop.shop .ue{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:.63em .63em .25em}
+#ovShop.shop .ue h2{margin:0;font-size:1.5em;letter-spacing:.2em;color:#ffe2a0;text-align:left}
+#ovShop.shop .kane{box-sizing:border-box;height:2.5em;padding:0 .38em;display:flex;align-items:center;gap:.3em;font:800 1.06em sans-serif;color:#ffe2a0;
+  border-style:solid;border-width:0 .56em 0 .63em;border-image:url(img/ui/sentaku_shutsujin.png) 0 26 0 30 fill / 0 .56em 0 .63em stretch}
+#ovShop.shop .kane i{width:1.3em;height:1.25em;background:url(img/ui/koban.png) center/contain no-repeat}
+#ovShop.shop .kane small{font-size:.65em;color:#c9bb98}
+#ovShop.shop .sub{flex-shrink:0;margin:0 .75em .38em;font-size:.69em;color:#c9bb98;text-align:left}
+#ovShop.shop .sub b{color:#ffe2a0}
+#ovShop.shop .naka{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 .63em}
+.sgrid{display:grid;grid-template-columns:1fr 1fr}
+.sgrid .it{position:relative;padding:.63em .5em .75em;display:flex;flex-direction:column;align-items:center;text-align:center}
+.sgrid .it:nth-child(odd)::after{content:'';position:absolute;right:0;top:.75em;bottom:.75em;width:1px;background:linear-gradient(transparent,rgba(168,135,63,.7),transparent)}
+.sgrid .it::before{content:'';position:absolute;left:.5em;right:.5em;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(168,135,63,.7),transparent)}
+.sgrid .pic{width:3.9em;height:3.5em;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 55%,rgba(255,226,140,.28),rgba(255,226,140,0) 66%)}
+.sgrid .pic img{max-width:3em;max-height:2.9em;filter:none}
+.sgrid .mochi{position:absolute;right:.5em;top:.5em;font:700 .63em sans-serif;color:#9fdc8a}
+.sgrid .mochi.zero{color:#7d7a72}
+.sgrid .na{margin-top:.13em;font-size:.94em;font-weight:800;color:#fff6df}
+.sgrid .desc{margin:.2em 0 .5em;font-size:.66em;line-height:1.45;color:#cfc4ad;min-height:2.9em}
+button.kau{width:auto;margin:auto 0 0;box-sizing:border-box;height:2.13em;min-width:6.5em;padding:0 .25em;display:flex;align-items:center;justify-content:center;gap:.25em;
+  font:900 .88em sans-serif;color:#2a1a05;background:none;text-shadow:none;
+  border-style:solid;border-width:0 .94em 0 1em;border-image:url(img/ui/btn_kettei.png) 0 61 0 66 fill / 0 .94em 0 1em stretch}
+button.kau i{width:1.1em;height:1.05em;background:url(img/ui/koban.png) center/contain no-repeat}
+button.kau:disabled{filter:grayscale(1) brightness(.6);opacity:1}
+#ovShop.shop .shita{flex-shrink:0;display:flex;justify-content:center;padding:.5em .63em .63em}
+#ovShop.shop .shita button{margin:0}
 .kb{height:1.1em;vertical-align:-.2em}
 .opt b{display:block;font-size:.88em;color:#ffe2a0;padding-right:3em;white-space:nowrap;overflow:hidden}
 .opt span.d{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.66em;line-height:1.35;color:#cdbfa6;margin-top:.1em}
@@ -173,9 +198,6 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
   background:url(img/ui/koban.png) center/contain no-repeat}
 .utabs{margin:-.3em 0 .2em}
 .utabs>div{cursor:pointer}
-/* ショップの上に留めておく小判の数。下へ送っても見える */
-.kobanbar{position:sticky;top:-.9em;z-index:3;flex-shrink:0;margin:-.9em -.9em .5em;padding:.55em .5em;text-align:center;font-size:.86em;font-weight:700;color:#ffe2a0;
-  background:rgba(10,16,34,.97);border-bottom:.06em solid #a8873f;box-shadow:0 .15em .4em rgba(0,0,0,.5)}
 .kobanrow{font-size:1em;text-align:center}
 .kobanrow b{font-size:1.5em;margin-right:.4em}
 .box.withpic{display:flex;gap:.5em;align-items:center}
@@ -187,16 +209,23 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .endobi.shori{height:4.03em;background-image:url(img/ui/obi_shori.png)}
 .endobi.haiboku{height:3.63em;background-image:url(img/ui/obi_haiboku.png)}
 .endobi h1{margin:0;font-size:1.6em;letter-spacing:.2em}
-/* 負けたときのヒントの欄(手順書 9-4)。構成・道具・一言の3行。行の頭は小札、構成と道具には小さな絵を添える */
-.box.hint{padding:.15em .55em .45em;border-color:#e7b955;text-align:left}
-.box.hint>.kofuda{margin:.2em auto .3em;font-size:.68em}
-.hint .gyo{display:flex;align-items:flex-start;gap:.35em;margin:.28em 0}
-.hint .gyo .chip{flex-shrink:0;margin:.15em 0 0;font-size:.9em}
-.hint .e{display:flex;gap:.15em;flex-shrink:0}
-.hint .e .waku{width:1.9em;height:1.9em}
-.hint .e .waku img{left:.16em;top:.16em;width:1.58em;height:1.58em}
-.hint .e .waku.nai{opacity:.5}
-.hint .s{flex:1;min-width:0;font-size:1em;line-height:1.5;color:#f3ead8}
+/* 結果の画面(手順書 14)。枠は外側の板と押せるボタンだけ。倒した敵は字で、心得の3行は点線で区切る */
+#ovEnd .gekiha{display:flex;align-items:baseline;justify-content:center;gap:.38em;font-size:.75em;color:#c9bb98;margin:0 0 .38em}
+#ovEnd .gekiha b{font-size:2em;color:#fff6df;font-weight:800}
+.ita .box+.box{border-top:1px dashed rgba(168,135,63,.55);padding-top:.5em}
+.ita .kokoroe{margin:.4em 0 0}
+.ita .kokoroe .mi{display:flex;align-items:center;gap:.5em;margin:0 0 .25em;font-size:1.1em;font-weight:700;color:#ffe2a0}
+.ita .kokoroe .mi::before{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#a8873f)}
+.ita .kokoroe .mi::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#a8873f,transparent)}
+.ita .kokoroe .gyo{display:grid;grid-template-columns:2.4em 1fr;gap:.38em;padding:.5em 0;margin:0;border-bottom:1px dashed rgba(168,135,63,.55);align-items:start}
+.ita .kokoroe .gyo:last-child{border-bottom:0;padding-bottom:0}
+.ita .kokoroe .lab{font-size:.75em;font-weight:800;color:#ffe2a0;padding-top:.2em}
+.ita .kokoroe .lab.shu{color:#ff9a84}
+.ita .kokoroe .lab.midori{color:#9fdc8a}
+.ita .kokoroe .s{font-size:.82em;line-height:1.55;text-align:left;color:#f3ead8}
+.ita .kokoroe .e{display:inline-flex;gap:.2em;vertical-align:-.45em;margin-right:.25em}
+.ita .kokoroe .e img{width:1.5em;height:1.5em;border-radius:50%;background:rgba(255,255,255,.08)}
+.ita .kokoroe .e img.nai{opacity:.45}
 .reel{border:.06em solid #a8873f;border-radius:.3em;background:rgba(14,22,46,.86);padding:.7em .6em;margin:.25em 0;font-size:.88em;min-height:1.3em;text-align:center}
 .reel.hit{background:rgba(74,58,20,.95);color:#ffe2a0;font-weight:700}
 .reel.miss{opacity:.45}
@@ -300,8 +329,8 @@ var ET={
 var ITEMS={
  herb:{name:'薬草',short:'薬草',cost:25,desc:'全員の体力を4割回復する'},
  bomb:{name:'爆弾',short:'爆弾',cost:40,desc:'敵がいちばん固まった所を爆破する'},
- trap:{name:'罠(まきびし)',short:'罠',cost:30,desc:'道にまきびしをまく。25秒のあいだ、踏んだ敵は足が止まり傷を負う'},
- revive:{name:'復活薬',short:'復活薬',cost:80,auto:true,desc:'持つだけで働く。殿が倒れても、その戦いで1回だけ体力半分で立ち上がる。道具3つの枠に数えない'},
+ trap:{name:'罠(まきびし)',short:'罠',cost:30,desc:'道にまきびしをまく。25秒のあいだ、踏んだ敵は足が止まり傷を負う',sdesc:'25秒のあいだ、踏んだ敵の足を止めて傷を負わせる'},
+ revive:{name:'復活薬',short:'復活薬',cost:80,auto:true,desc:'持つだけで働く。殿が倒れても、その戦いで1回だけ体力半分で立ち上がる。道具3つの枠に数えない',sdesc:'持つだけで働く。殿が倒れても1回だけ立ち上がる'},
  hyakusho:{name:'百姓の加勢',short:'百姓',cost:60,desc:'この戦いのあいだ、左右に百姓が1人ずつ立ち、石を投げて戦う'},
  taiko:{name:'陣太鼓',short:'太鼓',cost:50,desc:'15秒のあいだ、全員の攻撃が1.5倍速くなる'},
  noroshi:{name:'のろし',short:'のろし',cost:120,desc:'今すぐ「どうする？」を3回続けて選べる'}
@@ -1404,24 +1433,24 @@ function finish(win){
   G.cheerMsg=win?(st.boss?ET.boss.name+'、討ち取ったり！':'敵は退いた。勝ち戦じゃ！'):'無念…　殿が倒れた';
   var o=$('ovEnd');o.innerHTML='';
   var ob=el('div','endobi '+(win?'shori':'haiboku'));ob.appendChild(el('h1',null,win?'勝利':'無念'));o.appendChild(ob);
-  var pn=panel(o,'第'+st.n+'戦 '+st.name),cp=el('div','chips');cp.appendChild(el('span','chip','撃破 '+G.kills));pn.appendChild(cp);
+  var pn=panel(o,'第'+st.n+'戦 '+st.name),gk=el('div','gekiha','倒した敵');gk.appendChild(el('b',null,G.kills));pn.appendChild(gk);
   lines.forEach(function(x){
     if(x.kind==='koban'){var kr=el('div','box kobanrow'),kn=el('b',null,'+'+x.n);kr.appendChild(el('span','koban'));kr.appendChild(kn);kr.appendChild(document.createTextNode('所持 '+S.koban+' 枚'));pn.appendChild(kr);countUp(kn,x.n);}
     else if(x.kind==='unit'){var ub=el('div','box withpic');ub.appendChild(wakuOf('img/ui/icon_'+x.t+'.png',UT[x.t].name,null,'img/'+x.t+'.png'));ub.appendChild(el('div',null,x.s));pn.appendChild(ub);}
     else pn.appendChild(el('div','box',x));
   });
-  if(!win){var hi=hintFor(st),hb=el('div','box hint');hb.appendChild(el('div','kofuda','心得'));
-    var gyo=function(lab,cls,pics,tx){if(!tx)return;var g=el('div','gyo');g.appendChild(el('span','chip'+(cls?' '+cls:''),lab));
-      if(pics&&pics.length){var e=el('div','e');pics.forEach(function(pc){var f=el('div','waku'+(pc.nai?' nai':'')),im=el('img');
-        im.alt='';im.onerror=function(){if(this.parentNode)this.parentNode.removeChild(this);};im.src=pc.src;f.appendChild(im);e.appendChild(f);});g.appendChild(e);}
-      g.appendChild(el('div','s',tx));hb.appendChild(g);};
+  if(!win){var hi=hintFor(st),kk=el('div','kokoroe');kk.appendChild(el('div','mi','心得'));
+    var gyo=function(lab,cls,pics,tx){if(!tx)return;var g=el('div','gyo');g.appendChild(el('span','lab'+(cls?' '+cls:''),lab));
+      var sx=el('div','s');if(pics&&pics.length){var e=el('span','e');pics.forEach(function(pc){var im=el('img',pc.nai?'nai':null);im.alt='';
+        im.onerror=function(){if(this.parentNode)this.parentNode.removeChild(this);};im.src=pc.src;e.appendChild(im);});sx.appendChild(e);}
+      sx.appendChild(document.createTextNode(tx));g.appendChild(sx);kk.appendChild(g);};
     /* 絵は hintFor が返すキー(armyT / itemK)で出す。文から名前を拾うのは、キーが無いときだけの予備 */
     var picks=function(tx,keys,nm){return keys.map(function(k){return {k:k,i:tx?tx.indexOf(nm(k)):-1};}).filter(function(q){return q.i>=0;}).sort(function(a,b){return a.i-b.i;}).map(function(q){return q.k;});};
     var aT=hi.armyT||picks(hi.army,S.owned,function(t){return UT[t].name;}),iK=hi.itemK||picks(hi.item,ITEM_KEYS,function(k){return ITEMS[k].short;});
     gyo('構成','',aT.map(function(t){return {src:'img/ui/icon_'+t+'.png'};}),hi.army);
     gyo('道具',/使わなかった/.test(hi.item)?'shu':'',iK.map(function(k){return {src:'img/ui/item_'+k+'.png',nai:itemCount(k)<=0};}),hi.item);
     gyo('一言','midori',null,hi.word);
-    G.hint=hi;pn.appendChild(hb);}
+    G.hint=hi;pn.appendChild(kk);}
   /* ショップが開いてから(第5戦に勝ってから)は、勝っても負けても城へ戻る。道具を買い、城を築いてから次の戦へ出る */
   if(S.cleared>=SHOP_OPEN){o.appendChild(el('p','sub',win?'城で支度を整えてから、次の戦へ':'城で支度を整えて、もう一度挑む'));o.appendChild(btn('go','城へ戻る',showHome));}
   else{
@@ -1644,7 +1673,7 @@ function showIntro(n){
   o.classList.add('on');
 }
 function showUnits(){
-  hideAll();var o=$('ovShop');o.innerHTML='';
+  hideAll();var o=$('ovShop');o.innerHTML='';o.classList.remove('shop');
   var pn=panel(o,'家来');
   pn.appendChild(el('p','sub','レベルが上がると攻撃と体力が伸び、新しい力を身につけます'));
   ['tono'].concat(S.owned).forEach(function(t){var b=UT[t],lv=lvOf(t).l,bx=el('div','box'),hd=el('div','box withpic');
@@ -1658,16 +1687,22 @@ function showUnits(){
   o.classList.add('on');
 }
 function buyItem(k){var it=ITEMS[k];if(!it||S.koban<it.cost)return false;S.koban-=it.cost;S.items[k]=itemCount(k)+1;save();return true;}
+var shopNaka=null;   /* ショップの、縦に送る所。買ったあとに作り直しても、送った位置を戻すために覚えておく */
 function showShop(){
-  hideAll();var o=$('ovShop');o.innerHTML='';
-  var kb=el('div','kobanbar');kb.appendChild(el('span','koban'));kb.appendChild(document.createTextNode('持っている小判 '+S.koban+' 枚'));o.appendChild(kb);
-  o.appendChild(el('h2',null,'ショップ'));
-  o.appendChild(el('p','sub','1回の戦いで使える道具は'+BAG_MAX+'つまで'));
-  ITEM_KEYS.forEach(function(k){var it=ITEMS[k],bx=el('div','shopFuda'),si=el('img');si.src='img/ui/item_'+k+'.png';si.alt='';bx.appendChild(si);
-    bx.appendChild(el('b',null,it.name+'(持っている数 '+itemCount(k)+')'));bx.appendChild(el('div',null,it.desc));o.appendChild(bx);
-    var b=btn('sm','買う(小判 '+it.cost+' 枚)',function(){if(buyItem(k))showShop();});if(S.koban<it.cost)b.disabled=true;o.appendChild(b);});
-  o.appendChild(btn('go','戻る',showHome));
-  o.classList.add('on');
+  var st0=(shopNaka&&$('ovShop').classList.contains('on'))?shopNaka.scrollTop:0;
+  hideAll();var o=$('ovShop');o.innerHTML='';o.classList.add('shop');
+  var ue=el('div','ue');ue.appendChild(el('h2',null,'ショップ'));
+  var kn=el('div','kane');kn.appendChild(el('i'));kn.appendChild(document.createTextNode(String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')));kn.appendChild(el('small',null,'枚'));ue.appendChild(kn);o.appendChild(ue);
+  var sb=el('p','sub','1回の戦いで持っていける道具は ');sb.appendChild(el('b',null,BAG_MAX+'つ'));sb.appendChild(document.createTextNode(' まで'));o.appendChild(sb);
+  var nk=el('div','naka'),g=el('div','sgrid');nk.appendChild(g);o.appendChild(nk);
+  ITEM_KEYS.forEach(function(k){var it=ITEMS[k],n=itemCount(k),c=el('div','it');
+    c.appendChild(el('span','mochi'+(n?'':' zero'),'持っている '+n));
+    var pc=el('div','pic'),im=el('img');im.alt='';im.src='img/ui/item_'+k+'.png';pc.appendChild(im);c.appendChild(pc);
+    c.appendChild(el('div','na',it.name));c.appendChild(el('div','desc',it.sdesc||it.desc));
+    var b=btn('kau','',function(){if(buyItem(k))showShop();});b.appendChild(el('i'));b.appendChild(document.createTextNode(it.cost+' で買う'));
+    if(S.koban<it.cost)b.disabled=true;c.appendChild(b);g.appendChild(c);});
+  var sh=el('div','shita');sh.appendChild(btn('go','戻る',showHome));o.appendChild(sh);
+  o.classList.add('on');shopNaka=nk;nk.scrollTop=st0;
 }
 var FENCE_COST=[40,80,160],MOAT_COST=[60,120];
 function showCastle(){
