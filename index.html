@@ -1133,6 +1133,14 @@ function nine(key,x,y,w,h,s,b){
 }
 /* 伸ばさない部品 */
 function uimg(key,x,y,w,h){var im=IMG['ui_'+key]||IMG[key];if(!im||!im.complete||!im.naturalWidth)return false;ctx.drawImage(im,x,y,w,h);return true;}
+/* 小さな錠前(中心 x,y、大きさ約12)。金の本体に紺の縁。2倍速が使えないときの丸ボタンに重ねる */
+function lockMark(x,y){
+  ctx.save();ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(x,y-2,3.3,Math.PI,0);ctx.lineWidth=3.4;ctx.strokeStyle='#0d1530';ctx.stroke();
+  ctx.lineWidth=1.6;ctx.strokeStyle='#e7b955';ctx.stroke();
+  rr(x-5,y-2,10,8,1.6);ctx.fillStyle='#e7b955';ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle='#0d1530';ctx.stroke();
+  ctx.fillStyle='#0d1530';ctx.fillRect(x-.7,y+.3,1.4,3.2);ctx.restore();
+}
 /* 紺の縁取りの文字(中央そろえ)。mw=横幅の上限 */
 function ot(s,x,y,font,col,mw){ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#0d1530';ctx.fillStyle=col;
   if(mw){ctx.strokeText(s,x,y,mw);ctx.fillText(s,x,y,mw);}else{ctx.strokeText(s,x,y);ctx.fillText(s,x,y);}ctx.restore();}
@@ -1282,9 +1290,10 @@ function draw(){
   ctx.textAlign='center';ctx.textBaseline='middle';
   if(G.drumT>0){ctx.textAlign='center';ctx.font='bold 12px sans-serif';ctx.fillStyle='#ffe27a';ctx.fillText('陣太鼓 '+Math.ceil(G.drumT)+'秒',W/2,UY-96);}
   if(G.mode==='play'||G.mode==='pick'||G.mode==='place'||G.mode==='roul'){
-    var cf=canFast(),fo=isFast();if(!cf)ctx.globalAlpha=.45;
+    var cf=canFast(),fo=isFast();
     if(!(fo?uimg('maru_btn_on',FAST.x-1.1,FAST.y-1,42.2,44):uimg('maru_btn',FAST.x,FAST.y,40,42))){rr(FAST.x,FAST.y,FAST.w,FAST.h,7);ctx.fillStyle=fo?'#d9a441':'rgba(0,0,0,.6)';ctx.fill();ctx.strokeStyle=fo?'#ffe27a':'rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.stroke();}
-    ot(cf&&!fo?'×1':'×2',FAST.x+20,FAST.y+20,'bold 13px sans-serif','#fff');ctx.globalAlpha=1;
+    if(cf)ot(fo?'×2':'×1',FAST.x+20,FAST.y+20,'bold 13px sans-serif','#fff');
+    else{ctx.fillStyle='rgba(8,12,28,.45)';ctx.beginPath();ctx.arc(FAST.x+20,FAST.y+21,15,0,6.283);ctx.fill();ot('×2',FAST.x+18,FAST.y+19,'bold 13px sans-serif','#9a8f78');lockMark(FAST.x+31,FAST.y+31);}
   }
   if(G.banner){var bx=ibd.length?48:0;if(!nine('shirase_obi',bx,150,W-bx,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx,150,W-bx,40);}ctx.fillStyle=G.banner.small?'#9ff0ff':'#ff9ad8';ctx.font='bold '+(G.banner.small?14:18)+'px sans-serif';ctx.fillText(G.banner.s,(bx+W)/2,171,W-bx-16);}
   if(G.mode==='cheer'){
