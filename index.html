@@ -780,7 +780,8 @@ function useSkill(u){
 }
 function useHelper(){
   if(!S.helper||G.gauge<G.gmax)return;
-  G.helpN++;if(!S.helperUsed){S.helperUsed=true;save();}G.gmax=helperNeed(G.helpN);
+  if(!S.helperUsed){S.helperUsed=true;save();}else G.helpN++;
+  G.gmax=helperNeed(G.helpN);
   G.gauge=0;G.shake=.35;txt(W/2,280,'義元の援軍！','#ffd84a',true);
   for(var i=0;i<G.enemies.length;i++){var e=G.enemies[i];if(e.hp<=0)continue;e.stun=2;if(e.type!=='boss')e.y=Math.max(10,e.y-120);ring(e.x,e.y,22,'#ffd84a');hit(e,70,null,false);}
 }
@@ -1239,7 +1240,8 @@ function showDebut(t){
 function hideAll(){['ovHome','ovIntro','ovCastle','ovShop','ovPick','ovTut','ovRoul','ovEnd'].forEach(function(id){$(id).classList.remove('on');});}
 var resetArmed=false;
 /* お助け武将が加わったときの紹介(第10戦で今川義元を討ち取ったあと)。効き目と使い方をここで伝える */
-function showHelperDebut(){
+/* home=true のときは城の画面から開いた説明。連れて行くかどうかもここで選ぶ */
+function showHelperDebut(home){
   var o=$('ovTut');hideAll();o.innerHTML='';
   var pn=panel(o,'お助け武将');
   pn.appendChild(el('h1',null,'今川義元'));
@@ -1250,8 +1252,9 @@ function showHelperDebut(){
   row('midori','奥義','援軍を呼ぶ。すべての敵を押し返して2秒のあいだ動きを止め、傷を負わせる');
   row('','使い方','敵を倒すと、画面の右の台に力が溜まる。満ちて金色に光ったら、台を押す');
   row('shu','溜まり方','初めての1回は、'+HELP_FIRST+'体ですぐ溜まる。その後は'+HELP_NEED+'体と多く、同じ戦いで使うたびに'+HELP_STEP+'体ずつ増える。ここぞという時に使う');
-  row('','付け外し','城の画面の「お助け」ボタンで、連れて行くかどうかを選べる');
-  o.appendChild(btn('go','頼もしい！',function(){hideAll();$('ovEnd').classList.add('on');}));
+  row('','付け外し',home?(S.helper?'今は連れて行く':'今は連れて行かない'):'城の画面の「お助け」ボタンで、連れて行くかどうかを選べる');
+  if(home===true){o.appendChild(btn('sm',S.helper?'連れて行かない':'連れて行く',function(){S.helper=S.helper?null:'yoshimoto';save();layout();showHelperDebut(true);}));o.appendChild(btn('go','戻る',showHome));}
+  else o.appendChild(btn('go','頼もしい！',function(){hideAll();$('ovEnd').classList.add('on');}));
   o.classList.add('on');
 }
 function showHome(){
@@ -1276,7 +1279,7 @@ function showHome(){
   if(S.owned.length)row.appendChild(btn('sm','家来',showUnits));
   if(S.cleared>=SHOP_OPEN)row.appendChild(btn('sm','ショップ',showShop));
   if(S.cleared>=10)row.appendChild(btn('sm','城の建築',showCastle));
-  if(S.helpers.length)row.appendChild(btn('sm','お助け: '+(S.helper?'今川義元':'なし'),function(){S.helper=S.helper?null:'yoshimoto';save();layout();showHome();}));
+  if(S.helpers.length)row.appendChild(btn('sm','お助け: '+(S.helper?'今川義元':'なし'),function(){showHelperDebut(true);}));
   o.appendChild(row);
   var rs=btn('sm','最初からやり直す',function(){if(!resetArmed){resetArmed=true;rs.textContent='もう一度押すと記録を消します';return;}S=fresh();save();showHome();});
   o.appendChild(rs);
