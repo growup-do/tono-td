@@ -528,7 +528,9 @@ var POSE={
  nagamasa_atk:{ax:0.474,h:0.996},
  nagamasa_down:{ax:0.473,h:0.967},
  nagamasa_hit:{ax:0.478,h:1.004},
- nagamasa_walk:{ax:0.55,h:1.004},
+ nagamasa_walk:{ax:0.555,h:1.002},
+ nagamasa_walk2:{ax:0.556,h:0.986},
+ nagamasa_walkm:{ax:0.556,h:0.988},
  ninja_atk:{ax:0.575,h:1.033},
  ninja_b_atk:{ax:0.483,h:1.042},
  ninja_b_hit:{ax:0.509,h:1.0},
@@ -593,14 +595,22 @@ Object.keys(POSE).forEach(function(k){var im=new Image();im.src='img/'+k+'.png';
 var WALK={def:{f:.30,b:.07,rot:.07,sq:.035},juso:{f:.36,b:.06,rot:.10,sq:.04},kiba:{f:.19,b:.10,rot:.04,sq:.05},shinobi:{f:.16,b:.05,rot:.05,sq:.03},
  siege:{f:.42,b:.025,rot:.02,sq:.015},mid:{f:.36,b:.05,rot:.08,sq:.03},boss:{f:.42,b:.04,rot:.06,sq:.025}};
 function armyOf(n){return n>=11&&n<=15?'saito_':(n>=16&&n<=20?'azai_':'');}
-['saito_','azai_'].forEach(function(a){['keiso','juso','enkyori','shinobi','kiba','mid'].concat(POSE.e_siege_walk?['siege']:[]).forEach(function(t){['walk','atk','hit','down'].concat(POSE['e_'+t+'_walk2']?['walk2']:[]).forEach(function(q){var k='e_'+a+t+'_'+q,im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});});});
+/* 色違いの絵は数が多いので、最初には読まない。その軍と戦う戦いの開戦前の画面を開いたときに読む(loadArmy) */
+var ARMY_LOADED={};
+function loadArmy(a){if(!a||ARMY_LOADED[a])return;ARMY_LOADED[a]=true;
+  ['keiso','juso','enkyori','shinobi','kiba','mid'].concat(POSE.e_siege_walk?['siege']:[]).forEach(function(t){['walk','atk','hit','down'].concat(POSE['e_'+t+'_walk2']?['walk2']:[]).concat(POSE['e_'+t+'_walkm']?['walkm']:[]).forEach(function(q){var k='e_'+a+t+'_'+q,im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});});}
 function ekind(type){var a=armyOf(G.st.n);return (a&&ready('e_'+a+type+'_walk'))?'e_'+a+type:'e_'+type;}
 var BACK=!/[?&]front=1/.test(window.location?window.location.search:'');
 function ready(k){var im=IMG[k];return !!(im&&im.complete&&im.naturalWidth);}
 function ekey(e){
   var boss=e.type==='boss',p=boss?e.b.img:ekind(e.type),base=(boss&&!ready(p+'_walk'))?p:p+'_walk',k=base;
   if(e.hitT>0||e.stun>0||(G.mode==='cheer'&&G.win))k=p+'_hit';else if(boss&&e.callT>0)k=ready(p+'_call')?p+'_call':p+'_atk';else if(e.atkT>0)k=p+'_atk';
-  else if(e.mv&&Math.sin(e.wp||0)<0&&ready(p+'_walk2'))k=p+'_walk2';
+  else if(e.mv&&ready(p+'_walk2')){
+    /* 歩きのコマ。足取り(e.wp)は1歩でπ進む。walk(片足が前)→ walkm(足がそろう)→ walk2(逆の足が前)→ walkm の4コマで2歩。
+       walkm が無い敵は、walk と walk2 の2コマを交互に出す */
+    var wq=(e.wp||0)+.785,wi=Math.floor((wq-Math.floor(wq/6.2832)*6.2832)/1.5708);e.wf=ready(p+'_walkm');
+    if(e.wf)k=wi===0?p+'_walk':(wi===2?p+'_walk2':p+'_walkm');else k=wi>=2?p+'_walk2':p+'_walk';
+  }
   return ready(k)?k:(ready(base)?base:null);
 }
 function poseKey(u){
@@ -663,7 +673,7 @@ function makeUnit(type,slot){
           multi:0,yoko:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,rng:1,crit:0,leech:0,slow:0,charge:1,t:.3,sk:b.scd*.6,buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
 }
 function startBattle(n){
-  var st=STAGES[n-1];G=null;layout();ET.boss=bossOf(st)||BOSS.yoshimoto;
+  var st=STAGES[n-1];G=null;layout();loadArmy(armyOf(n));ET.boss=bossOf(st)||BOSS.yoshimoto;
   G={st:st,mode:'play',units:[null,null,null,null,null],enemies:[],fx:[],dead:[],kills:0,nextPick:10,pickGap:14,gauge:0,gmax:helperNeed(0),helpN:0,
      fence:{hp:S.cleared>=10?150*S.fence:0,max:S.cleared>=10?150*S.fence:0},moat:S.cleared>=10?S.moat:0,t:0,spawnT:.3,spawned:0,wave:1,gapT:0,queue:buildQueue(st),
      baseInt:Math.max(.42,.92-st.n*.05),hpMul:(1.75+(st.n-1)*.14)*(1+(LATE.hp-1)*lateF(st.n)),atkMul:(2.5+(st.n-1)*.06)*(st.n>10?LATE.atk:1),
@@ -1497,7 +1507,7 @@ function showStageList(){
   if(selB&&selB.scrollIntoView)selB.scrollIntoView({block:'center'});
 }
 function showIntro(n){
-  var st=STAGES[n-1];hideAll();
+  var st=STAGES[n-1];hideAll();loadArmy(armyOf(n));
   var o=$('ovIntro');o.innerHTML='';
   var p=panel(o,'第'+st.n+'戦 '+st.name),cp=el('div','chips');
   cp.appendChild(chipOf(st.tm==='夜'?'shu':'',st.tm));cp.appendChild(chipOf(st.wx==='晴れ'?'':'shu',st.wx,st.tm==='夜'));p.appendChild(cp);
@@ -1766,6 +1776,8 @@ function draw(){
     var ea=Math.max(0,Math.min(1,e.age/.5)*(e.fade==null?1:e.fade)),ek=ekey(e),ebig=e.b.big||1,sh=e.b.sh*ebig,drawn=false,ecy=e.y,etop=e.y-e.r,stt=ea>.6?stOf(e):'',efoot=e.y+e.b.sh*.42,esd=e.sid||(e.sid=Math.random());
     if(ek){
       var wk=WALK[e.type]||WALK.def,wm=e.mv&&!(e.hitT>0)&&!(e.stun>0)&&!(e.atkT>0),wph=e.wp||0,wst=Math.abs(Math.sin(wph));
+      /* 歩きの絵が4コマある敵は、絵そのものに上下の動きがあるので、弾みと傾きを半分にし、伸び縮みはやめる(破城槌はコマの違いが小さいので、そのまま揺らす) */
+      if(e.wf&&e.type!=='siege')wk={f:wk.f,b:wk.b*.5,rot:wk.rot*.5,sq:0};
       var bob=wm?wst*sh*wk.b:0,lunge=e.atkT>0?Math.sin(e.atkT/.22*3.14)*4:0,efy=efoot;
       /* 足元の影。体が浮くと小さく薄くなる */
       ctx.globalAlpha=ea*(.28-(wm?wst*.1:0));ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(e.x,efy-1,e.r*(ebig>1?ebig*.8:1)*(1.15-(wm?wst*.2:0)),e.r*(ebig>1?ebig*.8:1)*.34,0,0,6.283);ctx.fill();ctx.globalAlpha=1;
