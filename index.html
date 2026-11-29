@@ -32,9 +32,8 @@ button.kettei.hiki{font-size:.86em;padding:0 .2em}
 button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96em;
   border-image:url(img/ui/btn_sho.png) 0 34 0 37 fill / 0 .88em 0 .96em stretch}
 #ovPick{justify-content:center;background:rgba(8,10,20,.7)}
-/* 下の切り取りは 58(手順書は 46)。46 だと伸ばす帯に下の金の縁が入り、板が縦に長いと中が金色になる */
-.ita{border-style:solid;border-width:3.6em .9em 1.21em .86em;
-  border-image:url(img/ui/ita.png) 173 43 58 41 fill / 3.6em .9em 1.21em .86em stretch;
+.ita{border-style:solid;border-width:3.6em .9em 1.58em .86em;
+  border-image:url(img/ui/ita.png) 173 43 76 41 fill / 3.6em .9em 1.58em .86em stretch;
   padding:0 .3em .2em}
 .ita h2{margin:-2.1em 0 .75em;color:#ffe2a0;text-shadow:0 0 .2em #0d1530,0 0 .2em #0d1530}
 .ita .sub{margin:-.5em 0 .3em;color:#ffe2a0}
@@ -71,6 +70,7 @@ button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96e
   border-image:url(img/ui/shurui_kon.png) 0 14 fill / 0 .37em stretch}
 .chip.shu{border-image-source:url(img/ui/shurui_shu.png)}
 .chip.midori{border-image-source:url(img/ui/shurui_midori.png)}
+.box .chip{font-size:1em}
 .chips{text-align:center;margin:-.4em 0 .2em}
 .waku{display:inline-block;position:relative;width:2.75em;height:2.75em;vertical-align:top;
   background:url(img/ui/e_waku.png) center/100% 100% no-repeat}
@@ -252,7 +252,9 @@ var BOSS={yoshimoto:ET.boss,
   bio:'北近江の大名。織田信長の妹、お市の方を妻に迎えた。',
   trivia:'豆知識: 信長と同盟していたが、古くからの縁がある朝倉家の側に立って信長と戦った。1573年、小谷城で最期を迎えた。',
   how:'戦い方: 長政の合図で、左右の端から兵が同時に攻めてくる。端のコマが狙われやすい。'}};
- for(var k in x)for(var f in x[k])BOSS[k][f]=x[k][f];})();
+ for(var k in x)for(var f in x[k])BOSS[k][f]=x[k][f];
+ /* 武将の絵は、ふつうの敵よりずっと大きく見せる(big=絵の倍率)。足元の位置と当たり判定は変えない */
+ for(var k2 in BOSS)BOSS[k2].big=2;})();
 function bossOf(st){return st.boss?BOSS[st.boss===true?'yoshimoto':st.boss]:null;}
 var STAGES=[
  {n:1,name:'初陣',tm:'昼',wx:'晴れ',count:34,mix:{keiso:1},reward:'ashigaru'},
@@ -1061,7 +1063,7 @@ function countUp(node,n){
   node.addEventListener('click',fin);setTimeout(step,30);
 }
 /* ===== コマの今の様子(戦闘中にコマを押すと開く。開いている間は戦いが止まる) =====
-   技が溜まっているコマは、押すと技が出る(今までどおり)。そのコマの様子は、ほかのコマから開いて上の顔で切り替える */
+   技が溜まっているコマは、短く押すと技が出て、0.4秒押し続けると様子が開く。ほかのコマから開いて、上の顔で切り替えることもできる */
 function pct(v){return Math.round((v-1)*100);}
 /* いま働いている効果。[色, 見出し, 文] の並び。色は midori=有利、shu=不利 */
 function effectsOf(u){
@@ -1406,8 +1408,16 @@ cv.addEventListener('pointerdown',function(ev){
   if(x>=FAST.x-6&&x<=FAST.x+FAST.w+6&&y>=FAST.y-6&&y<=FAST.y+FAST.h+6){if(canFast()){S.fast=!S.fast;save();}else txt(W/2,120,'2倍速は課金した方だけが使えます','#f3ead8',true);return;}
   if(S.helper&&x>=HELP.x&&x<=HELP.x+HELP.w&&y>=HELP.y&&y<=HELP.y+HELP.h){useHelper();return;}
   var ibs=itemButtons();for(i=0;i<ibs.length;i++)if(x>=ibs[i].hx&&x<=ibs[i].hx+ibs[i].hw&&y>=ibs[i].hy&&y<ibs[i].hy+ibs[i].hh){if(!ITEMS[ibs[i].k].auto)useItem(ibs[i].k);return;}
-  for(i=0;i<5;i++){var u=G.units[i];if(u&&Math.abs(x-u.x)<34&&y>=u.y-u.b.h-30&&y<=u.y+40){if(!(u.downT>0)&&hasSkill(u)&&u.sk<=0)useSkill(u);else showUnitInfo(u);return;}}
+  for(i=0;i<5;i++){var u=G.units[i];if(u&&Math.abs(x-u.x)<34&&y>=u.y-u.b.h-30&&y<=u.y+40){
+    /* 技が溜まっているコマ: 短く押して離すと技、0.4秒押し続けると様子が開く(そのあと指を離しても技は出さない)。溜まっていないコマは、押すとすぐ様子が開く */
+    if(!(u.downT>0)&&hasSkill(u)&&u.sk<=0){holdEnd(false);HOLD={u:u,g:G,t:setTimeout(function(){var h=HOLD;HOLD=null;if(h&&h.g===G&&G.mode==='play')showUnitInfo(h.u);},400)};}
+    else showUnitInfo(u);
+    return;}}
 });
+var HOLD=null;
+function holdEnd(fire){var h=HOLD;if(!h)return;HOLD=null;clearTimeout(h.t);if(fire&&h.g===G&&G&&G.mode==='play')useSkill(h.u);}
+window.addEventListener('pointerup',function(){holdEnd(true);});
+window.addEventListener('pointercancel',function(){holdEnd(false);});
 
 /* ================= 描画 ================= */
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();}
@@ -1560,22 +1570,22 @@ function draw(){
   if(G.trap){var ta=Math.min(1,G.trap.t/3);ctx.globalAlpha=ta;ctx.strokeStyle='#e8e8e8';ctx.lineWidth=1.5;
     for(var tx=44;tx<W-30;tx+=22){var ty=G.trap.y+((tx/22)%2?4:-4);ctx.beginPath();ctx.moveTo(tx-4,ty-4);ctx.lineTo(tx+4,ty+4);ctx.moveTo(tx+4,ty-4);ctx.lineTo(tx-4,ty+4);ctx.stroke();}ctx.globalAlpha=1;}
   for(var si=0;si<G.sides.length;si++)drawSide(G.sides[si],now);
-  for(i=G.dead.length-1;i>=0;i--){var dd=G.dead[i],da=(now-dd.t0)/1000,db=dd.type==='boss',dk=db?ET.boss.img+'_down':ekind(dd.type)+'_down',dh=ET[dd.type].sh;
+  for(i=G.dead.length-1;i>=0;i--){var dd=G.dead[i],da=(now-dd.t0)/1000,db=dd.type==='boss',dk=db?ET.boss.img+'_down':ekind(dd.type)+'_down',dh0=ET[dd.type].sh,dh=dh0*(ET[dd.type].big||1);
     if((!db&&da>.7)||!ready(dk)){G.dead.splice(i,1);continue;}
     sprite(dk,dd.x,dd.y+dh*.42-(da<.18?Math.sin(da/.18*3.14)*5:0),dh,db?1:Math.min(1,(.7-da)/.3),dd.flip&&!db);
   }
   var es=G.enemies.slice().sort(function(a,b){return a.y-b.y;});
   for(i=0;i<es.length;i++){e=es[i];
-    var ea=Math.max(0,Math.min(1,e.age/.5)*(e.fade==null?1:e.fade)),ek=ekey(e),sh=e.b.sh,drawn=false,ecy=e.y,etop=e.y-e.r,stt=ea>.6?stOf(e):'',efoot=e.y+sh*.42,esd=e.sid||(e.sid=Math.random());
+    var ea=Math.max(0,Math.min(1,e.age/.5)*(e.fade==null?1:e.fade)),ek=ekey(e),ebig=e.b.big||1,sh=e.b.sh*ebig,drawn=false,ecy=e.y,etop=e.y-e.r,stt=ea>.6?stOf(e):'',efoot=e.y+e.b.sh*.42,esd=e.sid||(e.sid=Math.random());
     if(ek){
       var wk=WALK[e.type]||WALK.def,wm=e.mv&&!(e.hitT>0)&&!(e.stun>0)&&!(e.atkT>0),wph=e.wp||0,wst=Math.abs(Math.sin(wph));
-      var bob=wm?wst*sh*wk.b:0,lunge=e.atkT>0?Math.sin(e.atkT/.22*3.14)*4:0,efy=e.y+sh*.42;
+      var bob=wm?wst*sh*wk.b:0,lunge=e.atkT>0?Math.sin(e.atkT/.22*3.14)*4:0,efy=efoot;
       /* 足元の影。体が浮くと小さく薄くなる */
       ctx.globalAlpha=ea*(.28-(wm?wst*.1:0));ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(e.x,efy-1,e.r*(1.15-(wm?wst*.2:0)),e.r*.34,0,0,6.283);ctx.fill();ctx.globalAlpha=1;
       if(stt)statusBack(stt,e.x,efoot,sh,sh*.36,now,esd);
       drawn=sprite(ek,e.x+(e.hitT>0?Math.sin(e.hitT*70)*1.5:0),efy-bob+lunge,sh,ea,e.flip&&e.type!=='boss',wm?Math.cos(wph)*wk.rot:0,wm?1+Math.cos(wph*2)*wk.sq:0,
         stt?{col:STC[stt].col,a:STC[stt].a*(stt==='fire'?.8+.2*Math.sin(now/90+esd*9):1)}:null);
-      if(drawn){ecy=e.y+sh*.42-sh/2;etop=e.y+sh*.42-sh;}
+      if(drawn){ecy=efoot-sh/2;etop=efoot-sh;}
     }
     if(!drawn){
       ctx.globalAlpha=ea;
