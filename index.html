@@ -96,21 +96,16 @@ button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96e
 .endobi.shori{height:4.03em;background-image:url(img/ui/obi_shori.png)}
 .endobi.haiboku{height:3.63em;background-image:url(img/ui/obi_haiboku.png)}
 .endobi h1{margin:0;font-size:1.6em;letter-spacing:.2em}
-/* 負けたときのヒントの欄(手順書 9-4) */
-.hint{display:flex;gap:.5em;align-items:flex-start;margin:0 0 .4em;padding:.5em .6em;text-align:left;flex-shrink:0;
-  background:rgba(14,22,46,.9);border:.06em solid #e7b955;border-radius:.3em;
-  box-shadow:inset 0 0 0 .14em rgba(10,16,36,.9),0 0 .6em rgba(231,185,85,.25)}
-.hint .who{flex-shrink:0}
-.hint .body{flex:1;min-width:0}
-.hint .kofuda{margin:0 0 .2em;font-size:.68em}
-.hint .t{font-size:.74em;line-height:1.55;color:#f3ead8;padding-left:1em;text-indent:-1em}
-.hint .t::before{content:'・';color:#e7b955}
-.hint .osusume{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.25em;margin-top:.35em}
-.hint .osusume .lab{font-size:.6em;color:#c9bb98;margin-right:.1em;align-self:center}
-.hint .osusume .sep{width:.5em}
-.hint .waku{width:2.2em;height:2.2em}
-.hint .waku img{left:.19em;top:.19em;width:1.82em;height:1.82em}
-.hint .wakuname{width:3.7em;font-size:.54em}
+/* 負けたときのヒントの欄(手順書 9-4)。構成・道具・一言の3行。行の頭は小札、構成と道具には小さな絵を添える */
+.box.hint{padding:.15em .55em .45em;border-color:#e7b955;text-align:left}
+.box.hint>.kofuda{margin:.2em auto .3em;font-size:.68em}
+.hint .gyo{display:flex;align-items:flex-start;gap:.35em;margin:.28em 0}
+.hint .gyo .chip{flex-shrink:0;margin:.15em 0 0;font-size:.9em}
+.hint .e{display:flex;gap:.15em;flex-shrink:0}
+.hint .e .waku{width:1.9em;height:1.9em}
+.hint .e .waku img{left:.16em;top:.16em;width:1.58em;height:1.58em}
+.hint .e .waku.nai{opacity:.5}
+.hint .s{flex:1;min-width:0;font-size:1em;line-height:1.5;color:#f3ead8}
 .reel{border:.06em solid #a8873f;border-radius:.3em;background:rgba(14,22,46,.86);padding:.7em .6em;margin:.25em 0;font-size:.88em;min-height:1.3em;text-align:center}
 .reel.hit{background:rgba(74,58,20,.95);color:#ffe2a0;font-weight:700}
 .reel.miss{opacity:.45}
@@ -303,7 +298,7 @@ var THREAT={keiso:.4,juso:1.6,kiba:1.3,enkyori:1.2,shinobi:1.3,siege:6};
 var KILL_HINT={enkyori:'弓の兵に遠くから削られた。射程の長いコマで先に倒す',shinobi:'忍びに一気に詰められた。足の速い敵は、罠か足軽の技で止める',
  kiba:'騎馬に一気に詰められた。足軽は騎馬に強く、技で押し返せる',juso:'重装兵を削りきれなかった。攻撃の高いコマを殿の隣に置く'};
 function hintFor(st){
-  var mix=st.mix,tot=0,k,big=!!(st.boss||st.mid),out={lines:[],units:[],items:[]};
+  var mix=st.mix,tot=0,k,big=!!(st.boss||st.mid),out={army:'',item:'',word:'',armyT:[],itemK:[]};
   for(k in mix)tot+=mix[k];
   function part(t){return (mix[t]||0)/tot;}
   /* 構成: 持っているコマの中から、このステージの敵と天気に合う2体。持っていないコマは出さない(先のステージの報酬で、今は手に入らない) */
@@ -318,24 +313,25 @@ function hintFor(st){
     if(wm.sign<0)sc-=2.5;
     return {t:t,sc:sc,why:why};
   }).filter(function(c){return c.sc>0&&c.why;}).sort(function(a,b){return b.sc-a.sc;}).slice(0,2);
-  out.units=cand.map(function(c){return c.t;});
-  if(cand.length)out.lines.push(cand.map(function(c){return UT[c.t].name+'('+c.why+')';}).join('と')+'を出す');
-  /* 道具: ショップが開いてから。持っているのに使わなかったときは、文でも言う */
+  out.armyT=cand.map(function(c){return c.t;});
+  out.army=cand.map(function(c){return UT[c.t].name+'('+c.why+')';}).join('、');
+  /* 道具: ショップが開いてから。持っているのに使わなかったときは、それを先に言う */
   if(S.cleared>=SHOP_OPEN){
     var isc={bomb:(part('keiso')+part('juso'))*2+st.count/100,trap:(part('kiba')+part('shinobi'))*8,herb:part('enkyori')*6+1,
       taiko:(big?3:0)+part('siege')*10,revive:st.boss?4:(st.mid?2:0),hyakusho:st.side==='hyakusho'?0:2,noroshi:G.wave<=2?3:0};
-    out.items=Object.keys(isc).sort(function(a,b){return isc[b]-isc[a];}).slice(0,2);
     var have=ITEM_KEYS.filter(function(q){return !ITEMS[q].auto&&itemCount(q)>0;});
-    if(have.length&&G.used===0)out.lines.push('持っている道具を使わなかった。左のボタンで使える');
+    if(have.length&&G.used===0){out.itemK=[have[0]];out.item='持っている'+ITEMS[have[0]].short+'を使わなかった。左のボタンで使える';}
+    else{out.itemK=Object.keys(isc).sort(function(a,b){return isc[b]-isc[a];}).slice(0,2);
+      out.item=out.itemK.map(function(q){return ITEMS[q].short+(itemCount(q)>0?'(持っている)':'(ショップで'+ITEMS[q].cost+'枚)');}).join('、');}
   }
   /* 一言: 負け方から分かることがあればそれ、なければステージごとの一言 */
   var n=0,i;for(i=0;i<5;i++)if(G.units[i])n++;
   var bossOn=G.enemies.some(function(e){return e.type==='boss'||e.type==='mid';});
   /* 殿が受けた傷の半分近くが同じ種類の敵からなら、その敵への手当てを言う */
   var db=G.dmgBy||{},dsum=0,dtop=null;for(k in db){dsum+=db[k];if(!dtop||db[k]>db[dtop])dtop=k;}
-  if(n<5&&S.owned.length>=n)out.lines.push('枠が'+(5-n)+'つ空いたままだった。4択では出陣を先に選ぶ');
-  else if(!bossOn&&dtop&&KILL_HINT[dtop]&&db[dtop]>=dsum*.45)out.lines.push(KILL_HINT[dtop]);
-  else if(HINT[st.n])out.lines.push(HINT[st.n]);
+  if(n<5&&S.owned.length>=n)out.word='枠が'+(5-n)+'つ空いたままだった。4択では出陣を先に選ぶ';
+  else if(!bossOn&&dtop&&KILL_HINT[dtop]&&db[dtop]>=dsum*.45)out.word=KILL_HINT[dtop];
+  else out.word=HINT[st.n]||'';
   return out;
 }
 var IMG={};
@@ -1041,19 +1037,6 @@ function wakuOf(src,name,n,alt,off){var w=el('div'),f=el('div','waku'+(off?' off
   im.alt=name;im.onerror=function(){if(alt&&im.src.indexOf(alt)<0)im.src=alt;else if(im.parentNode)im.parentNode.removeChild(im);};im.src=src;
   f.appendChild(im);if(n!=null)f.appendChild(el('span','n','×'+n));
   w.appendChild(f);w.appendChild(el('span','wakuname',name));return w;}
-/* 負けたときのヒントの欄。h={lines:[文…3行まで],units:[コマ],items:[道具]}。持っていない道具は薄くして「ショップ」と添える */
-function hintBox(h){
-  var bx=el('div','hint'),who=el('div','who'),body=el('div','body'),gs=S.owned.indexOf('gunshi')>=0;
-  who.appendChild(wakuOf('img/ui/icon_'+(gs?'gunshi':'tono')+'.png',gs?'軍師':'殿'));
-  body.appendChild(el('div','kofuda',gs?'軍師の助言':'殿の覚え書き'));
-  h.lines.slice(0,3).forEach(function(x){body.appendChild(el('div','t',x));});
-  if((h.units&&h.units.length)||(h.items&&h.items.length)){
-    var rw=el('div','osusume');rw.appendChild(el('span','lab','おすすめ'));
-    (h.units||[]).forEach(function(t){rw.appendChild(wakuOf('img/ui/icon_'+t+'.png',UT[t].name,null,'img/'+t+'.png'));});
-    if(h.units&&h.units.length&&h.items&&h.items.length)rw.appendChild(el('span','sep'));
-    (h.items||[]).forEach(function(k){var n=itemCount(k),w=wakuOf('img/ui/item_'+k+'.png',ITEMS[k].short+(n?'':' ショップ'),n,null,!n);rw.appendChild(w);});
-    body.appendChild(rw);}
-  bx.appendChild(who);bx.appendChild(body);return bx;}
 /* 0 から n まで数え上げる(0.6秒)。押すと最後の数に飛ぶ */
 function countUp(node,n){
   var t0=Date.now(),k=0,done=false;node.textContent='+0';
@@ -1127,13 +1110,24 @@ function finish(win){
   G.cheerMsg=win?(st.boss?ET.boss.name+'、討ち取ったり！':'敵は退いた。勝ち戦じゃ！'):'無念…　殿が倒れた';
   var o=$('ovEnd');o.innerHTML='';
   var ob=el('div','endobi '+(win?'shori':'haiboku'));ob.appendChild(el('h1',null,win?'勝利':'無念'));o.appendChild(ob);
-  if(!win){G.hint=hintFor(st);if(G.hint.lines.length)o.appendChild(hintBox(G.hint));}
   var pn=panel(o,'第'+st.n+'戦 '+st.name),cp=el('div','chips');cp.appendChild(el('span','chip','撃破 '+G.kills));pn.appendChild(cp);
   lines.forEach(function(x){
     if(x.kind==='koban'){var kr=el('div','box kobanrow'),kn=el('b',null,'+'+x.n);kr.appendChild(el('span','koban'));kr.appendChild(kn);kr.appendChild(document.createTextNode('所持 '+S.koban+' 枚'));pn.appendChild(kr);countUp(kn,x.n);}
     else if(x.kind==='unit'){var ub=el('div','box withpic');ub.appendChild(wakuOf('img/ui/icon_'+x.t+'.png',UT[x.t].name,null,'img/'+x.t+'.png'));ub.appendChild(el('div',null,x.s));pn.appendChild(ub);}
     else pn.appendChild(el('div','box',x));
   });
+  if(!win){var hi=hintFor(st),hb=el('div','box hint');hb.appendChild(el('div','kofuda','次はこうする'));
+    var gyo=function(lab,cls,pics,tx){if(!tx)return;var g=el('div','gyo');g.appendChild(el('span','chip'+(cls?' '+cls:''),lab));
+      if(pics&&pics.length){var e=el('div','e');pics.forEach(function(pc){var f=el('div','waku'+(pc.nai?' nai':'')),im=el('img');
+        im.alt='';im.onerror=function(){if(this.parentNode)this.parentNode.removeChild(this);};im.src=pc.src;f.appendChild(im);e.appendChild(f);});g.appendChild(e);}
+      g.appendChild(el('div','s',tx));hb.appendChild(g);};
+    /* 絵は hintFor が返すキー(armyT / itemK)で出す。文から名前を拾うのは、キーが無いときだけの予備 */
+    var picks=function(tx,keys,nm){return keys.map(function(k){return {k:k,i:tx?tx.indexOf(nm(k)):-1};}).filter(function(q){return q.i>=0;}).sort(function(a,b){return a.i-b.i;}).map(function(q){return q.k;});};
+    var aT=hi.armyT||picks(hi.army,S.owned,function(t){return UT[t].name;}),iK=hi.itemK||picks(hi.item,ITEM_KEYS,function(k){return ITEMS[k].short;});
+    gyo('構成','',aT.map(function(t){return {src:'img/ui/icon_'+t+'.png'};}),hi.army);
+    gyo('道具',/使わなかった/.test(hi.item)?'shu':'',iK.map(function(k){return {src:'img/ui/item_'+k+'.png',nai:itemCount(k)<=0};}),hi.item);
+    gyo('一言','midori',null,hi.word);
+    G.hint=hi;pn.appendChild(hb);}
   if(win&&st.n<STAGES.length)o.appendChild(btn('go','次の戦へ',function(){showIntro(st.n+1);}));
   if(!win)o.appendChild(btn('go','もう一度',function(){showIntro(st.n);}));
   o.appendChild(btn('sm','城へ戻る',showHome));
