@@ -45,8 +45,8 @@ button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96e
 .opt .kind.shu{border-image:url(img/ui/shurui_shu.png) 0 14 0 15 fill / 0 .48em stretch}
 .opt .kind.midori{border-image:url(img/ui/shurui_midori.png) 0 14 0 15 fill / 0 .48em stretch}
 .opt .ico{position:absolute;left:.1em;top:.56em;width:2.75em;height:2.75em;background:url(img/ui/e_waku.png) center/100% no-repeat}
-.opt .ico img{position:absolute;left:.24em;top:.24em;width:2.27em;height:2.27em;object-fit:cover;object-position:center 15%;border-radius:.2em}
-.opt .ico img.mon{object-fit:contain;object-position:center}
+.opt .ico img{position:absolute;left:.24em;top:.24em;width:2.27em;height:2.27em;object-fit:contain;object-position:center;border-radius:.2em}
+.opt .ico img.tachi{object-fit:cover;object-position:center 15%}
 .shopFuda{position:relative;flex-shrink:0;height:4em;margin:.3em 0 .1em;padding:.6em .3em 0 .3em;box-sizing:border-box;border-style:solid;border-width:0 .71em 0 3.94em;
   border-image:url(img/ui/shop_fuda.png) 0 34 0 189 fill / 0 .71em 0 3.94em stretch;font-size:1em;color:#d8cdb8}
 .shopFuda img{position:absolute;left:-2.64em;top:.95em;width:2.1em;height:2.1em;object-fit:contain}
@@ -905,8 +905,9 @@ function renderPick(){
   if(G.bonusPick>0)ita.appendChild(el('p','sub','のろし: あと'+G.bonusPick+'回、続けて選べます'));
   G.opts.forEach(function(op,i){
     var kd=KIND[op.kind]?op.kind:'kyoka',b=el('button','opt k-'+kd),ic=el('span','ico');
-    var src=kd==='kenchiku'?'img/ui/kikyo.png':(op.place||op.u?'img/'+(op.place||op.u)+'.png':'');
-    if(src){var im=el('img',kd==='kenchiku'?'mon':null);im.src=src;im.alt='';ic.appendChild(im);}
+    var ut=kd==='kenchiku'?'':(op.place||op.u||''),src=kd==='kenchiku'?'img/ui/kikyo.png':(ut?'img/ui/icon_'+ut+'.png':'');
+    /* 顔の絵(icon_<コマ>)が無いコマは、立ち絵の上のほうを切り出して出す */
+    if(src){var im=el('img');im.alt='';if(ut)im.onerror=function(){this.onerror=null;this.className='tachi';this.src='img/'+ut+'.png';};im.src=src;ic.appendChild(im);}
     b.appendChild(ic);b.appendChild(el('span','kind '+KIND[kd][0],KIND[kd][1]));
     b.appendChild(el('b',null,op.t));b.appendChild(el('span','d',op.d));
     b.addEventListener('click',function(){choosePick(i);});ita.appendChild(b);
@@ -1285,7 +1286,7 @@ function draw(){
     if(!(fo?uimg('maru_btn_on',FAST.x-1.1,FAST.y-1,42.2,44):uimg('maru_btn',FAST.x,FAST.y,40,42))){rr(FAST.x,FAST.y,FAST.w,FAST.h,7);ctx.fillStyle=fo?'#d9a441':'rgba(0,0,0,.6)';ctx.fill();ctx.strokeStyle=fo?'#ffe27a':'rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.stroke();}
     ot(cf&&!fo?'×1':'×2',FAST.x+20,FAST.y+20,'bold 13px sans-serif','#fff');ctx.globalAlpha=1;
   }
-  if(G.banner){if(!nine('shirase_obi',0,150,W,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(0,150,W,40);}ctx.fillStyle=G.banner.small?'#9ff0ff':'#ff9ad8';ctx.font='bold '+(G.banner.small?14:18)+'px sans-serif';ctx.fillText(G.banner.s,W/2,171);}
+  if(G.banner){var bx=ibd.length?48:0;if(!nine('shirase_obi',bx,150,W-bx,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx,150,W-bx,40);}ctx.fillStyle=G.banner.small?'#9ff0ff':'#ff9ad8';ctx.font='bold '+(G.banner.small?14:18)+'px sans-serif';ctx.fillText(G.banner.s,(bx+W)/2,171,W-bx-16);}
   if(G.mode==='cheer'){
     var ca=Math.min(1,G.cheerT/.6),cy0=H*.36;
     var obi=G.win?'obi_shori':'obi_haiboku',os=G.win?[68,0,64,0]:[52,0,56,0],ob=G.win?[22.7,0,21.3,0]:[17.3,0,18.7,0];
