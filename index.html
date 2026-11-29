@@ -669,6 +669,21 @@ function loadArmy(a){if(!a||ARMY_LOADED[a])return;ARMY_LOADED[a]=true;
   ['keiso','juso','enkyori','shinobi','kiba','mid'].concat(POSE.e_siege_walk?['siege']:[]).forEach(function(t){['walk','atk','hit','down'].concat(POSE['e_'+t+'_walk2']?['walk2']:[]).concat(POSE['e_'+t+'_walkm']?['walkm']:[]).forEach(function(q){var k='e_'+a+t+'_'+q,im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});});}
 function ekind(type){var a=armyOf(G.st.n);return (a&&ready('e_'+a+type+'_walk'))?'e_'+a+type:'e_'+type;}
 var BACK=!/[?&]front=1/.test(window.location?window.location.search:'');
+/* 柵と堀の絵は、要るものだけを後から読む。読めるまでは null を返す(図形で描く) */
+function wallImg(k){if(!IMG[k]){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;}return ready(k)?IMG[k]:null;}
+/* 柵を描く。見た目の段は、その戦いの柵の最大耐久で選ぶ(300未満=1、600未満=2、それ以上=3)。耐久が半分以下で壊れかけ、0で壊れた絵。下の端を FENCE_Y+6 に置く */
+function drawSaku(){
+  if(!(G.fence.max>0))return;
+  var lv=G.fence.max<300?1:(G.fence.max<600?2:3),hp=G.fence.hp,stt=hp<=0?'koware':(hp<=G.fence.max*.5?'kizu':'ok');
+  wallImg('saku'+lv+'_ok');wallImg('saku'+lv+'_kizu');wallImg('saku'+lv+'_koware');
+  var im=wallImg('saku'+lv+'_'+stt);
+  if(im){var h=W*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,0,FENCE_Y+6-h,W,h);}
+  else{
+    ctx.strokeStyle=G.fence.hp>0?'#b58a4a':'rgba(120,90,50,.35)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,FENCE_Y);ctx.lineTo(W,FENCE_Y);ctx.stroke();
+    if(G.fence.hp>0){ctx.lineWidth=2;for(var fx=8;fx<W;fx+=16){ctx.beginPath();ctx.moveTo(fx,FENCE_Y-8);ctx.lineTo(fx,FENCE_Y+6);ctx.stroke();}}
+  }
+  if(hp>0)bar(W-86,FENCE_Y+10,80,4,G.fence.hp/G.fence.max,'#d9b36a');
+}
 function ready(k){var im=IMG[k];return !!(im&&im.complete&&im.naturalWidth);}
 function ekey(e){
   var boss=e.type==='boss',p=boss?e.b.img:ekind(e.type),base=(boss&&!ready(p+'_walk'))?p:p+'_walk',k=base;
@@ -1027,6 +1042,30 @@ function helperHit(hk){
   }
 }
 /* 奥義の場面を描く(いちばん上に重ねる)。後光と花吹雪の絵(fx_goko、fx_hanafubuki)は、届いていれば使う */
+/* 武将が出てくる場面(2.4秒。その間、戦いは止まる)。暗くなり、和紙の帯が右から滑りこみ、朱の「出陣」の印が押され、台詞が出る。
+   武将の絵は、暗さの上に赤い光をまとわせて大きく描く。字体は筆文字が決まったら差し替える */
+var BUSHO_KATA={yoshimoto:'駿河の大大名',dosan:'美濃の蝮',nagamasa:'近江の若鷹'};
+function drawBossIn(now){
+  var o=G.bossIn;if(!o)return;var p=2.4-o.t,b=o.b,id=b.img||'yoshimoto',v=Math.min(1,p/.2)*Math.min(1,Math.max(0,o.t)/.3);
+  ctx.save();ctx.lineJoin='round';
+  var gr=ctx.createRadialGradient(W/2,H*.4,W*.25,W/2,H*.4,H*.7);gr.addColorStop(0,'rgba(40,0,0,.15)');gr.addColorStop(1,'rgba(60,0,0,.75)');
+  ctx.globalAlpha=v;ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+  var bk=ready(id+'_call')?id+'_call':(ready(id+'_walk')?id+'_walk':(ready(id)?id:null)),bh=(b.sh||84)*1.7,by=H*.5-18;
+  if(bk){ctx.save();ctx.shadowColor='rgba(255,60,40,.85)';ctx.shadowBlur=22;sprite(bk,W/2,by-Math.abs(Math.sin(now/260))*3,bh,v);ctx.restore();}
+  var sl=p<.3?1-Math.pow(1-p/.3,3):1,out=o.t<.3?1-Math.max(0,o.t)/.3:0,ox=(1-sl)*W*1.1-out*W*1.1,cy=H*.5+43;
+  ctx.translate(W/2+ox,cy);ctx.rotate(-.07);
+  if(!nine('obi_busho',-W*.54,-43,W*1.08,86,[27,0,25,0],[9,0,8,0])){ctx.fillStyle='#f1e6cf';ctx.fillRect(-W*.54,-40,W*1.08,80);ctx.fillStyle='#16224a';ctx.fillRect(-W*.54,-43,W*1.08,3);ctx.fillRect(-W*.54,40,W*1.08,3);}
+  var fk='face_'+id,fx0=-W*.3;
+  if(ready(fk)){ctx.save();ctx.beginPath();ctx.arc(fx0,0,31,0,6.283);ctx.fillStyle='#f1e6cf';ctx.fill();ctx.clip();ctx.drawImage(IMG[fk],fx0-31,-31,62,62);ctx.restore();
+    ctx.lineWidth=3;ctx.strokeStyle='#b3261e';ctx.beginPath();ctx.arc(fx0,0,31,0,6.283);ctx.stroke();}
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#7a1a10';ctx.font='bold 11px sans-serif';ctx.fillText(BUSHO_KATA[id]||'',fx0+42,-15);
+  ctx.fillStyle='#1a1004';ctx.font='900 38px serif';ctx.fillText(b.name,fx0+40,24,W*.64-74);
+  if(o.stamp){var sp=Math.min(1,(2.05-o.t)/.12),sc=1.6-.6*sp;ctx.save();ctx.translate(W*.36,-8);ctx.rotate(-.21);ctx.scale(sc,sc);ctx.globalAlpha=sp*.92;
+    ctx.strokeStyle='#c8302a';ctx.lineWidth=3;rr(-27,-20,54,40,5);ctx.stroke();ctx.fillStyle='#c8302a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 21px serif';ctx.fillText('出陣',0,1);ctx.restore();}
+  ctx.restore();
+  if(p>.5&&b.cry){var ca=Math.min(1,(p-.5)/.2)*Math.min(1,Math.max(0,o.t)/.3);ctx.save();ctx.lineJoin='round';ctx.globalAlpha=ca;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 25px serif';
+    ctx.lineWidth=5;ctx.strokeStyle='#3a0a06';ctx.strokeText('「'+b.cry+'」',W/2,cy+72,W-24);ctx.fillStyle='#fff6df';ctx.fillText('「'+b.cry+'」',W/2,cy+72,W-24);ctx.restore();}
+}
 function drawOugi(now){
   var o=G.ougi;if(!o)return;var h=HELPERS[o.k]||HELPERS.yoshimoto,p=1-o.t/1.4,inA=Math.min(1,p/.12),out=o.t<.3?Math.max(0,o.t/.3):1,v=inA*out,cy=H*.42;
   ctx.save();ctx.fillStyle='rgba(4,6,14,'+(.6*v)+')';ctx.fillRect(0,0,W,H);
@@ -1074,7 +1113,7 @@ function spawn(type,x,y){
          t:.5,stun:0,slowT:0,flash:0,atkT:0,hitT:0,callT:0,mv:false,flip:G.enemies.length%2===1,r:b.r,poison:0,pdps:0,psrc:null,wm:wmE(type,G.st.tm,G.st.wx),sumT:5};
   G.enemies.push(e);
   if(type==='mid')G.banner={s:G.st.mid+' 出現',t:2.2};
-  if(type==='boss'){G.banner={s:b.name+' 出陣',t:2.6};G.shake=.3;G.bossAlive=true;}
+  if(type==='boss'){G.banner=null;G.bossIn={t:2.4,b:b,e:e,stamp:0};G.bossAlive=true;}   /* 武将は特別な場面で出る(中ボスは知らせの帯のまま) */
 }
 function nearestUnit(x,y){
   var best=null,bd=1e9;
@@ -1099,6 +1138,7 @@ function moatSlowOf(lv,rain){return Math.min(.85,.8*(1-Math.pow(.72,lv))*(rain?1
 function moatSlow(){return moatSlowOf(G.moat,G.st.wx==='雨');}
 function update(dt){
   /* 奥義の場面の間は戦いを止める(エフェクトだけ進める)。終わりぎわに効き目を出す */
+  if(G.bossIn){G.bossIn.t-=dt;if(!G.bossIn.stamp&&G.bossIn.t<=2.05){G.bossIn.stamp=1;G.shake=.3;}tickFx(dt);if(G.shake>0)G.shake-=dt;if(G.bossIn.t<=0)G.bossIn=null;else return;}
   if(G.ougi){G.ougi.t-=dt;if(!G.ougi.hit&&G.ougi.t<=.3){G.ougi.hit=1;helperHit(G.ougi.k);}tickFx(dt);if(G.shake>0)G.shake-=dt;if(G.ougi.t<=0)G.ougi=null;else return;}
   G.t+=dt;if(G.shake>0)G.shake-=dt;if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
   var i,j,u,e,o,l;
@@ -1828,7 +1868,7 @@ function showCastle(){
 
 /* ================= 入力 ================= */
 cv.addEventListener('pointerdown',function(ev){
-  ev.preventDefault();if(!G||G.ougi)return;
+  ev.preventDefault();if(!G||G.ougi||G.bossIn)return;
   var r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W,y=(ev.clientY-r.top)/r.height*H,i;
   if(G.mode==='cheer'){if(G.cheerT>1.2)cheerNext();return;}
   if(G.mode==='place'){for(i=0;i<5;i++)if(!G.units[i]&&Math.abs(x-SLOT_X[i])<34&&Math.abs(y-UY)<64){placeAt(i);return;}return;}
@@ -1996,11 +2036,9 @@ function draw(){
     else{g.addColorStop(0,night?'#151d2b':'#566b3c');g.addColorStop(1,night?'#1f2a35':'#73894d');}
     ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   }
-  if(G.moat>0){ctx.fillStyle=night?'#1d3d57':'#2f6283';ctx.fillRect(0,MOAT_Y,W,MOAT_H);ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='10px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('堀 Lv'+G.moat,6,MOAT_Y+MOAT_H/2);}
-  if(G.fence.max>0){
-    ctx.strokeStyle=G.fence.hp>0?'#b58a4a':'rgba(120,90,50,.35)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,FENCE_Y);ctx.lineTo(W,FENCE_Y);ctx.stroke();
-    if(G.fence.hp>0){ctx.lineWidth=2;for(var fx=8;fx<W;fx+=16){ctx.beginPath();ctx.moveTo(fx,FENCE_Y-8);ctx.lineTo(fx,FENCE_Y+6);ctx.stroke();}bar(W-86,FENCE_Y+10,80,4,G.fence.hp/G.fence.max,'#d9b36a');}
-  }
+  if(G.moat>0){var hrk='hori'+(G.moat>=4?3:(G.moat>=2?2:1)),hri=wallImg(hrk);   /* 堀の絵は G.moat で選ぶ(1/2〜3/4以上)。縦の中心を MOAT_Y+17 に */
+    if(hri){var hrh=W*hri.naturalHeight/hri.naturalWidth;ctx.drawImage(hri,0,MOAT_Y+17-hrh/2,W,hrh);}
+    else{ctx.fillStyle=night?'#1d3d57':'#2f6283';ctx.fillRect(0,MOAT_Y,W,MOAT_H);ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='10px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('堀 Lv'+G.moat,6,MOAT_Y+MOAT_H/2);}}
   var t=tono();
   for(i=0;i<5;i++){
     var su=G.units[i],pulse=G.mode==='place'&&!su,srdy=!!su&&!(su.downT>0)&&hasSkill(su)&&su.sk<=0,dok;
@@ -2021,8 +2059,9 @@ function draw(){
     if((!db&&da>.7)||!ready(dk)){G.dead.splice(i,1);continue;}
     sprite(dk,dd.x,dd.y+dh0*.42-(da<.18?Math.sin(da/.18*3.14)*5:0),dh,db?1:Math.min(1,(.7-da)/.3),dd.flip&&!db);
   }
-  var es=G.enemies.slice().sort(function(a,b){return a.y-b.y;});
+  var es=G.enemies.slice().sort(function(a,b){return a.y-b.y;}),sakuDone=false;
   for(i=0;i<es.length;i++){e=es[i];
+    if(!sakuDone&&e.y>FENCE_Y){drawSaku();sakuDone=true;ctx.textAlign='center';ctx.textBaseline='middle';}   /* 柵は、柵より奥の敵の手前、柵を越えた敵の奥に描く */
     var ea=Math.max(0,Math.min(1,e.age/.5)*(e.fade==null?1:e.fade)),ek=ekey(e),ebig=e.b.big||1,sh=e.b.sh*ebig,drawn=false,ecy=e.y,etop=e.y-e.r,stt=ea>.6?stOf(e):'',efoot=e.y+e.b.sh*.42,esd=e.sid||(e.sid=Math.random());
     if(ek){
       var wk=WALK[e.type]||WALK.def,wm=e.mv&&!(e.hitT>0)&&!(e.stun>0)&&!(e.atkT>0),wph=e.wp||0,wst=Math.abs(Math.sin(wph));
@@ -2050,9 +2089,10 @@ function draw(){
       if(mk[mi]===0){ctx.fillStyle='#b06cff';ctx.beginPath();ctx.moveTo(mx,my-5);ctx.quadraticCurveTo(mx+5,my+1,mx,my+4);ctx.quadraticCurveTo(mx-5,my+1,mx,my-5);ctx.fill();ctx.stroke();}
       else if(mk[mi]===1){ctx.fillStyle='#ff7a20';ctx.beginPath();ctx.moveTo(mx-4,my+4);ctx.quadraticCurveTo(mx-5,my-2,mx-1,my-5);ctx.quadraticCurveTo(mx,my-1,mx+2,my-3);ctx.quadraticCurveTo(mx+5,my,mx+4,my+4);ctx.closePath();ctx.fill();ctx.stroke();}
       else{ctx.strokeStyle='#15110d';ctx.lineWidth=3;for(var pass=0;pass<2;pass++){ctx.beginPath();for(var sa=0;sa<3;sa++){var an=sa*1.047;ctx.moveTo(mx-Math.cos(an)*4.5,my-Math.sin(an)*4.5);ctx.lineTo(mx+Math.cos(an)*4.5,my+Math.sin(an)*4.5);}ctx.stroke();ctx.strokeStyle='#bfeaff';ctx.lineWidth=1.4;}}}
-    if(e.stun>0){ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,ecy,e.r+4,0,6.283);ctx.stroke();}
+    if(e.stun>0&&!ready('fx_kizetsu')){ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,ecy,e.r+4,0,6.283);ctx.stroke();}
     if(e.hp<e.max)bar(e.x-e.r,etop-6,e.r*2,3,e.hp/e.max,'#e0584a');
   }
+  if(!sakuDone)drawSaku();
   for(i=0;i<5;i++){u=G.units[i];if(!u)continue;
     var down=u.downT>0,rdy=!down&&hasSkill(u)&&u.sk<=0,cx=u.x,cy=u.y-u.b.h/2;
     if(u.weakT>0&&!down){ctx.fillStyle='rgba(176,108,255,'+(.22+.12*Math.sin(now/160))+')';ctx.beginPath();ctx.ellipse(u.x,UY+2,30,12,0,0,6.283);ctx.fill();}
@@ -2193,12 +2233,13 @@ function draw(){
     if(!nine('shirase_obi',0,FENCE_Y-47,W,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(0,FENCE_Y-44,W,34);}
     ctx.fillStyle='#ffe27a';ctx.font='bold 13px sans-serif';ctx.fillText('「'+UT[G.placeType].name+'」を出す枠をタップ(殿の隣は攻撃+25%)',W/2,FENCE_Y-27);
   }
+  drawBossIn(now);
   drawOugi(now);
 }
 var last=0;
 function loop(ts){
   var dt=Math.min(.033,(ts-last)/1000||0);last=ts;
-  if(G&&G.mode==='play'){update(dt);if(G&&G.mode==='play'&&isFast()&&!G.ougi)update(dt);}else if(G&&G.mode==='cheer')cheerTick(dt);
+  if(G&&G.mode==='play'){update(dt);if(G&&G.mode==='play'&&isFast()&&!G.ougi&&!G.bossIn)update(dt);}else if(G&&G.mode==='cheer')cheerTick(dt);
   draw();window.requestAnimationFrame(loop);
 }
 window.__T={S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,pause:showPause,quit:quitBattle,helpers:showHelpers,reach:function(){var o={d:Math.round(reachD())};G.units.forEach(function(u){if(u)o[u.type]=Math.round(rangeOf(u));});return o;},helperDebut:showHelperDebut,guide:showGuide,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
