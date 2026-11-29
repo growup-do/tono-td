@@ -588,14 +588,20 @@ var POSE={
  yumi_win:{ax:0.515,h:1.029}
 /*POSE-END*/
 };
-Object.keys(POSE).forEach(function(k){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});
+/* 武将のポーズ絵は1枚が大きいので、最初には読まない。その武将と戦う戦いの開戦前の画面を開いたときに読む(loadBoss) */
+var BOSS_RE=/^(yoshimoto|dosan|nagamasa)_/,BOSS_LOADED={};
+Object.keys(POSE).forEach(function(k){if(BOSS_RE.test(k))return;var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});
+function loadBoss(name){if(!name||BOSS_LOADED[name])return;BOSS_LOADED[name]=true;Object.keys(POSE).forEach(function(k){if(k.indexOf(name+'_')===0){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;}});}
 /* 軍ごとの色違いの兵(今川軍の絵の色替え)。大きさと足元は元の絵と同じなので、ポーズ表は元の名前の値を使う */
 /* 敵の歩き方。f=足取りの速さ(1px 進むごとに進む角度)、b=上下の弾み(絵の高さに対する割合)、rot=左右の傾き(ラジアン)、sq=伸び縮み。
    歩きの絵が2枚ある敵(e_<敵>_walk2)は、足取りに合わせて2枚を交互に出す。1枚だけの敵は、この動きだけで歩いて見せる */
 var WALK={def:{f:.30,b:.07,rot:.07,sq:.035},juso:{f:.36,b:.06,rot:.10,sq:.04},kiba:{f:.19,b:.10,rot:.04,sq:.05},shinobi:{f:.16,b:.05,rot:.05,sq:.03},
  siege:{f:.42,b:.025,rot:.02,sq:.015},mid:{f:.36,b:.05,rot:.08,sq:.03},boss:{f:.42,b:.04,rot:.06,sq:.025}};
 function armyOf(n){return n>=11&&n<=15?'saito_':(n>=16&&n<=20?'azai_':'');}
-['saito_','azai_'].forEach(function(a){['keiso','juso','enkyori','shinobi','kiba','mid'].concat(POSE.e_siege_walk?['siege']:[]).forEach(function(t){['walk','atk','hit','down'].concat(POSE['e_'+t+'_walk2']?['walk2']:[]).concat(POSE['e_'+t+'_walkm']?['walkm']:[]).forEach(function(q){var k='e_'+a+t+'_'+q,im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});});});
+/* 色違いの絵は数が多いので、最初には読まない。その軍と戦う戦いの開戦前の画面を開いたときに読む(loadArmy) */
+var ARMY_LOADED={};
+function loadArmy(a){if(!a||ARMY_LOADED[a])return;ARMY_LOADED[a]=true;
+  ['keiso','juso','enkyori','shinobi','kiba','mid'].concat(POSE.e_siege_walk?['siege']:[]).forEach(function(t){['walk','atk','hit','down'].concat(POSE['e_'+t+'_walk2']?['walk2']:[]).concat(POSE['e_'+t+'_walkm']?['walkm']:[]).forEach(function(q){var k='e_'+a+t+'_'+q,im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});});}
 function ekind(type){var a=armyOf(G.st.n);return (a&&ready('e_'+a+type+'_walk'))?'e_'+a+type:'e_'+type;}
 var BACK=!/[?&]front=1/.test(window.location?window.location.search:'');
 function ready(k){var im=IMG[k];return !!(im&&im.complete&&im.naturalWidth);}
@@ -670,7 +676,7 @@ function makeUnit(type,slot){
           multi:0,yoko:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,rng:1,crit:0,leech:0,slow:0,charge:1,t:.3,sk:b.scd*.6,buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
 }
 function startBattle(n){
-  var st=STAGES[n-1];G=null;layout();ET.boss=bossOf(st)||BOSS.yoshimoto;
+  var st=STAGES[n-1];G=null;layout();loadArmy(armyOf(n));ET.boss=bossOf(st)||BOSS.yoshimoto;if(st.boss)loadBoss(ET.boss.img);
   G={st:st,mode:'play',units:[null,null,null,null,null],enemies:[],fx:[],dead:[],kills:0,nextPick:10,pickGap:14,gauge:0,gmax:helperNeed(0),helpN:0,
      fence:{hp:S.cleared>=10?150*S.fence:0,max:S.cleared>=10?150*S.fence:0},moat:S.cleared>=10?S.moat:0,t:0,spawnT:.3,spawned:0,wave:1,gapT:0,queue:buildQueue(st),
      baseInt:Math.max(.42,.92-st.n*.05),hpMul:(1.75+(st.n-1)*.14)*(1+(LATE.hp-1)*lateF(st.n)),atkMul:(2.5+(st.n-1)*.06)*(st.n>10?LATE.atk:1),
@@ -1504,7 +1510,7 @@ function showStageList(){
   if(selB&&selB.scrollIntoView)selB.scrollIntoView({block:'center'});
 }
 function showIntro(n){
-  var st=STAGES[n-1];hideAll();
+  var st=STAGES[n-1];hideAll();loadArmy(armyOf(n));if(st.boss)loadBoss(bossOf(st).img);
   var o=$('ovIntro');o.innerHTML='';
   var p=panel(o,'第'+st.n+'戦 '+st.name),cp=el('div','chips');
   cp.appendChild(chipOf(st.tm==='夜'?'shu':'',st.tm));cp.appendChild(chipOf(st.wx==='晴れ'?'':'shu',st.wx,st.tm==='夜'));p.appendChild(cp);
