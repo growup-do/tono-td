@@ -98,7 +98,7 @@ button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96e
 .hikusa .no{font:700 .63em sans-serif;letter-spacing:.3em;color:#ffe2a0}
 .hikusa .mei{display:flex;align-items:center;gap:.2em;font-size:1.19em;font-weight:800;color:#fff6df;text-shadow:0 .1em 0 #0d1530}
 .hikusa .mei img{width:.95em;height:.95em}
-button.erabu{width:auto;margin:0;white-space:normal;height:1.9em;padding:0 .25em;font:700 .69em sans-serif;line-height:1.1;color:#f3ead8;background:none;
+button.erabu{width:auto;margin:0;white-space:nowrap;flex-shrink:0;height:2.1em;padding:0 .1em;font:700 .66em sans-serif;line-height:1.1;color:#f3ead8;background:none;
   border-style:solid;border-width:0 .75em 0 .81em;border-image:url(img/ui/btn_sho.png) 0 34 0 37 fill / 0 .75em 0 .81em stretch}
 .hshita{position:absolute;left:0;right:0;bottom:5.25em;display:flex;justify-content:center;align-items:center;gap:.38em;z-index:4}
 .hshita .ya{width:2.88em;height:3em;margin:0;padding:0 0 .13em;border:0;background:url(img/ui/maru_btn.png) center/contain no-repeat;
@@ -144,7 +144,9 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:0 .3em;flex-shrink:0}
 /* 画面の共通の部品(手順書 7)。chip=種類の小札、waku=絵の枠、kofuda=板の中の小見出し、koban=小判 */
 .ita{flex-shrink:0}
-.ita .box{margin:.25em 0}
+/* 板の中の説明は、枠も背景も付けない字だけにする。枠を持つのは外側の板と、押せるボタンだけ(並びは余白で区切る) */
+.ita .box{margin:.5em 0;padding:0 .3em;background:none;border:0;border-radius:0;box-shadow:none}
+.ita .box.hint{padding:0 .3em}
 .ov.mid .ita .box{text-align:left}
 .chip{display:inline-block;font-size:.8em;height:1.25em;line-height:1.25em;padding:0 .35em;margin:0 .15em .2em 0;
   color:#fff3d6;font-weight:700;border-style:solid;border-width:0 .37em;
@@ -297,7 +299,7 @@ var ITEMS={
  revive:{name:'復活薬',short:'復活薬',cost:80,auto:true,desc:'持つだけで働く。殿が倒れても、その戦いで1回だけ体力半分で立ち上がる。道具3つの枠に数えない'},
  hyakusho:{name:'百姓の加勢',short:'百姓',cost:60,desc:'この戦いのあいだ、左右に百姓が1人ずつ立ち、石を投げて戦う'},
  taiko:{name:'陣太鼓',short:'太鼓',cost:50,desc:'15秒のあいだ、全員の攻撃が1.5倍速くなる'},
- noroshi:{name:'のろし',short:'のろし',cost:120,desc:'今すぐ4択を3回続けて引ける'}
+ noroshi:{name:'のろし',short:'のろし',cost:120,desc:'今すぐ「どうする？」を3回続けて選べる'}
 };
 /* 特性: レベルが上がると順に身につく。0番=ふだんの攻撃に乗る力、1番=技に加わる効果、2番=さらなる強化 */
 var PERK={
@@ -366,7 +368,7 @@ var STAGES=[
 /* 負けたときのヒント。HINT=ステージごとの一言(手で書く)。hintFor が、おすすめの構成・道具・一言の3行を作る */
 var HINT={
  1:'殿の技「一閃」は、敵が殿の近くに集まってから使うと多く斬れる',
- 2:'騎馬は足が速い。足軽は騎馬に強いので、4択で出陣を選ぶ',
+ 2:'騎馬は足が速い。足軽は騎馬に強いので、戦の途中で「出陣」を選ぶ',
  3:'夜は弓兵の射程が短くなる。足軽を殿の隣に置くと攻撃が上がる',
  4:'雨で敵の弓は弱る。騎馬には足軽、歩兵には弓兵を当てる',
  5:'霧で弓兵の攻撃が落ちる。野盗の頭には、侍の技「居合」が効く',
@@ -421,7 +423,7 @@ function hintFor(st){
   var bossOn=G.enemies.some(function(e){return e.type==='boss'||e.type==='mid';});
   /* 殿が受けた傷の半分近くが同じ種類の敵からなら、その敵への手当てを言う */
   var db=G.dmgBy||{},dsum=0,dtop=null;for(k in db){dsum+=db[k];if(!dtop||db[k]>db[dtop])dtop=k;}
-  if(n<5&&S.owned.length>=n)out.word='枠が'+(5-n)+'つ空いたままだった。4択では出陣を先に選ぶ';
+  if(n<5&&S.owned.length>=n)out.word='枠が'+(5-n)+'つ空いたままだった。戦の途中では「出陣」を先に選ぶ';
   else if(!bossOn&&dtop&&KILL_HINT[dtop]&&db[dtop]>=dsum*.45)out.word=KILL_HINT[dtop];
   else out.word=HINT[st.n]||'';
   return out;
@@ -677,7 +679,7 @@ function wxLines(tm,wx){var a=[],gun=S.owned.indexOf('teppo')>=0||S.owned.indexO
   if(gun&&tm==='夜')a.push('夜: 鉄砲隊と大筒は射程が縮む');
   if(gun&&wx==='雨')a.push('雨: 鉄砲隊と大筒は火薬が湿って威力が落ちる');
   if(S.owned.indexOf('gunshi')>=0&&wx==='霧')a.push('霧: 軍師の策が遠くまで届く');
-  if(!a.length)a.push('昼の晴れ: 補正なし');return a;}
+  return a;}   /* 補正が無いとき(昼の晴れなど)は空。画面には何も出さない */
 
 /* ================= 戦闘 ================= */
 function need(l){return 1.8;}
@@ -1341,7 +1343,7 @@ function finish(win){
     if(first){
       S.cleared=st.n;
       if(st.reward&&S.owned.indexOf(st.reward)<0){S.owned.push(st.reward);lvOf(st.reward);loadUnit(st.reward);
-        if(st.n===1)lines.push({kind:'unit',t:st.reward,s:'助太刀の足軽が、正式に家来になった。次の戦いからは4択で出陣させられる'});
+        if(st.n===1)lines.push({kind:'unit',t:st.reward,s:UT[st.reward].name+'が、正式に家来になった。'});
         else{G.newUnit=st.reward;G.debuts.push({k:'unit',t:st.reward});lines.push({kind:'unit',t:st.reward,s:'新たなコマ「'+UT[st.reward].name+'」が加わった'});}}
       if(st.n===SHOP_OPEN){G.debuts.push({k:'shop'});lines.push('行商人が城に来た。ショップで道具を買えるようになった');}
       if(st.boss===true){S.helpers=['yoshimoto'];S.helper='yoshimoto';G.newHelper='yoshimoto';G.debuts.push({k:'helper'});G.debuts.push({k:'castle'});lines.push('今川義元がお助け武将に加わった。コマの体力が上がり、ゲージが満ちると援軍を呼べる');lines.push('城の建築ができるようになった。小判で柵と堀を築ける');}
@@ -1403,7 +1405,7 @@ var GUIDE={
  shop:{title:'ショップ',name:'行商人が城に来た',pics:true,rows:[['','道具','薬草・爆弾・罠など、戦いで使う道具を小判で買える'],['','使い方','戦いの間、画面の左に並ぶボタンを押すと使える。1回の戦いで使えるのは3つまで'],
    ['midori','買う所','城の画面の「ショップ」。これからは、戦いのあと毎回城へ戻る']],ok:'よし、見てみよう'},
  castle:{title:'城の建築',name:'柵と堀を築ける',rows:[['midori','柵','敵は柵を壊すまで先へ進めない。足止めしている間に、遠くから攻撃できる'],['midori','堀','堀を通る敵の足が遅くなる。雨の日は効き目が上がる'],
-   ['','城で築く','城の画面の「城の建築」で、小判を使って築く。築いたものは、次の戦いからずっと残る'],['','戦いで築く','4択にも「柵を築く」「堀を掘る」が出るようになる(殿がLv3になってから)。こちらは、その戦いの間だけ']],ok:'よし、築こう'}
+   ['','城で築く','城の画面の「城の建築」で、小判を使って築く。築いたものは、次の戦いからずっと残る'],['','戦いで築く','戦の途中の「どうする？」にも「柵を築く」「堀を掘る」が出るようになる(殿がLv3になってから)。こちらは、その戦いの間だけ']],ok:'よし、築こう'}
 };
 function showGuide(k){
   var gd=GUIDE[k],o=$('ovTut');hideAll();o.innerHTML='';
@@ -1422,7 +1424,7 @@ function showDebut(t){
   pn.appendChild(el('div','box',b.desc));
   var k=el('div','box');k.appendChild(el('b',null,'技(Lv2で習得) '));k.appendChild(document.createTextNode(d.sk));pn.appendChild(k);
   if(d.wx)pn.appendChild(el('div','box','天気: '+d.wx));
-  pn.appendChild(el('div','box','次の戦いから、4択で出陣させられます。'));
+  pn.appendChild(el('div','box',b.name+'が、正式に家来になった。'));
   o.appendChild(btn('go','頼もしい！',nextDebut));
   o.classList.add('on');
 }
@@ -1487,7 +1489,7 @@ function showHome(){
   mei.appendChild(document.createTextNode(st.name));
   var wk=SHIRUSHI[st.wx];if(wk&&!(st.wx==='晴れ'&&st.tm==='夜'))mei.appendChild(shiImg(wk));
   na.appendChild(mei);ik.appendChild(na);
-  var eb=btn('erabu','',showStageList);eb.appendChild(document.createTextNode('戦を'));eb.appendChild(el('br'));eb.appendChild(document.createTextNode('選ぶ'));ik.appendChild(eb);
+  var eb=btn('erabu','戦を選ぶ',showStageList);ik.appendChild(eb);
   o.appendChild(ik);
   /* ◀ [出陣] ▶。上の赤い小札は、直前に負けた戦いなら「再挑戦」、もう勝った戦いなら「もう一度」 */
   var sh=el('div','hshita');
@@ -1549,7 +1551,7 @@ function showIntro(n){
   var w=el('div','box');wxLines(st.tm,st.wx).forEach(function(x){
     var i=x.indexOf(': '),d=el('div'),body=i>0?x.slice(i+2):x,c=/有利|届く/.test(body)?' midori':(/不利|縮む|落ちる/.test(body)?' shu':'');
     if(/有利/.test(body)&&/不利|縮む|落ちる/.test(body))c='';
-    if(i>0)d.appendChild(el('span','chip'+c,x.slice(0,i)));d.appendChild(document.createTextNode(body));w.appendChild(d);});p.appendChild(w);
+    if(i>0)d.appendChild(el('span','chip'+c,x.slice(0,i)));d.appendChild(document.createTextNode(body));w.appendChild(d);});if(wxLines(st.tm,st.wx).length)p.appendChild(w);
   var er=el('div','row');
   Object.keys(st.mix).forEach(function(k){er.appendChild(wakuOf('img/ui/eicon_'+k+'.png',ET[k].name));});
   if(st.mid)er.appendChild(wakuOf('img/ui/eicon_mid.png',st.mid));
@@ -1558,9 +1560,8 @@ function showIntro(n){
   p.appendChild(el('div','kofuda','出てくる敵'));p.appendChild(er);
   if(st.side){var sb=el('div','box');sb.appendChild(el('b',null,'地の利: '));sb.appendChild(document.createTextNode(st.sideText));p.appendChild(sb);}
   if(n===11&&S.cleared===10)p.appendChild(el('div','box','ここから敵が手ごわくなります。ショップの道具も使って戦いましょう。'));
-  if(n===1&&S.cleared===0)p.appendChild(el('div','box','殿ひとりで開戦します。'));
   var NEWUP={2:'横薙ぎ(狙った敵の左右もまとめて斬る)',3:'複数攻撃(手前に加えて、ランダムにもう1体を攻撃)、跳弾(矢が近くの敵へ跳ねる)',4:'貫通(後ろの敵まで突き抜ける)、飛ぶ斬撃(斬撃が斜めに飛んでいく)',5:'射程アップ',6:'会心(ときどき大ダメージ)',7:'吸収(攻撃で体力が回復)',8:'足止め(敵の足を遅くする)',9:'気合(技が早く溜まる)'};
-  if(NEWUP[n]){var nb=el('div','box');nb.appendChild(el('b',null,'この戦いから、4択に新しい強化が出ます: '));nb.appendChild(document.createTextNode(NEWUP[n]));p.appendChild(nb);}
+  if(NEWUP[n]){var nb=el('div','box');nb.appendChild(el('b',null,'この戦いから、「どうする？」に新しい強化が出ます: '));nb.appendChild(document.createTextNode(NEWUP[n]));p.appendChild(nb);}
   if(S.cleared>=SHOP_OPEN){
     p.appendChild(el('div','kofuda','道具(1回の戦いで'+BAG_MAX+'つまで)'));
     var bag=ITEM_KEYS.filter(function(k){return itemCount(k)>0;}),ir=el('div','row');
