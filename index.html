@@ -518,7 +518,7 @@ function poseKey(u){
 
 /* ================= 保存 ================= */
 var KEY='tonoTD_proto_v2';
-function fresh(){return {tonoSkill:false,cleared:0,koban:0,owned:[],lv:{tono:{l:1,x:0}},fence:0,moat:0,helpers:[],helper:null,helperUsed:false,fast:false,paid:false,items:{}};}
+function fresh(){return {tonoSkill:false,cleared:0,koban:0,owned:[],lv:{tono:{l:1,x:0}},fence:0,moat:0,helpers:[],helper:null,helperUsed:false,lastLost:null,fast:false,paid:false,items:{}};}
 S=fresh();
 function load(){try{var t=window.localStorage.getItem(KEY);if(t){var o=JSON.parse(t);if(o&&o.lv&&o.lv.tono){S=o;if(!S.items)S.items={};if(S.cleared>=1)S.tonoSkill=true;}}}catch(e){}}
 var TRIAL=false;
@@ -1184,6 +1184,7 @@ function finish(win){
       if(st.boss===true){S.helpers=['yoshimoto'];S.helper='yoshimoto';G.newHelper='yoshimoto';G.debuts.push({k:'helper'});G.debuts.push({k:'castle'});lines.push('今川義元がお助け武将に加わった。コマの体力が上がり、ゲージが満ちると援軍を呼べる');lines.push('城の建築ができるようになった。小判で柵と堀を築ける');}
     }
   }else lines.push('殿が倒れた。経験値は残るので、育ったコマでもう一度挑める');
+  S.lastLost=win?null:st.n;
   save();
   G.cheerMsg=win?(st.boss?ET.boss.name+'、討ち取ったり！':'敵は退いた。勝ち戦じゃ！'):'無念…　殿が倒れた';
   var o=$('ovEnd');o.innerHTML='';
@@ -1289,6 +1290,9 @@ function showHome(){
   var o=$('ovHome');o.innerHTML='';
   o.appendChild(el('h1',null,'殿、敵襲でござる！'));
   var hs=el('p','sub');hs.appendChild(document.createTextNode('試作版(第1〜'+STAGES.length+'戦)・'));hs.appendChild(el('span','koban'));hs.appendChild(document.createTextNode(S.koban+' 枚'));o.appendChild(hs);
+  /* いちばん上に、次に出る戦いへの大きなボタン。直前に負けていれば再挑戦、そうでなければ次の戦い。城へ戻ってから2手で戦える */
+  var nx=S.lastLost||(S.cleared<STAGES.length?S.cleared+1:0);
+  if(nx){var nb=btn('go',(S.lastLost?'再挑戦: ':'次の戦へ: ')+'第'+nx+'戦 '+STAGES[nx-1].name,function(){showIntro(nx);});nb.style.fontSize='.92em';o.appendChild(nb);}
   var g=el('div','grid');
   STAGES.forEach(function(st){
     var open=st.n<=S.cleared+1,done=st.n<=S.cleared;
@@ -1572,7 +1576,7 @@ function draw(){
   for(var si=0;si<G.sides.length;si++)drawSide(G.sides[si],now);
   for(i=G.dead.length-1;i>=0;i--){var dd=G.dead[i],da=(now-dd.t0)/1000,db=dd.type==='boss',dk=db?ET.boss.img+'_down':ekind(dd.type)+'_down',dh0=ET[dd.type].sh,dh=dh0*(ET[dd.type].big||1);
     if((!db&&da>.7)||!ready(dk)){G.dead.splice(i,1);continue;}
-    sprite(dk,dd.x,dd.y+dh*.42-(da<.18?Math.sin(da/.18*3.14)*5:0),dh,db?1:Math.min(1,(.7-da)/.3),dd.flip&&!db);
+    sprite(dk,dd.x,dd.y+dh0*.42-(da<.18?Math.sin(da/.18*3.14)*5:0),dh,db?1:Math.min(1,(.7-da)/.3),dd.flip&&!db);
   }
   var es=G.enemies.slice().sort(function(a,b){return a.y-b.y;});
   for(i=0;i<es.length;i++){e=es[i];
@@ -1581,7 +1585,7 @@ function draw(){
       var wk=WALK[e.type]||WALK.def,wm=e.mv&&!(e.hitT>0)&&!(e.stun>0)&&!(e.atkT>0),wph=e.wp||0,wst=Math.abs(Math.sin(wph));
       var bob=wm?wst*sh*wk.b:0,lunge=e.atkT>0?Math.sin(e.atkT/.22*3.14)*4:0,efy=efoot;
       /* 足元の影。体が浮くと小さく薄くなる */
-      ctx.globalAlpha=ea*(.28-(wm?wst*.1:0));ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(e.x,efy-1,e.r*(1.15-(wm?wst*.2:0)),e.r*.34,0,0,6.283);ctx.fill();ctx.globalAlpha=1;
+      ctx.globalAlpha=ea*(.28-(wm?wst*.1:0));ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(e.x,efy-1,e.r*(ebig>1?ebig*.8:1)*(1.15-(wm?wst*.2:0)),e.r*(ebig>1?ebig*.8:1)*.34,0,0,6.283);ctx.fill();ctx.globalAlpha=1;
       if(stt)statusBack(stt,e.x,efoot,sh,sh*.36,now,esd);
       drawn=sprite(ek,e.x+(e.hitT>0?Math.sin(e.hitT*70)*1.5:0),efy-bob+lunge,sh,ea,e.flip&&e.type!=='boss',wm?Math.cos(wph)*wk.rot:0,wm?1+Math.cos(wph*2)*wk.sq:0,
         stt?{col:STC[stt].col,a:STC[stt].a*(stt==='fire'?.8+.2*Math.sin(now/90+esd*9):1)}:null);
