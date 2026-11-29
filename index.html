@@ -184,7 +184,7 @@ function canFast(){return !!G&&isPaid();}
 function isFast(){return canFast()&&!!S.fast;}
 var S=null,G=null;
 /* 第11戦以降の上乗せ(道具を使う前提で難しくする)。第11戦で3割半ほど効き、第20戦でここに書いた値になる。武将戦は boss の割合まで弱める。hp=敵の体力、atk=敵の攻撃、wave=波が進むごとの体力の伸び、atkWave=波が進むごとの攻撃の伸び、calm=開戦直後にゆっくり出る敵の数 */
-var LATE={hp:1.9,atk:1,wave:.22,atkWave:.6,calm:14,boss:.55};
+var LATE={hp:1.7,atk:1,wave:.22,atkWave:.5,calm:14,boss:.55};
 function lateF(n){if(n<=10)return 0;var f=Math.min(1,.35+.65*(n-11)/9);return STAGES[n-1].boss?f*LATE.boss:f;}
 function layout(){
   UY=H-50;FENCE_Y=UY-72;MOAT_Y=UY-140;HELP.x=W-52;HELP.y=Math.round(H/2-85);
@@ -934,7 +934,8 @@ function update(dt){
         u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;atkFx(u,e,lc);o=strike(u,e,1);onHit(u,e,o);
         if(u.type==='tono'){l=inRange(e.x,e.y,perk(u,0)?62:42);for(j=0;j<l.length;j++)if(l[j].e!==e)hit(l[j].e,o.a*(perk(u,0)?.8:.6),u,false);}
         if(u.type==='ninja'&&e.hp>0){e.poison=3;e.pdps=o.a*(perk(u,2)?1:.5);e.psrc=u;}
-        if(u.multi>0){l=inRange(u.x,u.y,rg);var mc=0;for(j=0;j<l.length&&mc<u.multi;j++){if(l[j].e===e||l[j].e.hp<=0)continue;atkFx(u,l[j].e,lc);strike(u,l[j].e,.6);mc++;}}
+        /* 複数攻撃: 1体目はいちばん手前の敵、追加の分は射程内の敵からランダムに選ぶ(奥の敵にも攻撃が飛ぶ) */
+        if(u.multi>0){l=shuffle(inRange(u.x,u.y,rg).filter(function(q2){return q2.e!==e&&q2.e.hp>0&&q2.e.y>=0;}));for(j=0;j<l.length&&j<u.multi;j++){atkFx(u,l[j].e,lc);strike(u,l[j].e,.6);}}
         if(u.pierce>0){
           var px=e.x-u.x,py=e.y-u.y,pl=Math.sqrt(px*px+py*py)||1,pc=0;px/=pl;py/=pl;
           for(j=0;j<G.enemies.length&&pc<u.pierce*2;j++){var q=G.enemies[j];if(q===e||q.hp<=0)continue;
@@ -1029,7 +1030,7 @@ function upsFor(u){
   a.push({t:n+'の速さ +25%',d:(u.type==='daiku'?'柵の修理と建て直しが早くなる':'攻撃や回復の間隔が短くなる'),f:function(){u.spd*=1.25;}});
   a.push({t:n+'の体力 +40%',d:'最大体力が上がり全回復'+(u.type==='tono'?'':'(戦闘不能からも復帰)'),f:function(){u.max*=1.4;u.hp=u.max;u.downT=0;}});
   var sn=G.st.n,ty=u.type,has=function(list){return list.indexOf(ty)>=0;};
-  if(sn>=3&&u.multi<2&&has(['tono','ashigaru','yumi','samurai','ninja']))a.push({t:n+'の複数攻撃',d:'もう1体を同時に攻撃する(威力6割)',f:function(){u.multi++;}});
+  if(sn>=3&&u.multi<2&&has(['tono','ashigaru','yumi','samurai','ninja']))a.push({t:n+'の複数攻撃',d:'手前の敵に加えて、射程内の敵をランダムにもう1体攻撃する(威力6割)',f:function(){u.multi++;}});
   if(sn>=4&&u.pierce<2&&has(['tono','ashigaru','yumi','ninja','teppo']))a.push({t:n+'の貫通',d:'攻撃が後ろの敵まで突き抜ける(威力6割)',f:function(){u.pierce++;}});
   if(sn>=2&&u.yoko<2&&has(['tono','ashigaru','samurai']))a.push({t:n+'の横薙ぎ',d:(u.yoko?'横薙ぎの幅がさらに広がる':'狙った敵の左右にいる敵も、まとめて斬る(威力6割)'),f:function(){u.yoko++;}});
   if(sn>=3&&u.hane<2&&has(['yumi','ninja','teppo']))a.push({t:n+'の跳弾',d:(u.hane?'跳ねる回数がさらに2回増える':'当たった弾が、近くの敵へ2回まで跳ねる(威力6割)'),f:function(){u.hane++;}});
@@ -1125,7 +1126,7 @@ function effectsOf(u){
   if(u.pow>1.001)a.push(['','強化',(t==='hime'?'回復':(t==='daiku'?'修理':(t==='gunshi'?'采配':'攻撃')))+' +'+pct(u.pow)+'%']);
   if(u.spd>1.001)a.push(['','強化','速さ +'+pct(u.spd)+'%']);
   if(u.max0&&u.max>u.max0*1.001)a.push(['','強化','体力 +'+pct(u.max/u.max0)+'%']);
-  if(u.multi>0)a.push(['','強化','複数攻撃(同時にもう'+u.multi+'体)']);
+  if(u.multi>0)a.push(['','強化','複数攻撃(手前の敵に加えて、ランダムにもう'+u.multi+'体)']);
   if(u.yoko>0)a.push(['','強化','横薙ぎ(狙った敵の左右もまとめて斬る)']);
   if(u.tobi>0)a.push(['','強化','飛ぶ斬撃('+u.tobi+'本。斜めに飛んで通り道の敵を斬る)']);
   if(u.hane>0)a.push(['','強化','跳弾(近くの敵へ'+u.hane*2+'回まで跳ねる)']);
@@ -1403,7 +1404,7 @@ function showIntro(n){
   if(st.side){var sb=el('div','box');sb.appendChild(el('b',null,'地の利: '));sb.appendChild(document.createTextNode(st.sideText));p.appendChild(sb);}
   if(n===11&&S.cleared===10)p.appendChild(el('div','box','ここから敵が手ごわくなります。ショップの道具も使って戦いましょう。'));
   if(n===1&&S.cleared===0)p.appendChild(el('div','box','殿ひとりで開戦します。'));
-  var NEWUP={2:'横薙ぎ(狙った敵の左右もまとめて斬る)',3:'複数攻撃(もう1体を同時に攻撃)、跳弾(矢が近くの敵へ跳ねる)',4:'貫通(後ろの敵まで突き抜ける)、飛ぶ斬撃(斬撃が斜めに飛んでいく)',5:'射程アップ',6:'会心(ときどき大ダメージ)',7:'吸収(攻撃で体力が回復)',8:'足止め(敵の足を遅くする)',9:'気合(技が早く溜まる)'};
+  var NEWUP={2:'横薙ぎ(狙った敵の左右もまとめて斬る)',3:'複数攻撃(手前に加えて、ランダムにもう1体を攻撃)、跳弾(矢が近くの敵へ跳ねる)',4:'貫通(後ろの敵まで突き抜ける)、飛ぶ斬撃(斬撃が斜めに飛んでいく)',5:'射程アップ',6:'会心(ときどき大ダメージ)',7:'吸収(攻撃で体力が回復)',8:'足止め(敵の足を遅くする)',9:'気合(技が早く溜まる)'};
   if(NEWUP[n]){var nb=el('div','box');nb.appendChild(el('b',null,'この戦いから、4択に新しい強化が出ます: '));nb.appendChild(document.createTextNode(NEWUP[n]));p.appendChild(nb);}
   if(S.cleared>=SHOP_OPEN){
     p.appendChild(el('div','kofuda','道具(1回の戦いで'+BAG_MAX+'つまで)'));
