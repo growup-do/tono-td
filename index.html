@@ -1167,7 +1167,7 @@ $('btnRoul').addEventListener('click',closeRoul);
 
 /* ================= 終了処理 ================= */
 function finish(win){
-  G.mode='cheer';G.win=win;G.cheerT=0;G.newUnit=null;G.newHelper=null;
+  G.mode='cheer';G.win=win;G.cheerT=0;G.newUnit=null;G.newHelper=null;G.debuts=[];
   for(var i=0;i<5;i++){var u=G.units[i];if(u)S.lv[u.type]={l:u.lvl,x:u.xp};}
   var st=G.st,first=win&&S.cleared<st.n,lines=[],gain=0;
   if(win){
@@ -1177,9 +1177,9 @@ function finish(win){
       S.cleared=st.n;
       if(st.reward&&S.owned.indexOf(st.reward)<0){S.owned.push(st.reward);lvOf(st.reward);
         if(st.n===1)lines.push({kind:'unit',t:st.reward,s:'助太刀の足軽が、正式に家来になった。次の戦いからは4択で出陣させられる'});
-        else{G.newUnit=st.reward;lines.push({kind:'unit',t:st.reward,s:'新たなコマ「'+UT[st.reward].name+'」が加わった'});}}
-      if(st.n===SHOP_OPEN)lines.push('行商人が城に来た。ショップで道具を買えるようになった');
-      if(st.boss===true){S.helpers=['yoshimoto'];S.helper='yoshimoto';G.newHelper='yoshimoto';lines.push('今川義元がお助け武将に加わった。コマの体力が上がり、ゲージが満ちると援軍を呼べる');lines.push('城の建築ができるようになった。小判で柵と堀を築ける');}
+        else{G.newUnit=st.reward;G.debuts.push({k:'unit',t:st.reward});lines.push({kind:'unit',t:st.reward,s:'新たなコマ「'+UT[st.reward].name+'」が加わった'});}}
+      if(st.n===SHOP_OPEN){G.debuts.push({k:'shop'});lines.push('行商人が城に来た。ショップで道具を買えるようになった');}
+      if(st.boss===true){S.helpers=['yoshimoto'];S.helper='yoshimoto';G.newHelper='yoshimoto';G.debuts.push({k:'helper'});G.debuts.push({k:'castle'});lines.push('今川義元がお助け武将に加わった。コマの体力が上がり、ゲージが満ちると援軍を呼べる');lines.push('城の建築ができるようになった。小判で柵と堀を築ける');}
     }
   }else lines.push('殿が倒れた。経験値は残るので、育ったコマでもう一度挑める');
   save();
@@ -1204,9 +1204,13 @@ function finish(win){
     gyo('道具',/使わなかった/.test(hi.item)?'shu':'',iK.map(function(k){return {src:'img/ui/item_'+k+'.png',nai:itemCount(k)<=0};}),hi.item);
     gyo('一言','midori',null,hi.word);
     G.hint=hi;pn.appendChild(hb);}
-  if(win&&st.n<STAGES.length)o.appendChild(btn('go','次の戦へ',function(){showIntro(st.n+1);}));
-  if(!win)o.appendChild(btn('go','もう一度',function(){showIntro(st.n);}));
-  o.appendChild(btn('sm','城へ戻る',showHome));
+  /* ショップが開いてから(第5戦に勝ってから)は、勝っても負けても城へ戻る。道具を買い、城を築いてから次の戦へ出る */
+  if(S.cleared>=SHOP_OPEN){o.appendChild(el('p','sub',win?'城で支度を整えてから、次の戦へ':'城で支度を整えて、もう一度挑む'));o.appendChild(btn('go','城へ戻る',showHome));}
+  else{
+    if(win&&st.n<STAGES.length)o.appendChild(btn('go','次の戦へ',function(){showIntro(st.n+1);}));
+    if(!win)o.appendChild(btn('go','もう一度',function(){showIntro(st.n);}));
+    o.appendChild(btn('sm','城へ戻る',showHome));
+  }
 }
 function cheerTick(dt){
   G.cheerT+=dt;if(G.shake>0)G.shake-=dt;
@@ -1220,7 +1224,28 @@ function cheerTick(dt){
 function cheerNext(){
   if(!G||G.mode!=='cheer')return;
   G.mode='end';
-  if(G.newUnit)showDebut(G.newUnit);else if(G.newHelper)showHelperDebut();else{hideAll();$('ovEnd').classList.add('on');}
+  nextDebut();
+}
+/* 勝ったあとに出す紹介(新しい家来、ショップ、お助け武将、城の建築)を、順に1つずつ出す。出し終えたら結果の画面 */
+function nextDebut(){
+  var d=G&&G.debuts&&G.debuts.shift();
+  if(!d){hideAll();$('ovEnd').classList.add('on');return;}
+  if(d.k==='unit')showDebut(d.t);else if(d.k==='helper')showHelperDebut();else showGuide(d.k);
+}
+/* 新しくできるようになったことの紹介。k='shop'(第5戦のあと)、'castle'(第10戦のあと) */
+var GUIDE={
+ shop:{title:'ショップ',name:'行商人が城に来た',pics:true,rows:[['','道具','薬草・爆弾・罠など、戦いで使う道具を小判で買える'],['','使い方','戦いの間、画面の左に並ぶボタンを押すと使える。1回の戦いで使えるのは3つまで'],
+   ['midori','買う所','城の画面の「ショップ」。これからは、戦いのあと毎回城へ戻る']],ok:'よし、見てみよう'},
+ castle:{title:'城の建築',name:'柵と堀を築ける',rows:[['midori','柵','敵は柵を壊すまで先へ進めない。足止めしている間に、遠くから攻撃できる'],['midori','堀','堀を通る敵の足が遅くなる。雨の日は効き目が上がる'],
+   ['','城で築く','城の画面の「城の建築」で、小判を使って築く。築いたものは、次の戦いからずっと残る'],['','戦いで築く','4択にも「柵を築く」「堀を掘る」が出るようになる(殿がLv3になってから)。こちらは、その戦いの間だけ']],ok:'よし、築こう'}
+};
+function showGuide(k){
+  var gd=GUIDE[k],o=$('ovTut');hideAll();o.innerHTML='';
+  var pn=panel(o,gd.title);pn.appendChild(el('h1',null,gd.name));
+  if(gd.pics){var rw=el('div','row');ITEM_KEYS.forEach(function(q){rw.appendChild(wakuOf('img/ui/item_'+q+'.png',ITEMS[q].short));});pn.appendChild(rw);}
+  gd.rows.forEach(function(x){var d=el('div','box');d.appendChild(el('span','chip'+(x[0]?' '+x[0]:''),x[1]));d.appendChild(document.createTextNode(x[2]));pn.appendChild(d);});
+  o.appendChild(btn('go',gd.ok,nextDebut));
+  o.classList.add('on');
 }
 function showDebut(t){
   var b=UT[t],d=DEBUT[t]||{line:'',sk:'',wx:''},o=$('ovTut');hideAll();o.innerHTML='';
@@ -1232,7 +1257,7 @@ function showDebut(t){
   var k=el('div','box');k.appendChild(el('b',null,'技(Lv2で習得) '));k.appendChild(document.createTextNode(d.sk));pn.appendChild(k);
   if(d.wx)pn.appendChild(el('div','box','天気: '+d.wx));
   pn.appendChild(el('div','box','次の戦いから、4択で出陣させられます。'));
-  o.appendChild(btn('go','頼もしい！',function(){hideAll();$('ovEnd').classList.add('on');}));
+  o.appendChild(btn('go','頼もしい！',nextDebut));
   o.classList.add('on');
 }
 
@@ -1254,7 +1279,7 @@ function showHelperDebut(home){
   row('shu','溜まり方','初めての1回は、'+HELP_FIRST+'体ですぐ溜まる。その後は'+HELP_NEED+'体と多く、同じ戦いで使うたびに'+HELP_STEP+'体ずつ増える。ここぞという時に使う');
   row('','付け外し',home?(S.helper?'今は連れて行く':'今は連れて行かない'):'城の画面の「お助け」ボタンで、連れて行くかどうかを選べる');
   if(home===true){o.appendChild(btn('sm',S.helper?'連れて行かない':'連れて行く',function(){S.helper=S.helper?null:'yoshimoto';save();layout();showHelperDebut(true);}));o.appendChild(btn('go','戻る',showHome));}
-  else o.appendChild(btn('go','頼もしい！',function(){hideAll();$('ovEnd').classList.add('on');}));
+  else o.appendChild(btn('go','頼もしい！',nextDebut));
   o.classList.add('on');
 }
 function showHome(){
@@ -1701,7 +1726,7 @@ function loop(ts){
   if(G&&G.mode==='play'){update(dt);if(G&&G.mode==='play'&&isFast())update(dt);}else if(G&&G.mode==='cheer')cheerTick(dt);
   draw();window.requestAnimationFrame(loop);
 }
-window.__T={S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,helperDebut:showHelperDebut,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
+window.__T={S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,helperDebut:showHelperDebut,guide:showGuide,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
 showHome();
 window.requestAnimationFrame(loop);
 })();
