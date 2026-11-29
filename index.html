@@ -381,7 +381,7 @@ var IMG={};
  'item_herb','item_bomb','item_trap','item_revive','item_hyakusho','item_taiko','item_noroshi'
 ].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG['ui_'+k]=im;});
 /* エフェクトの絵(fxPic で使う)と、凍結の氷のかたまり */
-['fx_zan','fx_happo','fx_kemuri','fx_bakuhatsu','fx_hibana','fx_hibana_kin','fx_waza','st_kori'].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG[k]=im;});
+['fx_zan','fx_yoko','fx_happo','fx_kemuri','fx_bakuhatsu','fx_hibana','fx_hibana_kin','fx_waza','st_kori'].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG[k]=im;});
 ['yoshimoto','dosan','nagamasa'].forEach(function(k){var im=new Image();im.src='img/face_'+k+'.png';IMG['face_'+k]=im;});
 /* ポーズ絵。ax=足元の中心が絵の左から何割の位置か、h=立ち絵を1としたときの高さ。tools/slice.py が出す値を貼る。
    名前は「コマ_ポーズ」。戦闘中の後ろ姿は「コマ_b_ポーズ」。無いポーズは立ち絵で代用する */
@@ -418,7 +418,9 @@ var POSE={
  e_keiso_atk:{ax:0.488,h:1.012},
  e_keiso_down:{ax:0.525,h:0.933},
  e_keiso_hit:{ax:0.498,h:0.988},
- e_keiso_walk:{ax:0.532,h:1.062},
+ e_keiso_walk:{ax:0.525,h:1.062},
+ e_keiso_walk2:{ax:0.542,h:1.062},
+ e_keiso_walkm:{ax:0.533,h:1.062},
  e_kiba_atk:{ax:0.569,h:1.004},
  e_kiba_down:{ax:0.485,h:0.804},
  e_kiba_hit:{ax:0.495,h:1.0},
@@ -955,12 +957,12 @@ function update(dt){
         /* 横薙ぎ: 狙った敵と同じ高さで、左右にいる敵もまとめて斬る */
         if(u.yoko>0){var yw=34+30*u.yoko,yn=0;
           for(j=0;j<G.enemies.length;j++){q=G.enemies[j];if(q===e||q.hp<=0)continue;if(Math.abs(q.y-e.y)<=18+q.r&&Math.abs(q.x-e.x)<=yw+q.r){strike(u,q,.6);yn++;}}
-          fxAdd({k:'h',x:e.x,y:e.y-e.r*.3,w:yw,col:lc,dir:Math.random()<.5?-1:1,t:.22,m:.22});}
+          fxAdd({k:'h',x:e.x,y:e.y-e.r*.3,w:yw,col:lc,pic:lc==='#cfe3ff',dir:Math.random()<.5?-1:1,t:.22,m:.22});}
         /* 飛ぶ斬撃: 狙った敵の所から、斬撃が斜めに飛んでいく。通り道の敵を斬る */
         if(u.tobi>0){for(var tb=0;tb<u.tobi;tb++){var td=(tb%2?-1:1)*(Math.random()<.5?-1:1),tvx=td*.74,tvy=-.67,tl=150,tn=0;
             for(j=0;j<G.enemies.length&&tn<3;j++){q=G.enemies[j];if(q===e||q.hp<=0)continue;var ax=q.x-e.x,ay=q.y-e.y,al2=ax*tvx+ay*tvy,pp=Math.abs(ax*tvy-ay*tvx);
               if(al2>0&&al2<=tl&&pp<=q.r+14){strike(u,q,.5);tn++;}}
-            fxAdd({k:'f',x1:e.x,y1:e.y,x2:e.x+tvx*tl,y2:e.y+tvy*tl,col:lc,t:.26,m:.26});}}
+            fxAdd({k:'f',x1:e.x,y1:e.y,x2:e.x+tvx*tl,y2:e.y+tvy*tl,col:lc,pic:lc==='#cfe3ff',t:.26,m:.26});}}
         /* 跳弾: 当たった弾が、近くのまだ当たっていない敵へ跳ねる */
         if(u.hane>0){var hc=e,hset=[e],hk;for(hk=0;hk<u.hane*2;hk++){var hb=null,hd=95*95;
             for(j=0;j<G.enemies.length;j++){q=G.enemies[j];if(q.hp<=0||q.y<0||hset.indexOf(q)>=0)continue;var dq2=(q.x-hc.x)*(q.x-hc.x)+(q.y-hc.y)*(q.y-hc.y);if(dq2<hd){hd=dq2;hb=q;}}
@@ -1104,8 +1106,10 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 function btn(cls,text,fn){var b=el('button',cls,text);b.addEventListener('click',fn);return b;}
 /* 画面を大きな板で包む。見出しは板の上の帯に入る。ボタンは板の外に置く */
 /* 昼夜と天気の小札。文字の左に印を添える */
-var SHIRUSHI={'昼':'hiru','夜':'yoru','晴れ':'hare','雨':'ame','雪':'yuki','霧':'kiri'};
-function chipOf(cls,tx){var c=el('span','chip'+(cls?' '+cls:'')),k=SHIRUSHI[tx];
+/* 昼の小札は印なし。晴れは雲のない太陽(shirushi_hiru)を使う。雲つきの shirushi_hare は「くもり」に見えるので使わない */
+var SHIRUSHI={'夜':'yoru','晴れ':'hiru','雨':'ame','雪':'yuki','霧':'kiri'};
+/* night=夜の戦い。夜の晴れは太陽の印を出さず、文字だけにする */
+function chipOf(cls,tx,night){var c=el('span','chip'+(cls?' '+cls:'')),k=(night&&tx==='晴れ')?null:SHIRUSHI[tx];
   if(k){var im=el('img','shirushi');im.alt='';im.onerror=function(){if(this.parentNode)this.parentNode.removeChild(this);};im.src='img/ui/shirushi_'+k+'.png';c.appendChild(im);}
   c.appendChild(document.createTextNode(tx));return c;}
 /* 印つきの小ボタン(城の画面の入口) */
@@ -1360,7 +1364,7 @@ function showHome(){
   if(nx){var st2=STAGES[nx-1],nb=btn('go shutsujin'+(S.lastLost?' saichosen':''),'',function(){showIntro(nx);});
     nb.appendChild(el('span','ue',S.lastLost?'再挑戦':'次の戦へ'));
     var sh=el('span','shita');sh.appendChild(document.createTextNode('第'+nx+'戦 '+st2.name));
-    sh.appendChild(chipOf(st2.tm==='夜'?'shu':'',st2.tm));sh.appendChild(chipOf(st2.wx==='晴れ'?'':'shu',st2.wx));nb.appendChild(sh);o.appendChild(nb);}
+    sh.appendChild(chipOf(st2.tm==='夜'?'shu':'',st2.tm));sh.appendChild(chipOf(st2.wx==='晴れ'?'':'shu',st2.wx,st2.tm==='夜'));nb.appendChild(sh);o.appendChild(nb);}
   /* 手持ちのコマ(顔の絵と Lv)。押すと家来の画面 */
   var tm=el('div','team');
   ['tono'].concat(S.owned).forEach(function(t){var w=wakuOf('img/ui/icon_'+t+'.png','',null,'img/'+t+'.png');w.appendChild(el('span','lv','Lv'+lvOf(t).l));tm.appendChild(w);});
@@ -1381,7 +1385,7 @@ function showHome(){
     CHAP.forEach(function(c){if(c[0]===st.n){o.appendChild(el('div','shou',c[1]));g=el('div','grid');o.appendChild(g);}});
     var open=st.n<=S.cleared+1,done=st.n<=S.cleared,b=el('button',done?'done':(open?'next':''));
     b.appendChild(el('span','nm','第'+st.n+'戦 '+st.name));
-    var cs=el('span','chips');cs.appendChild(chipOf(st.tm==='夜'?'shu':'',st.tm));cs.appendChild(chipOf(st.wx==='晴れ'?'':'shu',st.wx));
+    var cs=el('span','chips');cs.appendChild(chipOf(st.tm==='夜'?'shu':'',st.tm));cs.appendChild(chipOf(st.wx==='晴れ'?'':'shu',st.wx,st.tm==='夜'));
     if(st.boss)cs.appendChild(el('span','chip shu','武将'));b.appendChild(cs);
     if(!open)b.disabled=true;b.addEventListener('click',function(){showIntro(st.n);});g.appendChild(b);});
   var rs=btn('sm','最初からやり直す',function(){if(!resetArmed){resetArmed=true;rs.textContent='もう一度押すと記録を消します';return;}S=fresh();save();showHome();});
@@ -1392,7 +1396,7 @@ function showIntro(n){
   var st=STAGES[n-1];hideAll();
   var o=$('ovIntro');o.innerHTML='';
   var p=panel(o,'第'+st.n+'戦 '+st.name),cp=el('div','chips');
-  cp.appendChild(chipOf(st.tm==='夜'?'shu':'',st.tm));cp.appendChild(chipOf(st.wx==='晴れ'?'':'shu',st.wx));p.appendChild(cp);
+  cp.appendChild(chipOf(st.tm==='夜'?'shu':'',st.tm));cp.appendChild(chipOf(st.wx==='晴れ'?'':'shu',st.wx,st.tm==='夜'));p.appendChild(cp);
   if(st.boss&&st.boss!==true){
     var bo=bossOf(st),bi=el('img','tutimg');bi.src='img/'+bo.img+'_walk.png';bi.alt=bo.name;bi.style.display='block';bi.style.margin='.2em auto';p.appendChild(bi);
     var bp=el('div','box');bp.appendChild(el('b',null,bo.name+'('+bo.years+')'));
@@ -1583,17 +1587,19 @@ function statusFront(st,x,foot,h,w,now,seed,stun){
    絵が届いたら、UI部品の読み込みの所に ['fx_zan','fx_happo','fx_kemuri','fx_bakuhatsu','fx_hibana','fx_hibana_kin','fx_waza'] を足す */
 function fxPic(f,a){
   if(f.pic===false)return false;
-  var map={s:'fx_zan',m:'fx_happo',c:'fx_kemuri',x:'fx_bakuhatsu',k:f.gold?'fx_hibana_kin':'fx_hibana',p:'fx_waza'};
+  var map={s:'fx_zan',h:'fx_yoko',f:'fx_zan',m:'fx_happo',c:'fx_kemuri',x:'fx_bakuhatsu',k:f.gold?'fx_hibana_kin':'fx_hibana',p:'fx_waza'};
   var key=map[f.k],im=key&&IMG[key];if(!im||!im.complete||!im.naturalWidth)return false;
-  var q=1-a,w,h,x=f.x,y=f.y,rot=0,al=Math.max(0,a),add=true;
+  var q=1-a,w,h,x=f.x,y=f.y,rot=0,sx=1,al=Math.max(0,a),add=true;
   if(f.k==='s'){w=h=f.r*2.6*(.8+q*.35);rot=f.ang-.7;}
+  else if(f.k==='h'){var hp=Math.min(1,q*1.7);w=f.w*2*(.55+.45*hp);h=f.w*.9;y-=4;sx=f.dir<0?-1:1;}   /* 横薙ぎ。右へ振り抜く絵、左は反転 */
+  else if(f.k==='f'){x=f.x1+(f.x2-f.x1)*q;y=f.y1+(f.y2-f.y1)*q;w=h=40;al=Math.min(1,a*2.2);rot=Math.atan2(f.y2-f.y1,f.x2-f.x1)-.855;}   /* 飛ぶ斬撃。絵の三日月はふくらみが右下(約49度)を向くので、その分を引いて、ふくらみを飛ぶ向きへ向ける */
   else if(f.k==='m'){w=h=f.r*2.6;rot=f.ang||0;x+=Math.cos(rot)*f.r*.7;y+=Math.sin(rot)*f.r*.7;}
   else if(f.k==='c'){w=h=f.r*2*(.6+q*.9);y-=q*16;al*=.6;add=false;}
   else if(f.k==='x'){w=h=f.r*2*(.5+q*.75);}
   else if(f.k==='k'){w=h=(f.gold?40:26)*(.7+q*.5);rot=f.ang;}
   else if(f.k==='p'){w=72*(.6+a*.4);h=120*(1-a*.3);y-=h/2;al*=.85;}
   ctx.save();ctx.globalAlpha=al;if(add)ctx.globalCompositeOperation='lighter';
-  ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return true;
+  ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx<0)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return true;
 }
 function drawSide(sd,now){
   var b=sd.b,x=sd.x,y=sd.y-(sd.atkT>0?3:0);
