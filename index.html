@@ -100,11 +100,11 @@ function resize(){
 }
 var SLOT_X=[44,112,180,248,316],UY=478,FENCE_Y=410,MOAT_Y=346,MOAT_H=34;
 var HELP={x:308,y:235,w:46,h:170},GAUGE_MAX=18;
-/* 開発中は true。アドレスの ?all=1(全部そろった状態)と ?paid=1(課金者として試す)が効く。公開するときは false にする */
+/* 開発中(テスト期間中)は true。だれでも2倍速を使え、アドレスの ?all=1(全部そろった状態)と ?paid=0(無課金として試す)が効く。公開するときは false にする(2倍速は課金者だけに戻る) */
 var DEV=true;
 var FAST={x:W-46,y:6,w:40,h:40};
-/* 2倍速は課金者だけ。課金したら保存データの paid を true にする(決済の仕組みはまだ無い)。開発中は ?paid=1 で課金者として試せる */
-var PAID_TEST=DEV&&/[?&]paid=1/.test(window.location?window.location.search:'');
+/* 2倍速は課金者だけ。課金したら保存データの paid を true にする(決済の仕組みはまだ無い)。テスト期間中(DEV)は全員を課金者として扱う。?paid=0 を付けると無課金の見え方を試せる */
+var PAID_TEST=DEV&&!/[?&]paid=0/.test(window.location?window.location.search:'');
 function isPaid(){return PAID_TEST||!!(S&&S.paid);}
 function canFast(){return !!G&&isPaid();}
 function isFast(){return canFast()&&!!S.fast;}
@@ -901,7 +901,7 @@ function btn(cls,text,fn){var b=el('button',cls,text);b.addEventListener('click'
 var KIND={shutsujin:['kon','出陣'],kyoka:['shu','強化'],kenchiku:['midori','建築']};
 function renderPick(){
   var o=$('ovPick');o.innerHTML='';var ita=el('div','ita');o.appendChild(ita);
-  ita.appendChild(el('h2',null,'どうする？(撃破 '+G.kills+')'));
+  ita.appendChild(el('h2',null,'どうする？'));
   if(G.bonusPick>0)ita.appendChild(el('p','sub','のろし: あと'+G.bonusPick+'回、続けて選べます'));
   G.opts.forEach(function(op,i){
     var kd=KIND[op.kind]?op.kind:'kyoka',b=el('button','opt k-'+kd),ic=el('span','ico');
