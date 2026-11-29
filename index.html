@@ -987,7 +987,7 @@ function waveMul(n,wv){return 1+(.05+(LATE.wave-.05)*lateF(n))*(wv-1);}
 /* 加勢の絵(side_<名前>_idle / _atk)は、その加勢が出るときに読む */
 var SIDE_LOADED={};
 function loadSide(kind){if(SIDE_LOADED[kind])return;SIDE_LOADED[kind]=true;['idle','atk'].forEach(function(q){var k='side_'+kind+'_'+q;if(!POSE[k])return;var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});}
-function addSides(kind,y,ttl){loadSide(kind);if(y>MOAT_Y-6&&y<MOAT_Y+MOAT_H+24)y=MOAT_Y+MOAT_H+24;for(var k=0;k<2;k++)G.sides.push({kind:kind,b:SIDE[kind],x:k?W-64:64,y:y,t:.6+k*.4,atkT:0,face:k?-1:1,ttl:ttl||0,ttl0:ttl||0,tagT:SIDE_TAG});}
+function addSides(kind,y,ttl){loadSide(kind);if(y>MOAT_Y-6&&y<MOAT_Y+MOAT_H+24)y=MOAT_Y+MOAT_H+24;for(var k=0;k<2;k++)G.sides.push({kind:kind,b:SIDE[kind],x:k?W-82:78,y:y,t:.6+k*.4,atkT:0,face:k?-1:1,ttl:ttl||0,ttl0:ttl||0,tagT:SIDE_TAG});}
 /* 加勢の知らせ。初めて見る種類は、戦いを止めて説明する(種類ごとに1回。S.seenSide)。2回目からは知らせの帯だけ。道具や技・奥義で呼んだ加勢は説明しない(緑の輪と名札だけ) */
 var SIDE_SETSU={
  hyakusho:{tag:'地の利',mi:'村の百姓が加勢！',what:'左右から石を投げて、敵を討ってくれる'},
