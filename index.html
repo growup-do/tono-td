@@ -100,10 +100,13 @@ function resize(){
 }
 var SLOT_X=[44,112,180,248,316],UY=478,FENCE_Y=410,MOAT_Y=346,MOAT_H=34;
 var HELP={x:308,y:235,w:46,h:170},GAUGE_MAX=18;
-/* 開発中は true。どのステージでも2倍速を使える。公開するときは false にする(クリア済みのステージだけ2倍速) */
+/* 開発中は true。アドレスの ?all=1(全部そろった状態)と ?paid=1(課金者として試す)が効く。公開するときは false にする */
 var DEV=true;
 var FAST={x:W-46,y:6,w:40,h:40};
-function canFast(){return !!G&&(DEV||S.cleared>=G.st.n);}
+/* 2倍速は課金者だけ。課金したら保存データの paid を true にする(決済の仕組みはまだ無い)。開発中は ?paid=1 で課金者として試せる */
+var PAID_TEST=DEV&&/[?&]paid=1/.test(window.location?window.location.search:'');
+function isPaid(){return PAID_TEST||!!(S&&S.paid);}
+function canFast(){return !!G&&isPaid();}
 function isFast(){return canFast()&&!!S.fast;}
 var S=null,G=null;
 /* 第11戦以降の上乗せ(道具を使う前提で難しくする)。第11戦で3割半ほど効き、第20戦でここに書いた値になる。武将戦は boss の割合まで弱める。hp=敵の体力、atk=敵の攻撃、wave=波が進むごとの体力の伸び、atkWave=波が進むごとの攻撃の伸び、calm=開戦直後にゆっくり出る敵の数 */
@@ -393,7 +396,7 @@ function poseKey(u){
 
 /* ================= 保存 ================= */
 var KEY='tonoTD_proto_v2';
-function fresh(){return {tonoSkill:false,cleared:0,koban:0,owned:[],lv:{tono:{l:1,x:0}},fence:0,moat:0,helpers:[],helper:null,fast:false,items:{}};}
+function fresh(){return {tonoSkill:false,cleared:0,koban:0,owned:[],lv:{tono:{l:1,x:0}},fence:0,moat:0,helpers:[],helper:null,fast:false,paid:false,items:{}};}
 S=fresh();
 function load(){try{var t=window.localStorage.getItem(KEY);if(t){var o=JSON.parse(t);if(o&&o.lv&&o.lv.tono){S=o;if(!S.items)S.items={};if(S.cleared>=1)S.tonoSkill=true;}}}catch(e){}}
 var TRIAL=false;
@@ -1107,7 +1110,7 @@ cv.addEventListener('pointerdown',function(ev){
   if(G.mode==='place'){for(i=0;i<5;i++)if(!G.units[i]&&Math.abs(x-SLOT_X[i])<34&&Math.abs(y-UY)<64){placeAt(i);return;}return;}
   if(G.mode==='tutskill'){var tu=G.tutUnit;if(Math.abs(x-tu.x)<40&&Math.abs(y-(tu.y-10))<56)tutSkillTap();return;}
   if(G.mode!=='play')return;
-  if(canFast()&&x>=FAST.x-6&&x<=FAST.x+FAST.w+6&&y>=FAST.y-6&&y<=FAST.y+FAST.h+6){S.fast=!S.fast;save();return;}
+  if(x>=FAST.x-6&&x<=FAST.x+FAST.w+6&&y>=FAST.y-6&&y<=FAST.y+FAST.h+6){if(canFast()){S.fast=!S.fast;save();}else txt(W/2,120,'2倍速は課金した方だけが使えます','#f3ead8',true);return;}
   if(S.helper&&x>=HELP.x&&x<=HELP.x+HELP.w&&y>=HELP.y&&y<=HELP.y+HELP.h){useHelper();return;}
   var ibs=itemButtons();for(i=0;i<ibs.length;i++)if(x>=ibs[i].hx&&x<=ibs[i].hx+ibs[i].hw&&y>=ibs[i].hy&&y<ibs[i].hy+ibs[i].hh){if(!ITEMS[ibs[i].k].auto)useItem(ibs[i].k);return;}
   for(i=0;i<5;i++){var u=G.units[i];if(u&&Math.abs(x-u.x)<34&&Math.abs(y-(u.y-10))<50){useSkill(u);return;}}
@@ -1277,10 +1280,10 @@ function draw(){
   if(ibd.length)ot('あと'+(BAG_MAX-G.used),26,71,'bold 9px sans-serif','#ffe2a0');
   ctx.textAlign='center';ctx.textBaseline='middle';
   if(G.drumT>0){ctx.textAlign='center';ctx.font='bold 12px sans-serif';ctx.fillStyle='#ffe27a';ctx.fillText('陣太鼓 '+Math.ceil(G.drumT)+'秒',W/2,UY-96);}
-  if(canFast()&&(G.mode==='play'||G.mode==='pick'||G.mode==='place'||G.mode==='roul')){
-    var fo=isFast();
+  if(G.mode==='play'||G.mode==='pick'||G.mode==='place'||G.mode==='roul'){
+    var cf=canFast(),fo=isFast();if(!cf)ctx.globalAlpha=.45;
     if(!(fo?uimg('maru_btn_on',FAST.x-1.1,FAST.y-1,42.2,44):uimg('maru_btn',FAST.x,FAST.y,40,42))){rr(FAST.x,FAST.y,FAST.w,FAST.h,7);ctx.fillStyle=fo?'#d9a441':'rgba(0,0,0,.6)';ctx.fill();ctx.strokeStyle=fo?'#ffe27a':'rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.stroke();}
-    ot(fo?'×2':'×1',FAST.x+20,FAST.y+20,'bold 13px sans-serif','#fff');
+    ot(cf&&!fo?'×1':'×2',FAST.x+20,FAST.y+20,'bold 13px sans-serif','#fff');ctx.globalAlpha=1;
   }
   if(G.banner){if(!nine('shirase_obi',0,150,W,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(0,150,W,40);}ctx.fillStyle=G.banner.small?'#9ff0ff':'#ff9ad8';ctx.font='bold '+(G.banner.small?14:18)+'px sans-serif';ctx.fillText(G.banner.s,W/2,171);}
   if(G.mode==='cheer'){
