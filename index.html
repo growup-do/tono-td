@@ -2053,6 +2053,9 @@ function showHome(){
   var nbO=nb('otasuke','お助け',showHelpers,S.helpers.length>0,'武将を倒すと開く');
   o.appendChild(nav);
   o.classList.add('on');
+  /* 背の低い画面では、敵と札を縮めて、殿の兜に重ならないようにする(殿の頭は下から22.3em。敵は上から4emに置く) */
+  if(o.clientHeight&&typeof getComputedStyle==='function'){var hfs=parseFloat(getComputedStyle(o).fontSize)||16,hav=o.clientHeight/hfs-4-22.9,hsc=Math.max(.5,Math.min(1,hav/12.5));
+    if(hsc<1){tj.style.fontSize=hsc.toFixed(3)+'em';tj.style.top=(4/hsc).toFixed(2)+'em';}}
   /* 題字は、アプリを開いて最初のホームでだけ出す。どこを押しても消える */
   if(bootTitle){bootTitle=false;var kd=el('div','kido'),kdi=el('img');kdi.alt='殿、敵襲でござる！';kdi.src='img/ui/daiji.png';kd.appendChild(kdi);kd.appendChild(el('p',null,'画面を押して始める'));
     kd.addEventListener('click',function(){kd.classList.add('kieru');setTimeout(function(){if(kd.parentNode)kd.parentNode.removeChild(kd);},400);});o.appendChild(kd);}
