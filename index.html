@@ -945,7 +945,7 @@ function useSkill(u){
     for(i=0;i<l.length;i++){o=atkOf(u,l[i]);ln(u.x,u.y-14,l[i].x,l[i].y,'#ffe9a8');for(var k3=0;k3<3;k3++)hit(l[i],o.a*3,u,o.good);if(perk(u,1))ignite(l[i],u,o.a*.3,4);}
     G.shake=.15;
   }else if(u.type==='daiku'){
-    G.fence.max+=200*u.atkMul;G.fence.hp=G.fence.max;u.rb=0;if(G.moat<3)G.moat++;
+    G.fence.max+=200*u.atkMul;G.fence.hp=G.fence.max;u.rb=0;G.moat++;
     ring(W/2,FENCE_Y,150,'#e8c98a');txt(W/2,FENCE_Y-14,'柵を張り直した','#e8c98a',true);
     if(perk(u,1))summon('yagura',UY-400,30);
   }else if(u.type==='gunshi'){
@@ -1027,7 +1027,9 @@ function hurtUnit(u,v){
     else{u.downT=12;txt(u.x,u.y-52,'戦闘不能','#ff8a8a',true);}
   }
 }
-function moatSlow(){return Math.min(.65,.22*G.moat*(G.st.wx==='雨'?1.3:1));}
+/* 堀が敵の足を遅くする割合。段に上限は無いが、深くするほど伸びは小さくなり、8割に近づく(1段22%、2段39%、3段50%、5段65%)。雨の日は3割増しで、85%まで */
+function moatSlowOf(lv,rain){return Math.min(.85,.8*(1-Math.pow(.72,lv))*(rain?1.3:1));}
+function moatSlow(){return moatSlowOf(G.moat,G.st.wx==='雨');}
 function update(dt){
   G.t+=dt;if(G.shake>0)G.shake-=dt;if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
   var i,j,u,e,o,l;
@@ -1214,7 +1216,7 @@ function genOptions(){
   placed().forEach(function(u){pool=pool.concat(upsFor(u));});
   if(S.cleared>=CASTLE_OPEN&&tono().lvl>=3){
     pool.push({kind:'kenchiku',t:G.fence.max>0?'柵を補強する':'柵を築く',d:'柵の耐久を220増やして張り直す(このステージ限り)',f:function(){G.fence.max+=220;G.fence.hp=G.fence.max;}});
-    if(G.moat<3)pool.push({kind:'kenchiku',t:G.moat?'堀を深くする':'堀を掘る',d:'堀を通る敵の足がさらに遅くなる(このステージ限り)',f:function(){G.moat++;}});
+    pool.push({kind:'kenchiku',t:G.moat?'堀を深くする':'堀を掘る',d:'堀を通る敵の足がさらに遅くなる(このステージ限り)',f:function(){G.moat++;}});
   }
   shuffle(pool);
   while(out.length<4&&pool.length)out.push(pool.pop());
@@ -1704,19 +1706,21 @@ function showShop(){
   var sh=el('div','shita');sh.appendChild(btn('go','戻る',showHome));o.appendChild(sh);
   o.classList.add('on');shopNaka=nk;nk.scrollTop=st0;
 }
-var FENCE_COST=[40,80,160],MOAT_COST=[60,120];
+/* 柵と堀は、コマと同じく段(レベル)に上限が無い。値段は1段ごとに1.5倍(5枚きざみ)。柵 40→60→90→135…、堀 60→90→135→205… */
+function fenceCost(lv){return Math.round(40*Math.pow(1.5,lv)/5)*5;}
+function moatCost(lv){return Math.round(60*Math.pow(1.5,lv)/5)*5;}
 function showCastle(){
   hideAll();var o=$('ovCastle');o.innerHTML='';
   var pn=panel(o,'城の建築'),sp=el('p','sub');sp.appendChild(document.createTextNode('ここで建てたものはずっと残ります・'));sp.appendChild(el('span','koban'));sp.appendChild(document.createTextNode(S.koban+' 枚'));pn.appendChild(sp);
-  var fc=FENCE_COST[S.fence],mc=MOAT_COST[S.moat];
-  var fb=el('div','box');fb.appendChild(el('span','chip'+(S.fence>=3?' midori':''),'柵 '+S.fence+'/3段'));fb.appendChild(document.createTextNode('3段まで築ける。'+(S.fence?'今の耐久は '+(150*S.fence)+'。':'')));
-  fb.appendChild(el('div',null,'開戦のときから柵が立つ。敵は柵を壊すまで先へ進めない。1段ごとに耐久が150増える(1段150、2段300、3段450)'));pn.appendChild(fb);
-  var b1=btn('sm',fc?(S.fence?'柵をもう1段築く':'柵を築く')+'(小判 '+fc+' 枚)':'柵はこれ以上築けません(3段)',function(){if(fc&&S.koban>=fc){S.koban-=fc;S.fence++;save();showCastle();}});
-  if(!fc||S.koban<fc)b1.disabled=true;pn.appendChild(b1);
-  var mb=el('div','box');mb.appendChild(el('span','chip'+(S.moat>=2?' midori':''),'堀 '+S.moat+'/2段'));mb.appendChild(document.createTextNode('2段まで掘れる。'));
-  mb.appendChild(el('div',null,'堀を通る敵の足が遅くなる(1段で約2割、2段で約4割。雨の日はさらに3割増し)。足を遅くするだけで、敵に傷は与えない'));pn.appendChild(mb);
-  var b2=btn('sm',mc?(S.moat?'堀をもう1段掘る':'堀を掘る')+'(小判 '+mc+' 枚)':'堀はこれ以上掘れません(2段)',function(){if(mc&&S.koban>=mc){S.koban-=mc;S.moat++;save();showCastle();}});
-  if(!mc||S.koban<mc)b2.disabled=true;pn.appendChild(b2);
+  var fc=fenceCost(S.fence),mc=moatCost(S.moat),pc=function(v){return Math.round(v*100);};
+  var fb=el('div','box');fb.appendChild(el('span','chip','柵 '+S.fence+'段'));fb.appendChild(document.createTextNode(S.fence?'今の耐久は '+(150*S.fence)+'。もう1段築くと '+(150*(S.fence+1)):'1段築くと、耐久 150 の柵が立つ'));
+  fb.appendChild(el('div',null,'開戦のときから柵が立つ。敵は柵を壊すまで先へ進めない。何段でも築けて、1段ごとに耐久が150増える'));pn.appendChild(fb);
+  var b1=btn('sm',(S.fence?'柵をもう1段築く':'柵を築く')+'(小判 '+fc+' 枚)',function(){if(S.koban>=fc){S.koban-=fc;S.fence++;save();showCastle();}});
+  if(S.koban<fc)b1.disabled=true;pn.appendChild(b1);
+  var mb=el('div','box');mb.appendChild(el('span','chip','堀 '+S.moat+'段'));mb.appendChild(document.createTextNode(S.moat?'今は敵の足が '+pc(moatSlowOf(S.moat))+'% 遅くなる。もう1段掘ると '+pc(moatSlowOf(S.moat+1))+'%':'1段掘ると、敵の足が '+pc(moatSlowOf(1))+'% 遅くなる'));
+  mb.appendChild(el('div',null,'堀を通る敵の足が遅くなる。何段でも掘れるが、深くするほど伸びは小さくなる(8割まで)。雨の日はさらに3割増し。足を遅くするだけで、敵に傷は与えない'));pn.appendChild(mb);
+  var b2=btn('sm',(S.moat?'堀をもう1段掘る':'堀を掘る')+'(小判 '+mc+' 枚)',function(){if(S.koban>=mc){S.koban-=mc;S.moat++;save();showCastle();}});
+  if(S.koban<mc)b2.disabled=true;pn.appendChild(b2);
   o.appendChild(btn('go','戻る',showHome));
   o.classList.add('on');
 }
