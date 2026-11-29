@@ -228,9 +228,61 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .ita .kokoroe .e{display:inline-flex;gap:.2em;vertical-align:-.45em;margin-right:.25em}
 .ita .kokoroe .e img{width:1.5em;height:1.5em;border-radius:50%;background:rgba(255,255,255,.08)}
 .ita .kokoroe .e img.nai{opacity:.45}
-.reel{border:.06em solid #a8873f;border-radius:.3em;background:rgba(14,22,46,.86);padding:.7em .6em;margin:.25em 0;font-size:.88em;min-height:1.3em;text-align:center}
-.reel.hit{background:rgba(74,58,20,.95);color:#ffe2a0;font-weight:700}
-.reel.miss{opacity:.45}
+/* 中ボスの運試し(22章)。1em=16px のとき、見本と同じ大きさ */
+#ovRoul.kuji{background:radial-gradient(ellipse at 50% 42%,rgba(42,28,16,.97) 0%,rgba(18,12,8,.97) 55%,rgba(5,4,3,.98) 100%);justify-content:flex-start;align-items:center;overflow:hidden}
+.kuji .goko{position:absolute;left:50%;top:18.75em;width:45em;height:45em;margin:-22.5em 0 0 -22.5em;pointer-events:none;opacity:.35;transition:opacity .4s;
+  background:repeating-conic-gradient(rgba(255,214,110,.16) 0deg 6deg,rgba(255,214,110,0) 6deg 18deg);
+  -webkit-mask:radial-gradient(circle,#000 10%,transparent 46%);mask:radial-gradient(circle,#000 10%,transparent 46%)}
+.kuji.dai3 .goko{opacity:1}
+.kuji .mi{position:relative;margin:.4em 0 0;font:800 .69em sans-serif;letter-spacing:.35em;color:#ffe2a0}
+.kuji .ema{position:relative;flex-shrink:0;width:10.63em;height:8.31em;margin-top:.1em;background:url(img/ui/kuji_ema.png) center/contain no-repeat}
+.kuji .ema b{position:absolute;left:0;right:0;top:1.94em;text-align:center;font:400 2.13em/1 fude_a,serif;color:#3a1c08}
+.kuji .suzu{position:absolute;right:-2.88em;top:1.88em;width:3.38em;height:3em;background:url(img/ui/kuji_suzu.png) center/contain no-repeat;transform-origin:40% 0;transform:rotate(-8deg)}
+.kuji .suzu.yure{animation:kujiYure .6s ease-out}
+@keyframes kujiYure{25%{transform:rotate(14deg)}50%{transform:rotate(-12deg)}75%{transform:rotate(6deg)}}
+.kuji .sub{position:relative;margin:.55em 0 0;font:600 .69em sans-serif;color:#cdbf9f}
+.kuji .sub b{color:#ffe2a0}
+.kuji .dai{position:relative;flex-shrink:0;width:21em;height:11.84em;margin-top:1.88em;background:url(img/ui/kuji_dai.png) center/100% 100% no-repeat;filter:drop-shadow(0 .38em .5em rgba(0,0,0,.6))}
+.kuji .mado{position:absolute;top:3.25em;width:3.73em;height:5.67em;overflow:hidden;border-radius:.19em}
+.kuji .mado.m0{left:3.58em}.kuji .mado.m1{left:8.62em}.kuji .mado.m2{left:13.66em}
+.kuji .fuda{position:absolute;left:50%;top:.12em;width:3.06em;height:5.38em;margin-left:-1.53em;background:url(img/ui/kuji_fuda.png) center/100% 100% no-repeat}
+.kuji .fuda img.e{position:absolute;left:.38em;top:.56em;width:2.31em;height:2.5em;object-fit:contain;object-position:50% 100%}
+.kuji .fuda.hazure img.e{filter:grayscale(1) brightness(.85);opacity:.6}
+/* 朱印は字の大きさ(1.5em)を基準に寸法を書いている */
+.kuji .fuda .shuin{position:absolute;left:.21em;top:1.83em;width:1.67em;height:1.67em;transform:rotate(-14deg);background:url(img/ui/kuji_shuin.png) center/contain no-repeat;
+  display:flex;align-items:center;justify-content:center;font:400 1.5em/1 fude_a,serif;color:#c0281c;animation:kujiOsu .25s ease-out}
+@keyframes kujiOsu{from{transform:rotate(-14deg) scale(1.8);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+.kuji .fuda .sumi{position:absolute;left:-.38em;top:1.13em;width:3.88em;height:3.63em;background:url(img/ui/kuji_sumi.png) center/contain no-repeat;opacity:.9;animation:kujiSumi .4s ease-out}
+@keyframes kujiSumi{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:.9}}
+/* 回っている間: 札が縦に流れる(札の高さ+すき間 = 5.75em) */
+.kuji .nagare{position:absolute;left:0;right:0;top:0;animation:kujiNagare .28s linear infinite;filter:blur(1.4px)}
+.kuji .nagare .fuda{position:relative;left:auto;top:auto;margin:0 auto .38em}
+@keyframes kujiNagare{from{transform:translateY(-5.75em)}to{transform:translateY(0)}}
+.kuji .kira{position:absolute;background:url(img/ui/kuji_kira.png) center/contain no-repeat;pointer-events:none;animation:kujiKira 1.2s ease-in-out infinite alternate}
+@keyframes kujiKira{from{opacity:.4;transform:scale(.7)}to{opacity:1;transform:scale(1.1)}}
+.kuji .obi{position:absolute;left:1.13em;top:8.63em;width:18.75em;height:6.06em;background:url(img/ui/kuji_obi.png) center/contain no-repeat;transform:rotate(-3deg);
+  display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 .25em .38em rgba(0,0,0,.6));animation:kujiObi .35s ease-out}
+@keyframes kujiObi{from{transform:rotate(-3deg) scale(1.6);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
+.kuji .obi b{margin-top:-.24em;font:400 2.13em/1 fude_b,serif;color:#7a1a10;letter-spacing:.12em;text-shadow:0 1px 0 rgba(255,240,190,.6)}
+.kuji .kekka{position:relative;width:19.88em;margin-top:1em;text-align:left}
+.kuji.dai3 .kekka{margin-top:2.75em}
+.kuji .gyo{display:flex;align-items:center;gap:.56em;padding:.38em .12em;animation:kujiGyo .3s ease-out}
+@keyframes kujiGyo{from{opacity:0;transform:translateX(-.6em)}to{opacity:1;transform:none}}
+.kuji .gyo+.gyo{border-top:1px dashed rgba(255,214,110,.28)}
+.kuji .gyo .in{flex-shrink:0;width:1.73em;height:1.73em;background:url(img/ui/kuji_shuin.png) center/contain no-repeat;display:flex;align-items:center;justify-content:center;font:400 .94em/1 fude_a,serif;color:#c0281c}
+.kuji .gyo .in.x{background-image:url(img/ui/kuji_sumi.png);opacity:.7}
+.kuji .gyo .t{font-size:.88em;font-weight:700;color:#ffe2a0}
+.kuji .gyo .d{font:500 .66em/1.4 sans-serif;color:#cfc4ad}
+.kuji .gyo.hz .t{color:#8d8a80;font-weight:600}
+.kuji .go{margin-top:auto;flex-shrink:0;width:13.13em}
+/* 背の低い画面(高さ600相当より低い)では絵馬を小さくする。3つ当たりでも「続ける」が収まる */
+@media (min-aspect-ratio:360/600){
+  #ovRoul.kuji{padding-top:.4em}.kuji .mi{margin-top:0}
+  .kuji .ema{width:7em;height:5.5em}.kuji .ema b{top:1.6em;font-size:1.5em}
+  .kuji .suzu{top:.9em;right:-2.3em;width:2.5em;height:2.2em}.kuji .dai{margin-top:.75em}
+  .kuji.dai3 .kekka{margin-top:2.25em}.kuji .gyo{padding:.22em .12em}
+}
+.kuji .kazari{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none}
 .tutimg{width:34%;align-self:center;margin:.2em 0}
 .sumi{width:62%;align-self:center;background:#f6f1e6;border-radius:.5em;margin:.2em 0 .4em}
 /* お助け武将の加勢の場面(①)と、どちらを連れて行くかを選ぶ画面(②)。板は使わない。枠は押せるものだけ */
@@ -422,10 +474,13 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 <div class="ov" id="ovShop"></div>
 <div class="ov see" id="ovPick"></div>
 <div class="ov see mid" id="ovTut"></div>
-<div class="ov see mid" id="ovRoul">
-  <h2>中ボス撃破！ 運試し</h2>
-  <p>当たった数だけ強化されます(このステージ限り)</p>
-  <div class="reel" id="r0"></div><div class="reel" id="r1"></div><div class="reel" id="r2"></div>
+<div class="ov see mid kuji" id="ovRoul">
+  <div class="goko"></div>
+  <p class="mi">―― 中ボス撃破 ――</p>
+  <div class="ema"><b>運試し</b><div class="suzu" id="kujiSuzu"></div></div>
+  <p class="sub">当たった数だけ強くなる(<b>この戦いの間だけ</b>)</p>
+  <div class="dai" id="kujiDai"><div class="mado m0" id="r0"></div><div class="mado m1" id="r1"></div><div class="mado m2" id="r2"></div><div class="kazari" id="kujiKazari"></div></div>
+  <div class="kekka" id="kujiKekka"></div>
   <button class="go" id="btnRoul">続ける</button>
 </div>
 <div class="ov mid" id="ovEnd"></div>
@@ -1767,25 +1822,51 @@ function renderPick(){
 }
 /* ================= ルーレット ================= */
 var roulTimers=[];
+/* 中ボスの運試し(くじの台)。当たりの数の決め方と強化の中身は前のまま。どの窓が当たるかは混ぜる(左から当たりが並ぶと、1つ目がはずれた時点で結果が分かる)。
+   画面は el() で組み立てる(自動プレイの道具の画面の代わりでも動くように、querySelector や insertAdjacentHTML は使わない) */
 function openRoulette(){
   G.mode='roul';
-  var pool=[];placed().forEach(function(u){pool=pool.concat(upsFor(u));});
-  if(!pool.length)pool=upsFor(tono());
+  var pool=[];placed().forEach(function(u){pool=pool.concat(upsFor(u).map(function(x){x.u=u;return x;}));});   /* 強化ごとに、どのコマのものかを持たせる(札にそのコマの絵を出す) */
+  if(!pool.length){var t0=tono();pool=upsFor(t0).map(function(x){x.u=t0;return x;});}
   var r=Math.random(),n=r<.12?3:(r<.45?2:1);
   var wins=shuffle(pool.slice()).slice(0,n);
   wins.forEach(function(w){w.f();});
-  $('ovRoul').classList.add('on');$('btnRoul').style.visibility='hidden';
+  var at=shuffle([0,1,2]).slice(0,wins.length);
+  var res=[0,1,2].map(function(i){var j=at.indexOf(i);return j<0?null:wins[j];});
+  var ov=$('ovRoul'),kz=$('kujiKazari'),kk=$('kujiKekka'),suzu=$('kujiSuzu');
+  ov.classList.remove('dai3');ov.classList.add('on');$('btnRoul').style.visibility='hidden';
+  kk.innerHTML='';kz.innerHTML='';
+  function fuda(u,cls){var f=el('div','fuda'+(cls?' '+cls:'')),im=el('img','e');im.alt='';im.src='img/'+u.type+'.png';f.appendChild(im);return f;}
+  function anyU(){return pool[Math.floor(Math.random()*pool.length)].u;}
   var done=0;
   [0,1,2].forEach(function(i){
-    var e=$('r'+i);e.className='reel';
-    var iv=setInterval(function(){e.textContent=pool[Math.floor(Math.random()*pool.length)].t;},70);
+    var m=$('r'+i),ng=el('div','nagare');m.innerHTML='';
+    for(var j=0;j<4;j++)ng.appendChild(fuda(anyU()));
+    m.appendChild(ng);
     var to=setTimeout(function(){
-      clearInterval(iv);
-      if(i<wins.length){e.textContent='当たり  '+wins[i].t;e.className='reel hit';}
-      else{e.textContent='はずれ';e.className='reel miss';}
-      done++;if(done===3)$('btnRoul').style.visibility='visible';
+      var w=res[i],f,g=el('div','gyo'+(w?'':' hz'));m.innerHTML='';
+      if(w){f=fuda(w.u);f.appendChild(el('div','shuin fude_a','当'));m.appendChild(f);kujiKira(kz,i);
+        g.appendChild(el('span','in fude_a','当'));var tx=el('span');tx.appendChild(el('div','t',w.t));tx.appendChild(el('div','d',w.d));g.appendChild(tx);}
+      else{f=fuda(anyU(),'hazure');f.appendChild(el('div','sumi'));m.appendChild(f);
+        g.appendChild(el('span','in x'));g.appendChild(el('span','t','はずれ'));}
+      suzu.classList.remove('yure');void suzu.offsetWidth;suzu.classList.add('yure');
+      kk.appendChild(g);
+      done++;
+      if(done===3){
+        if(wins.length===3){ov.classList.add('dai3');var ob=el('div','obi');ob.appendChild(el('b','fude_b','大当たり'));kz.appendChild(ob);}
+        $('btnRoul').style.visibility='visible';
+      }
     },1000+i*600);
-    roulTimers.push(iv,to);
+    roulTimers.push(to);
+  });
+}
+/* 当たった窓のまわりに、きらめきを4つ(位置は台の左上からの em) */
+function kujiKira(kz,i){
+  var x0=[0,5.04,10.08][i];
+  [[3.25,2.88,1.13],[6.63,2.5,.75],[3.75,8,1.13],[7,7.5,.75]].forEach(function(p){
+    var e=el('div','kira');
+    e.style.cssText='left:'+(x0+p[0]-p[2]/2)+'em;top:'+(p[1]-p[2]/2)+'em;width:'+p[2]+'em;height:'+p[2]+'em';
+    kz.appendChild(e);
   });
 }
 function closeRoul(){roulTimers.forEach(function(t){clearInterval(t);clearTimeout(t);});roulTimers=[];$('ovRoul').classList.remove('on');if(G&&G.mode==='roul')G.mode='play';}
