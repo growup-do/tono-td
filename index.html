@@ -107,6 +107,8 @@ button.kau:disabled{filter:grayscale(1) brightness(.6);opacity:1}
 .daiji.shizuka img{animation:none}
 @keyframes daijiIn{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
 .daiji.ji{top:4.4em}
+/* おまじないの札(次の1戦だけ効く)。題字の下に小さく出す */
+.omaji{position:absolute;left:0;right:0;top:14.8em;text-align:center;z-index:4;pointer-events:none;font-size:.72em;font-weight:700;color:#fff6df;text-shadow:0 0 .3em #000,0 0 .3em #000}
 .daiji b{display:inline-block;font-size:2.06em;font-weight:900;line-height:1.1;transform:rotate(-3deg);
   background:linear-gradient(180deg,#fff3c4 0%,#ffd56a 38%,#d9921e 62%,#ffe7a0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 .06em 0 #3a2208) drop-shadow(0 0 .03em #3a2208) drop-shadow(0 0 .25em rgba(0,0,0,.8))}
@@ -361,9 +363,16 @@ var HELPERS={
 var ITEM_KEYS=Object.keys(ITEMS),BAG_MAX=3,SHOP_OPEN=5;
 /* 城の建築(柵と堀)が開く戦い。この戦いに勝ったあとから、城の画面で築け、戦の途中の「どうする？」にも柵と堀が出る。第10戦はお助け武将が加わるので、重ならないよう第13戦にしてある */
 var CASTLE_OPEN=13;
+/* まれな幸運。合わせて15戦に1回くらい。課金や広告には結びつけない。開発中は ?luck=<名前> で必ず起こせる(akindo / otoshimono / omajinai / nagaremono) */
+var LUCK={akindo:.025,otoshimono:.015,omajinai:.02,nagaremono:.015};
+var LUCK_TEST=DEV?((/[?&]luck=(\w+)/.exec(window.location?window.location.search:'')||[])[1]||''):'';
+function lucky(k){return LUCK_TEST===k||Math.random()<LUCK[k];}
+/* おまじない(次の1戦だけ効く札) */
+var CHARM={oikaze:{name:'追い風',d:'射程 +15%'},buun:{name:'武運',d:'会心 +10%'},fuku:{name:'福',d:'もらえる小判が1.5倍'}};
 /* 側面に立つ味方。敵に狙われない。強さはステージに合わせて伸びる */
 var SIDE={
  hyakusho:{name:'百姓',atk:5.5,cd:1.1,range:190,body:'#8a6a3a',hat:'#d9c48a',shot:'#d8d2c0'},
+ ronin:{name:'流れ者',atk:20,cd:.75,range:250,body:'#4a3a2a',hat:'#8a8a8a',shot:'#f3ead8'},
  hatamoto:{name:'旗本',atk:16,cd:.8,range:230,body:'#1f2a52',hat:'#d9a441',shot:'#ffd84a'},
  jijo:{name:'侍女',atk:11,cd:.9,range:200,body:'#c9688a',hat:'#3a2a20',shot:'#ffb7d0'},
  fukuhei:{name:'伏兵',atk:13,cd:.7,range:240,body:'#3f5a3a',hat:'#7a9a6a',shot:'#bff0a8'},
@@ -397,7 +406,7 @@ var STAGES=[
  {n:7,name:'雨夜の先鋒',tm:'夜',wx:'雨',count:62,mix:{keiso:3,juso:1,enkyori:1,shinobi:1},mid:'今川の先鋒'},
  {n:8,name:'雪の峠',tm:'昼',wx:'雪',count:52,mix:{keiso:4,juso:1,kiba:1,enkyori:1},reward:'kiba'},
  {n:9,name:'霧中の大軍',tm:'夜',wx:'霧',count:64,mix:{keiso:4,juso:1,kiba:1,enkyori:1,shinobi:1},mid:'今川の侍大将'},
- {n:10,name:'桶狭間 今川義元',tm:'昼',wx:'雨',count:64,mix:{keiso:4,juso:1,kiba:1,enkyori:1},boss:true},
+ {n:10,name:'桶狭間 今川義元',tm:'昼',wx:'雨',count:80,mix:{keiso:4,juso:2,kiba:1,enkyori:1},boss:true},
  {n:11,name:'美濃の国境',tm:'昼',wx:'晴れ',count:60,mix:{keiso:4,juso:2,kiba:1,enkyori:1},reward:'teppo'},
  {n:12,name:'夜の山道',tm:'夜',wx:'晴れ',count:74,mix:{keiso:4,juso:1,enkyori:1,shinobi:2},side:'hyakusho',sideText:'村の百姓が左右から石を投げて加勢する'},
  {n:13,name:'長良川の霧',tm:'昼',wx:'霧',count:64,mix:{keiso:4,juso:1,kiba:1,shinobi:1},mid:'道三の先鋒'},
@@ -415,7 +424,7 @@ var HINT={
  2:'騎馬は足が速い。足軽は騎馬に強いので、戦の途中で「出陣」を選ぶ',
  3:'夜は弓兵の射程が短くなる。足軽を殿の隣に置くと攻撃が上がる',
  4:'雨で敵の弓は弱る。騎馬には足軽、歩兵には弓兵を当てる',
- 5:'霧で弓兵の攻撃が落ちる。野盗の頭には、侍の技「居合」が効く',
+ 5:'霧では遠くへの攻撃が外れやすい。野盗の頭には、侍の技「居合」が効く',
  6:'重装兵は硬い。侍を殿の隣に置いて、攻撃を上げて削る',
  7:'夜と雨で忍者が強い。今川の先鋒が出るまで、侍の技を取っておく',
  8:'雪で足軽が強くなる。弓の兵が多いので、姫で回復しながら粘る',
@@ -703,23 +712,32 @@ S.owned.forEach(loadUnit);
 
 /* ================= 天気 ================= */
 function wmU(type,tm,wx){var m={atk:1,range:1,spd:1,sign:0};
-  if(type==='yumi'){if(tm==='夜'){m.range*=.8;m.sign--;}if(wx==='霧'){m.atk*=.8;m.sign--;}}
+  if(type==='yumi'){if(tm==='夜'){m.range*=.8;m.sign--;}if(wx==='霧')m.sign--;}   /* 霧は攻撃を弱めず、遠くへの攻撃が外れる(MISS) */
   if(type==='ninja'){if(tm==='夜'){m.atk*=1.2;m.sign++;}if(wx==='霧'){m.atk*=1.2;m.sign++;}}
   if(type==='kiba'&&(wx==='雨'||wx==='雪')){m.atk*=.8;m.sign--;}
   if(type==='ashigaru'&&wx==='雪'){m.atk*=1.2;m.sign++;}
-  if(type==='teppo'||type==='ozutsu'){if(tm==='夜'){m.range*=.8;m.sign--;}if(wx==='雨'){m.atk*=.8;m.sign--;}}
+  if(type==='teppo'||type==='ozutsu'){if(tm==='夜'){m.range*=.8;m.sign--;}if(wx==='雨'){m.atk*=.8;m.sign--;}if(wx==='霧')m.sign--;}
   if(type==='gunshi'&&wx==='霧'){m.range*=1.2;m.sign++;}
-  if(wx==='雪')m.spd*=.92;return m;}
+  if(wx==='雪'&&type!=='ashigaru')m.spd*=.88;return m;}   /* 雪の寒さで攻撃の間隔が延びる。足軽は寒さに強い */
 function wmE(type,tm,wx){var m={atk:1,range:1,spd:1};
-  if(type==='kiba'&&(wx==='雨'||wx==='雪'))m.spd*=.8;
-  if(type==='enkyori'){if(tm==='夜')m.range*=.8;if(wx==='霧')m.atk*=.8;}
+  if(wx==='雨')m.spd*=type==='kiba'?.7:.85;   /* 雨はぬかるんで、敵全体の足が遅い。騎馬はさらに遅い */
+  if(type==='enkyori'&&tm==='夜')m.range*=.8;   /* 霧では、弓の兵の矢も外れる(MISS) */
   if(type==='shinobi'&&(tm==='夜'||wx==='霧'))m.atk*=1.2;
-  if(wx==='雪')m.spd*=.85;return m;}
+  return m;}   /* 雪は足を遅くせず、歩いている敵がときどき滑って転ぶ(SLIP) */
+/* 霧: 射程の6割より遠い敵への攻撃が外れる割合。忍者は外れず、軍師が出陣していればだれも外れない。敵の弓の兵の矢も同じ割合で外れる */
+var MISS=.15,MISS_FAR=.6;
+/* 雪: 歩いている敵が1秒あたりに転ぶ割合と、転んで止まる秒数。忍び・破城槌・敵将・武将は転ばない */
+var SLIP={def:.04,kiba:.08,sec:.8};
+function fogMiss(u,e){
+  if(G.st.wx!=='霧'||u.type==='ninja')return false;
+  for(var i=0;i<5;i++){var g=G.units[i];if(alive(g)&&g.type==='gunshi')return false;}
+  var dx=e.x-u.x,dy=e.y-u.y;return Math.sqrt(dx*dx+dy*dy)>rangeOf(u)*MISS_FAR&&Math.random()<MISS;
+}
 function wxLines(tm,wx){var a=[],gun=S.owned.indexOf('teppo')>=0||S.owned.indexOf('ozutsu')>=0;
   if(tm==='夜')a.push('夜: 忍者が有利。弓兵は射程が縮む。敵の忍びも強くなる');
-  if(wx==='雨')a.push('雨: 騎馬兵が不利。敵の騎馬も鈍る。堀の効果が上がる');
-  if(wx==='霧')a.push('霧: 忍者が有利。弓兵が不利。敵の弓も弱まる');
-  if(wx==='雪')a.push('雪: 足軽が有利。騎馬兵が不利。敵も味方も動きが鈍る');
+  if(wx==='雨')a.push('雨: 敵の足が遅くなる。騎馬はさらに遅い。味方の騎馬兵は不利。堀の効果が上がる');
+  if(wx==='霧')a.push('霧: 遠くへの攻撃がときどき外れる。忍者は外れず、軍師が出陣していればだれも外れない');
+  if(wx==='雪')a.push('雪: 敵がときどき滑って転ぶ。味方は寒さで攻撃が遅くなる。足軽は寒さに強く有利。騎馬兵は不利');
   if(gun&&tm==='夜')a.push('夜: 鉄砲隊と大筒は射程が縮む');
   if(gun&&wx==='雨')a.push('雨: 鉄砲隊と大筒は火薬が湿って威力が落ちる');
   if(S.owned.indexOf('gunshi')>=0&&wx==='霧')a.push('霧: 軍師の策が遠くまで届く');
@@ -730,10 +748,11 @@ function need(l){return 1.8;}
 function lvOf(t){if(!S.lv[t])S.lv[t]={l:1,x:0};return S.lv[t];}
 function makeUnit(type,slot){
   loadUnit(type);
+  var ch=G&&G.charm;
   var b=UT[type],p=lvOf(type),hp=b.hp*Math.pow(1.12,p.l-1);
   if(type!=='tono'&&S.helper==='yoshimoto')hp*=1.15;
   return {type:type,b:b,slot:slot,x:SLOT_X[slot],y:UY,hp:hp,max:hp,max0:hp,atkMul:Math.pow(1.15,p.l-1)*(S.helper==='dosan'?1.1:1),pow:1,spd:1,lvl:p.l,xp:p.x,
-          multi:0,yoko:b.yoko?1:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,rng:1,crit:0,leech:0,slow:0,charge:1,t:.3,sk:b.scd*.6,buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
+          multi:0,yoko:b.yoko?1:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,rng:ch==='oikaze'?1.15:1,crit:ch==='buun'?.1:0,leech:0,slow:0,charge:1,t:.3,sk:b.scd*.6,buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
 }
 function startBattle(n){
   var st=STAGES[n-1];G=null;layout();S.owned.forEach(loadUnit);if(n===1)loadUnit('ashigaru');loadArmy(armyOf(n));ET.boss=bossOf(st)||BOSS.yoshimoto;if(st.boss)loadBoss(ET.boss.img);
@@ -748,6 +767,10 @@ function startBattle(n){
   G.totalHP=th;
   G.units[2]=makeUnit('tono',2);
   if(st.side)addSides(st.side,UY-300);
+  /* おまじない: この戦いで使い切る */
+  if(S.charm&&CHARM[S.charm]){G.charm=S.charm;S.charm=null;save();}
+  /* 流れ者の助太刀: まれに、この戦いの間だけ左右に立つ(第1戦は除く) */
+  if(n>=2&&lucky('nagaremono')){addSides('ronin',UY-240);G.banner={s:'流れ者が助太刀に来た！',t:4,small:true};}
   /* 神頼み: 同じ戦いに3回続けて負けていたら、この挑戦だけ殿の体力が2割増し */
   if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kt=tono();if(kt){kt.max*=1.2;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;G.banner={s:'神頼み: 殿の体力が上がった',t:4,small:true};}
   hideAll();
@@ -763,6 +786,7 @@ function chill(e,sec){if(e.hp<=0||e.type==='boss')return;e.slowT=Math.max(e.slow
 function blast(u,e,a,r){boom(e.x,e.y,r);ring(e.x,e.y,r,'#ffb060');var bl=inRange(e.x,e.y,r);for(var k=0;k<bl.length;k++)if(bl[k].e!==e)hit(bl[k].e,a,u,false);}
 function burnOf(u,o){return o.a*(perk(u,2)?.9:.45);}
 function onHit(u,e,o){
+  if(o.miss)return;
   var t=u.type;
   if(t==='yumi'&&perk(u,0))ignite(e,u,burnOf(u,o),3);
   else if(t==='ninja'&&perk(u,0))chill(e,1.5);
@@ -836,6 +860,7 @@ function atkOf(u,e){
   return {a:a,good:good};
 }
 function strike(u,e,mult){
+  if(fogMiss(u,e)){txt(e.x,e.y-e.r-6,'外れ','#c9d2da');var om=atkOf(u,e);om.miss=true;return om;}
   var o=atkOf(u,e),d=o.a*mult,cr=u.crit>0&&Math.random()<u.crit;
   if(cr)d*=2.5;
   if(u.slow>0&&e.type!=='boss'){e.slowT=2;}
@@ -1196,11 +1221,13 @@ function update(dt){
     if(atFence){
       e.t-=dt;if(e.t<=0){e.t=e.b.cd;e.atkT=.22;G.fence.hp-=dmg*(e.type==='siege'?6:(big?3:1));if(G.thorn>0)hit(e,G.thorn,null,false);ring(e.x,FENCE_Y,10,'#c9a36a');if(G.fence.hp<=0){G.fence.hp=0;txt(W/2,FENCE_Y-14,'柵が破られた','#ff8a8a',true);}}
     }else if(!ram&&d<=reach){
-      e.t-=dt;if(e.t<=0){e.t=e.b.cd;e.atkT=.22;if(rng>0)shot(e.x,e.y-e.r,tg.x,tg.y-tg.b.h*.5,'#ffb0a0',2);if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy[e.type]=(G.dmgBy[e.type]||0)+dmg;}if(tg.b)slash(tg.x,tg.y-tg.b.h*.5,'#ff8a70',e.x<tg.x?1:-1,e.type==='mid'||e.type==='boss'||e.type==='juso');hurtUnit(tg,dmg);}
+      e.t-=dt;if(e.t<=0){e.t=e.b.cd;e.atkT=.22;if(rng>0)shot(e.x,e.y-e.r,tg.x,tg.y-tg.b.h*.5,'#ffb0a0',2);
+        if(rng>0&&G.st.wx==='霧'&&Math.random()<MISS)txt(tg.x,tg.y-tg.b.h-6,'外れ','#c9d2da');else{if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy[e.type]=(G.dmgBy[e.type]||0)+dmg;}if(tg.b)slash(tg.x,tg.y-tg.b.h*.5,'#ff8a70',e.x<tg.x?1:-1,e.type==='mid'||e.type==='boss'||e.type==='juso');hurtUnit(tg,dmg);}}
     }else{
       var sp=e.b.spd*e.wm.spd*1.15;if(e.slowT>0)sp*=.6;
       if(slow>0&&e.y>MOAT_Y&&e.y<MOAT_Y+MOAT_H)sp*=(1-slow);
-      e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt;e.mv=true;e.wp=(e.wp==null?e.x*.37:e.wp)+sp*dt*(WALK[e.type]||WALK.def).f;
+      e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt;e.mv=true;
+      if(G.st.wx==='雪'&&e.type!=='shinobi'&&e.type!=='siege'&&e.type!=='mid'&&e.type!=='boss'&&Math.random()<(SLIP[e.type]||SLIP.def)*dt){e.stun=Math.max(e.stun,SLIP.sec);e.hitT=.3;}e.wp=(e.wp==null?e.x*.37:e.wp)+sp*dt*(WALK[e.type]||WALK.def).f;
       if(G.fence.hp>0&&rng===0&&e.y+e.r>FENCE_Y)e.y=FENCE_Y-e.r;
     }
   }
@@ -1331,7 +1358,9 @@ function effectsOf(u){
   if(nearTono(u))a.push(['midori','殿の隣','攻撃 +25%']);
   if(w.atk>1)a.push(['midori',wn,'攻撃 +'+pct(w.atk)+'%']);if(w.atk<1)a.push(['shu',wn,'攻撃 '+pct(w.atk)+'%']);
   if(w.range>1)a.push(['midori',wn,'射程 +'+pct(w.range)+'%']);if(w.range<1)a.push(['shu',wn,'射程 '+pct(w.range)+'%']);
-  if(w.spd<1)a.push(['shu',st.wx,'動きが鈍る']);
+  if(w.spd<1)a.push(['shu',st.wx,'寒さで攻撃の間隔が延びる']);
+  if(st.wx==='霧'&&b.range>0&&t!=='hime'){var gOn=G.units.some(function(q){return alive(q)&&q.type==='gunshi';});
+    if(t==='ninja')a.push(['midori','霧','攻撃が外れない']);else if(gOn)a.push(['midori','軍師','霧でも攻撃が外れない']);else a.push(['shu','霧','遠くへの攻撃が'+Math.round(MISS*100)+'%外れる']);}
   if(t!=='tono'&&S.helper==='yoshimoto')a.push(['midori','今川義元','体力 +15%']);
   if(S.helper==='dosan')a.push(['midori','斎藤道三','攻撃 +10%']);
   if(S.helper==='nagamasa'&&(u.slot===0||u.slot===4))a.push(['midori','浅井長政','攻撃 +20%(端の枠)']);
@@ -1348,6 +1377,7 @@ function effectsOf(u){
   if(u.tobi>0)a.push(['','強化','飛ぶ斬撃('+u.tobi+'本。斜めに飛んで通り道の敵を斬る)']);
   if(u.hane>0)a.push(['','強化','跳弾(近くの敵へ'+u.hane*2+'回まで跳ねる)']);
   if(u.pierce>(b.pierce||0))a.push(['','強化','貫通(後ろの敵まで突き抜ける)']);
+  if(G.charm)a.push(['midori','おまじない',CHARM[G.charm].name+'('+CHARM[G.charm].d+')']);
   if(u.rng>1.001)a.push(['','強化','射程 +'+pct(u.rng)+'%']);
   if(u.crit>0)a.push(['','強化','会心 '+Math.round(u.crit*100)+'%(2.5倍のダメージ)']);
   if(u.leech>0)a.push(['','強化','吸収(与えたダメージの'+Math.round(u.leech*100)+'%を回復)']);
@@ -1463,8 +1493,15 @@ function finish(win){
   for(var i=0;i<5;i++){var u=G.units[i];if(u)S.lv[u.type]={l:u.lvl,x:u.xp};}
   var st=G.st,first=win&&S.cleared<st.n,lines=[],gain=0;
   if(win){
-    gain=first?(12+st.n*3):(4+st.n);S.koban+=gain;   /* 初めて勝ったとき 12+3n、もう勝った戦いは 4+n */
+    gain=first?(12+st.n*3):(4+st.n);   /* 初めて勝ったとき 12+3n、もう勝った戦いは 4+n */
+    var luck=[];
+    if(G.charm==='fuku'){gain=Math.round(gain*1.5);luck.push('おまじない「福」で、小判が1.5倍になった');}
+    if(lucky('otoshimono')){gain*=2;luck.push('道に小判が落ちていた。小判が2倍になった');}
+    S.koban+=gain;
     lines.push({kind:'koban',n:gain});
+    if(S.cleared>=SHOP_OPEN&&lucky('akindo')){var ak=['herb','trap','bomb'][Math.floor(Math.random()*3)];S.items[ak]=itemCount(ak)+1;luck.push('行商人が「'+ITEMS[ak].name+'」をおまけしてくれた');}
+    if(!S.charm&&lucky('omajinai')){var ck=Object.keys(CHARM)[Math.floor(Math.random()*3)];S.charm=ck;luck.push('おまじないの札「'+CHARM[ck].name+'」をもらった。次の戦いだけ、'+CHARM[ck].d);}
+    luck.forEach(function(x){lines.push({kind:'luck',s:x});});
     if(first){
       S.cleared=st.n;
       if(st.reward&&S.owned.indexOf(st.reward)<0){S.owned.push(st.reward);lvOf(st.reward);loadUnit(st.reward);
@@ -1488,6 +1525,7 @@ function finish(win){
   lines.forEach(function(x){
     if(x.kind==='koban'){var kr=el('div','box kobanrow'),kn=el('b',null,'+'+x.n);kr.appendChild(el('span','koban'));kr.appendChild(kn);kr.appendChild(document.createTextNode('所持 '+S.koban+' 枚'));pn.appendChild(kr);countUp(kn,x.n);}
     else if(x.kind==='unit'){var ub=el('div','box withpic');ub.appendChild(wakuOf('img/ui/icon_'+x.t+'.png',UT[x.t].name,null,'img/'+x.t+'.png'));ub.appendChild(el('div',null,x.s));pn.appendChild(ub);}
+    else if(x.kind==='luck'){var lb=el('div','box');lb.appendChild(el('span','chip midori','幸運'));lb.appendChild(document.createTextNode(x.s));pn.appendChild(lb);}
     else pn.appendChild(el('div','box',x));
   });
   if(!win){var hi=hintFor(st),kk=el('div','kokoroe');kk.appendChild(el('div','mi','心得'));
@@ -1626,6 +1664,7 @@ function showHome(){
   var dj=el('div','daiji'+(homeQuiet?' shizuka':'')),di=el('img');homeQuiet=false;di.alt='殿、敵襲でござる！';
   di.onerror=function(){if(this.parentNode)this.parentNode.removeChild(this);dj.className='daiji ji';var db=el('b',null,'殿、敵襲で');db.appendChild(el('em',null,'ござる！'));dj.appendChild(db);};
   di.src='img/ui/daiji.png';dj.appendChild(di);o.appendChild(dj);
+  if(S.charm&&CHARM[S.charm]){var om=el('div','omaji');om.appendChild(el('span','chip midori','おまじない'));om.appendChild(document.createTextNode(CHARM[S.charm].name+'(次の戦いだけ、'+CHARM[S.charm].d+')'));o.appendChild(om);}
   /* 殿と家来(Lv の高い順に4人まで)。勝ったときの絵 */
   var gun=el('div','gun');gun.appendChild(el('div','kage'));
   var POS=[{left:'13%',h:6.6,b:.25,z:2,d:-.6},{right:'13%',h:6.5,b:.25,z:2,d:-.9},{left:'-1%',h:5.8,b:1.1,z:1,d:-1.2},{right:'-1%',h:5.9,b:1.1,z:1,d:-1.5}];
@@ -1710,6 +1749,8 @@ function showIntro(n){
   if(st.boss===true)er.appendChild(wakuOf('img/face_yoshimoto.png',ET.boss.name));
   p.appendChild(el('div','kofuda','出てくる敵'));p.appendChild(er);
   if(st.side){var sb=el('div','box');sb.appendChild(el('b',null,'地の利: '));sb.appendChild(document.createTextNode(st.sideText));p.appendChild(sb);}
+  if(S.charm&&CHARM[S.charm]){var cb=el('div','box');cb.appendChild(el('span','chip midori','おまじない'));cb.appendChild(document.createTextNode('「'+CHARM[S.charm].name+'」 この戦いだけ、'+CHARM[S.charm].d));p.appendChild(cb);}
+  if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kb2=el('div','box');kb2.appendChild(el('span','chip midori','神頼み'));kb2.appendChild(document.createTextNode('続けて負けたので、この挑戦だけ殿の体力が2割増し'));p.appendChild(kb2);}
   if(n===11&&S.cleared===10)p.appendChild(el('div','box','ここから敵が手ごわくなります。ショップの道具も使って戦いましょう。'));
   var NEWUP={2:'横薙ぎ(狙った敵の左右もまとめて斬る)',3:'複数攻撃(手前に加えて、ランダムにもう1体を攻撃)、跳弾(矢が近くの敵へ跳ねる)',4:'貫通(後ろの敵まで突き抜ける)、飛ぶ斬撃(斬撃が斜めに飛んでいく)',5:'射程アップ',6:'会心(ときどき大ダメージ)',7:'吸収(攻撃で体力が回復)',8:'足止め(敵の足を遅くする)',9:'気合(技が早く溜まる)'};
   if(NEWUP[n]){var nb=el('div','box');nb.appendChild(el('b',null,'この戦いから、「どうする？」に新しい強化が出ます: '));nb.appendChild(document.createTextNode(NEWUP[n]));p.appendChild(nb);}
