@@ -9,18 +9,17 @@ html,body{margin:0;height:100%;background:#14110f;color:#f3ead8;font-family:-app
 #wrap{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}
 #stage{position:relative;overflow:hidden;background:#14110f}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-.ov{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(14,11,9,.95);display:none;flex-direction:column;align-items:stretch;padding:.9em;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ov{position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 28%,#1c2747 0%,#0d1326 62%,#070a14 100%);display:none;flex-direction:column;align-items:stretch;padding:.9em;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ov.on{display:flex}
-.ov.see{background:rgba(14,11,9,.8);justify-content:center}
+.ov.see{background:rgba(8,10,20,.7);justify-content:center}
 .ov.mid{justify-content:center;text-align:center}
-h1{font-size:1.35em;margin:.1em 0 .1em;color:#e7b955;letter-spacing:.06em;text-align:center}
-h2{font-size:1.08em;margin:.1em 0 .5em;color:#e7b955;text-align:center}
+h1{font-size:1.35em;margin:.1em 0 .1em;color:#ffe2a0;letter-spacing:.06em;text-align:center;text-shadow:0 0 .25em #0d1530,0 .06em .12em #000}
+h2{font-size:1.08em;margin:.1em 0 .5em;color:#ffe2a0;text-align:center;text-shadow:0 0 .25em #0d1530,0 .06em .12em #000}
 p{font-size:.78em;line-height:1.65;margin:.2em 0 .6em;color:#d8cdb8}
-.sub{font-size:.72em;color:#b9ac94;text-align:center;margin:0 0 .6em}
-.box{font-size:.74em;line-height:1.7;background:#221a13;border:.08em solid #5a4630;border-radius:.5em;padding:.55em .7em;margin:.3em 0;color:#d8cdb8}
+.sub{font-size:.72em;color:#c9bb98;text-align:center;margin:0 0 .6em}
+.box{font-size:.74em;line-height:1.7;background:rgba(14,22,46,.86);border:.06em solid #a8873f;border-radius:.3em;padding:.55em .7em;margin:.3em 0;color:#e8dfc8;flex-shrink:0;
+  box-shadow:inset 0 0 0 .14em rgba(10,16,36,.9),0 .12em .3em rgba(0,0,0,.45)}
 .box b{color:#ffe2a0}
-.box.hint{text-align:left;border-color:#a8843f}
-.box.hint>b{display:block;text-align:center}
 button{font:inherit;color:#f3ead8;height:2.5em;width:100%;box-sizing:border-box;margin:.22em 0;padding:0 .9em;text-align:center;cursor:pointer;white-space:nowrap;flex-shrink:0;
   background:none;border-radius:0;border-style:solid;border-width:0 .71em 0 .77em;
   border-image:url(img/ui/btn_tsujo.png) 0 34 0 37 fill / 0 .71em 0 .77em stretch;
@@ -33,8 +32,9 @@ button.kettei.hiki{font-size:.86em;padding:0 .2em}
 button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96em;
   border-image:url(img/ui/btn_sho.png) 0 34 0 37 fill / 0 .88em 0 .96em stretch}
 #ovPick{justify-content:center;background:rgba(8,10,20,.7)}
-.ita{border-style:solid;border-width:3.6em .9em .96em .86em;
-  border-image:url(img/ui/ita.png) 173 43 46 41 fill / 3.6em .9em .96em .86em stretch;
+/* 下の切り取りは 58(手順書は 46)。46 だと伸ばす帯に下の金の縁が入り、板が縦に長いと中が金色になる */
+.ita{border-style:solid;border-width:3.6em .9em 1.21em .86em;
+  border-image:url(img/ui/ita.png) 173 43 58 41 fill / 3.6em .9em 1.21em .86em stretch;
   padding:0 .3em .2em}
 .ita h2{margin:-2.1em 0 .75em;color:#ffe2a0;text-shadow:0 0 .2em #0d1530,0 0 .2em #0d1530}
 .ita .sub{margin:-.5em 0 .3em;color:#ffe2a0}
@@ -58,12 +58,61 @@ button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96e
 .opt b{display:block;font-size:.88em;color:#ffe2a0;padding-right:3em;white-space:nowrap;overflow:hidden}
 .opt span.d{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.66em;line-height:1.35;color:#cdbfa6;margin-top:.1em}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:.3em}
-.grid button{margin:0;font-size:.74em;padding:.5em .55em;line-height:1.45;height:auto;white-space:normal;text-align:left;text-shadow:none;border-image:none;border:.09em solid #a8843f;border-radius:.5em;background:#3a2c20}
-.grid button.done{border-color:#5d7a4a}
-.grid button.next{background:#6b4a1c;border-color:#ffe27a}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:0 .3em}
-.reel{border:.09em solid #a8843f;border-radius:.5em;background:#221a13;padding:.7em .6em;margin:.25em 0;font-size:.88em;min-height:1.3em;text-align:center}
-.reel.hit{background:#5b4217;color:#ffe2a0;font-weight:700}
+.grid button{margin:0;font-size:.74em;padding:.5em .55em;line-height:1.45;height:auto;white-space:normal;text-align:left;text-shadow:none;border-image:none;border:.09em solid #a8873f;border-radius:.3em;background:rgba(14,22,46,.86)}
+.grid button.done{border-color:#5d8a5a}
+.grid button.next{background:rgba(74,58,20,.9);border-color:#ffe27a}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:0 .3em;flex-shrink:0}
+/* 画面の共通の部品(手順書 7)。chip=種類の小札、waku=絵の枠、kofuda=板の中の小見出し、koban=小判 */
+.ita{flex-shrink:0}
+.ita .box{margin:.25em 0}
+.ov.mid .ita .box{text-align:left}
+.chip{display:inline-block;font-size:.8em;height:1.25em;line-height:1.25em;padding:0 .35em;margin:0 .15em .2em 0;
+  color:#fff3d6;font-weight:700;border-style:solid;border-width:0 .37em;
+  border-image:url(img/ui/shurui_kon.png) 0 14 fill / 0 .37em stretch}
+.chip.shu{border-image-source:url(img/ui/shurui_shu.png)}
+.chip.midori{border-image-source:url(img/ui/shurui_midori.png)}
+.chips{text-align:center;margin:-.4em 0 .2em}
+.waku{display:inline-block;position:relative;width:2.75em;height:2.75em;vertical-align:top;
+  background:url(img/ui/e_waku.png) center/100% 100% no-repeat}
+.waku img{position:absolute;left:.24em;top:.24em;width:2.27em;height:2.27em;object-fit:contain}
+.waku .n{position:absolute;right:-.1em;bottom:-.15em;font-size:.62em;font-weight:700;color:#ffe2a0;
+  text-shadow:0 0 .2em #000,0 0 .2em #000}
+.waku.off{opacity:.55}
+.wakuname{display:block;width:4.6em;margin-top:.1em;font-size:.6em;text-align:center;color:#e8dfc8}
+.row{display:flex;flex-wrap:wrap;gap:.35em .3em;align-items:flex-start;justify-content:center}
+.kofuda{display:block;width:max-content;margin:.35em auto .15em;font-size:.74em;height:2.2em;line-height:2.2em;
+  padding:0 .4em;color:#ffe2a0;border-style:solid;border-width:0 2.05em 0 2.17em;
+  border-image:url(img/ui/kofuda.png) 0 73 0 77 fill / 0 2.05em 0 2.17em stretch}
+.koban{display:inline-block;width:1.25em;height:1.16em;vertical-align:-.2em;margin-right:.15em;
+  background:url(img/ui/koban.png) center/contain no-repeat}
+.kobanrow{font-size:1em;text-align:center}
+.kobanrow b{font-size:1.5em;margin-right:.4em}
+.box.withpic{display:flex;gap:.5em;align-items:center}
+.box.withpic>div:first-child{font-size:1.35em;flex-shrink:0}
+/* 結果の画面の見出しの帯(手順書 9-1)。画面より広く、左右は外で切れる */
+#ovEnd{overflow-x:hidden}
+.endobi{flex-shrink:0;width:30.375em;margin:0 0 .4em calc(50% - 15.19em);display:flex;align-items:center;justify-content:center;
+  background:center/100% 100% no-repeat}
+.endobi.shori{height:4.03em;background-image:url(img/ui/obi_shori.png)}
+.endobi.haiboku{height:3.63em;background-image:url(img/ui/obi_haiboku.png)}
+.endobi h1{margin:0;font-size:1.6em;letter-spacing:.2em}
+/* 負けたときのヒントの欄(手順書 9-4) */
+.hint{display:flex;gap:.5em;align-items:flex-start;margin:0 0 .4em;padding:.5em .6em;text-align:left;flex-shrink:0;
+  background:rgba(14,22,46,.9);border:.06em solid #e7b955;border-radius:.3em;
+  box-shadow:inset 0 0 0 .14em rgba(10,16,36,.9),0 0 .6em rgba(231,185,85,.25)}
+.hint .who{flex-shrink:0}
+.hint .body{flex:1;min-width:0}
+.hint .kofuda{margin:0 0 .2em;font-size:.68em}
+.hint .t{font-size:.74em;line-height:1.55;color:#f3ead8;padding-left:1em;text-indent:-1em}
+.hint .t::before{content:'・';color:#e7b955}
+.hint .osusume{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.25em;margin-top:.35em}
+.hint .osusume .lab{font-size:.6em;color:#c9bb98;margin-right:.1em;align-self:center}
+.hint .osusume .sep{width:.5em}
+.hint .waku{width:2.2em;height:2.2em}
+.hint .waku img{left:.19em;top:.19em;width:1.82em;height:1.82em}
+.hint .wakuname{width:3.7em;font-size:.54em}
+.reel{border:.06em solid #a8873f;border-radius:.3em;background:rgba(14,22,46,.86);padding:.7em .6em;margin:.25em 0;font-size:.88em;min-height:1.3em;text-align:center}
+.reel.hit{background:rgba(74,58,20,.95);color:#ffe2a0;font-weight:700}
 .reel.miss{opacity:.45}
 .tutimg{width:34%;align-self:center;margin:.2em 0}
 .sumi{width:62%;align-self:center;background:#f6f1e6;border-radius:.5em;margin:.2em 0 .4em}
@@ -254,10 +303,10 @@ var THREAT={keiso:.4,juso:1.6,kiba:1.3,enkyori:1.2,shinobi:1.3,siege:6};
 var KILL_HINT={enkyori:'弓の兵に遠くから削られた。射程の長いコマで先に倒す',shinobi:'忍びに一気に詰められた。足の速い敵は、罠か足軽の技で止める',
  kiba:'騎馬に一気に詰められた。足軽は騎馬に強く、技で押し返せる',juso:'重装兵を削りきれなかった。攻撃の高いコマを殿の隣に置く'};
 function hintFor(st){
-  var mix=st.mix,tot=0,k,big=!!(st.boss||st.mid),out={army:'',item:'',word:''};
+  var mix=st.mix,tot=0,k,big=!!(st.boss||st.mid),out={lines:[],units:[],items:[]};
   for(k in mix)tot+=mix[k];
   function part(t){return (mix[t]||0)/tot;}
-  /* 構成: 持っているコマの中から、このステージの敵と天気に合う2体 */
+  /* 構成: 持っているコマの中から、このステージの敵と天気に合う2体。持っていないコマは出さない(先のステージの報酬で、今は手に入らない) */
   var cand=S.owned.map(function(t){
     var b=UT[t],sc=0,why='',wm=wmU(t,st.tm,st.wx);
     if(b.strong==='boss'){if(big){sc+=3;why=(st.boss?'武将':'敵将')+'に強い';}}
@@ -269,26 +318,24 @@ function hintFor(st){
     if(wm.sign<0)sc-=2.5;
     return {t:t,sc:sc,why:why};
   }).filter(function(c){return c.sc>0&&c.why;}).sort(function(a,b){return b.sc-a.sc;}).slice(0,2);
-  if(cand.length)out.army=cand.map(function(c){return UT[c.t].name+'('+c.why+')';}).join('、');
-  /* 道具: ショップが開いてから。持っているのに使わなかったときは、それを先に言う */
+  out.units=cand.map(function(c){return c.t;});
+  if(cand.length)out.lines.push(cand.map(function(c){return UT[c.t].name+'('+c.why+')';}).join('と')+'を出す');
+  /* 道具: ショップが開いてから。持っているのに使わなかったときは、文でも言う */
   if(S.cleared>=SHOP_OPEN){
+    var isc={bomb:(part('keiso')+part('juso'))*2+st.count/100,trap:(part('kiba')+part('shinobi'))*8,herb:part('enkyori')*6+1,
+      taiko:(big?3:0)+part('siege')*10,revive:st.boss?4:(st.mid?2:0),hyakusho:st.side==='hyakusho'?0:2,noroshi:G.wave<=2?3:0};
+    out.items=Object.keys(isc).sort(function(a,b){return isc[b]-isc[a];}).slice(0,2);
     var have=ITEM_KEYS.filter(function(q){return !ITEMS[q].auto&&itemCount(q)>0;});
-    if(have.length&&G.used===0)out.item='持っている'+ITEMS[have[0]].short+'を使わなかった。左のボタンで使える';
-    else{
-      var isc={bomb:(part('keiso')+part('juso'))*2+st.count/100,trap:(part('kiba')+part('shinobi'))*8,herb:part('enkyori')*6+1,
-        taiko:(big?3:0)+part('siege')*10,revive:st.boss?4:(st.mid?2:0),hyakusho:st.side==='hyakusho'?0:2,noroshi:G.wave<=2?3:0};
-      out.item=Object.keys(isc).sort(function(a,b){return isc[b]-isc[a];}).slice(0,2).map(function(q){
-        return ITEMS[q].short+(itemCount(q)>0?'(持っている)':'(ショップで'+ITEMS[q].cost+'枚)');}).join('、');
-    }
+    if(have.length&&G.used===0)out.lines.push('持っている道具を使わなかった。左のボタンで使える');
   }
   /* 一言: 負け方から分かることがあればそれ、なければステージごとの一言 */
   var n=0,i;for(i=0;i<5;i++)if(G.units[i])n++;
   var bossOn=G.enemies.some(function(e){return e.type==='boss'||e.type==='mid';});
   /* 殿が受けた傷の半分近くが同じ種類の敵からなら、その敵への手当てを言う */
   var db=G.dmgBy||{},dsum=0,dtop=null;for(k in db){dsum+=db[k];if(!dtop||db[k]>db[dtop])dtop=k;}
-  if(n<5&&S.owned.length>=n)out.word='枠が'+(5-n)+'つ空いたままだった。4択では出陣を先に選ぶ';
-  else if(!bossOn&&dtop&&KILL_HINT[dtop]&&db[dtop]>=dsum*.45)out.word=KILL_HINT[dtop];
-  else out.word=HINT[st.n]||'';
+  if(n<5&&S.owned.length>=n)out.lines.push('枠が'+(5-n)+'つ空いたままだった。4択では出陣を先に選ぶ');
+  else if(!bossOn&&dtop&&KILL_HINT[dtop]&&db[dtop]>=dsum*.45)out.lines.push(KILL_HINT[dtop]);
+  else if(HINT[st.n])out.lines.push(HINT[st.n]);
   return out;
 }
 var IMG={};
@@ -621,12 +668,13 @@ function ring(x,y,r,col){G.fx.push({k:'r',x:x,y:y,r:r,col:col,t:.45,m:.45});}
 /* 攻撃のエフェクト(図形で描く。絵が届いたら draw の fx の所で差し替える)
    s=斬撃の弧、b=飛ぶ弾(矢・くない)、m=銃口の火花、c=煙、x=爆発、k=当たった火花、p=技の光の柱 */
 function fxAdd(o){if(G.fx.length<150)G.fx.push(o);}
-function slash(x,y,col,dir,big){fxAdd({k:'s',x:x,y:y,col:col,r:big?26:16,ang:(dir<0?3.5:-.4)+Math.random()*.5-.25,t:.2,m:.2});}
+/* 色で見分けたいもの(殿の金、敵の赤)は pic:false にして、絵が届いても図形のまま描く */
+function slash(x,y,col,dir,big){fxAdd({k:'s',x:x,y:y,col:col,pic:col==='#cfe3ff'||col==='#fff1c0',r:big?26:16,ang:(dir<0?3.5:-.4)+Math.random()*.5-.25,t:.2,m:.2});}
 function shot(x1,y1,x2,y2,col,w){fxAdd({k:'b',x1:x1,y1:y1,x2:x2,y2:y2,col:col,w:w||2,t:.13,m:.13});}
 function muzzle(x,y,big){fxAdd({k:'m',x:x,y:y,r:big?15:9,t:.11,m:.11});for(var i=0;i<(big?3:2);i++)fxAdd({k:'c',x:x+Math.random()*8-4,y:y-2-i*4,r:big?9:6,t:.55+i*.1,m:.55+i*.1});}
 function boom(x,y,r){fxAdd({k:'x',x:x,y:y,r:r,t:.3,m:.3});for(var i=0;i<3;i++)fxAdd({k:'c',x:x+Math.random()*r-r/2,y:y-Math.random()*10,r:r*.3,t:.6+i*.08,m:.6+i*.08});}
-function spark(x,y,col){fxAdd({k:'k',x:x,y:y,col:col,ang:Math.random()*6.283,t:.16,m:.16});}
-function pillar(x,y,col){fxAdd({k:'p',x:x,y:y,col:col,t:.6,m:.6});}
+function spark(x,y,col,gold){fxAdd({k:'k',x:x,y:y,col:col,gold:!!gold,ang:Math.random()*6.283,t:.16,m:.16});}
+function pillar(x,y,col){fxAdd({k:'p',x:x,y:y,col:col,pic:col==='#9ff0ff',t:.6,m:.6});}
 /* コマの通常攻撃の見た目。弓=矢、忍者=くない、鉄砲隊=銃口の火花と弾の筋、ほか=斬撃 */
 function atkFx(u,e,col){
   var t=u.type,y=u.y-u.b.h*.5,d=e.x<u.x?-1:1;
@@ -646,7 +694,7 @@ function gainXp(u,v){
 }
 function hit(e,v,src,good,quiet){
   if(e.hp<=0)return;
-  var real=Math.min(v,e.hp);e.hp-=v;if(!quiet){e.flash=.08;e.hitT=.16;spark(e.x+Math.random()*8-4,e.y-e.r*.4,good?'#ffd84a':'#ffffff');}
+  var real=Math.min(v,e.hp);e.hp-=v;if(!quiet){e.flash=.08;e.hitT=.16;spark(e.x+Math.random()*8-4,e.y-e.r*.4,good?'#ffd84a':'#ffffff',good);}
   if(src)gainXp(src,real/G.totalHP);
   if(good&&!quiet)txt(e.x+(Math.random()*12-6),e.y-e.r-4,Math.round(v)+'!','#ffd84a');
   if(e.hp<=0)killed(e);
@@ -986,6 +1034,33 @@ function awakenTono(){G.tut=3;G.mode='tutskill';G.tutUnit=tono();S.tonoSkill=tru
 function tutSkillTap(){if(G.mode!=='tutskill')return;G.mode='play';G.tut=4;useSkill(G.tutUnit);G.banner={s:'技は時間がたつとまた使えます',t:3,small:true};}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function btn(cls,text,fn){var b=el('button',cls,text);b.addEventListener('click',fn);return b;}
+/* 画面を大きな板で包む。見出しは板の上の帯に入る。ボタンは板の外に置く */
+function panel(o,title){var p=el('div','ita');p.appendChild(el('h2',null,title));o.appendChild(p);return p;}
+/* 絵の枠。n=右下の数、alt=絵が読めないときに試す別の絵。どちらも読めなければ名前だけ残る */
+function wakuOf(src,name,n,alt,off){var w=el('div'),f=el('div','waku'+(off?' off':'')),im=el('img');
+  im.alt=name;im.onerror=function(){if(alt&&im.src.indexOf(alt)<0)im.src=alt;else if(im.parentNode)im.parentNode.removeChild(im);};im.src=src;
+  f.appendChild(im);if(n!=null)f.appendChild(el('span','n','×'+n));
+  w.appendChild(f);w.appendChild(el('span','wakuname',name));return w;}
+/* 負けたときのヒントの欄。h={lines:[文…3行まで],units:[コマ],items:[道具]}。持っていない道具は薄くして「ショップ」と添える */
+function hintBox(h){
+  var bx=el('div','hint'),who=el('div','who'),body=el('div','body'),gs=S.owned.indexOf('gunshi')>=0;
+  who.appendChild(wakuOf('img/ui/icon_'+(gs?'gunshi':'tono')+'.png',gs?'軍師':'殿'));
+  body.appendChild(el('div','kofuda',gs?'軍師の助言':'殿の覚え書き'));
+  h.lines.slice(0,3).forEach(function(x){body.appendChild(el('div','t',x));});
+  if((h.units&&h.units.length)||(h.items&&h.items.length)){
+    var rw=el('div','osusume');rw.appendChild(el('span','lab','おすすめ'));
+    (h.units||[]).forEach(function(t){rw.appendChild(wakuOf('img/ui/icon_'+t+'.png',UT[t].name,null,'img/'+t+'.png'));});
+    if(h.units&&h.units.length&&h.items&&h.items.length)rw.appendChild(el('span','sep'));
+    (h.items||[]).forEach(function(k){var n=itemCount(k),w=wakuOf('img/ui/item_'+k+'.png',ITEMS[k].short+(n?'':' ショップ'),n,null,!n);rw.appendChild(w);});
+    body.appendChild(rw);}
+  bx.appendChild(who);bx.appendChild(body);return bx;}
+/* 0 から n まで数え上げる(0.6秒)。押すと最後の数に飛ぶ */
+function countUp(node,n){
+  var t0=Date.now(),k=0,done=false;node.textContent='+0';
+  function fin(){done=true;node.textContent='+'+n;}
+  function step(){if(done)return;var q=Math.min(1,(Date.now()-t0)/600);k++;if(q>=1||k>120){fin();return;}node.textContent='+'+Math.round(n*q);setTimeout(step,30);}
+  node.addEventListener('click',fin);setTimeout(step,30);
+}
 var KIND={shutsujin:['kon','出陣'],kyoka:['shu','強化'],kenchiku:['midori','建築']};
 function renderPick(){
   var o=$('ovPick');o.innerHTML='';var ita=el('div','ita');o.appendChild(ita);
@@ -1038,12 +1113,12 @@ function finish(win){
   var st=G.st,first=win&&S.cleared<st.n,lines=[],gain=0;
   if(win){
     gain=first?(20+st.n*5):(8+st.n*2);S.koban+=gain;
-    lines.push('小判 '+gain+' 枚を得た(所持 '+S.koban+' 枚)');
+    lines.push({kind:'koban',n:gain});
     if(first){
       S.cleared=st.n;
       if(st.reward&&S.owned.indexOf(st.reward)<0){S.owned.push(st.reward);lvOf(st.reward);
-        if(st.n===1)lines.push('助太刀の足軽が、正式に家来になった。次の戦いからは4択で出陣させられる');
-        else{G.newUnit=st.reward;lines.push('新たなコマ「'+UT[st.reward].name+'」が加わった');}}
+        if(st.n===1)lines.push({kind:'unit',t:st.reward,s:'助太刀の足軽が、正式に家来になった。次の戦いからは4択で出陣させられる'});
+        else{G.newUnit=st.reward;lines.push({kind:'unit',t:st.reward,s:'新たなコマ「'+UT[st.reward].name+'」が加わった'});}}
       if(st.n===SHOP_OPEN)lines.push('行商人が城に来た。ショップで道具を買えるようになった');
       if(st.boss===true){S.helpers=['yoshimoto'];S.helper='yoshimoto';lines.push('今川義元がお助け武将に加わった。コマの体力が上がり、ゲージが満ちると援軍を呼べる');lines.push('城の建築ができるようになった。小判で柵と堀を築ける');}
     }
@@ -1051,14 +1126,14 @@ function finish(win){
   save();
   G.cheerMsg=win?(st.boss?ET.boss.name+'、討ち取ったり！':'敵は退いた。勝ち戦じゃ！'):'無念…　殿が倒れた';
   var o=$('ovEnd');o.innerHTML='';
-  o.appendChild(el('h1',null,win?'勝利！':'無念…'));
-  o.appendChild(el('p','sub','第'+st.n+'戦 '+st.name+'・撃破 '+G.kills));
-  lines.forEach(function(x){o.appendChild(el('div','box',x));});
-  if(!win){var hi=hintFor(st),hb=el('div','box hint');hb.appendChild(el('b',null,'次はこうする'));
-    if(hi.army){var h1=el('div');h1.appendChild(el('b',null,'構成 '));h1.appendChild(document.createTextNode(hi.army));hb.appendChild(h1);}
-    if(hi.item){var h2=el('div');h2.appendChild(el('b',null,'道具 '));h2.appendChild(document.createTextNode(hi.item));hb.appendChild(h2);}
-    if(hi.word){var h3=el('div');h3.appendChild(el('b',null,'一言 '));h3.appendChild(document.createTextNode(hi.word));hb.appendChild(h3);}
-    G.hint=hi;o.appendChild(hb);}
+  var ob=el('div','endobi '+(win?'shori':'haiboku'));ob.appendChild(el('h1',null,win?'勝利':'無念'));o.appendChild(ob);
+  if(!win){G.hint=hintFor(st);if(G.hint.lines.length)o.appendChild(hintBox(G.hint));}
+  var pn=panel(o,'第'+st.n+'戦 '+st.name),cp=el('div','chips');cp.appendChild(el('span','chip','撃破 '+G.kills));pn.appendChild(cp);
+  lines.forEach(function(x){
+    if(x.kind==='koban'){var kr=el('div','box kobanrow'),kn=el('b',null,'+'+x.n);kr.appendChild(el('span','koban'));kr.appendChild(kn);kr.appendChild(document.createTextNode('所持 '+S.koban+' 枚'));pn.appendChild(kr);countUp(kn,x.n);}
+    else if(x.kind==='unit'){var ub=el('div','box withpic');ub.appendChild(wakuOf('img/ui/icon_'+x.t+'.png',UT[x.t].name,null,'img/'+x.t+'.png'));ub.appendChild(el('div',null,x.s));pn.appendChild(ub);}
+    else pn.appendChild(el('div','box',x));
+  });
   if(win&&st.n<STAGES.length)o.appendChild(btn('go','次の戦へ',function(){showIntro(st.n+1);}));
   if(!win)o.appendChild(btn('go','もう一度',function(){showIntro(st.n);}));
   o.appendChild(btn('sm','城へ戻る',showHome));
@@ -1079,14 +1154,14 @@ function cheerNext(){
 }
 function showDebut(t){
   var b=UT[t],d=DEBUT[t]||{line:'',sk:'',wx:''},o=$('ovTut');hideAll();o.innerHTML='';
-  o.appendChild(el('p','sub','新たな家来'));
-  o.appendChild(el('h1',null,b.name));
-  var im=el('img','tutimg');im.src='img/'+t+'.png';im.alt=b.name;o.appendChild(im);
-  if(d.line)o.appendChild(el('h2',null,d.line));
-  o.appendChild(el('div','box',b.desc));
-  var k=el('div','box');k.appendChild(el('b',null,'技(Lv2で習得) '));k.appendChild(document.createTextNode(d.sk));o.appendChild(k);
-  if(d.wx)o.appendChild(el('div','box','天気: '+d.wx));
-  o.appendChild(el('div','box','次の戦いから、4択で出陣させられます。'));
+  var pn=panel(o,'新たな家来');
+  pn.appendChild(el('h1',null,b.name));
+  var im=el('img','tutimg');im.src='img/'+t+'.png';im.alt=b.name;im.style.display='block';im.style.margin='.2em auto';pn.appendChild(im);
+  if(d.line)pn.appendChild(el('p','sub',d.line));
+  pn.appendChild(el('div','box',b.desc));
+  var k=el('div','box');k.appendChild(el('b',null,'技(Lv2で習得) '));k.appendChild(document.createTextNode(d.sk));pn.appendChild(k);
+  if(d.wx)pn.appendChild(el('div','box','天気: '+d.wx));
+  pn.appendChild(el('div','box','次の戦いから、4択で出陣させられます。'));
   o.appendChild(btn('go','頼もしい！',function(){hideAll();$('ovEnd').classList.add('on');}));
   o.classList.add('on');
 }
@@ -1098,7 +1173,7 @@ function showHome(){
   G=null;hideAll();resetArmed=false;
   var o=$('ovHome');o.innerHTML='';
   o.appendChild(el('h1',null,'殿、敵襲でござる！'));
-  o.appendChild(el('p','sub','試作版(第1〜'+STAGES.length+'戦)・小判 '+S.koban+' 枚'));
+  var hs=el('p','sub');hs.appendChild(document.createTextNode('試作版(第1〜'+STAGES.length+'戦)・'));hs.appendChild(el('span','koban'));hs.appendChild(document.createTextNode(S.koban+' 枚'));o.appendChild(hs);
   var g=el('div','grid');
   STAGES.forEach(function(st){
     var open=st.n<=S.cleared+1,done=st.n<=S.cleared;
@@ -1112,7 +1187,7 @@ function showHome(){
   var team='殿 Lv'+lvOf('tono').l;
   S.owned.forEach(function(t){team+='、'+UT[t].name+' Lv'+lvOf(t).l;});
   var bx=el('div','box');bx.appendChild(el('b',null,'手持ち: '));bx.appendChild(document.createTextNode(team));o.appendChild(bx);
-  var row=el('div','row');
+  var row=el('div','btnrow');
   if(S.owned.length)row.appendChild(btn('sm','家来',showUnits));
   if(S.cleared>=SHOP_OPEN)row.appendChild(btn('sm','ショップ',showShop));
   if(S.cleared>=10)row.appendChild(btn('sm','城の建築',showCastle));
@@ -1125,47 +1200,59 @@ function showHome(){
 function showIntro(n){
   var st=STAGES[n-1];hideAll();
   var o=$('ovIntro');o.innerHTML='';
-  o.appendChild(el('h2',null,'第'+st.n+'戦 '+st.name));
-  o.appendChild(el('p','sub',st.tm+'・'+st.wx));
+  var p=panel(o,'第'+st.n+'戦 '+st.name),cp=el('div','chips');
+  cp.appendChild(el('span','chip'+(st.tm==='夜'?' shu':''),st.tm));cp.appendChild(el('span','chip'+(st.wx==='晴れ'?'':' shu'),st.wx));p.appendChild(cp);
   if(st.boss&&st.boss!==true){
-    var bo=bossOf(st),bi=el('img','tutimg');bi.src='img/'+bo.img+'_walk.png';bi.alt=bo.name;o.appendChild(bi);
+    var bo=bossOf(st),bi=el('img','tutimg');bi.src='img/'+bo.img+'_walk.png';bi.alt=bo.name;bi.style.display='block';bi.style.margin='.2em auto';p.appendChild(bi);
     var bp=el('div','box');bp.appendChild(el('b',null,bo.name+'('+bo.years+')'));
-    bp.appendChild(el('div',null,bo.bio));bp.appendChild(el('div',null,bo.trivia));o.appendChild(bp);
-    o.appendChild(el('div','box',bo.how));
+    bp.appendChild(el('div',null,bo.bio));bp.appendChild(el('div',null,bo.trivia));p.appendChild(bp);
+    p.appendChild(el('div','box',bo.how));
   }
   if(st.boss===true){
-    var im=el('img','sumi');im.src='img/yoshimoto_sumi.png';im.alt='今川義元';o.appendChild(im);
-    var p=el('div','box');p.appendChild(el('b',null,'今川義元(1519〜1560)'));
-    p.appendChild(el('div',null,'駿河・遠江・三河を治めた大大名。「海道一の弓取り」と呼ばれた。'));
-    p.appendChild(el('div',null,'豆知識: 公家の文化を好み、お歯黒や置き眉をしていたと伝わる。1560年、桶狭間の戦いで織田信長に討たれた。'));
-    o.appendChild(p);
-    o.appendChild(el('div','box','戦い方: 大軍で押し寄せ、義元本人が兵を次々と呼び寄せる。侍は武将に強い。'));
+    var im=el('img','sumi');im.src='img/yoshimoto_sumi.png';im.alt='今川義元';im.style.display='block';im.style.margin='.2em auto .4em';p.appendChild(im);
+    var yb=el('div','box');yb.appendChild(el('b',null,'今川義元(1519〜1560)'));
+    yb.appendChild(el('div',null,'駿河・遠江・三河を治めた大大名。「海道一の弓取り」と呼ばれた。'));
+    yb.appendChild(el('div',null,'豆知識: 公家の文化を好み、お歯黒や置き眉をしていたと伝わる。1560年、桶狭間の戦いで織田信長に討たれた。'));
+    p.appendChild(yb);
+    p.appendChild(el('div','box','戦い方: 大軍で押し寄せ、義元本人が兵を次々と呼び寄せる。侍は武将に強い。'));
   }
-  var w=el('div','box');wxLines(st.tm,st.wx).forEach(function(s){w.appendChild(el('div',null,s));});o.appendChild(w);
-  var names=Object.keys(st.mix).map(function(k){return ET[k].name;}).join('、');
-  o.appendChild(el('div','box','敵: '+names+(st.mid?'、中ボス「'+st.mid+'」':'')+(st.boss?'、'+bossOf(st).name:'')));
-  if(st.side){var sb=el('div','box');sb.appendChild(el('b',null,'地の利: '));sb.appendChild(document.createTextNode(st.sideText));o.appendChild(sb);}
-  if(n===11&&S.cleared===10)o.appendChild(el('div','box','ここから敵が手ごわくなります。ショップの道具も使って戦いましょう。'));
-  var bag=ITEM_KEYS.filter(function(k){return itemCount(k)>0;}).map(function(k){return ITEMS[k].short+'×'+itemCount(k);});
-  if(S.cleared>=SHOP_OPEN)o.appendChild(el('div','box','道具: '+(bag.length?bag.join('、'):'なし')+'(1回の戦いで使えるのは'+BAG_MAX+'つまで)'));
-  if(n===1&&S.cleared===0)o.appendChild(el('div','box','殿ひとりで開戦します。'));
+  /* 天気の効き目。行の頭(夜: など)を小札にする。有利=緑、不利=朱、どちらでもない=紺 */
+  var w=el('div','box');wxLines(st.tm,st.wx).forEach(function(x){
+    var i=x.indexOf(': '),d=el('div'),body=i>0?x.slice(i+2):x,c=/有利|届く/.test(body)?' midori':(/不利|縮む|落ちる/.test(body)?' shu':'');
+    if(/有利/.test(body)&&/不利|縮む|落ちる/.test(body))c='';
+    if(i>0)d.appendChild(el('span','chip'+c,x.slice(0,i)));d.appendChild(document.createTextNode(body));w.appendChild(d);});p.appendChild(w);
+  var er=el('div','row');
+  Object.keys(st.mix).forEach(function(k){er.appendChild(wakuOf('img/ui/eicon_'+k+'.png',ET[k].name));});
+  if(st.mid)er.appendChild(wakuOf('img/ui/eicon_mid.png',st.mid));
+  if(st.boss&&st.boss!==true){var bo2=bossOf(st);er.appendChild(wakuOf('img/face_'+bo2.img+'.png',bo2.name,null,'img/'+bo2.img+'_walk.png'));}
+  if(st.boss===true)er.appendChild(wakuOf('img/face_yoshimoto.png',ET.boss.name));
+  p.appendChild(el('div','kofuda','出てくる敵'));p.appendChild(er);
+  if(st.side){var sb=el('div','box');sb.appendChild(el('b',null,'地の利: '));sb.appendChild(document.createTextNode(st.sideText));p.appendChild(sb);}
+  if(n===11&&S.cleared===10)p.appendChild(el('div','box','ここから敵が手ごわくなります。ショップの道具も使って戦いましょう。'));
+  if(n===1&&S.cleared===0)p.appendChild(el('div','box','殿ひとりで開戦します。'));
   var NEWUP={3:'複数攻撃(もう1体を同時に攻撃)',4:'貫通(後ろの敵まで突き抜ける)',5:'射程アップ',6:'会心(ときどき大ダメージ)',7:'吸収(攻撃で体力が回復)',8:'足止め(敵の足を遅くする)',9:'気合(技が早く溜まる)'};
-  if(NEWUP[n]){var nb=el('div','box');nb.appendChild(el('b',null,'この戦いから、4択に新しい強化が出ます: '));nb.appendChild(document.createTextNode(NEWUP[n]));o.appendChild(nb);}
+  if(NEWUP[n]){var nb=el('div','box');nb.appendChild(el('b',null,'この戦いから、4択に新しい強化が出ます: '));nb.appendChild(document.createTextNode(NEWUP[n]));p.appendChild(nb);}
+  if(S.cleared>=SHOP_OPEN){
+    p.appendChild(el('div','kofuda','道具(1回の戦いで'+BAG_MAX+'つまで)'));
+    var bag=ITEM_KEYS.filter(function(k){return itemCount(k)>0;}),ir=el('div','row');
+    bag.forEach(function(k){ir.appendChild(wakuOf('img/ui/item_'+k+'.png',ITEMS[k].short,itemCount(k)));});
+    if(bag.length)p.appendChild(ir);else p.appendChild(el('div','sub','なし'));
+  }
   o.appendChild(btn('go','出陣',function(){startBattle(n);}));
   o.appendChild(btn('sm','戻る',showHome));
   o.classList.add('on');
 }
 function showUnits(){
   hideAll();var o=$('ovShop');o.innerHTML='';
-  o.appendChild(el('h2',null,'家来'));
-  o.appendChild(el('p','sub','レベルが上がると攻撃と体力が伸び、新しい力を身につけます'));
-  ['tono'].concat(S.owned).forEach(function(t){var b=UT[t],lv=lvOf(t).l,bx=el('div','box');
-    bx.appendChild(el('b',null,b.name+' Lv'+lv));
+  var pn=panel(o,'家来');
+  pn.appendChild(el('p','sub','レベルが上がると攻撃と体力が伸び、新しい力を身につけます'));
+  ['tono'].concat(S.owned).forEach(function(t){var b=UT[t],lv=lvOf(t).l,bx=el('div','box'),hd=el('div','box withpic');
+    hd.style.cssText='font-size:1em;border:0;box-shadow:none;background:none;padding:0;margin:0 0 .2em';hd.appendChild(wakuOf('img/ui/icon_'+t+'.png','',null,'img/'+t+'.png'));hd.appendChild(el('b',null,b.name+' Lv'+lv));bx.appendChild(hd);
     bx.appendChild(el('div',null,(b.atk?'攻撃 '+Math.round(b.atk*Math.pow(1.15,lv-1))+'・':'')+'体力 '+Math.round(b.hp*Math.pow(1.12,lv-1))));
     var got=t==='tono'?S.tonoSkill:lv>=2;
     bx.appendChild(el('div',null,(got?'◎ ':'・ ')+'技「'+b.skill+'」'+(got?'':'(Lv2で習得)')+' '+((SKD[t]||(DEBUT[t]&&DEBUT[t].sk)||'').replace(/^[^:]*: /,''))));
     (PERK[t]||[]).forEach(function(pk){var has=lv>=pk.lv;var d=el('div',null,(has?'◎ ':'・ ')+'「'+pk.name+'」'+(has?'':'(Lv'+pk.lv+'で習得)')+' '+pk.d);if(!has)d.style.opacity='.55';bx.appendChild(d);});
-    o.appendChild(bx);});
+    pn.appendChild(bx);});
   o.appendChild(btn('go','戻る',showHome));
   o.classList.add('on');
 }
@@ -1183,15 +1270,14 @@ function showShop(){
 var FENCE_COST=[40,80,160],MOAT_COST=[60,120];
 function showCastle(){
   hideAll();var o=$('ovCastle');o.innerHTML='';
-  o.appendChild(el('h2',null,'城の建築'));
-  o.appendChild(el('p','sub','ここで建てたものはずっと残ります・小判 '+S.koban+' 枚'));
+  var pn=panel(o,'城の建築'),sp=el('p','sub');sp.appendChild(document.createTextNode('ここで建てたものはずっと残ります・'));sp.appendChild(el('span','koban'));sp.appendChild(document.createTextNode(S.koban+' 枚'));pn.appendChild(sp);
   var fc=FENCE_COST[S.fence],mc=MOAT_COST[S.moat];
-  o.appendChild(el('div','box','柵 Lv'+S.fence+'/3: 開戦時から柵がある(耐久 '+(150*S.fence)+')。敵を足止めする'));
+  pn.appendChild(el('div','box','柵 Lv'+S.fence+'/3: 開戦時から柵がある(耐久 '+(150*S.fence)+')。敵を足止めする'));
   var b1=btn('sm',fc?'柵を強化する(小判 '+fc+' 枚)':'柵は最大です',function(){if(fc&&S.koban>=fc){S.koban-=fc;S.fence++;save();showCastle();}});
-  if(!fc||S.koban<fc)b1.disabled=true;o.appendChild(b1);
-  o.appendChild(el('div','box','堀 Lv'+S.moat+'/2: 堀を通る敵の足が遅くなる。雨の日は効果が上がる'));
+  if(!fc||S.koban<fc)b1.disabled=true;pn.appendChild(b1);
+  pn.appendChild(el('div','box','堀 Lv'+S.moat+'/2: 堀を通る敵の足が遅くなる。雨の日は効果が上がる'));
   var b2=btn('sm',mc?'堀を深くする(小判 '+mc+' 枚)':'堀は最大です',function(){if(mc&&S.koban>=mc){S.koban-=mc;S.moat++;save();showCastle();}});
-  if(!mc||S.koban<mc)b2.disabled=true;o.appendChild(b2);
+  if(!mc||S.koban<mc)b2.disabled=true;pn.appendChild(b2);
   o.appendChild(btn('go','戻る',showHome));
   o.classList.add('on');
 }
@@ -1246,6 +1332,22 @@ function sprite(key,x,footY,h,alpha,flip,rot,sy){
   else if(flip){ctx.save();ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(im,-w*p.ax,footY-h,w,h);ctx.restore();}
   else ctx.drawImage(im,x-w*p.ax,footY-h,w,h);
   ctx.globalAlpha=1;return true;
+}
+/* エフェクトを絵で描く(演出と画面の追加設計.md 1-3)。絵(img/ui/fx_*.png)が無い間は false を返し、図形で描く。
+   絵が届いたら、UI部品の読み込みの所に ['fx_zan','fx_happo','fx_kemuri','fx_bakuhatsu','fx_hibana','fx_hibana_kin','fx_waza'] を足す */
+function fxPic(f,a){
+  if(f.pic===false)return false;
+  var map={s:'fx_zan',m:'fx_happo',c:'fx_kemuri',x:'fx_bakuhatsu',k:f.gold?'fx_hibana_kin':'fx_hibana',p:'fx_waza'};
+  var key=map[f.k],im=key&&IMG[key];if(!im||!im.complete||!im.naturalWidth)return false;
+  var q=1-a,w,h,x=f.x,y=f.y,rot=0,al=Math.max(0,a),add=true;
+  if(f.k==='s'){w=h=f.r*2.6*(.8+q*.35);rot=f.ang-.7;}
+  else if(f.k==='m'){w=h=f.r*2.6;rot=f.rot||(f.rot=Math.random()*6.283);}
+  else if(f.k==='c'){w=h=f.r*2*(.6+q*.9);y-=q*16;al*=.6;add=false;}
+  else if(f.k==='x'){w=h=f.r*2*(.5+q*.75);}
+  else if(f.k==='k'){w=h=(f.gold?40:26)*(.7+q*.5);rot=f.ang;}
+  else if(f.k==='p'){w=72*(.6+a*.4);h=120*(1-a*.3);y-=h/2;al*=.85;}
+  ctx.save();ctx.globalAlpha=al;if(add)ctx.globalCompositeOperation='lighter';
+  ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return true;
 }
 function drawSide(sd,now){
   var b=sd.b,x=sd.x,y=sd.y-(sd.atkT>0?3:0);
@@ -1366,6 +1468,7 @@ function draw(){
     }else u.rdyT=null;
   }
   for(i=0;i<G.fx.length;i++){var f=G.fx[i],a=f.t/f.m;ctx.globalAlpha=Math.max(0,a);
+    if(fxPic(f,a))continue;
     if(f.k==='l'){ctx.strokeStyle=f.col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(f.x1,f.y1);ctx.lineTo(f.x2,f.y2);ctx.stroke();}
     else if(f.k==='r'){ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-a*.6),0,6.283);ctx.stroke();}
     else if(f.k==='s'){var sp_=1-a,sa=f.ang-1.2+sp_*1.1,sb=f.ang-.2+sp_*1.5;ctx.lineCap='round';ctx.strokeStyle=f.col;ctx.lineWidth=6*a+1;ctx.beginPath();ctx.arc(f.x,f.y,f.r,sa,sb);ctx.stroke();
