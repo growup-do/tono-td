@@ -147,7 +147,10 @@ function resize(){
   var d=window.devicePixelRatio||1;cv.width=Math.round(W*s*d);cv.height=Math.round(H*s*d);K=s*d;layout();
 }
 var SLOT_X=[44,112,180,248,316],UY=478,FENCE_Y=410,MOAT_Y=346,MOAT_H=34;
-var HELP={x:308,y:235,w:46,h:170},GAUGE_MAX=18;
+var HELP={x:308,y:235,w:46,h:170};
+/* お助けの奥義に要る撃破の数。初めて使うまでは少なく(使い方を覚えるため)、その後は多い。1つの戦いで使うたびに、さらに増える(n=その戦いで使った回数) */
+var HELP_FIRST=12,HELP_NEED=45,HELP_STEP=15;
+function helperNeed(n){return S.helperUsed?HELP_NEED+HELP_STEP*n:HELP_FIRST;}
 /* 開発中(テスト期間中)は true。だれでも2倍速を使え、アドレスの ?all=1(全部そろった状態)と ?paid=0(無課金として試す)が効く。公開するときは false にする(2倍速は課金者だけに戻る) */
 var DEV=true;
 var FAST={x:W-46,y:6,w:40,h:40};
@@ -338,7 +341,8 @@ function hintFor(st){
 }
 var IMG={};
 ['tono','ashigaru','yumi','samurai','ninja','hime','kiba','teppo','daiku','gunshi','ozutsu','yoshimoto'].forEach(function(k){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});
-['bg1','bg2'].forEach(function(k){var im=new Image();im.src='img/'+k+'.jpg';IMG[k]=im;});
+/* 背景。bg1=村の道(第1〜5戦)、bg2=陣(第6戦〜)。_ame=雨、_yuki=雪の描き分け(ある分だけ。無い組み合わせは晴れの絵に色を重ねる) */
+['bg1','bg2','bg1_ame','bg2_ame','bg2_yuki'].forEach(function(k){var im=new Image();im.src='img/'+k+'.jpg';IMG[k]=im;});
 /* UI部品(UI指示/組み込み手順.md)。HTML の部品(4択、ボタン、ショップ)は CSS から読む */
 ['jokyo_fuda','kofuda','maru_btn','maru_btn_on','waza_fuda','boss_waku','kikyo','otasuke','otasuke_full',
  'dodai','dodai_waza','dodai_oku','shirase_obi','obi_shori','obi_haiboku','obi_busho','item_btn','item_btn_off','koban',
@@ -512,7 +516,7 @@ function poseKey(u){
 
 /* ================= 保存 ================= */
 var KEY='tonoTD_proto_v2';
-function fresh(){return {tonoSkill:false,cleared:0,koban:0,owned:[],lv:{tono:{l:1,x:0}},fence:0,moat:0,helpers:[],helper:null,fast:false,paid:false,items:{}};}
+function fresh(){return {tonoSkill:false,cleared:0,koban:0,owned:[],lv:{tono:{l:1,x:0}},fence:0,moat:0,helpers:[],helper:null,helperUsed:false,fast:false,paid:false,items:{}};}
 S=fresh();
 function load(){try{var t=window.localStorage.getItem(KEY);if(t){var o=JSON.parse(t);if(o&&o.lv&&o.lv.tono){S=o;if(!S.items)S.items={};if(S.cleared>=1)S.tonoSkill=true;}}}catch(e){}}
 var TRIAL=false;
@@ -520,7 +524,7 @@ function save(){if(TRIAL)return;try{window.localStorage.setItem(KEY,JSON.stringi
 load();
 /* 開発用: アドレスに ?all=1 を付けると、全コマ所持・全ステージ解放で始まる(記録は保存しない) */
 if(DEV&&/[?&]all=1/.test(window.location?window.location.search:'')){TRIAL=true;S=fresh();S.tonoSkill=true;S.cleared=STAGES.length;S.koban=500;
-  S.owned=Object.keys(UT).filter(function(k){return k!=='tono';});S.lv.tono={l:10,x:0};S.owned.forEach(function(k){S.lv[k]={l:4,x:0};});S.helpers=['yoshimoto'];S.helper='yoshimoto';ITEM_KEYS.forEach(function(k){S.items[k]=3;});}
+  S.owned=Object.keys(UT).filter(function(k){return k!=='tono';});S.lv.tono={l:10,x:0};S.owned.forEach(function(k){S.lv[k]={l:4,x:0};});S.helpers=['yoshimoto'];S.helper='yoshimoto';S.helperUsed=true;ITEM_KEYS.forEach(function(k){S.items[k]=3;});}
 
 /* ================= 天気 ================= */
 function wmU(type,tm,wx){var m={atk:1,range:1,spd:1,sign:0};
@@ -557,7 +561,7 @@ function makeUnit(type,slot){
 }
 function startBattle(n){
   var st=STAGES[n-1];G=null;layout();ET.boss=bossOf(st)||BOSS.yoshimoto;
-  G={st:st,mode:'play',units:[null,null,null,null,null],enemies:[],fx:[],dead:[],kills:0,nextPick:10,pickGap:14,gauge:0,
+  G={st:st,mode:'play',units:[null,null,null,null,null],enemies:[],fx:[],dead:[],kills:0,nextPick:10,pickGap:14,gauge:0,gmax:helperNeed(0),helpN:0,
      fence:{hp:S.cleared>=10?150*S.fence:0,max:S.cleared>=10?150*S.fence:0},moat:S.cleared>=10?S.moat:0,t:0,spawnT:.3,spawned:0,wave:1,gapT:0,queue:buildQueue(st),
      baseInt:Math.max(.42,.92-st.n*.05),hpMul:(1.75+(st.n-1)*.14)*(1+(LATE.hp-1)*lateF(st.n)),atkMul:(2.5+(st.n-1)*.06)*(st.n>10?LATE.atk:1),
      tut:(S.owned.indexOf('ashigaru')<0&&st.n===1)?0:(S.tonoSkill?-1:2),tutUnit:null,tutT:0,pendRoul:false,placeType:null,shake:0,rerolls:0,opts:null,won:false,lost:false,bossAlive:false,banner:null,used:0,autoRev:false,trap:null,drumT:0,sides:[]};
@@ -698,7 +702,8 @@ function hit(e,v,src,good,quiet){
   if(e.hp<=0)killed(e);
 }
 function killed(e){
-  G.kills++;G.gauge=Math.min(GAUGE_MAX,G.gauge+(e.type==='mid'?4:1));
+  G.kills++;var g0=G.gauge;G.gauge=Math.min(G.gmax,G.gauge+(e.type==='mid'?4:1));
+  if(S.helper&&!S.helperUsed&&g0<G.gmax&&G.gauge>=G.gmax)G.banner={s:'右の「奥義」を押すと援軍が来ます',t:5,small:true};
   ring(e.x,e.y,e.r+10,'#ffffff');
   G.dead.push({type:e.type,x:e.x,y:e.y,flip:e.flip,t0:Date.now()});if(G.dead.length>40)G.dead.shift();
   if(e.type==='mid')G.pendRoul=true;
@@ -774,14 +779,17 @@ function useSkill(u){
   }
 }
 function useHelper(){
-  if(!S.helper||G.gauge<GAUGE_MAX)return;
+  if(!S.helper||G.gauge<G.gmax)return;
+  G.helpN++;if(!S.helperUsed){S.helperUsed=true;save();}G.gmax=helperNeed(G.helpN);
   G.gauge=0;G.shake=.35;txt(W/2,280,'義元の援軍！','#ffd84a',true);
   for(var i=0;i<G.enemies.length;i++){var e=G.enemies[i];if(e.hp<=0)continue;e.stun=2;if(e.type!=='boss')e.y=Math.max(10,e.y-120);ring(e.x,e.y,22,'#ffd84a');hit(e,70,null,false);}
 }
 var BGZ={bg1:{x0:.43,x1:.57,y:.105},bg2:{x0:.31,x1:.69,y:.125}};
 function bgKey(){return G.st.n<=5?'bg1':'bg2';}
+/* 天気に合わせた背景の名前。雨・雪の絵が読めていればそれ、無ければ晴れの絵 */
+function bgWxKey(){var k=bgKey(),w=G.st.wx==='雨'?k+'_ame':(G.st.wx==='雪'?k+'_yuki':'');return w&&ready(w)?w:k;}
 function bgRect(){
-  var im=IMG[bgKey()],iw=941,ih=1672;
+  var im=IMG[bgWxKey()],iw=941,ih=1672;
   if(im&&im.complete&&im.naturalWidth){iw=im.naturalWidth;ih=im.naturalHeight;}
   var bs=Math.max(W/iw,H/ih),bw=iw*bs,bh=ih*bs;
   return {x:(W-bw)/2,y:H-bh,w:bw,h:bh};
@@ -1158,7 +1166,7 @@ $('btnRoul').addEventListener('click',closeRoul);
 
 /* ================= 終了処理 ================= */
 function finish(win){
-  G.mode='cheer';G.win=win;G.cheerT=0;G.newUnit=null;
+  G.mode='cheer';G.win=win;G.cheerT=0;G.newUnit=null;G.newHelper=null;
   for(var i=0;i<5;i++){var u=G.units[i];if(u)S.lv[u.type]={l:u.lvl,x:u.xp};}
   var st=G.st,first=win&&S.cleared<st.n,lines=[],gain=0;
   if(win){
@@ -1170,7 +1178,7 @@ function finish(win){
         if(st.n===1)lines.push({kind:'unit',t:st.reward,s:'助太刀の足軽が、正式に家来になった。次の戦いからは4択で出陣させられる'});
         else{G.newUnit=st.reward;lines.push({kind:'unit',t:st.reward,s:'新たなコマ「'+UT[st.reward].name+'」が加わった'});}}
       if(st.n===SHOP_OPEN)lines.push('行商人が城に来た。ショップで道具を買えるようになった');
-      if(st.boss===true){S.helpers=['yoshimoto'];S.helper='yoshimoto';lines.push('今川義元がお助け武将に加わった。コマの体力が上がり、ゲージが満ちると援軍を呼べる');lines.push('城の建築ができるようになった。小判で柵と堀を築ける');}
+      if(st.boss===true){S.helpers=['yoshimoto'];S.helper='yoshimoto';G.newHelper='yoshimoto';lines.push('今川義元がお助け武将に加わった。コマの体力が上がり、ゲージが満ちると援軍を呼べる');lines.push('城の建築ができるようになった。小判で柵と堀を築ける');}
     }
   }else lines.push('殿が倒れた。経験値は残るので、育ったコマでもう一度挑める');
   save();
@@ -1211,7 +1219,7 @@ function cheerTick(dt){
 function cheerNext(){
   if(!G||G.mode!=='cheer')return;
   G.mode='end';
-  if(G.newUnit)showDebut(G.newUnit);else{hideAll();$('ovEnd').classList.add('on');}
+  if(G.newUnit)showDebut(G.newUnit);else if(G.newHelper)showHelperDebut();else{hideAll();$('ovEnd').classList.add('on');}
 }
 function showDebut(t){
   var b=UT[t],d=DEBUT[t]||{line:'',sk:'',wx:''},o=$('ovTut');hideAll();o.innerHTML='';
@@ -1230,6 +1238,22 @@ function showDebut(t){
 /* ================= 画面 ================= */
 function hideAll(){['ovHome','ovIntro','ovCastle','ovShop','ovPick','ovTut','ovRoul','ovEnd'].forEach(function(id){$(id).classList.remove('on');});}
 var resetArmed=false;
+/* お助け武将が加わったときの紹介(第10戦で今川義元を討ち取ったあと)。効き目と使い方をここで伝える */
+function showHelperDebut(){
+  var o=$('ovTut');hideAll();o.innerHTML='';
+  var pn=panel(o,'お助け武将');
+  pn.appendChild(el('h1',null,'今川義元'));
+  var im=el('img','tutimg');im.src='img/yoshimoto.png';im.alt='今川義元';im.style.display='block';im.style.margin='.2em auto';pn.appendChild(im);
+  pn.appendChild(el('p','sub','「海道一の弓取りが、力を貸してやろう」'));
+  var row=function(cls,lab,tx){var d=el('div','box');d.appendChild(el('span','chip'+(cls?' '+cls:''),lab));d.appendChild(document.createTextNode(tx));pn.appendChild(d);};
+  row('midori','いつも','殿のほかのコマの体力が15%上がる');
+  row('midori','奥義','援軍を呼ぶ。すべての敵を押し返して2秒のあいだ動きを止め、傷を負わせる');
+  row('','使い方','敵を倒すと、画面の右の台に力が溜まる。満ちて金色に光ったら、台を押す');
+  row('shu','溜まり方','初めての1回は、'+HELP_FIRST+'体ですぐ溜まる。その後は'+HELP_NEED+'体と多く、同じ戦いで使うたびに'+HELP_STEP+'体ずつ増える。ここぞという時に使う');
+  row('','付け外し','城の画面の「お助け」ボタンで、連れて行くかどうかを選べる');
+  o.appendChild(btn('go','頼もしい！',function(){hideAll();$('ovEnd').classList.add('on');}));
+  o.classList.add('on');
+}
 function showHome(){
   G=null;hideAll();resetArmed=false;
   var o=$('ovHome');o.innerHTML='';
@@ -1474,11 +1498,12 @@ function draw(){
   if(!G)return;
   var st=G.st,night=st.tm==='夜',now=Date.now(),i,u,e;
   var sx=G.shake>0?(Math.random()*6-3):0;ctx.save();ctx.translate(sx,0);
-  var bg=IMG[st.n<=5?'bg1':'bg2'];
+  var bgk=bgWxKey(),bg=IMG[bgk],bgwx=bgk!==bgKey();
   if(bg&&bg.complete&&bg.naturalWidth){
     var br=bgRect();ctx.drawImage(bg,br.x,br.y,br.w,br.h);
-    if(st.wx==='雪'){ctx.fillStyle='rgba(236,241,246,.6)';ctx.fillRect(0,0,W,H);}
-    if(st.wx==='雨'){ctx.fillStyle='rgba(40,58,78,.3)';ctx.fillRect(0,0,W,H);}
+    /* 雨・雪の絵があるときは、絵そのものが雨の暗さ・雪の白さなので、色は重ねない */
+    if(!bgwx&&st.wx==='雪'){ctx.fillStyle='rgba(236,241,246,.6)';ctx.fillRect(0,0,W,H);}
+    if(!bgwx&&st.wx==='雨'){ctx.fillStyle='rgba(40,58,78,.3)';ctx.fillRect(0,0,W,H);}
     if(night){ctx.fillStyle='rgba(8,16,48,.58)';ctx.fillRect(0,0,W,H);}
   }else{
     var g=ctx.createLinearGradient(0,0,0,H);
@@ -1652,7 +1677,7 @@ function draw(){
   }
   // お助け(右端に縦長。ゲージは下から上へ溜まる)
   if(S.helper){
-    var full=G.gauge>=GAUGE_MAX,gp=Math.max(0,Math.min(1,G.gauge/GAUGE_MAX));
+    var full=G.gauge>=G.gmax,gp=Math.max(0,Math.min(1,G.gauge/G.gmax));
     var hok=full?nine('otasuke_full',HELP.x-4.7,HELP.y-4.8,54.5,179.8,[78,0,250,0],[26,0,83.3,0]):nine('otasuke',HELP.x,HELP.y,46,170,[66,0,237,0],[22,0,79,0]);
     if(!hok){rr(HELP.x,HELP.y,HELP.w,HELP.h,8);ctx.fillStyle='#1c1611';ctx.fill();ctx.strokeStyle=full?'#ffe27a':'#7a6238';ctx.lineWidth=2;ctx.stroke();}
     var gx=HELP.x+15.9,gy=HELP.y+19.5,gw=13.5,gh=73.4;
@@ -1673,7 +1698,7 @@ function loop(ts){
   if(G&&G.mode==='play'){update(dt);if(G&&G.mode==='play'&&isFast())update(dt);}else if(G&&G.mode==='cheer')cheerTick(dt);
   draw();window.requestAnimationFrame(loop);
 }
-window.__T={S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
+window.__T={S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,helperDebut:showHelperDebut,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
 showHome();
 window.requestAnimationFrame(loop);
 })();
