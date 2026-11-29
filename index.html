@@ -422,7 +422,8 @@ function hintFor(st){
   return out;
 }
 var IMG={};
-['tono','ashigaru','yumi','samurai','ninja','hime','kiba','teppo','daiku','gunshi','ozutsu','yoshimoto'].forEach(function(k){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});
+/* 最初に読むのは殿と今川義元の立ち絵だけ。ほかのコマの絵は、家来になったときに読む(loadUnit) */
+['tono','yoshimoto'].forEach(function(k){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});
 /* 背景。bg1=村の道(第1〜5戦)、bg2=陣(第6戦〜)。_ame=雨、_yuki=雪の描き分け(ある分だけ。無い組み合わせは晴れの絵に色を重ねる) */
 ['bg1','bg2','bg1_ame','bg2_ame','bg2_yuki'].forEach(function(k){var im=new Image();im.src='img/'+k+'.jpg';IMG[k]=im;});
 /* UI部品(UI指示/組み込み手順.md)。HTML の部品(4択、ボタン、ショップ)は CSS から読む */
@@ -590,7 +591,11 @@ var POSE={
 };
 /* 武将のポーズ絵は1枚が大きいので、最初には読まない。その武将と戦う戦いの開戦前の画面を開いたときに読む(loadBoss) */
 var BOSS_RE=/^(yoshimoto|dosan|nagamasa)_/,BOSS_LOADED={};
-Object.keys(POSE).forEach(function(k){if(BOSS_RE.test(k))return;var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});
+/* コマのポーズ絵も数が多いので、最初に読むのは殿だけ。ほかは家来になったとき、または出陣するときに読む(loadUnit) */
+var UNIT_RE=new RegExp('^('+Object.keys(UT).filter(function(k){return k!=='tono';}).join('|')+')_'),UNIT_LOADED={tono:true};
+Object.keys(POSE).forEach(function(k){if(BOSS_RE.test(k)||UNIT_RE.test(k))return;var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});
+function loadUnit(t){if(!t||UNIT_LOADED[t]||!UT[t])return;UNIT_LOADED[t]=true;var i0=new Image();i0.src='img/'+t+'.png';IMG[t]=i0;
+  Object.keys(POSE).forEach(function(k){if(k.indexOf(t+'_')===0){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;}});}
 function loadBoss(name){if(!name||BOSS_LOADED[name])return;BOSS_LOADED[name]=true;Object.keys(POSE).forEach(function(k){if(k.indexOf(name+'_')===0){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;}});}
 /* 軍ごとの色違いの兵(今川軍の絵の色替え)。大きさと足元は元の絵と同じなので、ポーズ表は元の名前の値を使う */
 /* 敵の歩き方。f=足取りの速さ(1px 進むごとに進む角度)、b=上下の弾み(絵の高さに対する割合)、rot=左右の傾き(ラジアン)、sq=伸び縮み。
@@ -642,6 +647,9 @@ load();
 if(DEV&&/[?&]all=1/.test(window.location?window.location.search:'')){TRIAL=true;S=fresh();S.tonoSkill=true;S.cleared=STAGES.length;S.koban=500;
   S.owned=Object.keys(UT).filter(function(k){return k!=='tono';});S.lv.tono={l:10,x:0};S.owned.forEach(function(k){S.lv[k]={l:4,x:0};});S.helpers=['yoshimoto'];S.helper='yoshimoto';S.helperUsed=true;ITEM_KEYS.forEach(function(k){S.items[k]=3;});}
 
+/* 保存データが決まったら、いる家来の絵を読む */
+S.owned.forEach(loadUnit);
+
 /* ================= 天気 ================= */
 function wmU(type,tm,wx){var m={atk:1,range:1,spd:1,sign:0};
   if(type==='yumi'){if(tm==='夜'){m.range*=.8;m.sign--;}if(wx==='霧'){m.atk*=.8;m.sign--;}}
@@ -670,13 +678,14 @@ function wxLines(tm,wx){var a=[],gun=S.owned.indexOf('teppo')>=0||S.owned.indexO
 function need(l){return 1.8;}
 function lvOf(t){if(!S.lv[t])S.lv[t]={l:1,x:0};return S.lv[t];}
 function makeUnit(type,slot){
+  loadUnit(type);
   var b=UT[type],p=lvOf(type),hp=b.hp*Math.pow(1.12,p.l-1);
   if(type!=='tono'&&S.helper==='yoshimoto')hp*=1.15;
   return {type:type,b:b,slot:slot,x:SLOT_X[slot],y:UY,hp:hp,max:hp,max0:hp,atkMul:Math.pow(1.15,p.l-1),pow:1,spd:1,lvl:p.l,xp:p.x,
           multi:0,yoko:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,rng:1,crit:0,leech:0,slow:0,charge:1,t:.3,sk:b.scd*.6,buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
 }
 function startBattle(n){
-  var st=STAGES[n-1];G=null;layout();loadArmy(armyOf(n));ET.boss=bossOf(st)||BOSS.yoshimoto;if(st.boss)loadBoss(ET.boss.img);
+  var st=STAGES[n-1];G=null;layout();S.owned.forEach(loadUnit);if(n===1)loadUnit('ashigaru');loadArmy(armyOf(n));ET.boss=bossOf(st)||BOSS.yoshimoto;if(st.boss)loadBoss(ET.boss.img);
   G={st:st,mode:'play',units:[null,null,null,null,null],enemies:[],fx:[],dead:[],kills:0,nextPick:10,pickGap:14,gauge:0,gmax:helperNeed(0),helpN:0,
      fence:{hp:S.cleared>=10?150*S.fence:0,max:S.cleared>=10?150*S.fence:0},moat:S.cleared>=10?S.moat:0,t:0,spawnT:.3,spawned:0,wave:1,gapT:0,queue:buildQueue(st),
      baseInt:Math.max(.42,.92-st.n*.05),hpMul:(1.75+(st.n-1)*.14)*(1+(LATE.hp-1)*lateF(st.n)),atkMul:(2.5+(st.n-1)*.06)*(st.n>10?LATE.atk:1),
@@ -1326,7 +1335,7 @@ function finish(win){
     lines.push({kind:'koban',n:gain});
     if(first){
       S.cleared=st.n;
-      if(st.reward&&S.owned.indexOf(st.reward)<0){S.owned.push(st.reward);lvOf(st.reward);
+      if(st.reward&&S.owned.indexOf(st.reward)<0){S.owned.push(st.reward);lvOf(st.reward);loadUnit(st.reward);
         if(st.n===1)lines.push({kind:'unit',t:st.reward,s:'助太刀の足軽が、正式に家来になった。次の戦いからは4択で出陣させられる'});
         else{G.newUnit=st.reward;G.debuts.push({k:'unit',t:st.reward});lines.push({kind:'unit',t:st.reward,s:'新たなコマ「'+UT[st.reward].name+'」が加わった'});}}
       if(st.n===SHOP_OPEN){G.debuts.push({k:'shop'});lines.push('行商人が城に来た。ショップで道具を買えるようになった');}
