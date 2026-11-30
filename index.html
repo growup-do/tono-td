@@ -1303,12 +1303,14 @@ function pillar(x,y,col){fxAdd({k:'p',x:x,y:y,col:col,pic:col==='#9ff0ff',t:.6,m
    遠くへ飛ばすだけの侍は、1本で 32×5割×2体÷(0.9秒×1.6)=毎秒22ほど。弓兵(毎秒18ほど、射程1.12)と近いが、届く距離が短く、強化を1つ使う */
 var TOBI={reach:.72,pow:.5,max:3,maxFar:2,slow:1.6,past:60};
 function tobiTargets(u,skip){var a=inRange(u.x,u.y,Math.max(rangeOf(u),reachD()*TOBI.reach)),o=[];for(var i=0;i<a.length;i++)if(a[i].e!==skip&&a[i].e.hp>0&&a[i].e.y>=0)o.push(a[i].e);return o;}
-function tobiZan(u,tg,lc,skip,mx){
+function tobiZan(u,tg,lc,skip,mx,idx){
   var sx=u.x,sy=u.y-u.b.h*.5,dx=tg.x-sx,dy=tg.y-sy,d=Math.sqrt(dx*dx+dy*dy)||1,vx=dx/d,vy=dy/d,len=d+TOBI.past,c=[],i;
   for(i=0;i<G.enemies.length;i++){var q=G.enemies[i];if(q===skip||q.hp<=0||q.y<0)continue;var ax=q.x-sx,ay=q.y-sy,al=ax*vx+ay*vy,pp=Math.abs(ax*vy-ay*vx);if(al>0&&al<=len&&pp<=q.r+14)c.push({e:q,a:al});}
   c.sort(function(p1,p2){return p1.a-p2.a;});
   for(i=0;i<c.length&&i<(mx||TOBI.max);i++)strike(u,c[i].e,TOBI.pow);
-  var sec=.14+len/1100;fxAdd({k:'f',x1:sx,y1:sy,x2:sx+vx*len,y2:sy+vy*len,col:lc,pic:lc==='#cfe3ff',t:sec,m:sec});
+  /* 2本目からは、絵を少し遅らせ、道筋を横へずらして飛ばす(同じ敵や同じ列の敵を狙うと、重なって1本に見えた)。当たりの判定は狙いどおり */
+  var sec=.14+len/1100,k2=idx||0,sd=(k2%2?1:-1)*Math.ceil(k2/2),ox=-vy*sd,oy=vx*sd;
+  fxAdd({k:'f',x1:sx+ox*10,y1:sy+oy*10,x2:sx+vx*len+ox*34,y2:sy+vy*len+oy*34,col:lc,pic:lc==='#cfe3ff',t:sec,m:sec,dl:k2*.11});
 }
 function atkFx(u,e,col){
   var t=u.type,y=u.y-u.b.h*.5,d=e.x<u.x?-1:1,ey=e.y-e.r*.3,up=u.lvl>=5;
@@ -1723,7 +1725,7 @@ function update(dt){
           for(j=0;j<G.enemies.length;j++){q=G.enemies[j];if(q===e||q.hp<=0)continue;if(Math.abs(q.y-e.y)<=18+q.r&&Math.abs(q.x-e.x)<=yw+q.r){strike(u,q,(u.b.yoko&&u.yoko<=1)?.4:.6);yn++;}}   /* ふだんの攻撃としての横薙ぎ(侍)は4割。強化で取ると6割 */
           fxAdd({k:'h',x:e.x,y:e.y-e.r*.3,w:yw,col:lc,pic:lc==='#cfe3ff',dir:Math.random()<.5?-1:1,t:.22,m:.22});}
         /* 飛ぶ斬撃: 自分の所から斬撃を飛ばす。刀で斬った敵とは別の、近い敵から順に1本ずつ(いなければ、斬った敵の後ろへ抜ける) */
-        if(u.tobi>0){var tz=tobiTargets(u,e);for(var tb=0;tb<u.tobi;tb++)tobiZan(u,tz[tb]||e,lc,tz[tb]?null:e);}
+        if(u.tobi>0){var tz=tobiTargets(u,e);for(var tb=0;tb<u.tobi;tb++)tobiZan(u,tz[tb]||e,lc,tz[tb]?null:e,0,tb);}
         /* 跳弾: 当たった弾が、近くのまだ当たっていない敵へ跳ねる */
         if(u.hane>0){var hc=e,hset=[e],hk;for(hk=0;hk<u.hane*2;hk++){var hb=null,hd=95*95;
             for(j=0;j<G.enemies.length;j++){q=G.enemies[j];if(q.hp<=0||q.y<0||hset.indexOf(q)>=0)continue;var dq2=(q.x-hc.x)*(q.x-hc.x)+(q.y-hc.y)*(q.y-hc.y);if(dq2<hd){hd=dq2;hb=q;}}
@@ -1732,7 +1734,7 @@ function update(dt){
       }else if(u.tobi>0&&(l=tobiTargets(u,null)).length){
         /* 刀の届く所に敵がいないとき: 飛ぶ斬撃だけを、遠くの敵へ飛ばす(刀より間が長い) */
         u.atkT=.2;u.eng=true;if(Math.abs(l[0].x-u.x)>14)u.face=l[0].x<u.x?-1:1;
-        for(j=0;j<u.tobi;j++)tobiZan(u,l[j]||l[0],lc,null,TOBI.maxFar);u.t=cdOf(u)*TOBI.slow;
+        for(j=0;j<u.tobi;j++)tobiZan(u,l[j]||l[0],lc,null,TOBI.maxFar,j);u.t=cdOf(u)*TOBI.slow;
       }else{u.t=.1;u.eng=false;}
     }
   }
