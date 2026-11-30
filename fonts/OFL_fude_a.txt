@@ -1,4 +1,4 @@
-fude_c.woff2 is a subset of "YuJishi - Weight 7" (勇獅子).
+fude_a.woff2 is a subset of "YuJishi - Weight 7" (勇獅子).
 Copyright (c) Rwi (@rwiiug). Based on Yuji Syuku (佑字【肅】), Copyright The Yuji Project Authors.
 Distribution page: https://rwi.booth.pm/items/7324151
 

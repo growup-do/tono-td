@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>殿、敵襲でござる！ 試作版</title>
 <style>
-html,body{margin:0;height:100%;background:#14110f;color:#f3ead8;font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* ゴシックの字体(字体と筆文字/ の手順)。iPhone・Mac はヒラギノ角ゴシック(W3〜W9 の太さがそろう)、Android は Noto Sans。数字は幅をそろえる */
+:root{--go:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}
+html,body{margin:0;height:100%;background:#14110f;color:#f3ead8;font-family:var(--go);font-variant-numeric:tabular-nums;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}
 #stage{position:relative;overflow:hidden;background:#14110f}
 canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -53,7 +55,7 @@ button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96e
 #ovShop.shop{padding:0;overflow:hidden}
 #ovShop.shop .ue{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:.63em .63em .25em}
 #ovShop.shop .ue h2{margin:0;font-size:1.5em;letter-spacing:.2em;color:#ffe2a0;text-align:left}
-:is(#ovShop.shop,#ovCastle.shiro) .kane{box-sizing:border-box;height:2.5em;padding:0 .38em;display:flex;align-items:center;gap:.3em;font:800 1.06em sans-serif;color:#ffe2a0;
+:is(#ovShop.shop,#ovCastle.shiro) .kane{box-sizing:border-box;height:2.5em;padding:0 .38em;display:flex;align-items:center;gap:.3em;font:800 1.06em var(--go);color:#ffe2a0;
   border-style:solid;border-width:0 .56em 0 .63em;border-image:url(img/ui/sentaku_shutsujin.png) 0 26 0 30 fill / 0 .56em 0 .63em stretch}
 :is(#ovShop.shop,#ovCastle.shiro) .kane i{width:1.3em;height:1.25em;background:url(img/ui/koban.png) center/contain no-repeat}
 :is(#ovShop.shop,#ovCastle.shiro) .kane small{font-size:.65em;color:#c9bb98}
@@ -67,12 +69,12 @@ button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96e
 .sgrid .pic{width:3.9em;height:3.5em;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 55%,rgba(255,226,140,.28),rgba(255,226,140,0) 66%)}
 .sgrid .pic img{max-width:3em;max-height:2.9em;filter:none}
-.sgrid .mochi{position:absolute;right:.5em;top:.5em;font:700 .63em sans-serif;color:#9fdc8a}
+.sgrid .mochi{position:absolute;right:.5em;top:.5em;font:700 .63em var(--go);color:#9fdc8a}
 .sgrid .mochi.zero{color:#7d7a72}
 .sgrid .na{margin-top:.13em;font-size:.94em;font-weight:800;color:#fff6df}
 .sgrid .desc{margin:.2em 0 .5em;font-size:.66em;line-height:1.45;color:#cfc4ad;min-height:2.9em}
 button.kau{width:auto;margin:auto 0 0;box-sizing:border-box;height:2.13em;min-width:6.5em;padding:0 .25em;display:flex;align-items:center;justify-content:center;gap:.25em;
-  font:900 .88em sans-serif;color:#2a1a05;background:none;text-shadow:none;
+  font:900 .88em var(--go);color:#2a1a05;background:none;text-shadow:none;
   border-style:solid;border-width:0 .94em 0 1em;border-image:url(img/ui/btn_kettei.png) 0 61 0 66 fill / 0 .94em 0 1em stretch}
 button.kau i{width:1.1em;height:1.05em;background:url(img/ui/koban.png) center/contain no-repeat}
 button.kau:disabled{filter:grayscale(1) brightness(.6);opacity:1}
@@ -95,11 +97,11 @@ button.kau:disabled{filter:grayscale(1) brightness(.6);opacity:1}
 .hfuda .kao{position:relative;width:2.63em;height:2.63em;flex-shrink:0;background:url(img/ui/e_waku.png) center/contain no-repeat}
 .hfuda .kao img{position:absolute;left:.25em;top:.25em;width:2.13em;height:2.13em;border-radius:.2em}
 .hfuda .nm{display:flex;align-items:baseline;gap:.4em;font-size:.94em;font-weight:800;color:#fff6df}
-.hfuda .nm b{font-size:.8em;color:#ffe2a0;font-family:sans-serif}
+.hfuda .nm b{font-size:.8em;color:#ffe2a0;font-family:var(--go)}
 .hfuda .gauge{position:relative;width:7.4em;height:.75em;margin-top:.2em;box-sizing:border-box;
   border-style:solid;border-width:0 .81em;border-image:url(img/ui/boss_waku.png) 0 47 0 48 fill / 0 .81em stretch}
 .hfuda .gauge i{position:absolute;left:-.56em;top:.25em;height:.25em;border-radius:.13em;background:linear-gradient(90deg,#c9861c,#ffe27a)}
-.hfuda.kane{width:6.5em;justify-content:center;gap:.3em;font:800 .94em sans-serif;color:#ffe2a0}
+.hfuda.kane{width:6.5em;justify-content:center;gap:.3em;font:800 .94em var(--go);color:#ffe2a0}
 .hfuda.kane i{width:1.4em;height:1.3em;background:url(img/ui/koban.png) center/contain no-repeat}
 /* 音を消すボタン。丸いボタン(maru_btn)に、スピーカーの印(oto_ari / oto_nashi)を載せる。ホームの上の段の右端と、一時停止の画面の右上(戦いの一時停止のボタンと同じ場所) */
 button.oto{flex-shrink:0;width:2.88em;height:3em;margin:0;padding:0 0 .13em;border:0;border-image:none;text-shadow:none;background:url(img/ui/maru_btn.png) center/contain no-repeat;display:flex;align-items:center;justify-content:center}
@@ -127,14 +129,14 @@ button.oto img{width:1.75em;height:1.75em}
 .hikusa{position:absolute;left:0;right:0;bottom:10em;display:flex;justify-content:center;align-items:center;gap:.25em;z-index:4}
 .hikusa .na{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;height:2.5em;padding:0 .25em;line-height:1.05;
   border-style:solid;border-width:0 2.13em 0 1.94em;border-image:url(img/ui/shirase_obi.png) 0 172 0 155 fill / 0 2.13em 0 1.94em stretch}
-.hikusa .no{font:700 .63em sans-serif;letter-spacing:.3em;color:#ffe2a0}
+.hikusa .no{font:700 .63em var(--go);letter-spacing:.3em;color:#ffe2a0}
 .hikusa .mei{display:flex;align-items:center;gap:.2em;font-size:1.19em;font-weight:800;color:#fff6df;text-shadow:0 .1em 0 #0d1530}
 .hikusa .mei img{width:.95em;height:.95em}
-button.erabu{width:auto;margin:0;white-space:nowrap;flex-shrink:0;height:2.1em;padding:0 .1em;font:700 .66em sans-serif;line-height:1.1;color:#f3ead8;background:none;
+button.erabu{width:auto;margin:0;white-space:nowrap;flex-shrink:0;height:2.1em;padding:0 .1em;font:700 .66em var(--go);line-height:1.1;color:#f3ead8;background:none;
   border-style:solid;border-width:0 .75em 0 .81em;border-image:url(img/ui/btn_sho.png) 0 34 0 37 fill / 0 .75em 0 .81em stretch}
 .hshita{position:absolute;left:0;right:0;bottom:5.25em;display:flex;justify-content:center;align-items:center;gap:.38em;z-index:4}
 .hshita .ya{width:2.88em;height:3em;margin:0;padding:0 0 .13em;border:0;background:url(img/ui/maru_btn.png) center/contain no-repeat;
-  font:800 1.13em sans-serif;color:#ffe2a0;border-image:none}
+  font:800 1.13em var(--go);color:#ffe2a0;border-image:none}
 .hshita .ya:disabled{opacity:.3}
 button.shutsujin{position:relative;box-sizing:border-box;width:14em;height:4.38em;margin:0;padding:0;background:none;
   display:flex;align-items:center;justify-content:center;gap:.63em;
@@ -145,7 +147,7 @@ button.shutsujin b{font-size:2.25em;font-weight:900;letter-spacing:.3em;margin-r
   filter:drop-shadow(0 .06em 0 #1a1004)}
 button.shutsujin .hana{width:1.25em;height:1.19em;background:url(img/ui/kikyo.png) center/contain no-repeat}
 button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translateX(-50%);padding:.06em .63em;border-radius:.56em;white-space:nowrap;
-  font:800 .69em sans-serif;letter-spacing:.2em;color:#fff;background:linear-gradient(#d3412f,#9a2416);box-shadow:0 0 0 .1em #ffd56a;text-shadow:none}
+  font:800 .69em var(--go);letter-spacing:.2em;color:#fff;background:linear-gradient(#d3412f,#9a2416);box-shadow:0 0 0 .1em #ffd56a;text-shadow:none}
 @keyframes iki{0%,100%{filter:drop-shadow(0 0 .25em rgba(255,214,110,.35))}50%{filter:drop-shadow(0 0 .75em rgba(255,214,110,.8))}}
 .hnav{position:absolute;left:.38em;right:.38em;bottom:.5em;display:flex;gap:.31em;z-index:4}
 .hnav button{position:relative;flex:1;width:auto;height:4.25em;margin:0;padding:0;box-sizing:border-box;background:none;
@@ -159,7 +161,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .hmado .ita{position:relative;width:100%;max-height:100%;display:flex;flex-direction:column;box-sizing:border-box}
 .hmado .naka{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
 .hmado .tojiru{position:absolute;right:-.45em;top:-3.3em;width:2.2em;height:2.2em;margin:0;padding:0;border:0;background:url(img/ui/maru_btn.png) center/contain no-repeat;
-  font:800 1em sans-serif;color:#ffe2a0;border-image:none}
+  font:800 1em var(--go);color:#ffe2a0;border-image:none}
 .hmado .grid button.sel{box-shadow:0 0 0 .13em #ffe27a,0 0 .6em rgba(255,226,122,.6)}
 .shou{display:flex;align-items:center;gap:.4em;margin:.35em 0 .2em;font-size:.66em;color:#c9bb98;flex-shrink:0}
 .shou::before,.shou::after{content:'';flex:1;height:.08em;background:linear-gradient(90deg,transparent,#a8873f,transparent)}
@@ -248,13 +250,13 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
   background:repeating-conic-gradient(rgba(255,214,110,.16) 0deg 6deg,rgba(255,214,110,0) 6deg 18deg);
   -webkit-mask:radial-gradient(circle,#000 10%,transparent 46%);mask:radial-gradient(circle,#000 10%,transparent 46%)}
 .kuji.dai3 .goko{opacity:1}
-.kuji .mi{position:relative;margin:.4em 0 0;font:800 .69em sans-serif;letter-spacing:.35em;color:#ffe2a0}
+.kuji .mi{position:relative;margin:.4em 0 0;font:800 .69em var(--go);letter-spacing:.35em;color:#ffe2a0}
 .kuji .ema{position:relative;flex-shrink:0;width:10.63em;height:8.31em;margin-top:.1em;background:url(img/ui/kuji_ema.png) center/contain no-repeat}
 .kuji .ema b{position:absolute;left:0;right:0;top:1.94em;text-align:center;font:400 2.13em/1 fude_a,serif;color:#3a1c08}
 .kuji .suzu{position:absolute;right:-2.88em;top:1.88em;width:3.38em;height:3em;background:url(img/ui/kuji_suzu.png) center/contain no-repeat;transform-origin:40% 0;transform:rotate(-8deg)}
 .kuji .suzu.yure{animation:kujiYure .6s ease-out}
 @keyframes kujiYure{25%{transform:rotate(14deg)}50%{transform:rotate(-12deg)}75%{transform:rotate(6deg)}}
-.kuji .sub{position:relative;margin:.55em 0 0;font:600 .69em sans-serif;color:#cdbf9f}
+.kuji .sub{position:relative;margin:.55em 0 0;font:600 .69em var(--go);color:#cdbf9f}
 .kuji .sub b{color:#ffe2a0}
 .kuji .dai{position:relative;flex-shrink:0;width:21em;height:11.84em;margin-top:1.88em;background:url(img/ui/kuji_dai.png) center/100% 100% no-repeat;filter:drop-shadow(0 .38em .5em rgba(0,0,0,.6))}
 .kuji .mado{position:absolute;top:3.25em;width:3.73em;height:5.67em;overflow:hidden;border-radius:.19em}
@@ -287,7 +289,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .kuji .gyo .in{flex-shrink:0;width:1.73em;height:1.73em;background:url(img/ui/kuji_shuin.png) center/contain no-repeat;display:flex;align-items:center;justify-content:center;font:400 .94em/1 fude_a,serif;color:#c0281c}
 .kuji .gyo .in.x{background-image:url(img/ui/kuji_sumi.png);opacity:.7}
 .kuji .gyo .t{font-size:.88em;font-weight:700;color:#ffe2a0}
-.kuji .gyo .d{font:500 .66em/1.4 sans-serif;color:#cfc4ad}
+.kuji .gyo .d{font:500 .66em/1.4 var(--go);color:#cfc4ad}
 .kuji .gyo.hz .t{color:#8d8a80;font-weight:600}
 .kuji .go{margin-top:auto;flex-shrink:0;width:13.13em}
 /* 背の低い画面(高さ600相当より低い)では絵馬を小さくする。3つ当たりでも「続ける」が収まる */
@@ -306,7 +308,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
   background:repeating-conic-gradient(from 0deg,rgba(255,214,110,.16) 0deg 7deg,rgba(255,214,110,0) 7deg 20deg);
   -webkit-mask:radial-gradient(circle,#000 18%,transparent 52%);mask:radial-gradient(circle,#000 18%,transparent 52%);animation:mawaru 24s linear infinite}
 @keyframes mawaru{to{transform:rotate(360deg)}}
-.kasei .mi{position:absolute;top:1.4em;left:0;right:0;text-align:center;font:800 .82em sans-serif;letter-spacing:.35em;color:#ffe2a0}
+.kasei .mi{position:absolute;top:1.4em;left:0;right:0;text-align:center;font:800 .82em var(--go);letter-spacing:.35em;color:#ffe2a0}
 .kasei .busho{position:absolute;left:50%;top:3.9em;height:15.6em;transform:translateX(-50%);
   filter:drop-shadow(0 0 1.1em rgba(255,200,90,.55)) drop-shadow(0 .5em .4em rgba(0,0,0,.6));animation:agaru .6s ease-out both}
 @keyframes agaru{from{opacity:0;transform:translate(-50%,1.5em)}to{opacity:1;transform:translateX(-50%)}}
@@ -314,33 +316,33 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
   border-style:solid;border-width:.56em 0 .5em 0;border-image:url(img/ui/obi_busho.png) 27 0 25 0 fill / .56em 0 .5em 0 stretch;
   display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1a1004;animation:obiIn .35s .25s ease-out both}
 @keyframes obiIn{from{transform:translateX(110%) rotate(-3deg)}to{transform:rotate(-3deg)}}
-.kasei .obi small{font:800 .7em sans-serif;letter-spacing:.25em;color:#7a1a10}
+.kasei .obi small{font:800 .7em var(--go);letter-spacing:.25em;color:#7a1a10}
 .kasei .obi b{font-weight:400;font-size:2.5em;line-height:1.05}
 .kasei .serifu{position:absolute;left:0;right:0;top:19.05em;text-align:center;font-size:1.3em;white-space:nowrap;color:#fff6df;text-shadow:0 0 .4em #000,0 .12em 0 #3a0a06}
 .kasei .kiki{position:absolute;left:1.6em;right:1.6em;top:27.5em;text-align:left;color:#f3ead8}
 .kasei .gyo{display:flex;gap:.6em;padding:.5em .1em;font-size:.82em;line-height:1.45}
 .kasei .gyo+.gyo{border-top:1px dashed rgba(255,214,110,.3)}
-.kasei .gyo em{flex-shrink:0;width:3em;font:800 .92em sans-serif;font-style:normal;color:#8fd18a}
+.kasei .gyo em{flex-shrink:0;width:3em;font:800 .92em var(--go);font-style:normal;color:#8fd18a}
 .kasei .gyo em.kin{color:#ffd56a}
 .kasei .gyo b{color:#ffe2a0}
 .kasei button.go{position:absolute;left:50%;bottom:1.9em;transform:translateX(-50%);margin:0;width:auto;min-width:11em}
 #ovTut.erabi{padding:0;display:none;background:radial-gradient(ellipse at 50% 30%,#1d2440 0%,#0b0f1d 60%,#05070e 100%)}
 #ovTut.erabi.on{display:block}
-.erabi .mi{display:block;margin-top:1.6em;text-align:center;font:800 .82em sans-serif;letter-spacing:.35em;color:#ffe2a0}
+.erabi .mi{display:block;margin-top:1.6em;text-align:center;font:800 .82em var(--go);letter-spacing:.35em;color:#ffe2a0}
 .erabi h2{margin:.3em 0 0;text-align:center;font-weight:400;font-size:1.9em;color:#fff6df;text-shadow:0 .12em 0 #000}
-.erabi .sub{margin:.4em 0 0;text-align:center;font:600 .75em sans-serif;color:#cdbf9f}
+.erabi .sub{margin:.4em 0 0;text-align:center;font:600 .75em var(--go);color:#cdbf9f}
 .futari{position:relative;display:flex;gap:.5em;margin:1.9em .6em 0}
 .futari .fuda{position:relative;flex:1;width:auto;height:auto;margin:0;white-space:normal;text-shadow:none;box-sizing:border-box;padding:.4em .25em .6em;text-align:center;cursor:pointer;background:none;color:inherit;font:inherit;
   border-style:solid;border-width:.75em;border-image:url(img/ui/item_btn.png) 30 fill / .75em stretch;opacity:.72;filter:saturate(.7)}
 .futari .fuda.sel{opacity:1;filter:drop-shadow(0 0 .6em rgba(255,214,110,.75))}
-.futari .tag{position:absolute;left:50%;top:-1.25em;transform:translateX(-50%);padding:.12em .75em;border-radius:.6em;white-space:nowrap;font:800 .7em sans-serif;letter-spacing:.2em;color:#fff}
+.futari .tag{position:absolute;left:50%;top:-1.25em;transform:translateX(-50%);padding:.12em .75em;border-radius:.6em;white-space:nowrap;font:800 .7em var(--go);letter-spacing:.2em;color:#fff}
 .futari .tag.ima{background:linear-gradient(#5d6b8a,#38425a);box-shadow:0 0 0 1.5px #b9c4dc}
 .futari .tag.shin{background:linear-gradient(#d3412f,#9a2416);box-shadow:0 0 0 1.5px #ffd56a}
 .futari img{height:8.75em;margin-top:.25em;filter:drop-shadow(0 .25em .25em rgba(0,0,0,.6))}
-.futari .kt{font:700 .62em sans-serif;color:#d8b46a;letter-spacing:.1em}
+.futari .kt{font:700 .62em var(--go);color:#d8b46a;letter-spacing:.1em}
 .futari .nm{font-size:1.55em;color:#fff6df;line-height:1.15}
 .futari .ef{margin:.45em .1em 0;padding-top:.45em;border-top:1px dashed rgba(255,214,110,.35);font-size:.75em;line-height:1.45;text-align:left;color:#f3ead8}
-.futari .ef em{display:block;font:800 .92em sans-serif;font-style:normal;color:#8fd18a}
+.futari .ef em{display:block;font:800 .92em var(--go);font-style:normal;color:#8fd18a}
 .futari .ef em.kin{color:#ffd56a;margin-top:.25em}
 .futari .tai{position:absolute;left:50%;top:8.4em;margin-left:-1.06em;width:2.12em;height:2.12em;border-radius:50%;z-index:3;
   background:radial-gradient(#3a0a06,#1a0402);box-shadow:0 0 0 2px #ffd56a;display:flex;align-items:center;justify-content:center;font-size:1.06em;color:#ffd56a}
@@ -356,10 +358,10 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
   background:linear-gradient(#f6ecd3,#e6d6b0);color:#2a1a08;font-size:.88em;line-height:1.5;box-shadow:0 .25em .6em rgba(0,0,0,.6)}
 .fukidashi::after{content:'';position:absolute;left:var(--sx,80%);margin-left:-.45em;bottom:-.75em;border:.45em solid transparent;border-top:.75em solid #e6d6b0;border-bottom:0}
 .fukidashi b{color:#a2261a}
-.fukidashi .mi{display:block;font:800 .78em sans-serif;letter-spacing:.2em;color:#7a1a10;margin-bottom:.25em}
-.fukidashi .tsugi{display:block;text-align:right;margin-top:.4em;font:700 .78em sans-serif;color:#7a5a2a}
+.fukidashi .mi{display:block;font:800 .78em var(--go);letter-spacing:.2em;color:#7a1a10;margin-bottom:.25em}
+.fukidashi .tsugi{display:block;text-align:right;margin-top:.4em;font:700 .78em var(--go);color:#7a5a2a}
 .kaotachi{display:flex;flex-wrap:wrap;gap:.4em;margin:.4em 0 .15em}
-.kaotachi span{display:flex;align-items:center;gap:.25em;font:700 .78em sans-serif}
+.kaotachi span{display:flex;align-items:center;gap:.25em;font:700 .78em var(--go)}
 .kaotachi img{width:1.6em;height:1.6em;border-radius:50%;box-shadow:0 0 0 1.5px #a2261a}
 /* 新しい仕組みが開いた場面。加勢の場面(.kasei)の見た目に、光る丸と、破れて落ちる封印の札を置く */
 .kasei .maru{position:absolute;left:50%;top:9.4em;width:8.5em;height:8.5em;margin:-4.25em 0 0 -4.25em;border-radius:50%;
@@ -380,10 +382,22 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .kasei .kiki.narabi .gyo{align-items:center}
 button.kau.hikaru{box-shadow:0 0 0 2px rgba(255,214,110,.9),0 0 1em .3em rgba(255,214,110,.7);animation:doku 1.1s ease-in-out infinite}
 /* 筆文字。A(楷書)=名前と題、B(行書)=勢いの言葉(出陣・戦の名前・勝ち負け・台詞)。使う字だけを抜き出した字体なので、字を足したら UI に作り直してもらう。太字にしない(にじむ) */
-@font-face{font-family:fude_a;src:url(fonts/fude_a.woff2) format('woff2');font-display:swap}
-@font-face{font-family:fude_b;src:url(fonts/fude_b.woff2) format('woff2');font-display:swap}
-@font-face{font-family:fude_c;src:url(fonts/fude_c.woff2) format('woff2');font-display:swap}
-/* 新たに開いた画面の題字。字体C(勇獅子 Weight 7。使用許諾は fonts/OFL_fude_c.txt)。太いので、楷書より一回り大きく、字の間を詰める */
+/* 筆の字体は2つ(字体と筆文字/ の手順)。fude_a = 勇獅子 Weight 7(太い筆。短く大きく見せる言葉)、fude_b = Yuji Syuku(読ませる言葉)。
+   勇獅子は Yuji Syuku を太らせた字体なので書き手がそろう。使用許諾は fonts/OFL_fude_a.txt・OFL_fude_b.txt */
+@font-face{font-family:fude_a;src:url(fonts/fude_a.woff2?v=2) format('woff2');font-display:swap}
+@font-face{font-family:fude_b;src:url(fonts/fude_b.woff2?v=2) format('woff2');font-display:swap}
+@font-face{font-family:fude_c;src:url(fonts/fude_a.woff2?v=2) format('woff2');font-display:swap}   /* よろず屋などの題字。fude_a と同じ字体なので同じファイルを読む */
+/* 筆文字の絵(ChatGPT で作字。字体と筆文字/ の手順)。高さを決め、幅は成り行き */
+img.moji{display:inline-block;width:auto;vertical-align:middle;pointer-events:none}
+#ovPick .pmi img.moji{display:block;height:1.35em;margin:0 auto;filter:drop-shadow(0 .05em .2em rgba(0,0,0,.6))}
+.endobi h1 img.moji{height:1.7em}
+button.shutsujin b img.moji{height:1.2em}
+button.go img.moji{height:1.8em;margin:-.15em 0}
+.kuji .obi b img.moji{height:1.2em}
+.kuji .shuin img.moji,.kuji .gyo .in img.moji{height:1.1em}
+.obi b img.moji{max-width:100%}
+.kasei .obi b img.moji{height:1.45em;max-width:82vw;object-fit:contain}   /* お助けが加わった帯の武将の名前。帯(5.25em)に二つ名と並んで収まる高さ */
+/* 新たに開いた画面の題字。字体C(勇獅子 Weight 7。fude_a と同じ字体。使用許諾は fonts/OFL_fude_a.txt)。太いので、楷書より一回り大きく、字の間を詰める */
 .kasei .obi b.fude_c{font-family:fude_c,"Hiragino Mincho ProN",serif;font-weight:400;font-size:3.1em;line-height:1;letter-spacing:.04em;margin-top:-.04em;color:#1a1004;text-shadow:0 .03em 0 rgba(255,240,200,.5)}
 .fude_a{font-family:fude_a,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:400}
 .fude_b{font-family:fude_b,"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:400}
@@ -408,9 +422,9 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 .nagame .kui{position:absolute;width:1.1em;height:1.1em;margin-left:-.55em}
 .nagame .kui::before,.nagame .kui::after{content:'';position:absolute;bottom:.1em;left:.42em;width:.26em;height:.95em;background:#6a4a2a;border:.06em solid #241810;border-radius:.13em .13em 0 0;transform-origin:50% 100%;transform:rotate(-18deg)}
 .nagame .kui::after{transform:rotate(18deg)}
-.nagame .teki,.nagame .jibun{position:absolute;left:50%;transform:translateX(-50%);font:700 .62em sans-serif;text-shadow:0 1px 2px #000;white-space:nowrap}
+.nagame .teki,.nagame .jibun{position:absolute;left:50%;transform:translateX(-50%);font:700 .62em var(--go);text-shadow:0 1px 2px #000;white-space:nowrap}
 .nagame .teki{top:.4em;color:#f6d9c8}.nagame .jibun{bottom:.4em;color:#d9ecf6}
-.shiro .sub{flex-shrink:0;margin:.45em .75em .12em;font:600 .7em sans-serif;color:#c9bb98;text-align:left}
+.shiro .sub{flex-shrink:0;margin:.45em .75em .12em;font:600 .7em var(--go);color:#c9bb98;text-align:left}
 .shiro .sub b{color:#ffe2a0}
 .shiro .naka{flex:1;min-height:0;overflow-y:auto;padding:0 .75em}
 .kizuku{position:relative;padding:.75em .12em .9em;display:flex;gap:.75em;text-align:left}
@@ -420,17 +434,17 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 .kizuku .dan{margin-top:.27em;font-size:1.45em;line-height:1;color:#ffd56a}
 .kizuku .dan small{font-size:.6em;margin-left:.05em}
 .kizuku .dan.mada{font-size:.88em}
-.kizuku .tsugi{margin-top:.6em;font:700 .62em sans-serif;color:#9aa7c0}
+.kizuku .tsugi{margin-top:.6em;font:700 .62em var(--go);color:#9aa7c0}
 .kizuku .migi{flex:1;display:flex;flex-direction:column}
-.kizuku .kiki{font:500 .7em/1.5 sans-serif;color:#cfc4ad}
-.kizuku .kawari{display:flex;align-items:baseline;gap:.38em;margin:.38em 0 .12em;font:800 .75em sans-serif;color:#cfc4ad}
+.kizuku .kiki{font:500 .7em/1.5 var(--go);color:#cfc4ad}
+.kizuku .kawari{display:flex;align-items:baseline;gap:.38em;margin:.38em 0 .12em;font:800 .75em var(--go);color:#cfc4ad}
 .kizuku .kawari b{font-size:1.67em;color:#fff6df}
 .kizuku .kawari .ya{color:#ffd56a}
 .kizuku .kawari b.ato{color:#9fdc8a}
 .meter{position:relative;height:.5em;margin:.9em 0 .12em;border-radius:.25em;background:rgba(255,255,255,.1)}
 .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:.25em;background:linear-gradient(90deg,#4d7699,#8fc6ea)}
 .meter s{position:absolute;top:0;bottom:0;border-radius:0 .25em .25em 0;background:repeating-linear-gradient(45deg,rgba(159,220,138,.85) 0 3px,rgba(159,220,138,.45) 3px 6px)}
-.meter u{position:absolute;right:0;top:-1.5em;font:700 .56em sans-serif;color:#8d8a80;text-decoration:none}
+.meter u{position:absolute;right:0;top:-1.5em;font:700 .56em var(--go);color:#8d8a80;text-decoration:none}
 .kizuku button.kau{align-self:flex-end;margin:.5em 0 0;min-width:9.4em}
 .shiro .shita{flex-shrink:0;display:flex;justify-content:center;padding:.38em .62em .62em}
 .shiro .shita button{margin:0}
@@ -445,9 +459,9 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 .tekijin .na{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.38em;white-space:nowrap;
   padding:.2em .75em .2em .25em;border-radius:.9em;background:rgba(10,8,14,.72);box-shadow:0 0 0 1px rgba(200,48,42,.6);font-size:.94em;font-weight:800;color:#fff6df}
 .tekijin .na b.fude_a{font-weight:400;font-size:1.25em;line-height:1}
-.tekijin .na em{font:800 .67em sans-serif;font-style:normal;letter-spacing:.15em;color:#fff;padding:.15em .45em;border-radius:.6em;background:linear-gradient(#d3412f,#9a2416)}
+.tekijin .na em{font:800 .67em var(--go);font-style:normal;letter-spacing:.15em;color:#fff;padding:.15em .45em;border-radius:.6em;background:linear-gradient(#d3412f,#9a2416)}
 .tekijin .na em.zei{background:linear-gradient(#6b5a3a,#3e3220)}
-.tekijin .na small{font:600 .73em sans-serif;color:#cdbf9f}
+.tekijin .na small{font:600 .73em var(--go);color:#cdbf9f}
 .hame{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.55;
   background:repeating-linear-gradient(103deg,rgba(220,235,255,0) 0 13px,rgba(220,235,255,.5) 13px 14px,rgba(220,235,255,0) 14px 31px);background-size:100% 200%;
   -webkit-mask:linear-gradient(180deg,#000,#000 60%,transparent 85%);mask:linear-gradient(180deg,#000,#000 60%,transparent 85%);animation:ameFuru .5s linear infinite}
@@ -462,29 +476,29 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
   display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:opacity .35s}
 .kido.kieru{opacity:0;pointer-events:none}
 .kido img{width:20em;filter:drop-shadow(0 .25em .38em rgba(0,0,0,.7));animation:daijiIn .5s ease-out both}
-.kido p{margin:1.6em 0 0;font:700 .82em sans-serif;letter-spacing:.25em;color:#ffe2a0;animation:tenmetsu 1.6s ease-in-out infinite}
+.kido p{margin:1.6em 0 0;font:700 .82em var(--go);letter-spacing:.25em;color:#ffe2a0;animation:tenmetsu 1.6s ease-in-out infinite}
 @keyframes tenmetsu{50%{opacity:.35}}
 /* 城の「お助け」の画面。武将1人が札1枚で、横に並べる(3人でも縦に送らない) */
 #ovTut.erabi3{padding:0 0 .62em;flex-direction:column;justify-content:flex-start;background:radial-gradient(ellipse at 50% 25%,#1d2440 0%,#0b0f1d 60%,#05070e 100%)}
 .erabi3 h2{margin:.88em 0 0;text-align:center;font-size:1.9em;font-weight:400;color:#fff6df;text-shadow:0 .12em 0 #000}
-.erabi3 .sub{margin:.25em 0 0;text-align:center;font:600 .7em sans-serif;color:#cdbf9f}
+.erabi3 .sub{margin:.25em 0 0;text-align:center;font:600 .7em var(--go);color:#cdbf9f}
 .erabi3 .sub b{color:#ffe2a0}
 .mitari{flex:1;min-height:0;display:flex;justify-content:center;gap:.3em;margin:1.25em .38em 0}
 .mitari .fuda{position:relative;flex:1;min-width:0;max-width:11em;width:auto;height:auto;margin:0;white-space:normal;text-shadow:none;box-sizing:border-box;padding:.25em .12em .38em;text-align:center;cursor:pointer;background:none;color:inherit;font:inherit;
   display:flex;flex-direction:column;align-items:center;border-style:solid;border-width:.62em;border-image:url(img/ui/item_btn.png) 30 fill / .62em stretch}
 .mitari .fuda.on{filter:drop-shadow(0 0 .56em rgba(255,214,110,.8))}
 .mitari .tag{position:absolute;left:50%;top:-1.2em;transform:translateX(-50%);padding:.06em .56em;border-radius:.56em;white-space:nowrap;
-  font:800 .62em sans-serif;letter-spacing:.15em;color:#fff;background:linear-gradient(#d3412f,#9a2416);box-shadow:0 0 0 1.5px #ffd56a}
+  font:800 .62em var(--go);letter-spacing:.15em;color:#fff;background:linear-gradient(#d3412f,#9a2416);box-shadow:0 0 0 1.5px #ffd56a}
 .mitari img{height:6em;max-width:100%;object-fit:contain;filter:drop-shadow(0 .19em .19em rgba(0,0,0,.6))}
-.mitari .kt{margin-top:.12em;font:700 .56em sans-serif;color:#d8b46a;white-space:nowrap}
+.mitari .kt{margin-top:.12em;font:700 .56em var(--go);color:#d8b46a;white-space:nowrap}
 .mitari .nm{font-size:1.19em;line-height:1.15;color:#fff6df;white-space:nowrap}
 .mitari .ef{align-self:stretch;margin:.3em .12em 0;padding-top:.3em;border-top:1px dashed rgba(255,214,110,.35);font-size:.66em;line-height:1.4;text-align:left;color:#f3ead8}
-.mitari .ef em{display:block;font:800 .9em sans-serif;font-style:normal;color:#8fd18a}
+.mitari .ef em{display:block;font:800 .9em var(--go);font-style:normal;color:#8fd18a}
 .mitari .ef em.kin{color:#ffd56a;margin-top:.2em}
-.mitari .tsure{margin-top:auto;box-sizing:border-box;width:100%;height:1.88em;display:flex;align-items:center;justify-content:center;font:900 .72em sans-serif;color:#2a1a05;
+.mitari .tsure{margin-top:auto;box-sizing:border-box;width:100%;height:1.88em;display:flex;align-items:center;justify-content:center;font:900 .72em var(--go);color:#2a1a05;
   border-style:solid;border-width:0 .75em 0 .81em;border-image:url(img/ui/btn_kettei.png) 0 61 0 66 fill / 0 .75em 0 .81em stretch}
 .mitari .fuda.on .tsure{border-image-source:url(img/ui/btn_sho.png);border-image-slice:0 34 0 37 fill;color:#ffe2a0}
-.erabi3 .tamari{margin:.56em .75em 0;font:600 .66em/1.5 sans-serif;color:#cfc4ad;text-align:center}
+.erabi3 .tamari{margin:.56em .75em 0;font:600 .66em/1.5 var(--go);color:#cfc4ad;text-align:center}
 .erabi3 .tamari b{color:#ffd56a}
 .erabi3 .shita{display:flex;justify-content:center;gap:.5em;margin-top:.5em}
 .erabi3 .shita button{margin:0;white-space:nowrap;width:auto;min-width:8em}
@@ -499,7 +513,7 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 .tenki .e img{position:absolute;left:-25%;top:-4%;width:150%;height:auto}                      /* 家来の立ち絵は顔のあたりを大きく */
 .tenki .e img.w{left:12%;top:12%;width:76%;height:76%;object-fit:contain}                    /* 天気の印 */
 .tenki .e img.ei{left:0;top:0;width:100%;height:100%;object-fit:cover}                       /* 敵の印 */
-.tenki .w2{margin-top:.2em;font:800 .62em/1.1 sans-serif;color:#f3ead8;white-space:nowrap;text-align:center}
+.tenki .w2{margin-top:.2em;font:800 .62em/1.1 var(--go);color:#f3ead8;white-space:nowrap;text-align:center}
 .tenki .w2 i{font-style:normal;color:#ffd56a}
 /* 幸運の札(25章)。裏(家紋)から表(和紙)へめくれる */
 .ov.kouun{padding:0 0 .75em;align-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(60,40,12,.94) 0%,rgba(14,10,6,.96) 60%,rgba(4,3,2,.98) 100%)}
@@ -509,7 +523,7 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 .kouun.hiraku .goko{animation:koukou 1.2s ease-out forwards,mawaruR 24s linear infinite}
 @keyframes koukou{to{opacity:.55;transform:scale(1)}}
 @keyframes mawaruR{from{rotate:0deg}to{rotate:360deg}}
-.kouun .mi{position:relative;margin:1.6em 0 0;font:800 .72em sans-serif;letter-spacing:.4em;color:#ffe2a0}
+.kouun .mi{position:relative;margin:1.6em 0 0;font:800 .72em var(--go);letter-spacing:.4em;color:#ffe2a0}
 .kouun .narabi{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:.6em;perspective:60em}
 .kouun .fuda{position:relative;width:11.5em;height:19.96em;transform-style:preserve-3d;transform:rotateY(180deg)}
 .kouun.hiraku .fuda{animation:mekuru .7s cubic-bezier(.3,1.5,.5,1) forwards}
@@ -529,17 +543,17 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 .kouun .omote .e img.ko{position:absolute;width:2.6em}
 .kouun .omote .e .shuin{width:5.6em;height:5.6em;background:url(img/ui/kuji_shuin.png) center/contain no-repeat;display:flex;align-items:center;justify-content:center;transform:rotate(-10deg)}
 .kouun .omote .e .shuin b{font:400 3.1em/1 fude_a,serif;color:#c0281c}
-.kouun .omote .kiki{margin:0 0 2.3em;font:900 1.1em/1.2 sans-serif;letter-spacing:.04em;color:#5a1a08;text-align:center}
+.kouun .omote .kiki{margin:0 0 2.3em;font:900 1.1em/1.2 var(--go);letter-spacing:.04em;color:#5a1a08;text-align:center}
 .kouun .omote .kiki i{font-style:normal;color:#c0281c}
 .kouun .kira{position:absolute;opacity:0;pointer-events:none;background:url(img/ui/kuji_kira.png) center/contain no-repeat}
 .kouun.hiraku .kira{animation:kira 1.4s .32s ease-out forwards}
 @keyframes kira{0%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(.6) translateY(-1em)}}
-.kouun .go{position:relative;box-sizing:border-box;width:13em;height:2.9em;background:none;font:900 1.05em sans-serif;letter-spacing:.3em;color:#2a1a05;opacity:0;pointer-events:none;
+.kouun .go{position:relative;box-sizing:border-box;width:13em;height:2.9em;background:none;font:900 1.05em var(--go);letter-spacing:.3em;color:#2a1a05;opacity:0;pointer-events:none;
   border-style:solid;border-width:0 15px 0 16px;border-image:url(img/ui/btn_kettei.png) 0 61 0 66 fill / 0 15px 0 16px stretch}
 .kouun.hiraku .go{animation:deru .3s 1s ease-out forwards;pointer-events:auto}
 @keyframes deru{to{opacity:1}}
 #ovPick .pmi{margin:0;font:400 2.2em/1 fude_a,serif;color:#ffe2a0;letter-spacing:.06em;text-shadow:0 .06em 0 #3a1c08,0 0 .4em rgba(255,200,90,.45)}
-#ovPick .sub{margin:.45em 0 0;font:700 .72em sans-serif;color:#cdbf9f}
+#ovPick .sub{margin:.45em 0 0;font:700 .72em var(--go);color:#cdbf9f}
 #ovPick .sub b{color:#ffe2a0}
 #ovPick .narabi{display:flex;gap:.4em;margin:1.4em 0 .9em;align-items:stretch}
 /* 「どうする？」の絵札(27章)。札1枚。上は種類の色の窓で、家来の立ち絵が窓の上へはみ出して立つ。下は和紙 */
@@ -559,7 +573,7 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 /* 種類の印(左上の丸)。字の小札の代わり */
 .efuda .in{position:absolute;left:-.45em;top:-.55em;width:2.1em;height:2.1em;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--c2),var(--c1));box-shadow:0 0 0 .13em #e7b955,0 .15em .3em rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:2}
 .efuda .in img{width:1.55em;height:1.55em;object-fit:contain}
-.efuda .in i{font:900 1.15em/1 sans-serif;font-style:normal;color:#ffd56a;text-shadow:0 .08em 0 #3a1004}
+.efuda .in i{font:900 1.15em/1 var(--go);font-style:normal;color:#ffd56a;text-shadow:0 .08em 0 #3a1004}
 /* 名前の帯(種類の色) */
 .efuda .na{position:relative;z-index:1;align-self:center;margin:-.95em 0 0;min-width:4.6em;height:1.6em;padding:0 .2em;box-sizing:border-box;font:400 1.1em/1.6em fude_a,serif;color:#fff;letter-spacing:.06em;white-space:nowrap;
   border-style:solid;border-width:0 .5em}
@@ -568,13 +582,13 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 .efuda.k-kenchiku .na{border-image:url(img/ui/shurui_midori.png) 0 14 0 15 fill / 0 .5em stretch}
 .efuda.k-waza .na{border-image:url(img/ui/shurui_kon.png) 0 14 0 14 fill / 0 .5em stretch}
 .efuda.k-kata .na{border-image:url(img/ui/shurui_kon.png) 0 14 0 14 fill / 0 .5em stretch}
-.efuda .t{margin:.4em .2em 0;font:900 .98em/1.15 sans-serif;color:#4a1806;letter-spacing:.02em}
+.efuda .t{margin:.4em .2em 0;font:900 .98em/1.15 var(--go);color:#4a1806;letter-spacing:.02em}
 .efuda .t i{font-style:normal;color:#c0281c}
 .efuda .t small{margin-left:.2em;font-size:.7em;color:#7a4a20}
 /* 窓の色は、札に描かれている家来ごとに変える(--m1/--m2。pickCard が付ける)。種類の区別は左上の印と名札の色で出す。建築は緑のまま */
 .efuda .mado{background:radial-gradient(ellipse at 50% 85%,var(--m2,var(--c2)) 0%,var(--m1,var(--c1)) 70%)}
-.efuda .d{margin:.3em .45em 2.5em;font:600 .68em/1.35 sans-serif;color:#5a4030;height:2.7em;overflow:hidden}
-#ovPick button.hiki{box-sizing:border-box;min-width:15em;height:2.7em;padding:0 .6em;background:none;font:900 .82em sans-serif;color:#2a1a05;display:flex;align-items:center;justify-content:center;gap:.3em;
+.efuda .d{margin:.3em .45em 2.5em;font:600 .68em/1.35 var(--go);color:#5a4030;height:2.7em;overflow:hidden}
+#ovPick button.hiki{box-sizing:border-box;min-width:15em;height:2.7em;padding:0 .6em;background:none;font:900 .82em var(--go);color:#2a1a05;display:flex;align-items:center;justify-content:center;gap:.3em;
   border-style:solid;border-width:0 15px 0 16px;border-image:url(img/ui/btn_kettei.png) 0 61 0 66 fill / 0 15px 0 16px stretch}
 #ovPick button.hiki img{width:1.3em}
 /* ボタンの決まった見た目(幅いっぱい・高さ2.5em・折り返さない・枠の絵)を、札と引き直すでは外す */
@@ -614,6 +628,8 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 </div></div>
 
 <script>
+/* canvas に描く字のゴシック(CSS の --go と同じ並び) */
+var GO='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif';
 (function(){
 'use strict';
 var W=360,H=640,K=1;
@@ -862,6 +878,10 @@ var IMG={};
 ].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG['ui_'+k]=im;});
 /* エフェクトの絵(fxPic で使う)と、凍結の氷のかたまり */
 ['fx_zan','fx_yoko','fx_happo','fx_kemuri','fx_bakuhatsu','fx_hibana','fx_hibana_kin','fx_waza','st_kori','fx_wa','fx_ya','fx_hiya','fx_shuriken','fx_tsuki','fx_iai','fx_kaifuku','fx_kizetsu','fx_dageki','fx_kemuridama','fx_goko','fx_hanafubuki','fx_lvup','fx_ishi','fx_zan_momo','fx_zan_kin'].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG[k]=im;});
+['w_shori','w_haiboku','w_shutsujin_in','b_imagawa','b_saito','b_azai'].forEach(function(k){var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
+var BUSHO_MOJI={'今川義元':'b_imagawa','斎藤道三':'b_saito','浅井長政':'b_azai'};   /* 武将の名前の筆文字の絵 */
+/* 筆文字の絵を canvas に描く。left で左寄せ、maxW を超えるときは縮める。絵がまだ読めていなければ false(呼んだ側が字で描く) */
+function mojiDraw(k,x,y,h,left,maxW){var im=IMG['moji_'+k];if(!(im&&im.complete&&im.naturalWidth))return false;var w=h*im.naturalWidth/im.naturalHeight;if(maxW&&w>maxW){h*=maxW/w;w=maxW;}ctx.drawImage(im,left?x:x-w/2,y-h/2,w,h);return true;}
 ['yoshimoto','dosan','nagamasa'].forEach(function(k){var im=new Image();im.src='img/face_'+k+'.png';IMG['face_'+k]=im;});
 /* ポーズ絵。ax=足元の中心が絵の左から何割の位置か、h=立ち絵を1としたときの高さ。tools/slice.py が出す値を貼る。
    名前は「コマ_ポーズ」。戦闘中の後ろ姿は「コマ_b_ポーズ」。無いポーズは立ち絵で代用する */
@@ -1225,7 +1245,7 @@ function sideNews(k,text){
   if(!S.seenSide[k])G.coach={k:'side',kind:k,tag:ss.tag,mi:ss.mi,l1:(text||ss.what).replace(/。$/,'')+'。'};
   else G.banner={s:ss.tag+' '+(text||ss.mi).replace(/。$/,''),t:2.5,small:true};
 }
-function sideTag(sd){var str='味方 '+sd.b.name,y=sd.y-(sd.b.tower?56:52),a=Math.min(1,(sd.tagT||1)/.4);ctx.save();ctx.globalAlpha=a;ctx.font='bold 10px sans-serif';
+function sideTag(sd){var str='味方 '+sd.b.name,y=sd.y-(sd.b.tower?56:52),a=Math.min(1,(sd.tagT||1)/.4);ctx.save();ctx.globalAlpha=a;ctx.font='bold 10px '+GO;
   var w=ctx.measureText(str).width+16,x=Math.max(w/2+54,Math.min(W-w/2-56,sd.x));rr(x-w/2,y-9,w,18,9);   /* 左の道具の列と右のお助けの台に隠れないよう、内へ寄せる */
   ctx.fillStyle='rgba(20,50,20,.85)';ctx.fill();ctx.strokeStyle='rgba(140,230,120,.9)';ctx.lineWidth=1;ctx.stroke();
   var tx=Math.max(x-w/2+8,Math.min(x+w/2-8,sd.x));ctx.beginPath();ctx.moveTo(tx-4,y+9);ctx.lineTo(sd.x,y+14);ctx.lineTo(tx+4,y+9);ctx.fillStyle='rgba(20,50,20,.85)';ctx.fill();
@@ -1277,7 +1297,7 @@ var KATA={
 var KATA_OF={tono:['kinrin','baku','negaeri','inazuma'],ashigaru:['nokoriyari','fuki','kori','negaeri','renda'],yumi:['yabusuma','bunretsu','hi','doku','renda'],
  samurai:['zanshin','bunretsu','hi','oiuchi'],ninja:['kagenui','doku','bakudan','juin','renda'],kiba:['jiware','fuki','hi','oiuchi'],
  teppo:['sogeki','bunretsu','baku','juin','renda'],ozutsu:['otoshiana','bakudan','hi','uzu']};
-var KATA_IMG={hi:'fx_hi_yuka',doku:'fx_doku_yuka',kori:'fx_kori',kudake:'fx_kudake',bakudan:'fx_bakudan',hahen:'fx_hahen',inazuma:'fx_inazuma',fuki:'fx_kaze',oiuchi:'fx_oiuchi',
+var KATA_IMG={renda:'fx_renda',hi:'fx_hi_yuka',doku:'fx_doku_yuka',kori:'fx_kori',kudake:'fx_kudake',bakudan:'fx_bakudan',hahen:'fx_hahen',inazuma:'fx_inazuma',fuki:'fx_kaze',oiuchi:'fx_oiuchi',
  negaeri:'fx_negaeri',uzu:'fx_uzu',juin:'fx_juin',nokoriyari:'fx_zanzou_yari',yabusuma:'fx_jin',kagenui:'fx_kunai',jiware:'fx_jiware',sogeki:'fx_shoujun',otoshiana:'fx_ana',
  juzu:'fx_juzu',taka:'fx_taka',enmaku:'fx_enmaku',kusari:'fx_kusari',miryo:'fx_miryo'};
 var DAN_KAN=['','一段','二段','三段'],KATA_P=.5;
@@ -1652,7 +1672,7 @@ function drawDan(u){
   ctx.save();
   if(pop>0){ctx.shadowColor='rgba(255,210,90,.95)';ctx.shadowBlur=8*pop;}
   if(n<=5){for(var k=0;k<n;k++)danHoshi(u.x+(k-(n-1)/2)*10,y,k===n-1?4.7*(1+pop*.9):4.7);}
-  else{danHoshi(u.x-8,y,5*(1+pop*.9));ctx.shadowBlur=0;ctx.font='bold 9px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText('×'+n,u.x-2,y+.5);ctx.fillStyle='#ffe27a';ctx.fillText('×'+n,u.x-2,y+.5);}
+  else{danHoshi(u.x-8,y,5*(1+pop*.9));ctx.shadowBlur=0;ctx.font='bold 9px '+GO;ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText('×'+n,u.x-2,y+.5);ctx.fillStyle='#ffe27a';ctx.fillText('×'+n,u.x-2,y+.5);}
   ctx.restore();
 }
 /* Lvアップ(26章)。足もとから金の光の柱が立ち、行書の「Lv 数」が弾んで出る。技・力の習得の字は少し遅れて、その上に出る */
@@ -1832,10 +1852,10 @@ function drawBossIn(now){
   var fk='face_'+id,fx0=-W*.3;
   if(ready(fk)){ctx.save();ctx.beginPath();ctx.arc(fx0,0,31,0,6.283);ctx.fillStyle='#f1e6cf';ctx.fill();ctx.clip();ctx.drawImage(IMG[fk],fx0-31,-31,62,62);ctx.restore();
     ctx.lineWidth=3;ctx.strokeStyle='#b3261e';ctx.beginPath();ctx.arc(fx0,0,31,0,6.283);ctx.stroke();}
-  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#7a1a10';ctx.font='bold 11px sans-serif';ctx.fillText(BUSHO_KATA[id]||'',fx0+42,-15);
-  ctx.fillStyle='#1a1004';ctx.font='40px fude_a,serif';ctx.fillText(b.name,fx0+40,24,W*.64-74);
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#7a1a10';ctx.font='bold 11px '+GO;ctx.fillText(BUSHO_KATA[id]||'',fx0+42,-15);
+  if(!(BUSHO_MOJI[b.name]&&mojiDraw(BUSHO_MOJI[b.name],fx0+34,10,56,true,W*.64-62))){ctx.fillStyle='#1a1004';ctx.font='40px fude_a,serif';ctx.fillText(b.name,fx0+40,24,W*.64-74);}
   if(o.stamp){var sp=Math.min(1,(2.05-o.t)/.12),sc=1.6-.6*sp;ctx.save();ctx.translate(W*.36,-8);ctx.rotate(-.21);ctx.scale(sc,sc);ctx.globalAlpha=sp*.92;
-    ctx.strokeStyle='#c8302a';ctx.lineWidth=3;rr(-27,-20,54,40,5);ctx.stroke();ctx.fillStyle='#c8302a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='23px fude_b,serif';ctx.fillText('出陣',0,1);ctx.restore();}
+    ctx.strokeStyle='#c8302a';ctx.lineWidth=3;rr(-27,-20,54,40,5);ctx.stroke();ctx.fillStyle='#c8302a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='23px fude_b,serif';if(!mojiDraw('w_shutsujin_in',0,1,30))ctx.fillText('出陣',0,1);ctx.restore();}
   ctx.restore();
   if(p>.5&&b.cry){var ca=Math.min(1,(p-.5)/.2)*Math.min(1,Math.max(0,o.t)/.3);ctx.save();ctx.lineJoin='round';ctx.globalAlpha=ca;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='28px fude_b,serif';
     ctx.lineWidth=5;ctx.strokeStyle='#3a0a06';ctx.strokeText('「'+b.cry+'」',W/2,cy+72,W-24);ctx.fillStyle='#fff6df';ctx.fillText('「'+b.cry+'」',W/2,cy+72,W-24);ctx.restore();}
@@ -1858,10 +1878,10 @@ function drawCoach(now){
     var oy=(ys[0]?ys[0].y:H/2)+115;
     ctx.save();ctx.translate(W/2,oy);ctx.rotate(-.03);
     if(!nine('obi_busho',-W*.54,-55,W*1.08,110,[27,0,25,0],[9,0,8,0])){ctx.fillStyle='#f1e6cf';ctx.fillRect(-W*.54,-52,W*1.08,104);}
-    ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#7a1a10';ctx.font='bold 11px sans-serif';ctx.fillText(c.tag.split('').join(' '),0,-30);
+    ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#7a1a10';ctx.font='bold 11px '+GO;ctx.fillText(c.tag.split('').join(' '),0,-30);
     ctx.fillStyle='#1a1004';ctx.font='30px fude_b,serif';ctx.fillText(c.mi,0,2);
-    ctx.fillStyle='#3a2a14';ctx.font='12px sans-serif';ctx.fillText(c.l1,0,30,W-30);ctx.restore();
-    ctx.save();ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(255,226,160,'+(.65+.35*Math.sin(now/260))+')';ctx.font='bold 12px sans-serif';ctx.fillText('画面を押して戦いを始める ▶',W/2,oy+85);ctx.restore();
+    ctx.fillStyle='#3a2a14';ctx.font='12px '+GO;ctx.fillText(c.l1,0,30,W-30);ctx.restore();
+    ctx.save();ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(255,226,160,'+(.65+.35*Math.sin(now/260))+')';ctx.font='bold 12px '+GO;ctx.fillText('画面を押して戦いを始める ▶',W/2,oy+85);ctx.restore();
     return;}
   var cx=HELP.x+HELP.w/2,cy=HELP.y+HELP.h/2,full=c.k==='dai2';
   ctx.save();
@@ -1873,10 +1893,10 @@ function drawCoach(now){
   var bw=206,bh=full?92:130,bx=HELP.x-24-bw,by=cy-bh/2-6;
   rr(bx,by,bw,bh,10);var bg=ctx.createLinearGradient(0,by,0,by+bh);bg.addColorStop(0,'#f6ecd3');bg.addColorStop(1,'#e6d6b0');ctx.fillStyle=bg;ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;
   ctx.beginPath();ctx.moveTo(bx+bw-1,by+bh/2-7);ctx.lineTo(bx+bw+11,by+bh/2);ctx.lineTo(bx+bw-1,by+bh/2+7);ctx.fill();
-  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#7a1a10';ctx.font='bold 11px sans-serif';ctx.fillText(full?'満ちた！':'お助けの台',bx+14,by+24);
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#7a1a10';ctx.font='bold 11px '+GO;ctx.fillText(full?'満ちた！':'お助けの台',bx+14,by+24);
   var hn=(HELPERS[S.helper]||HELPERS.yoshimoto),L=full?['今だ。光っている台を押して、',hn.name+'の奥義「'+hn.ougi+'」を呼ぶ']:['敵を倒すと、ここに力が溜まる。','満ちて金色に光ったら、','台を押すと奥義が出る'];
   ctx.fillStyle='#2a1a08';ctx.font='14px serif';for(var i=0;i<L.length;i++)ctx.fillText(L[i],bx+14,by+48+i*21,bw-24);
-  if(!full){ctx.fillStyle='#7a5a2a';ctx.font='bold 11px sans-serif';ctx.textAlign='right';ctx.fillText('画面を押して続ける ▶',bx+bw-14,by+bh-12);}
+  if(!full){ctx.fillStyle='#7a5a2a';ctx.font='bold 11px '+GO;ctx.textAlign='right';ctx.fillText('画面を押して続ける ▶',bx+bw-14,by+bh-12);}
   else{var dy=4*Math.sin(now/160),ax=cx,ay=HELP.y+HELP.h+14+dy;   /* 台を指す金の矢印(下から上へ、ゆれる) */
     ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+13,ay+16);ctx.lineTo(ax+5,ay+16);ctx.lineTo(ax+5,ay+30);ctx.lineTo(ax-5,ay+30);ctx.lineTo(ax-5,ay+16);ctx.lineTo(ax-13,ay+16);ctx.closePath();
     ctx.fillStyle='#ffd56a';ctx.strokeStyle='#1a1004';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();ctx.fill();}
@@ -1893,7 +1913,7 @@ function drawOugi(now){
     ctx.globalAlpha=v;ctx.lineWidth=4;ctx.strokeStyle='#ffd56a';ctx.beginPath();ctx.arc(fxp,cy-10,58,0,6.283);ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle='#1a1004';ctx.beginPath();ctx.arc(fxp,cy-10,60.5,0,6.283);ctx.stroke();}   /* 顔は丸く切り抜いて金の縁を付ける(四角いままだと後光の上で浮く) */
   ctx.globalAlpha=v;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.font='46px fude_a,serif';ctx.lineWidth=6;ctx.strokeStyle='#1a1004';ctx.strokeText(h.title,W/2,cy+96,W-24);
   ctx.fillStyle='#ffd84a';ctx.fillText(h.title,W/2,cy+96,W-24);
-  ctx.font='bold 15px sans-serif';ctx.lineWidth=4;ctx.strokeText(h.name+'の奥義「'+h.ougi+'」',W/2,cy+128);ctx.fillStyle='#fff6df';ctx.fillText(h.name+'の奥義「'+h.ougi+'」',W/2,cy+128);
+  ctx.font='bold 15px '+GO;ctx.lineWidth=4;ctx.strokeText(h.name+'の奥義「'+h.ougi+'」',W/2,cy+128);ctx.fillStyle='#fff6df';ctx.fillText(h.name+'の奥義「'+h.ougi+'」',W/2,cy+128);
   if(ready('fx_hanafubuki'))for(var k=0;k<14;k++){var r0=(k*.137+p*1.3)%1;ctx.globalAlpha=v*.9;ctx.drawImage(IMG.fx_hanafubuki,W*(1.1-r0*1.3)+Math.sin(k)*40,H*(-.1+r0*1.2)+k*9,22,22);}
   ctx.restore();
 }
@@ -2250,6 +2270,9 @@ function tutSkillTap(){if(G.mode!=='tutskill')return;G.mode='play';G.tut=4;
   G.enemies.forEach(function(q){if(q.rush&&q.hp>0)q.hp=1;});   /* 初めての一閃だけ: 集まった群れは必ず倒れる(2回目からと、第2戦からはふつうの威力) */
   useSkill(G.tutUnit);G.banner={s:'技は時間がたつとまた使えます',t:3,small:true};}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+/* 筆文字の絵(35章)。alt に元の言葉を入れる(読み上げと、絵が読めないときのため) */
+function moji(file,alt){var i=el('img','moji');i.src='img/moji/'+file+'.png';i.alt=alt;return i;}
+function mojiIn(t,file,alt){var e=el(t);e.appendChild(moji(file,alt));return e;}
 function btn(cls,text,fn){var b=el('button',cls,text);b.addEventListener('click',fn);return b;}
 /* 画面を大きな板で包む。見出しは板の上の帯に入る。ボタンは板の外に置く */
 /* 昼夜と天気の小札。文字の左に印を添える */
@@ -2405,7 +2428,7 @@ function pickCard(op,i){
 }
 function renderPick(){
   var o=$('ovPick');o.innerHTML='';
-  o.appendChild(el('h2','pmi','どうする？'));
+  var ph=mojiIn('h2','w_dousuru','どうする？');ph.className='pmi';o.appendChild(ph);
   if(G.bonusPick>0){var sb=el('p','sub');sb.appendChild(document.createTextNode('のろし: あと'));sb.appendChild(el('b',null,G.bonusPick));sb.appendChild(document.createTextNode('回、続けて選べる'));o.appendChild(sb);}
   var nr=el('div','narabi');
   G.opts.forEach(function(op,i){var b=pickCard(op,i);b.addEventListener('click',function(){choosePick(i);});nr.appendChild(b);});
@@ -2445,15 +2468,15 @@ function openRoulette(){
     m.appendChild(ng);
     var stopF=function(){if(stops[i].done)return;stops[i].done=stops[i].hold=true;
       var w=res[i],f,g=el('div','gyo'+(w?'':' hz'));m.innerHTML='';
-      if(w){f=fuda(w.u);f.appendChild(el('div','shuin fude_a','当'));m.appendChild(f);kujiKira(kz,i);
-        g.appendChild(el('span','in fude_a','当'));var tx=el('span');tx.appendChild(el('div','t',w.t));tx.appendChild(el('div','d',w.d));g.appendChild(tx);}
+      if(w){f=fuda(w.u);var sh=mojiIn('div','w_tou','当');sh.className='shuin';f.appendChild(sh);m.appendChild(f);kujiKira(kz,i);
+        var sh2=mojiIn('span','w_tou','当');sh2.className='in';g.appendChild(sh2);var tx=el('span');tx.appendChild(el('div','t',w.t));tx.appendChild(el('div','d',w.d));g.appendChild(tx);}
       else{f=fuda(anyU(),'hazure');f.appendChild(el('div','sumi'));m.appendChild(f);
         g.appendChild(el('span','in x'));g.appendChild(el('span','t','はずれ'));}
       suzu.classList.remove('yure');void suzu.offsetWidth;suzu.classList.add('yure');
       kk.appendChild(g);
       done++;
       if(done===3){roulStop=null;roulEnd=Date.now();
-        if(wins.length===3){ov.classList.add('dai3');var ob=el('div','obi');ob.appendChild(el('b','fude_b','大当たり'));kz.appendChild(ob);}
+        if(wins.length===3){ov.classList.add('dai3');var ob=el('div','obi');ob.appendChild(mojiIn('b','w_ooatari','大当たり'));kz.appendChild(ob);}
         $('btnRoul').textContent='続ける';
       }
     };
@@ -2539,7 +2562,7 @@ function finish(win){
   save();
   G.cheerMsg=win?(st.boss?ET.boss.name+'、討ち取ったり！':'敵は退いた。勝ち戦じゃ！'):'無念…　殿が倒れた';
   var o=$('ovEnd');o.innerHTML='';
-  var ob=el('div','endobi '+(win?'shori':'haiboku'));ob.appendChild(el('h1',null,win?'勝利':'無念'));o.appendChild(ob);
+  var ob=el('div','endobi '+(win?'shori':'haiboku'));ob.appendChild(mojiIn('h1',win?'w_shori':'w_munen',win?'勝利':'無念'));o.appendChild(ob);
   var pn=panel(o,'第'+st.n+'戦 '+st.name),gk=el('div','gekiha','倒した敵');gk.appendChild(el('b',null,G.kills));pn.appendChild(gk);
   lines.forEach(function(x){
     if(x.kind==='koban'){var kr=el('div','box kobanrow'),kn=el('b',null,'+'+x.n);kr.appendChild(el('span','koban'));kr.appendChild(kn);kr.appendChild(document.createTextNode('所持 '+S.koban+' 枚'));pn.appendChild(kr);countUp(kn,x.n);}
@@ -2647,7 +2670,7 @@ function showHelperDebut(k){
   o.appendChild(el('div','hikari'));
   o.appendChild(el('div','mi','―― お助け武将 加勢 ――'));
   var im=el('img','busho');im.src=h.pic;im.alt=h.name;o.appendChild(im);
-  var ob=el('div','obi');ob.appendChild(el('small',null,h.title));ob.appendChild(el('b','fude_a',h.name));o.appendChild(ob);
+  var ob=el('div','obi');ob.appendChild(el('small',null,h.title));ob.appendChild(BUSHO_MOJI[h.name]?mojiIn('b',BUSHO_MOJI[h.name],h.name):el('b','fude_a',h.name));o.appendChild(ob);
   o.appendChild(el('div','serifu fude_b',h.line));
   var kk=el('div','kiki');
   var g1=el('div','gyo');g1.appendChild(el('em',null,'いつも'));g1.appendChild(el('span',null,h.always));kk.appendChild(g1);
@@ -2760,7 +2783,7 @@ function showHome(){
   var pv=btn('ya','◀',function(){homeSel=n-1;homeQuiet=true;showHome();});if(pv.setAttribute)pv.setAttribute('aria-label','前の戦へ');if(n<=1)pv.disabled=true;
   var go=btn('shutsujin','',function(){showIntro(n);});
   var tag=n===S.lastLost?'再挑戦':(n<=S.cleared?'もう一度':'');if(tag)go.appendChild(el('small',null,tag));
-  go.appendChild(el('i','hana'));go.appendChild(el('b',null,'出陣'));go.appendChild(el('i','hana'));
+  go.appendChild(el('i','hana'));go.appendChild(mojiIn('b','w_shutsujin','出陣'));go.appendChild(el('i','hana'));
   var nx=btn('ya','▶',function(){homeSel=n+1;homeQuiet=true;showHome();});if(nx.setAttribute)nx.setAttribute('aria-label','次の戦へ');if(n>=mx)nx.disabled=true;
   sh.appendChild(pv);sh.appendChild(go);sh.appendChild(nx);o.appendChild(sh);
   /* いちばん下の入口の札。4つともいつも同じ場所に出し、まだ開いていないものは灰色 */
@@ -2873,7 +2896,7 @@ function showIntro(n){
     bag.forEach(function(k){ir.appendChild(wakuOf('img/ui/item_'+k+'.png',ITEMS[k].short,itemCount(k)));});
     if(bag.length)p.appendChild(ir);else p.appendChild(el('div','sub','なし'));
   }
-  o.appendChild(btn('go fude_b','出陣',function(){startBattle(n);}));
+  var gb=btn('go','',function(){startBattle(n);});gb.appendChild(moji('w_shutsujin','出陣'));o.appendChild(gb);
   o.appendChild(btn('sm','戻る',showHome));
   o.classList.add('on');
 }
@@ -3165,7 +3188,7 @@ function draw(){
   if(G.moat>0){var hrk='hori'+wallE(G.moat),hri=wallImg(hrk);   /* 堀の絵は G.moat で選ぶ(1〜2/3〜5/6以上。柵と同じ境目)。縦の中心を MOAT_Y+17 に */
     if(hri){var hrh=W*hri.naturalHeight/hri.naturalWidth;ctx.drawImage(hri,0,MOAT_Y+17-hrh/2,W,hrh);
       for(var kk=0;kk<danTasu(G.moat);kk++)drawKui(W*DAN_X[kk],MOAT_Y+21,kk);}
-    else{ctx.fillStyle=night?'#1d3d57':'#2f6283';ctx.fillRect(0,MOAT_Y,W,MOAT_H);ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='10px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('堀 Lv'+G.moat,6,MOAT_Y+MOAT_H/2);}}
+    else{ctx.fillStyle=night?'#1d3d57':'#2f6283';ctx.fillRect(0,MOAT_Y,W,MOAT_H);ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='10px '+GO;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('堀 Lv'+G.moat,6,MOAT_Y+MOAT_H/2);}}
   var t=tono();
   /* 後ろの土台(小さめ)。後ろの家来をまだ1人も仲間にしていなければ薄く */
   var bko=S.owned.some(isBack);
@@ -3216,7 +3239,7 @@ function draw(){
       ctx.globalAlpha=ea;
       var col=e.type==='mid'?'#a33b3b':(st.n>=6?'#6f4a9c':'#8a3f33');
       rr(e.x-e.r,e.y-e.r,e.r*2,e.r*2,4);ctx.fillStyle=e.flash>0?'#fff':col;ctx.fill();ctx.strokeStyle='#15110d';ctx.lineWidth=1.5;ctx.stroke();
-      ctx.fillStyle='#fff';ctx.font='bold '+Math.round(e.r*1.15)+'px sans-serif';ctx.fillText(e.b.ch,e.x,e.y+1);
+      ctx.fillStyle='#fff';ctx.font='bold '+Math.round(e.r*1.15)+'px '+GO;ctx.fillText(e.b.ch,e.x,e.y+1);
     }
     ctx.globalAlpha=1;
     if(stt||(e.stun>0&&ea>.6))statusFront(stt,e.x,efoot,sh,sh*.36,now,esd,e.stun>0);
@@ -3247,15 +3270,15 @@ function draw(){
     }
     var upo=u.weakT>0&&!down,usd=u.sid||(u.sid=Math.random());
     if(u.type==='ninja'&&u.buffT>0&&!down){var zx=10+Math.sin(now/140+usd*9)*5;sprite(pk,px-zx-8,UY+6+off,u.b.h,.35,u.face<0&&pk.indexOf('_b_')>0);sprite(pk,px+zx+8,UY+6+off,u.b.h,.35,u.face<0&&pk.indexOf('_b_')>0);}   /* 影分身が効いている間、左右に薄い分身 */
-    if(!sprite(pk,px,UY+6+off,u.b.h,down?(pk===u.type?.3:.8):1,u.face<0&&pk.indexOf('_b_')>0,urot,0,upo?{col:STC.poison.col,a:.36}:null)){ctx.fillStyle=down?'#4a4540':'#d9a441';ctx.beginPath();ctx.arc(cx,cy,22,0,6.283);ctx.fill();ctx.fillStyle='#15110d';ctx.font='bold 18px sans-serif';ctx.fillText(u.b.name.charAt(0),cx,cy);}
+    if(!sprite(pk,px,UY+6+off,u.b.h,down?(pk===u.type?.3:.8):1,u.face<0&&pk.indexOf('_b_')>0,urot,0,upo?{col:STC.poison.col,a:.36}:null)){ctx.fillStyle=down?'#4a4540':'#d9a441';ctx.beginPath();ctx.arc(cx,cy,22,0,6.283);ctx.fill();ctx.fillStyle='#15110d';ctx.font='bold 18px '+GO;ctx.fillText(u.b.name.charAt(0),cx,cy);}
     if(upo)rise(u.x,UY+6,u.b.h,36,now,usd,1,4);
     if(u.flash>0&&!down){ctx.fillStyle='rgba(255,80,60,.35)';ctx.beginPath();ctx.arc(cx,cy,24,0,6.283);ctx.fill();}
     if(u.buffT>0){ctx.strokeStyle='#c9a8ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,34,0,6.283);ctx.stroke();}
     var top=UY+6-u.b.h-9;
-    if(down){var dy=pk===u.type?cy:top-12;ctx.font='bold 18px sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(Math.ceil(u.downT),cx,dy);ctx.fillStyle='#fff';ctx.fillText(Math.ceil(u.downT),cx,dy);}
+    if(down){var dy=pk===u.type?cy:top-12;ctx.font='bold 18px '+GO;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(Math.ceil(u.downT),cx,dy);ctx.fillStyle='#fff';ctx.fillText(Math.ceil(u.downT),cx,dy);}
     if(!ub){bar(u.x-24,top,48,5,u.hp/u.max,u.type==='tono'?'#ffd84a':'#7fd66a');
     bar(u.x-24,top+7,48,2,u.xp/need(u.lvl),'#7ac8ff');}   /* 後ろの家来は狙われないので体力の棒は出さない */
-    ctx.font='bold 10px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.fillStyle='#fff';
+    ctx.font='bold 10px '+GO;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.fillStyle='#fff';
     var lab='Lv'+u.lvl;ctx.strokeText(lab,u.x-(u.wm.sign?6:0),UY+20);ctx.fillText(lab,u.x-(u.wm.sign?6:0),UY+20);
     if(u.wm.sign){ctx.fillStyle=u.wm.sign>0?'#7fe07a':'#ff7a6a';ctx.fillText(u.wm.sign>0?'▲':'▼',u.x+14,UY+20);}
     if(u.dan>0)drawDan(u);   /* この戦いで受けた強化の数を、足もとに金の星で並べる */
@@ -3267,7 +3290,7 @@ function draw(){
         ctx.fillStyle='rgba(159,240,255,.28)';ctx.beginPath();ctx.arc(u.x,wy,16+2*Math.sin(now/130),0,6.283);ctx.fill();
         ctx.save();ctx.translate(u.x,wy);ctx.scale(wsc,wsc);ctx.translate(-u.x,-wy);
         if(!nine('waza_fuda',u.x-20,wy-10,40,20,[0,29,0,30],[0,13,0,13.3])){rr(u.x-18,wy-9,36,18,7);ctx.fillStyle='#16224a';ctx.fill();ctx.strokeStyle='#e7b955';ctx.lineWidth=1.5;ctx.stroke();}
-        ot('技',u.x,wy+.5,'bold 13px sans-serif','#9ff0ff');
+        ot('技',u.x,wy+.5,'bold 13px '+GO,'#9ff0ff');
         ctx.beginPath();ctx.moveTo(u.x-4,wy+10);ctx.lineTo(u.x+4,wy+10);ctx.lineTo(u.x,wy+15);ctx.closePath();ctx.fillStyle='#e7b955';ctx.fill();ctx.strokeStyle='#0d1530';ctx.lineWidth=1.2;ctx.stroke();
         ctx.restore();ctx.textAlign='center';ctx.textBaseline='middle';
         if(wz(u))wazaHishi(u.x,wy-15,wz(u));
@@ -3307,7 +3330,7 @@ function draw(){
     else if(f.k==='i'){var il=40+(1-a)*50;ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.lineWidth=4*a+1;ctx.beginPath();ctx.moveTo(f.x-il,f.y);ctx.lineTo(f.x+il,f.y);ctx.stroke();ctx.lineCap='butt';}
     else if(f.k==='q'){ctx.globalAlpha=Math.max(0,a)*.55;ctx.fillStyle='#8a6ad0';ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.5+(1-a)*.8),0,6.283);ctx.fill();}
     else if(f.k==='v'){ctx.globalAlpha=Math.max(0,a)*.7;ctx.fillStyle='#bff0a8';ctx.beginPath();ctx.arc(f.x,f.y-(1-a)*24,9,0,6.283);ctx.fill();}
-    else{ctx.font='bold '+(f.big?15:11)+'px sans-serif';var tw=Math.max(56,ctx.measureText(f.s).width/2+4),tx=Math.max(tw,Math.min((f.big&&S.helper&&f.y>HELP.y-10&&f.y<HELP.y+HELP.h+10?HELP.x-2:W)-tw,f.x)),ty=f.y-(1-a)*18;   /* 長い字(「技「矢の雨」習得」など)が、端の枠で画面の外に切れないようにする */ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(f.s,tx,ty);ctx.fillStyle=f.col;ctx.fillText(f.s,tx,ty);}
+    else{ctx.font='bold '+(f.big?15:11)+'px '+GO;var tw=Math.max(56,ctx.measureText(f.s).width/2+4),tx=Math.max(tw,Math.min((f.big&&S.helper&&f.y>HELP.y-10&&f.y<HELP.y+HELP.h+10?HELP.x-2:W)-tw,f.x)),ty=f.y-(1-a)*18;   /* 長い字(「技「矢の雨」習得」など)が、端の枠で画面の外に切れないようにする */ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(f.s,tx,ty);ctx.fillStyle=f.col;ctx.fillText(f.s,tx,ty);}
   }
   ctx.globalAlpha=1;
   // 天気の演出
@@ -3317,22 +3340,22 @@ function draw(){
   ctx.restore();
   // 上部(状況札と小札。小判と「次の選択まで」は出さない)
   ctx.textBaseline='middle';ctx.textAlign='center';
-  if(uimg('jokyo_fuda',6,6,96,39)){ot('第'+st.n+'戦',54,22.5,'bold 11px sans-serif','#ffe2a0',76);
+  if(uimg('jokyo_fuda',6,6,96,39)){ot('第'+st.n+'戦',54,22.5,'bold 11px '+GO,'#ffe2a0',76);
  /* 2行目: 天気の印(夜なら夜の印も)+天気の名前 */
  var wks=[];if(st.tm==='夜')wks.push('yoru');if(st.wx!=='晴れ'||st.tm!=='夜')wks.push(SHIRUSHI[st.wx]);
- var wlab=st.wx==='晴れ'?st.tm:st.wx;ctx.font='bold 10px sans-serif';
+ var wlab=st.wx==='晴れ'?st.tm:st.wx;ctx.font='bold 10px '+GO;
  var wx0=54-(wks.length*13+ctx.measureText(wlab).width)/2;
  wks.forEach(function(k,i){uimg('shirushi_'+k,wx0+i*13,29,12,12);});
- ot(wlab,wx0+wks.length*13+1+ctx.measureText(wlab).width/2,35.5,'bold 10px sans-serif','#fff');}   /* ot は真ん中そろえなので、字の中心を渡す */
-  else{ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,30);ctx.font='12px sans-serif';ctx.fillStyle='#f3ead8';ctx.textAlign='left';ctx.fillText('第'+st.n+'戦 '+st.tm+'・'+st.wx,8,15);ctx.textAlign='center';}
+ ot(wlab,wx0+wks.length*13+1+ctx.measureText(wlab).width/2,35.5,'bold 10px '+GO,'#fff');}   /* ot は真ん中そろえなので、字の中心を渡す */
+  else{ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,30);ctx.font='12px '+GO;ctx.fillStyle='#f3ead8';ctx.textAlign='left';ctx.fillText('第'+st.n+'戦 '+st.tm+'・'+st.wx,8,15);ctx.textAlign='center';}
   if(!nine('kofuda',108,12,146,26,[0,73,0,77],[0,24.3,0,25.7])){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(108,15,146,20);}
-  ot(G.wave+'/'+waveCount(st)+'波・残りの敵 '+(queueLeft()+G.enemies.length),181,25,'bold 10px sans-serif','#fff',112);
+  ot(G.wave+'/'+waveCount(st)+'波・残りの敵 '+(queueLeft()+G.enemies.length),181,25,'bold 10px '+GO,'#fff',112);
   /* 小札の下: 敵と味方の全体にかかる天気の効き目(23章)。家来ごとの効き目は足元の ▲▼ で出している */
   if(!G.wxTag||G.wxMoat!==(G.moat>0)){G.wxMoat=G.moat>0;var wd=wxIcons(st.tm,st.wx,function(k){return k!=='hori'||G.moat>0;}),onlyW=function(a){return a.filter(function(o){return o.c==='w';});};
     G.wxTag=[['shurui_shu','敵',onlyW(wd.teki)],['shurui_midori','味方',onlyW(wd.mikata)]];}
   var tgx=110;
   G.wxTag.forEach(function(r){r[2].forEach(function(o){
-    var w=o.ws.join(' ');ctx.font='bold 9px sans-serif';
+    var w=o.ws.join(' ');ctx.font='bold 9px '+GO;
     var lw=ctx.measureText(r[1]+' ').width,ww=ctx.measureText(r[1]+' '+w).width+24;
     if(!nine(r[0],tgx,40,ww,13,[0,14,0,15],[0,3.8,0,4.1])){ctx.fillStyle=r[0]==='shurui_shu'?'rgba(150,40,24,.85)':'rgba(40,110,40,.85)';ctx.fillRect(tgx,40,ww,13);}
     uimg(o.p.replace(/^img\/ui\//,'').replace(/\.png$/,''),tgx+4,41.5,10,10);
@@ -3342,16 +3365,16 @@ function draw(){
   var bossE=null;for(i=0;i<G.enemies.length;i++)if(G.enemies[i].type==='boss'||G.enemies[i].type==='mid')bossE=G.enemies[i];
   if(bossE){var bp=Math.max(0,Math.min(1,bossE.hp/bossE.max)),bcol=bossE.type==='boss'?'#c0408a':'#d06a3a';
     if(nine('boss_waku',16,52,328,14,[0,47,0,48],[0,15.7,0,16])){ctx.fillStyle=bcol;ctx.fillRect(31.3,56.6,297.4*bp,4.7);}else bar(40,55,W-80,7,bp,bcol);
-    ot(bossE.type==='boss'?ET.boss.name:st.mid,180,59,'bold 9px sans-serif','#fff');}
+    ot(bossE.type==='boss'?ET.boss.name:st.mid,180,59,'bold 9px '+GO,'#fff');}
   var ibd=itemButtons();
   for(var bi=0;bi<ibd.length;bi++){var ib=ibd[bi],iau=!!ITEMS[ib.k].auto,iok=iau?!G.autoRev:G.used<BAG_MAX,iim=IMG['ui_item_'+ib.k];
     if(!uimg(iok?'item_btn':'item_btn_off',ib.x,ib.y,40,38)){rr(ib.x,ib.y,ib.w,ib.h,7);ctx.fillStyle=iok?'rgba(28,22,17,.85)':'rgba(28,22,17,.45)';ctx.fill();ctx.strokeStyle=iok?'#d9a441':'#6b5a3a';ctx.lineWidth=1.5;ctx.stroke();}
     if(iim&&iim.complete&&iim.naturalWidth){var isc=24/Math.max(iim.naturalWidth,iim.naturalHeight),iiw=iim.naturalWidth*isc,iih=iim.naturalHeight*isc;ctx.globalAlpha=iok?1:.45;ctx.drawImage(iim,ib.x+20-iiw/2,ib.y+16-iih/2,iiw,iih);ctx.globalAlpha=1;}
-    else{ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=iok?'#ffe2a0':'#8a7a5a';ctx.font='bold 11px sans-serif';ctx.fillText(ITEMS[ib.k].short,ib.x+ib.w/2,ib.y+13);}
-    ot((iau?'自動':'')+'×'+itemCount(ib.k),ib.x+20,ib.y+32,'bold 9px sans-serif',iok?'#fff':'#9a8a6a');}
-  if(ibd.length)ot('あと'+(BAG_MAX-G.used),26,71,'bold 9px sans-serif','#ffe2a0');
+    else{ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=iok?'#ffe2a0':'#8a7a5a';ctx.font='bold 11px '+GO;ctx.fillText(ITEMS[ib.k].short,ib.x+ib.w/2,ib.y+13);}
+    ot((iau?'自動':'')+'×'+itemCount(ib.k),ib.x+20,ib.y+32,'bold 9px '+GO,iok?'#fff':'#9a8a6a');}
+  if(ibd.length)ot('あと'+(BAG_MAX-G.used),26,71,'bold 9px '+GO,'#ffe2a0');
   ctx.textAlign='center';ctx.textBaseline='middle';
-  if(G.drumT>0){ctx.textAlign='center';ctx.font='bold 12px sans-serif';ctx.fillStyle='#ffe27a';ctx.fillText('陣太鼓 '+Math.ceil(G.drumT)+'秒',W/2,UY-96);}
+  if(G.drumT>0){ctx.textAlign='center';ctx.font='bold 12px '+GO;ctx.fillStyle='#ffe27a';ctx.fillText('陣太鼓 '+Math.ceil(G.drumT)+'秒',W/2,UY-96);}
   if(G.mode==='play'||G.mode==='pick'||G.mode==='place'||G.mode==='roul'){
     /* 一時停止のボタン(縦棒2本) */
     if(!uimg('maru_btn',PAUSE.x,PAUSE.y,40,42)){rr(PAUSE.x,PAUSE.y,PAUSE.w,PAUSE.h,7);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.stroke();}
@@ -3359,10 +3382,10 @@ function draw(){
     ctx.fillStyle='#fff';rr(PAUSE.x+13.5,PAUSE.y+13.5,4,14,1);ctx.fill();rr(PAUSE.x+22.5,PAUSE.y+13.5,4,14,1);ctx.fill();
     var cf=canFast(),fo=isFast();
     if(!(fo?uimg('maru_btn_on',FAST.x-1.1,FAST.y-1,42.2,44):uimg('maru_btn',FAST.x,FAST.y,40,42))){rr(FAST.x,FAST.y,FAST.w,FAST.h,7);ctx.fillStyle=fo?'#d9a441':'rgba(0,0,0,.6)';ctx.fill();ctx.strokeStyle=fo?'#ffe27a':'rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.stroke();}
-    if(cf)ot(fo?'×2':'×1',FAST.x+20,FAST.y+20,'bold 13px sans-serif','#fff');
-    else{ctx.fillStyle='rgba(8,12,28,.45)';ctx.beginPath();ctx.arc(FAST.x+20,FAST.y+21,15,0,6.283);ctx.fill();ot('×2',FAST.x+18,FAST.y+19,'bold 13px sans-serif','#9a8f78');lockMark(FAST.x+31,FAST.y+31);}
+    if(cf)ot(fo?'×2':'×1',FAST.x+20,FAST.y+20,'bold 13px '+GO,'#fff');
+    else{ctx.fillStyle='rgba(8,12,28,.45)';ctx.beginPath();ctx.arc(FAST.x+20,FAST.y+21,15,0,6.283);ctx.fill();ot('×2',FAST.x+18,FAST.y+19,'bold 13px '+GO,'#9a8f78');lockMark(FAST.x+31,FAST.y+31);}
   }
-  if(G.banner){var bx=ibd.length?48:0;if(!nine('shirase_obi',bx,150,W-bx,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx,150,W-bx,40);}ctx.fillStyle=G.banner.small?'#9ff0ff':'#ff9ad8';ctx.font='bold '+(G.banner.small?14:18)+'px sans-serif';ctx.fillText(G.banner.s,(bx+W)/2,171,W-bx-16);}
+  if(G.banner){var bx=ibd.length?48:0;if(!nine('shirase_obi',bx,150,W-bx,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx,150,W-bx,40);}ctx.fillStyle=G.banner.small?'#9ff0ff':'#ff9ad8';ctx.font='bold '+(G.banner.small?14:18)+'px '+GO;ctx.fillText(G.banner.s,(bx+W)/2,171,W-bx-16);}
   if(G.mode==='cheer'){
     var ca=Math.min(1,G.cheerT/.6),cy0=H*.36;
     var obi=G.win?'obi_shori':'obi_haiboku',os=G.win?[68,0,64,0]:[52,0,56,0],ob=G.win?[22.7,0,21.3,0]:[17.3,0,18.7,0];
@@ -3370,18 +3393,18 @@ function draw(){
     if(!nine(obi,-63,cy0-52,486,104,os,ob)){ctx.globalAlpha=1;ctx.fillStyle='rgba(0,0,0,'+(.62*ca)+')';ctx.fillRect(0,cy0-46,W,104);
       ctx.fillStyle=(G.win?'rgba(255,226,122,':'rgba(255,150,140,')+ca+')';ctx.fillRect(0,cy0-46,W,2);ctx.fillRect(0,cy0+56,W,2);}
     ctx.globalAlpha=ca;ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillStyle=G.win?'#ffe27a':'#ff9a8a';ctx.font='38px fude_b,serif';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#1a1004';ctx.strokeText(G.win?'勝利':'敗北',W/2,cy0-12);ctx.fillText(G.win?'勝利':'敗北',W/2,cy0-12);
-    ctx.fillStyle='#f3ead8';ctx.font='bold 14px sans-serif';ctx.fillText(G.cheerMsg,W/2,cy0+22);
+    if(!mojiDraw(G.win?'w_shori':'w_haiboku',W/2,cy0-12,52)){ctx.fillStyle=G.win?'#ffe27a':'#ff9a8a';ctx.font='38px fude_b,serif';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#1a1004';ctx.strokeText(G.win?'勝利':'敗北',W/2,cy0-12);ctx.fillText(G.win?'勝利':'敗北',W/2,cy0-12);}
+    ctx.fillStyle='#f3ead8';ctx.font='bold 14px '+GO;ctx.fillText(G.cheerMsg,W/2,cy0+22);
     ctx.globalAlpha=1;
-    if(G.cheerT>1.2){ctx.globalAlpha=.6+.4*Math.sin(now/260);ot('タップで進む',W/2,cy0+66,'bold 12px sans-serif','#fff');ctx.globalAlpha=1;}
+    if(G.cheerT>1.2){ctx.globalAlpha=.6+.4*Math.sin(now/260);ot('タップで進む',W/2,cy0+66,'bold 12px '+GO,'#fff');ctx.globalAlpha=1;}
   }
   if(G.mode==='tutskill'){
     var tu=G.tutUnit;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
     sprite(tu.type,tu.x,UY+6,tu.b.h);
     ctx.strokeStyle='rgba(159,240,255,'+(.6+.4*Math.sin(now/120))+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(tu.x,tu.y-tu.b.h/2,40,0,6.283);ctx.stroke();
     ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillRect(0,UY-170,W,56);
-    ctx.fillStyle='#ffe27a';ctx.font='bold 15px sans-serif';ctx.fillText('殿が技「一閃」に目覚めた！',W/2,UY-152);
-    ctx.fillStyle='#f3ead8';ctx.font='12px sans-serif';ctx.fillText('光っている殿をタップ。周りの敵をまとめて斬ります',W/2,UY-130);
+    ctx.fillStyle='#ffe27a';ctx.font='bold 15px '+GO;ctx.fillText('殿が技「一閃」に目覚めた！',W/2,UY-152);
+    ctx.fillStyle='#f3ead8';ctx.font='12px '+GO;ctx.fillText('光っている殿をタップ。周りの敵をまとめて斬ります',W/2,UY-130);
   }
   // お助け(右端に縦長。ゲージは下から上へ溜まる)
   if(S.helper){
@@ -3392,12 +3415,12 @@ function draw(){
     ctx.save();rr(gx,gy,gw,gh,6.7);ctx.clip();ctx.fillStyle=full?'rgba(255,216,74,'+(.75+.25*Math.sin(now/140))+')':'#8a5cc0';ctx.fillRect(gx,gy+gh*(1-gp),gw,gh*gp);ctx.restore();
     var hf=IMG['face_'+S.helper],hcx=HELP.x+22.5,hcy=HELP.y+114.6;
     if(hf&&hf.complete&&hf.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(hcx,hcy,14.3,0,6.283);ctx.clip();ctx.drawImage(hf,hcx-14.3,hcy-14.3,28.6,28.6);ctx.restore();}
-    ot(full?'奥義':(HELPERS[S.helper]||HELPERS.yoshimoto).short,HELP.x+23,HELP.y+149,'bold 10px sans-serif',full?'#ffd84a':'#fff');
+    ot(full?'奥義':(HELPERS[S.helper]||HELPERS.yoshimoto).short,HELP.x+23,HELP.y+149,'bold 10px '+GO,full?'#ffd84a':'#fff');
     ctx.textAlign='center';ctx.textBaseline='middle';
   }
   if(G.mode==='place'){
     if(!nine('shirase_obi',0,FENCE_Y-47,W,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(0,FENCE_Y-44,W,34);}
-    ctx.fillStyle='#ffe27a';ctx.font='bold 13px sans-serif';ctx.fillText('「'+UT[G.placeType].name+'」を出す枠をタップ(殿の隣は攻撃+25%)',W/2,FENCE_Y-27);
+    ctx.fillStyle='#ffe27a';ctx.font='bold 13px '+GO;ctx.fillText('「'+UT[G.placeType].name+'」を出す枠をタップ(殿の隣は攻撃+25%)',W/2,FENCE_Y-27);
   }
   drawBossIn(now);
   drawOugi(now);
