@@ -1302,6 +1302,18 @@ function atkFx(u,e,col){
   else if(u.b.yoko){if(!(u.yoko>0))slash(e.x,e.y-e.r*.3,col,d,t==='samurai');}   /* 侍のふだんの攻撃は横薙ぎ(エフェクトは横薙ぎの所で出す) */
   else{slash(e.x,e.y-e.r*.3,col,d,t==='samurai'||t==='tono');}   /* 刀(殿・侍)は斬撃だけ。線は出さない */
 }
+/* 強くなった段の印(28章)。この戦いで受けた強化の数(u.dan)を、足もとに金の星で並べる。5つを超えたら「★×数」 */
+function danUp(u){if(!u)return;u.dan=(u.dan||0)+1;u.danT=G.t;}
+function danHoshi(x,y,r){ctx.beginPath();for(var j=0;j<10;j++){var rr=j%2?r*.45:r,an=j*.6283-1.5708;ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr);}ctx.closePath();
+  ctx.lineJoin='round';ctx.lineWidth=1.6;ctx.strokeStyle='#2a1406';ctx.stroke();ctx.fillStyle='#ffd84a';ctx.fill();}
+function drawDan(u){
+  var n=u.dan,y=UY+9,pop=u.danT!=null?Math.max(0,1-(G.t-u.danT)/.35):0;   /* 増えた瞬間、新しい星が大きく出て縮む */
+  ctx.save();
+  if(pop>0){ctx.shadowColor='rgba(255,210,90,.95)';ctx.shadowBlur=8*pop;}
+  if(n<=5){for(var k=0;k<n;k++)danHoshi(u.x+(k-(n-1)/2)*10,y,k===n-1?4.7*(1+pop*.9):4.7);}
+  else{danHoshi(u.x-8,y,5*(1+pop*.9));ctx.shadowBlur=0;ctx.font='bold 9px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText('×'+n,u.x-2,y+.5);ctx.fillStyle='#ffe27a';ctx.fillText('×'+n,u.x-2,y+.5);}
+  ctx.restore();
+}
 /* Lvアップ(26章)。足もとから金の光の柱が立ち、行書の「Lv 数」が弾んで出る。技・力の習得の字は少し遅れて、その上に出る */
 if(document.fonts&&document.fonts.load)document.fonts.load('30px fude_b');   /* canvas に描く前に、行書の字体を読んでおく */
 function lvUp(u){var x=u.x,y=u.y;
@@ -1818,7 +1830,7 @@ function openPick(){G.mode='pick';G.opts=genOptions();renderPick();}
 function choosePick(i){
   var o=G.opts[i];if(!o)return;
   $('ovPick').classList.remove('on');
-  if(o.place){G.mode='place';G.placeType=o.place;}else{o.f();G.mode='play';if(G.bonusPick>0){G.bonusPick--;openPick();}}
+  if(o.place){G.mode='place';G.placeType=o.place;}else{o.f();if(o.u)danUp(G.units.filter(function(x){return x&&x.type===o.u;})[0]);G.mode='play';if(G.bonusPick>0){G.bonusPick--;openPick();}}
 }
 function reroll(){
   var c=rerollCost();if(S.koban<c)return;
@@ -2007,7 +2019,7 @@ function openRoulette(){
   if(!pool.length){var t0=tono();pool=upsFor(t0).map(function(x){x.u=t0;return x;});}
   var r=Math.random(),n=r<.12?3:(r<.45?2:1);
   var wins=shuffle(pool.slice()).slice(0,n);
-  wins.forEach(function(w){w.f();});
+  wins.forEach(function(w){w.f();danUp(w.u);});
   var at=shuffle([0,1,2]).slice(0,wins.length);
   var res=[0,1,2].map(function(i){var j=at.indexOf(i);return j<0?null:wins[j];});
   var ov=$('ovRoul'),kz=$('kujiKazari'),kk=$('kujiKekka'),suzu=$('kujiSuzu');
@@ -2775,6 +2787,7 @@ function draw(){
     ctx.font='bold 10px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.fillStyle='#fff';
     var lab='Lv'+u.lvl;ctx.strokeText(lab,u.x-(u.wm.sign?6:0),UY+20);ctx.fillText(lab,u.x-(u.wm.sign?6:0),UY+20);
     if(u.wm.sign){ctx.fillStyle=u.wm.sign>0?'#7fe07a':'#ff7a6a';ctx.fillText(u.wm.sign>0?'▲':'▼',u.x+14,UY+20);}
+    if(u.dan>0)drawDan(u);   /* この戦いで受けた強化の数を、足もとに金の星で並べる */
     if(!down&&hasSkill(u)){
       /* 技が使える印: 頭の上に「技」の札を浮かべる(手順書 2-7b)。溜まった瞬間は大きく出て縮む。溜まる途中は足元の細いバー */
       if(rdy&&G.mode!=='tutskill'){
