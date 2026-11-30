@@ -641,6 +641,10 @@ var S=null,G=null;
 /* 第6〜10戦の敵の体力の上乗せ(射程を伸ばして易しくなった分)。第1〜5戦は入り口なので掛けない。第11戦からは LATE で合わせる */
 var MID_HP=1.25;
 var FIRST_PICK={k:5,t:8,hp:.6};
+/* 戦ごとの難しさ(第1戦から順)。HARD_HP=敵の体力(武将・中ボスも)、HARD_ATK=敵の攻撃に掛ける。目安(進行管理 2026-12-01): 第4〜10戦 平均1.5〜1.8回(第10戦 2.5前後)、第11〜20戦 2.5〜3回(第15・20戦 3.5前後)。詰みと、最初の「どうする？」前の負けは0 */
+var HARD_HP =[1,1,1,2.52,1.65,1.44,1.66,1.4,1.81,2.01, 2.32,2.66,2.39,3.16,2.84,2.85,2.44,4.14,3.37,3.6];
+var LOSE_STEP=.1,LOSE_MAX=5;   /* 続けて負けた1回ごとに敵の体力 -10%(5回まで) */
+var HARD_ATK=[1,1,1,1.1,1.1,1.1,1.1,1.1,1.1,1.15,1.1,1.1,1.1,1.1,1.15,1.1,1.1,1.1,1.1,1.15];
 var LATE={hp:1.7,atk:1,wave:.22,atkWave:.5,calm:14,boss:.9};
 function lateF(n){if(n<=10)return 0;var f=Math.min(1,.35+.65*(n-11)/9);return STAGES[n-1].boss?f*LATE.boss:f;}
 function layout(){
@@ -1180,7 +1184,8 @@ function startBattle(n){
   for(qi=0;qi<G.queue.length;qi++){var qt=G.queue[qi];
     if(qt==='gap'){wv++;continue;}
     th+=ET[qt].hp*(qt==='boss'?ET.boss.hm:(qt==='mid'?(1+(st.n-1)*.12):G.hpMul*waveMul(st.n,wv)));}
-  G.totalHP=th;
+  G.hardH=HARD_HP[st.n-1]||1;G.hardA=HARD_ATK[st.n-1]||1;
+  var lsC=(S.ls&&S.ls.n===n)?S.ls.c:0;if(lsC)G.hardH*=Math.max(1-LOSE_STEP*LOSE_MAX,1-LOSE_STEP*lsC);   /* 同じ戦に続けて負けるほど、敵の体力が少しずつ落ちる(詰まないように) */G.totalHP=th*G.hardH;
   G.units[2]=makeUnit('tono',2);
   /* 新しく仲間にした家来は、次の1戦だけ初めから置いておく(第4弾の注文7)。前の家来は殿の隣(左が先)、後ろの家来は後ろの左。第1戦で加わる足軽は対象外(S.hatsu を付けない) */
   if(S.hatsu){var hk0=S.hatsu;S.hatsu=null;save();
@@ -1192,7 +1197,7 @@ function startBattle(n){
   if(n>=2&&lucky('nagaremono')){addSides('ronin',UY-240);if(!S.seenSide)S.seenSide={};S.seenSide.ronin=true;   /* 流れ者は幸運の札が説明を兼ねる(初めての加勢の説明は出さない)。札の間は G.mode='luck' で戦いが止まる */
     later(.6,function(){if(G&&G.mode==='play'){G.mode='luck';showLuck([{k:'nagaremono'}],function(){if(G&&G.mode==='luck')G.mode='play';},true);}});}
   /* 神頼み: 同じ戦いに3回続けて負けていたら、この挑戦だけ殿の体力が2割増し */
-  if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kt=tono();if(kt){kt.max*=1.2;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;G.banner={s:'神頼み: 殿の体力が上がった',t:4,small:true};}
+  if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kt=tono();if(kt){kt.max*=1.2;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;G.banner={s:'神頼み: 殿の体力が上がり、敵の勢いも落ちた',t:4,small:true};}
   if(S.helper&&(S.helpTut||0)<1)later(1,function(){if(G.mode==='play')G.coach={k:'dai1'};});   /* お助けを連れた最初の戦い: 始まって1秒で台の案内 */
   hideAll();
 }
@@ -1905,6 +1910,7 @@ function spawn(type,x,y){
   var b=ET[type],big=(type==='mid'||type==='boss');
   var hm=type==='boss'?b.hm:(big?(1+(G.st.n-1)*.12):G.hpMul*waveMul(G.st.n,G.wave));
   var sp0=spawnPoint(big);
+  hm*=G.hardH||1;
   var e={type:type,b:b,age:0,tg:null,x:x!=null?x:sp0.x,y:y!=null?y:sp0.y,hp:b.hp*hm,max:b.hp*hm,
          t:.5,stun:0,slowT:0,flash:0,atkT:0,hitT:0,callT:0,mv:false,flip:G.enemies.length%2===1,r:b.r,poison:0,pdps:0,psrc:null,wm:wmE(type,G.st.tm,G.st.wx),sumT:5};
   G.enemies.push(e);
@@ -2081,7 +2087,7 @@ function update(dt){
     var big=(e.type==='mid'||e.type==='boss'),rng=e.b.range*e.wm.range;
     var atFence=G.fence.hp>0&&rng===0&&e.y+e.r>=FENCE_Y-2;
     var reach=rng>0?rng:e.r+26;
-    var dmg=e.b.atk*G.atkMul*e.wm.atk*(1+LATE.atkWave*lateF(G.st.n)*(G.wave-1))*(e.dokuW>0?.8:1);
+    var dmg=e.b.atk*G.atkMul*(G.hardA||1)*e.wm.atk*(1+LATE.atkWave*lateF(G.st.n)*(G.wave-1))*(e.dokuW>0?.8:1);
     if(atFence){
       e.t-=dt;if(e.t<=0){e.t=e.b.cd;e.atkT=.22;G.fence.hp-=dmg*(e.type==='siege'?6:(big?3:1))*(G.sakuHalf>G.t?.5:1);if(G.thorn>0)hit(e,G.thorn,null,false);ring(e.x,FENCE_Y,10,'#c9a36a');if(G.fence.hp<=0){G.fence.hp=0;txt(W/2,FENCE_Y-14,'柵が破られた','#ff8a8a',true);}}
     }else if(!ram&&d<=reach){
@@ -2829,7 +2835,7 @@ function showIntro(n){
   p.appendChild(el('div','kofuda','出てくる敵'));p.appendChild(er);
   if(st.side){var sb=el('div','box');sb.appendChild(el('b',null,'地の利: '));sb.appendChild(document.createTextNode(st.sideText));p.appendChild(sb);}
   if(S.charm&&CHARM[S.charm]){var cb=el('div','box');cb.appendChild(el('span','chip midori','おまじない'));cb.appendChild(document.createTextNode('「'+CHARM[S.charm].name+'」 この戦いだけ、'+CHARM[S.charm].d));p.appendChild(cb);}
-  if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kb2=el('div','box');kb2.appendChild(el('span','chip midori','神頼み'));kb2.appendChild(document.createTextNode('続けて負けたので、この挑戦だけ殿の体力が2割増し'));p.appendChild(kb2);}
+  if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kb2=el('div','box');kb2.appendChild(el('span','chip midori','神頼み'));kb2.appendChild(document.createTextNode('続けて負けたので、この挑戦だけ殿の体力が2割増し。敵も弱まる'));p.appendChild(kb2);}
   if(S.cleared>=SHOP_OPEN){
     p.appendChild(el('div','kofuda','道具(1回の戦いで'+BAG_MAX+'つまで)'));
     var bag=ITEM_KEYS.filter(function(k){return itemCount(k)>0;}),ir=el('div','row');
