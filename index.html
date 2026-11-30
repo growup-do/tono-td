@@ -2621,6 +2621,27 @@ function nine(key,x,y,w,h,s,b){
   return true;
 }
 /* 伸ばさない部品 */
+/* 家来の立つ土台をその家来の色(PICK_C)に染めた絵。紺の部分だけを明るさに応じて[暗,明]の間で塗り替え、金の縁はそのまま。家来ごとに1度だけ作る */
+var DODAI_C={};
+function dodaiIro(ut){
+  if(DODAI_C[ut]!==undefined)return DODAI_C[ut];
+  var im=IMG['ui_dodai']||IMG['dodai'],pc=PICK_C[ut];
+  if(!pc||!im||!im.complete||!im.naturalWidth)return null;
+  var cv=null;
+  try{
+    cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
+    var cx=cv.getContext('2d');cx.drawImage(im,0,0);
+    var d=cx.getImageData(0,0,cv.width,cv.height),p=d.data,
+      hx=function(s){return [parseInt(s.substr(1,2),16),parseInt(s.substr(3,2),16),parseInt(s.substr(5,2),16)];},
+      a=hx(pc[0]),b=hx(pc[1]);
+    for(var k=0;k<p.length;k+=4){var r=p[k],g=p[k+1],bl=p[k+2];
+      if(p[k+3]<8||bl<r+12||bl<g)continue;           /* 紺(青みが勝つ所)だけ */
+      var t=Math.max(0,Math.min(1,(bl-40)/56))*.6;   /* 紺の明暗(模様)を残す */
+      p[k]=a[0]+(b[0]-a[0])*t;p[k+1]=a[1]+(b[1]-a[1])*t;p[k+2]=a[2]+(b[2]-a[2])*t;}
+    cx.putImageData(d,0,0);
+  }catch(e){cv=null;}
+  DODAI_C[ut]=cv;return cv;
+}
 function uimg(key,x,y,w,h){var im=IMG['ui_'+key]||IMG[key];if(!im||!im.complete||!im.naturalWidth)return false;ctx.drawImage(im,x,y,w,h);return true;}
 /* 小さな錠前(中心 x,y、大きさ約12)。金の本体に紺の縁。2倍速が使えないときの丸ボタンに重ねる */
 function lockMark(x,y){
@@ -2767,7 +2788,9 @@ function draw(){
     var su=G.units[i],pulse=G.mode==='place'&&!su,srdy=!!su&&!(su.downT>0)&&hasSkill(su)&&su.sk<=0,dok;
     if(pulse){ctx.globalAlpha=.6+.4*Math.sin(now/120);dok=uimg('dodai_oku',SLOT_X[i]-35.7,UY+2-17.9,71.3,35.1);ctx.globalAlpha=1;}
     else if(srdy)dok=uimg('dodai_waza',SLOT_X[i]-33.8,UY+2-26.4,67.9,40.5);
-    else dok=uimg('dodai',SLOT_X[i]-32.8,UY+2-13.8,65.6,28.5);
+    else{var dtc=su&&dodaiIro(su.type);
+      if(dtc){ctx.drawImage(dtc,SLOT_X[i]-32.8,UY+2-13.8,65.6,28.5);dok=true;}
+      else dok=uimg('dodai',SLOT_X[i]-32.8,UY+2-13.8,65.6,28.5);}
     if(!dok){ctx.setLineDash([4,4]);ctx.lineWidth=pulse?3:1.5;
       ctx.strokeStyle=pulse?'rgba(255,226,122,'+(.6+.4*Math.sin(now/120))+')':'rgba(255,255,255,.6)';
       ctx.beginPath();ctx.ellipse(SLOT_X[i],UY+2,28,11,0,0,6.283);ctx.stroke();ctx.setLineDash([]);
