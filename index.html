@@ -318,7 +318,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 @keyframes obiIn{from{transform:translateX(110%) rotate(-3deg)}to{transform:rotate(-3deg)}}
 .kasei .obi small{font:800 .7em var(--go);letter-spacing:.25em;color:#7a1a10}
 .kasei .obi b{font-weight:400;font-size:2.5em;line-height:1.05}
-.kasei .serifu{position:absolute;left:0;right:0;top:19.05em;text-align:center;font-size:1.3em;white-space:nowrap;color:#fff6df;text-shadow:0 0 .4em #000,0 .12em 0 #3a0a06}
+.kasei .serifu{position:absolute;left:0;right:0;top:24.77rem;text-align:center;font-size:min(1.3em,4.8vw);white-space:nowrap;color:#fff6df;text-shadow:0 0 .4em #000,0 .12em 0 #3a0a06}
 .kasei .kiki{position:absolute;left:1.6em;right:1.6em;top:27.5em;text-align:left;color:#f3ead8}
 .kasei .gyo{display:flex;gap:.6em;padding:.5em .1em;font-size:.82em;line-height:1.45}
 .kasei .gyo+.gyo{border-top:1px dashed rgba(255,214,110,.3)}
@@ -326,6 +326,8 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .kasei .gyo em.kin{color:#ffd56a}
 .kasei .gyo b{color:#ffe2a0}
 .kasei button.go{position:absolute;left:50%;bottom:1.9em;transform:translateX(-50%);margin:0;width:auto;min-width:11em}
+/* 縦が短い画面(高さ560など)では、武将の絵を小さくして帯・台詞・効き目を上へ寄せ、「頼むぞ！」と重ならないようにする。台詞は幅に合わせて字を縮める(上の位置は rem で決めて、字の大きさに引きずられないようにした) */
+@media (max-height:640px){.kasei .busho{top:3.2em;height:12.4em}.kasei .obi{top:15.3em}.kasei .serifu{top:21rem}.kasei .kiki{top:23.4em}}
 #ovTut.erabi{padding:0;display:none;background:radial-gradient(ellipse at 50% 30%,#1d2440 0%,#0b0f1d 60%,#05070e 100%)}
 #ovTut.erabi.on{display:block}
 .erabi .mi{display:block;margin-top:1.6em;text-align:center;font:800 .82em var(--go);letter-spacing:.35em;color:#ffe2a0}
