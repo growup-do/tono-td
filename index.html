@@ -822,7 +822,7 @@ var IMG={};
 ['jokyo_fuda','kofuda','maru_btn','maru_btn_on','waza_fuda','boss_waku','kikyo','otasuke','otasuke_full',
  'dodai','dodai_waza','dodai_oku','shirase_obi','obi_shori','obi_haiboku','obi_busho','item_btn','item_btn_off','koban',
  'item_herb','item_bomb','item_trap','item_revive','item_hyakusho','item_taiko','item_noroshi'
- ,'shurui_shu','shurui_midori','shirushi_hiru','shirushi_yoru','shirushi_ame','shirushi_yuki','shirushi_kiri'
+ ,'shurui_shu','shurui_midori','shirushi_hiru','shirushi_yoru','shirushi_ame','shirushi_yuki','shirushi_kiri','shirushi_hori'
 ].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG['ui_'+k]=im;});
 /* エフェクトの絵(fxPic で使う)と、凍結の氷のかたまり */
 ['fx_zan','fx_yoko','fx_happo','fx_kemuri','fx_bakuhatsu','fx_hibana','fx_hibana_kin','fx_waza','st_kori','fx_wa','fx_ya','fx_hiya','fx_shuriken','fx_tsuki','fx_iai','fx_kaifuku','fx_kizetsu','fx_dageki','fx_kemuridama','fx_goko','fx_hanafubuki','fx_lvup'].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG[k]=im;});
@@ -1110,7 +1110,7 @@ function wxIcons(tm,wx,has){
   function t(o,w){put(T,o,w);}
   function m(o,w,k){if(!k||has(k))put(M,o,w);}
   if(tm==='夜'){t(E('shinobi'),'攻撃▲');t(E('enkyori'),'射程▼');m(U('ninja'),'攻撃▲','ninja');m(U('yumi'),'射程▼','yumi');m(U('teppo'),'射程▼','teppo');m(U('ozutsu'),'射程▼','ozutsu');}
-  if(wx==='雨'){t(W('ame'),'足▼');t(E('kiba'),'足▼▼');m(U('kiba'),'攻撃▼','kiba');m(U('teppo'),'攻撃▼','teppo');m(U('ozutsu'),'攻撃▼','ozutsu');}
+  if(wx==='雨'){t(W('ame'),'足▼');t(E('kiba'),'足▼▼');m(U('kiba'),'攻撃▼','kiba');m(U('teppo'),'攻撃▼','teppo');m(U('ozutsu'),'攻撃▼','ozutsu');m(W('hori'),'足止め▲','hori');}   /* 雨の日は堀がよく効く(堀を持っている戦だけ出す) */
   if(wx==='雪'){t(W('yuki'),'転ぶ');m(W('yuki'),'速さ▼');m(U('ashigaru'),'攻撃▲','ashigaru');m(U('kiba'),'攻撃▼','kiba');}
   if(wx==='霧'){t(W('kiri'),'外れ');if(tm!=='夜')t(E('shinobi'),'攻撃▲');m(W('kiri'),'外れ');m(U('ninja'),'攻撃▲','ninja');m(U('gunshi'),'外れ無し','gunshi');}
   function mae(a){return a.filter(function(o){return o.c==='w';}).concat(a.filter(function(o){return o.c!=='w';}));}   /* 全体にかかるものを先に */
@@ -2383,7 +2383,7 @@ function showStageList(){
   if(selB&&selB.scrollIntoView)selB.scrollIntoView({block:'center'});
 }
 function tenkiBlock(tm,wx){
-  var d=wxIcons(tm,wx,function(k){return S.owned.indexOf(k)>=0;});
+  var d=wxIcons(tm,wx,function(k){return k==='hori'?(S.cleared>=CASTLE_OPEN&&S.moat>0):S.owned.indexOf(k)>=0;});
   if(!d.teki.length&&!d.mikata.length)return null;
   var box=el('div','tenki');
   [['teki','shu','敵'],['mikata','midori','味方']].forEach(function(r){
@@ -2839,7 +2839,7 @@ function draw(){
   if(!nine('kofuda',108,12,146,26,[0,73,0,77],[0,24.3,0,25.7])){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(108,15,146,20);}
   ot(G.wave+'/'+waveCount(st)+'波・残りの敵 '+(queueLeft()+G.enemies.length),181,25,'bold 10px sans-serif','#fff',112);
   /* 小札の下: 敵と味方の全体にかかる天気の効き目(23章)。家来ごとの効き目は足元の ▲▼ で出している */
-  if(!G.wxTag){var wd=wxIcons(st.tm,st.wx,function(){return true;}),onlyW=function(a){return a.filter(function(o){return o.c==='w';});};
+  if(!G.wxTag||G.wxMoat!==(G.moat>0)){G.wxMoat=G.moat>0;var wd=wxIcons(st.tm,st.wx,function(k){return k!=='hori'||G.moat>0;}),onlyW=function(a){return a.filter(function(o){return o.c==='w';});};
     G.wxTag=[['shurui_shu','敵',onlyW(wd.teki)],['shurui_midori','味方',onlyW(wd.mikata)]];}
   var tgx=110;
   G.wxTag.forEach(function(r){r[2].forEach(function(o){
