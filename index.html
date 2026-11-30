@@ -545,6 +545,8 @@ button.go.fude_b{font-weight:400;font-size:1.25em;letter-spacing:.2em}
 .efuda .t{margin:.4em .2em 0;font:900 .98em/1.15 sans-serif;color:#4a1806;letter-spacing:.02em}
 .efuda .t i{font-style:normal;color:#c0281c}
 .efuda .t small{margin-left:.2em;font-size:.7em;color:#7a4a20}
+/* 窓の色は、札に描かれている家来ごとに変える(--m1/--m2。pickCard が付ける)。種類の区別は左上の印と名札の色で出す。建築は緑のまま */
+.efuda .mado{background:radial-gradient(ellipse at 50% 85%,var(--m2,var(--c2)) 0%,var(--m1,var(--c1)) 70%)}
 .efuda .d{margin:.3em .45em 2.5em;font:600 .68em/1.35 sans-serif;color:#5a4030;height:2.7em;overflow:hidden}
 #ovPick button.hiki{box-sizing:border-box;min-width:15em;height:2.7em;padding:0 .6em;background:none;font:900 .82em sans-serif;color:#2a1a05;display:flex;align-items:center;justify-content:center;gap:.3em;
   border-style:solid;border-width:0 15px 0 16px;border-image:url(img/ui/btn_kettei.png) 0 61 0 66 fill / 0 15px 0 16px stretch}
@@ -1354,6 +1356,7 @@ function gainXp(u,v){
 }
 function hit(e,v,src,good,quiet){
   if(e.hp<=0)return;
+  if(e.rush&&G.tut===2){var tq=tono();if(tq&&Math.sqrt((e.x-tq.x)*(e.x-tq.x)+(e.y-tq.y)*(e.y-tq.y))>Math.min(230,reachD()*TUT_RUSH.r*.92))v*=TUT_RUSH.guard;}   /* 殿の技を教える前の群れは、殿の目の前に来るまで痛手を軽くする */
   var real=Math.min(v,e.hp);e.hp-=v;if(!quiet){e.flash=.08;e.hitT=.16;spark(e.x+Math.random()*8-4,e.y-e.r*.4,good?'#ffd84a':'#ffffff',good);}
   if(src)gainXp(src,real/G.totalHP);
   if(good&&!quiet)txt(e.x+(Math.random()*12-6),e.y-e.r-4,Math.round(v)+'!','#ffd84a');
@@ -1393,7 +1396,7 @@ function healUnit(t,v,src){
 }
 function useSkill(u){
   if(!alive(u)||!hasSkill(u)||u.sk>0)return;
-  u.sk=u.b.scd;u.atkT=.4;var i,l,o;
+  u.sk=u.b.scd;u.atkT=.4;G.pickHold=.9;var i,l,o;
   txt(u.x,u.y-56,u.b.skill+'！','#9ff0ff',true);pillar(u.x,UY+2,u.type==='tono'?'#ffd84a':'#9ff0ff');
   if(u.type==='tono'){
     var tr=perk(u,2)?330:270;ring(u.x,u.y,tr,'#ffd84a');l=inRange(u.x,u.y,tr);
@@ -1622,7 +1625,7 @@ function update(dt){
       G.spawnT-=dt;
       if(G.spawnT<=0){
         spawn(G.queue.shift());G.spawned++;G.spawnT=G.baseInt*(G.spawned<(G.st.n>10?LATE.calm:10)?2.2:1)*(G.bossAlive?1.4:1);
-        if(G.tut===0&&G.spawned>=5&&G.spawned<12)G.spawnT=.38;if(G.tut===2&&G.wave===2&&G.st.n===1)G.spawnT=.42;
+        if(G.tut===0&&G.spawned>=5&&G.spawned<12)G.spawnT=.38;if(G.tut===2&&G.wave>=2&&G.st.n===1){G.spawnT=TUT_RUSH.gap;G.enemies[G.enemies.length-1].rush=TUT_RUSH.spd;}   /* 殿の技を教える前の群れ: 間を詰めて、足を速く */
       }
     }
   }
@@ -1748,7 +1751,7 @@ function update(dt){
       e.t-=dt;if(e.t<=0){e.t=e.b.cd;e.atkT=.22;if(rng>0)shot(e.x,e.y-e.r,tg.x,tg.y-tg.b.h*.5,'#ffb0a0',2);
         if(rng>0&&G.st.wx==='霧'&&Math.random()<MISS)txt(tg.x,tg.y-tg.b.h-6,'外れ','#c9d2da');else{if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy[e.type]=(G.dmgBy[e.type]||0)+dmg;}if(tg.b)slash(tg.x,tg.y-tg.b.h*.5,'#ff8a70',e.x<tg.x?1:-1,e.type==='mid'||e.type==='boss'||e.type==='juso');hurtUnit(tg,dmg);}}
     }else{
-      var sp=e.b.spd*e.wm.spd*1.15;if(e.slowT>0)sp*=.6;
+      var sp=e.b.spd*e.wm.spd*1.15;if(e.slowT>0)sp*=.6;if(e.rush&&G.tut===2)sp*=e.rush;
       if(slow>0&&e.y>MOAT_Y&&e.y<MOAT_Y+MOAT_H)sp*=(1-slow);
       e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt;e.mv=true;
       if(G.st.wx==='雪'&&e.type!=='shinobi'&&e.type!=='siege'&&e.type!=='mid'&&e.type!=='boss'&&Math.random()<(SLIP[e.type]||SLIP.def)*dt){e.stun=Math.max(e.stun,SLIP.sec);e.hitT=.3;}e.wp=(e.wp==null?e.x*.37:e.wp)+sp*dt*(WALK[e.type]||WALK.def).f;
@@ -1761,15 +1764,22 @@ function update(dt){
     var tn=tono();
     if(G.tut===0){
       if(G.lost){G.lost=false;tn.hp=tn.max*.3;}
-      if(tn.hp<=tn.max*.8||inRange(tn.x,tn.y,150).length>=3||G.spawned>=30){openTut();return;}
+      /* 足軽の助太刀は、敵が迫ってきたら出す。射程が長く、背の高い画面では敵が殿の近く(150)まで来る前に倒れて、終わりぎわ(30体目)まで出なかった。道の6割まで来た敵が3体、または10体目で出す */
+      if(tn.hp<=tn.max*.8||inRange(tn.x,tn.y,Math.max(150,reachD()*.6)).length>=3||G.spawned>=10){openTut();return;}
     }else if(G.tut===2){
       if(G.lost){G.lost=false;tn.hp=tn.max*.3;awakenTono();return;}
       var a1=G.units[1],a3=G.units[3],down=(a1&&a1.downT>0)||(a3&&a3.downT>0)||(G.units[0]&&G.units[0].downT>0)||(G.units[4]&&G.units[4].downT>0);
-      if((G.t-G.tutT>10&&(tn.hp<=tn.max*.55||down||inRange(tn.x,tn.y,150).length>=4))||G.wave>=3){awakenTono();return;}
+      /* 殿の技を初めて使う場面は、殿の目の前に敵が溜まったときに出す(技でまとめて斬れるように)。
+         near=殿の目の前(TUT_RUSH.r)にいる敵の数。ふつうは6体。殿が危ないとき(体力55%以下か、家来が倒れた)は3体で出す。
+         敵が溜まらないまま終わりそうなときの備え: 残りの湧きが6体以下なら4体、湧きが尽きたら1体でも出す(「第3波になったら出す」はやめた) */
+      var near=inRange(tn.x,tn.y,Math.min(250,reachD()*TUT_RUSH.r)).length,left=G.queue.length;
+      if(G.t-G.tutT>6&&(near>=6||(near>=3&&(tn.hp<=tn.max*.55||down))||(left<=6&&near>=4)||(left===0&&near>=1))){awakenTono();return;}
     }
   }
   if(G.lost){finish(false);return;}
   if(G.won||(!G.st.boss&&!G.queue.length&&!G.enemies.length)){finish(true);return;}
+  /* 技を使った直後は、運試しと「どうする？」を少し待つ(技で敵をまとめて倒すと、すぐ選ぶ画面が開いて、斬った様子が隠れていた) */
+  if(G.pickHold>0){G.pickHold-=dt;return;}
   if(G.pendRoul){G.pendRoul=false;openRoulette();return;}
   if(G.kills>=G.nextPick){G.nextPick+=G.pickGap;G.pickGap+=4;openPick();}
 }
@@ -1851,6 +1861,9 @@ function openTut(){
   o.classList.add('on');
 }
 function tutOk(){$('ovTut').classList.remove('on');if(G&&G.mode==='tut'){G.mode='place';G.placeType='ashigaru';}}
+/* 第1戦で殿の技を教える前の群れ。射程が長く、ふつうの湧き方だと敵が殿に近づく前に倒れてしまうので、第2波からは間を詰め(gap 秒)、足を速く(spd 倍)し、
+   殿の目の前に来るまでは受ける痛手を軽く(guard 倍)して、目の前に溜まるようにする。画面の高さ(道の長さ)が違っても同じように溜まる。技を覚えたら(G.tut が2でなくなったら)元に戻る */
+var TUT_RUSH={gap:.16,spd:2.1,r:.48,guard:.15};   /* r=「目の前」とみなす殿からの距離(敵が出てくる所までの距離に対する割合。技の届く270より内側の250まで) */
 function awakenTono(){G.tut=3;G.mode='tutskill';G.tutUnit=tono();S.tonoSkill=true;save();G.tutUnit.sk=0;G.shake=.3;}
 function tutSkillTap(){if(G.mode!=='tutskill')return;G.mode='play';G.tut=4;useSkill(G.tutUnit);G.banner={s:'技は時間がたつとまた使えます',t:3,small:true};}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -1979,6 +1992,9 @@ var PICK_D={'攻撃':'','回復':'回復する量が増える','修理':'柵を�
   '飛ぶ斬撃':'斬撃が飛んでいく','射程':'より遠くまで届く','会心':'時々2.5倍の痛手','吸収':'与えた痛手で回復','足止め':'当てた敵の足が鈍る','気合':'技が3割早く溜まる'};
 var SHUTSU_D={ashigaru:'盾役。騎馬に強い',yumi:'遠くまで射る。歩兵に強い',samurai:'一撃が重い。武将に強い',ninja:'手数と毒。忍びに強い',hime:'味方を回復する',kiba:'駆けて突く。遠距離兵に強い',
   teppo:'後ろまで貫く。重装兵に強い',daiku:'柵を建てて直す',gunshi:'敵の足を鈍らせる',ozutsu:'固まりを吹き飛ばす'};
+/* 札の窓の色(家来ごと。[暗い色, 明るい色])。絵の装束に合わせ、並んだ3枚が見分けやすいよう色相を散らしてある */
+var PICK_C={tono:['#101c54','#3458c8'],ashigaru:['#0c3c40','#2f9ca6'],yumi:['#22400e','#6aa22e'],samurai:['#4a1214','#b83a36'],ninja:['#1e1238','#5c3e9c'],hime:['#4a1632','#c4588c'],
+  kiba:['#46200c','#b8622a'],teppo:['#1c232c','#5a6e84'],daiku:['#3a2c12','#a08440'],gunshi:['#1a4a44','#6ac8b0'],ozutsu:['#241c18','#70594a']};
 var PICK_IN={shutsujin:'<img src="img/ui/shirushi_kerai.png" alt="">',kyoka:'<i>▲</i>',kenchiku:'<img src="img/ui/shirushi_kenchiku.png" alt="">'};
 function pickCard(op,i){
   var kd=op.kind,b=el('button','efuda k-'+kd),m=el('div','mado'),na,t,d;
@@ -1989,7 +2005,7 @@ function pickCard(op,i){
     na=saku?'柵':'堀';t=op.t.replace(/^(柵|堀)を/,'');d=saku?'柵の固さ +220':'敵の足がもっと鈍る';
   }else{
     var ut=op.place||op.u,im2=el('img','e'+(ut==='ozutsu'?' yoko':''));im2.alt='';im2.src='img/'+ut+'.png';m.appendChild(im2);
-    na=UT[ut].name;
+    na=UT[ut].name;if(PICK_C[ut])m.style.cssText='--m1:'+PICK_C[ut][0]+';--m2:'+PICK_C[ut][1];
     if(op.place){t='出陣<small>Lv'+lvOf(ut).l+'</small>';d=SHUTSU_D[ut]||'';}   /* Lv は題の横(窓の右上だと、背の高い絵の笠に重なった) */
     else{t=op.t.slice(op.t.indexOf('の')+1);var key=t.replace(/\s*\+.*$/,'');d=key==='速さ'&&ut==='daiku'?'柵の修理が早くなる':(PICK_D[key]!=null?PICK_D[key]:'');}
   }
@@ -2196,7 +2212,7 @@ function showDebut(t){
   pn.appendChild(el('div','box',b.desc));
   var k=el('div','box');k.appendChild(el('b',null,'技(Lv2で習得) '));k.appendChild(document.createTextNode(d.sk));pn.appendChild(k);
   if(d.wx)pn.appendChild(el('div','box','天気: '+d.wx));
-  o.appendChild(btn('go','頼もしい！',nextDebut));
+  o.appendChild(btn('go','頼むぞ！',nextDebut));
   o.classList.add('on');
 }
 
@@ -2224,7 +2240,7 @@ function showHelperDebut(k){
   var g1=el('div','gyo');g1.appendChild(el('em',null,'いつも'));g1.appendChild(el('span',null,h.always));kk.appendChild(g1);
   var g2=el('div','gyo');g2.appendChild(el('em','kin','奥義'));var s2=el('span');s2.appendChild(el('b',null,'「'+h.ougi+'」 '));s2.appendChild(document.createTextNode(h.odesc));g2.appendChild(s2);kk.appendChild(g2);
   o.appendChild(kk);
-  o.appendChild(btn('go','頼もしい！',nextDebut));
+  o.appendChild(btn('go','頼むぞ！',nextDebut));
   o.classList.add('on');
 }
 /* ② 2人目からは、今の武将と新しい武将の札を並べて、どちらを連れて行くかを選ぶ。初めは新しい武将を選んだ形で開く */
