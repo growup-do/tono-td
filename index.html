@@ -785,7 +785,7 @@ var IMG={};
  ,'shurui_shu','shurui_midori','shirushi_hiru','shirushi_yoru','shirushi_ame','shirushi_yuki','shirushi_kiri'
 ].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG['ui_'+k]=im;});
 /* エフェクトの絵(fxPic で使う)と、凍結の氷のかたまり */
-['fx_zan','fx_yoko','fx_happo','fx_kemuri','fx_bakuhatsu','fx_hibana','fx_hibana_kin','fx_waza','st_kori','fx_wa','fx_ya','fx_hiya','fx_shuriken','fx_tsuki','fx_iai','fx_kaifuku','fx_kizetsu','fx_dageki','fx_kemuridama','fx_goko','fx_hanafubuki'].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG[k]=im;});
+['fx_zan','fx_yoko','fx_happo','fx_kemuri','fx_bakuhatsu','fx_hibana','fx_hibana_kin','fx_waza','st_kori','fx_wa','fx_ya','fx_hiya','fx_shuriken','fx_tsuki','fx_iai','fx_kaifuku','fx_kizetsu','fx_dageki','fx_kemuridama','fx_goko','fx_hanafubuki','fx_lvup'].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG[k]=im;});
 ['yoshimoto','dosan','nagamasa'].forEach(function(k){var im=new Image();im.src='img/face_'+k+'.png';IMG['face_'+k]=im;});
 /* ポーズ絵。ax=足元の中心が絵の左から何割の位置か、h=立ち絵を1としたときの高さ。tools/slice.py が出す値を貼る。
    名前は「コマ_ポーズ」。戦闘中の後ろ姿は「コマ_b_ポーズ」。無いポーズは立ち絵で代用する */
@@ -1262,13 +1262,42 @@ function atkFx(u,e,col){
   else if(u.b.yoko){if(!(u.yoko>0))slash(e.x,e.y-e.r*.3,col,d,t==='samurai');}   /* 侍のふだんの攻撃は横薙ぎ(エフェクトは横薙ぎの所で出す) */
   else{slash(e.x,e.y-e.r*.3,col,d,t==='samurai'||t==='tono');}   /* 刀(殿・侍)は斬撃だけ。線は出さない */
 }
+/* Lvアップ(26章)。足もとから金の光の柱が立ち、行書の「Lv 数」が弾んで出る。技・力の習得の字は少し遅れて、その上に出る */
+if(document.fonts&&document.fonts.load)document.fonts.load('30px fude_b');   /* canvas に描く前に、行書の字体を読んでおく */
+function lvUp(u){var x=u.x,y=u.y;
+  fxAdd({k:'L',x:x,y:y+6,t:.95,m:.95});
+  ring(x,y+6,30,'#ffd84a');
+  fxAdd({k:'N',x:x,y:y-108,n:u.lvl,t:1.3,m:1.3});
+}
+/* 習得の字。同じ時に近くでもう字が出ているなら、あとから出る字を1行分ずつ上に積む(隣り合う家来が同時に覚えると、横に重なって読めなかった) */
+function txtLate(x,y,s,col){
+  for(var n=0;n<6;n++){var hit=false;for(var i=0;i<G.fx.length;i++){var f=G.fx[i];if(f.k==='t'&&f.big&&f.t>.3&&Math.abs(f.y-y)<17&&Math.abs(f.x-x)<170){hit=true;break;}}if(!hit)break;y-=19;}
+  fxAdd({k:'t',x:x,y:y,s:s,col:col,t:1.1,m:1.1,big:true,dl:.35});}
+function drawLv(f,a){var q=1-a;
+  if(f.k==='L'){var im=IMG.fx_lvup,hp=Math.min(1,q/.2),al=(q<.5?1:Math.max(0,(1-q)/.5))*.8,w=52*(1.25-.25*hp),h=128*hp;
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=al;
+    if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,f.x-w/2,f.y-h+10,w,h);
+    else{var g=ctx.createLinearGradient(0,f.y-h,0,f.y);g.addColorStop(0,'rgba(255,220,120,0)');g.addColorStop(1,'rgba(255,200,80,.85)');ctx.fillStyle=g;ctx.fillRect(f.x-w*.35,f.y-h,w*.7,h);}
+    var sp=IMG.fx_hibana_kin;   /* 柱の中を昇る金の粒 */
+    for(var k=0;k<6;k++){var sq=(q*1.4+k/6)%1,sx=f.x+Math.sin(k*2.3)*15,sy=f.y-10-sq*110,ss=(k%2?9:13)*(1-sq*.5);ctx.globalAlpha=al*(1-sq);
+      if(sp&&sp.complete&&sp.naturalWidth)ctx.drawImage(sp,sx-ss/2,sy-ss/2,ss,ss);else{ctx.fillStyle='#fff2b0';ctx.fillRect(sx-1.5,sy-1.5,3,3);}}
+    ctx.restore();return;}
+  /* 'N': 「Lv」は小さく、数は大きく。出た瞬間に大きく弾み、終わりに上へ消える */
+  var sc=q<.12?1.9-.9*(q/.12):1,al2=q<.7?1:Math.max(0,(1-q)/.3),y=f.y-(q>.7?(q-.7)*40:0),x=Math.max(40,Math.min(W-40,f.x)),n=String(f.n);
+  ctx.save();ctx.globalAlpha=al2;ctx.translate(x,y);ctx.scale(sc,sc);ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.lineJoin='round';
+  ctx.font='400 16px fude_b,serif';var lw=ctx.measureText('Lv').width;ctx.font='400 32px fude_b,serif';var nw=ctx.measureText(n).width,x0=-(lw+nw+1)/2;
+  ctx.shadowColor='rgba(255,190,60,.95)';ctx.shadowBlur=12;ctx.lineWidth=4.5;ctx.strokeStyle='#3a1c08';
+  ctx.font='400 16px fude_b,serif';ctx.strokeText('Lv',x0,9);ctx.font='400 32px fude_b,serif';ctx.strokeText(n,x0+lw+1,11);
+  ctx.shadowBlur=0;var gr=ctx.createLinearGradient(0,-16,0,11);gr.addColorStop(0,'#fff8d0');gr.addColorStop(.45,'#ffd84a');gr.addColorStop(1,'#e8901a');ctx.fillStyle=gr;
+  ctx.font='400 16px fude_b,serif';ctx.fillText('Lv',x0,9);ctx.font='400 32px fude_b,serif';ctx.fillText(n,x0+lw+1,11);ctx.restore();
+}
 function gainXp(u,v){
   u.xp+=v*(u.type==='tono'?1:3);
   while(u.xp>=need(u.lvl)){
     u.xp-=need(u.lvl);u.lvl++;u.atkMul*=1.15;u.max*=1.12;u.hp=Math.min(u.max,u.hp+u.max*.3);
-    txt(u.x,u.y-52,'Lv'+u.lvl,'#ffe27a',true);
-    if(u.lvl===2&&u.type!=='tono'){txt(u.x,u.y-70,'技「'+u.b.skill+'」習得','#9ff0ff',true);u.sk=0;}
-    var pk=PERK[u.type]||[];for(var pi=0;pi<pk.length;pi++)if(pk[pi].lv===u.lvl)txt(u.x,u.y-70,'「'+pk[pi].name+'」習得','#9ff0ff',true);
+    lvUp(u);
+    if(u.lvl===2&&u.type!=='tono'){txtLate(u.x,u.y-134,'技「'+u.b.skill+'」習得','#9ff0ff');u.sk=0;}
+    var pk=PERK[u.type]||[];for(var pi=0;pi<pk.length;pi++)if(pk[pi].lv===u.lvl)txtLate(u.x,u.y-134,'「'+pk[pi].name+'」習得','#9ff0ff');
   }
 }
 function hit(e,v,src,good,quiet){
@@ -1720,21 +1749,27 @@ function upsFor(u){
   return a;
 }
 function placed(){var a=[];for(var i=0;i<5;i++)if(i!==2&&G.units[i])a.push(G.units[i]);return a;}
+/* 「どうする？」の選択肢は3つ(2026-11-30 にユーザーが4つから3つに決めた)。
+   - 空いた枠があり、まだ出していない家来がいる間: 出陣2つ+強化1つ(出せる家来が1人だけなら、出陣1つ+強化2つ)。出陣が必ず入り、強化も必ず1つは入る
+   - 枠が埋まったあと: 強化3つ。できるだけ別々の相手(殿・家来ごと・建築)から1つずつ選び、同じ家来の強化ばかりが並ばないようにする */
+var PICK_N=3;
 function genOptions(){
   var out=[],empties=0,i,on={};
   for(i=0;i<5;i++){if(!G.units[i])empties++;else on[G.units[i].type]=1;}
   if(empties>0){
-    var cand=shuffle(S.owned.filter(function(t){return !on[t];})).slice(0,2);
+    var cand=shuffle(S.owned.filter(function(t){return !on[t];})).slice(0,PICK_N-1);
     cand.forEach(function(t){var b=UT[t],p=lvOf(t);out.push({t:'出陣「'+b.name+'」Lv'+p.l,d:b.desc+(p.l>=2?'。技「'+b.skill+'」':'。Lv2で技を習得'),place:t});});
   }
-  var pool=upsFor(tono());
-  placed().forEach(function(u){pool=pool.concat(upsFor(u));});
+  var own=function(u){return upsFor(u).map(function(x){x.o=u.type;return x;});},pool=own(tono());
+  placed().forEach(function(u){pool=pool.concat(own(u));});
   if(S.cleared>=CASTLE_OPEN&&tono().lvl>=3){
-    pool.push({kind:'kenchiku',t:G.fence.max>0?'柵を補強する':'柵を築く',d:'柵の耐久を220増やして張り直す(このステージ限り)',f:function(){G.fence.max+=220;G.fence.hp=G.fence.max;}});
-    pool.push({kind:'kenchiku',t:G.moat?'堀を深くする':'堀を掘る',d:'堀を通る敵の足がさらに遅くなる(このステージ限り)',f:function(){G.moat++;}});
+    pool.push({o:'kenchiku',kind:'kenchiku',t:G.fence.max>0?'柵を補強する':'柵を築く',d:'柵の耐久を220増やして張り直す(このステージ限り)',f:function(){G.fence.max+=220;G.fence.hp=G.fence.max;}});
+    pool.push({o:'kenchiku',kind:'kenchiku',t:G.moat?'堀を深くする':'堀を掘る',d:'堀を通る敵の足がさらに遅くなる(このステージ限り)',f:function(){G.moat++;}});
   }
   shuffle(pool);
-  while(out.length<4&&pool.length)out.push(pool.pop());
+  var used={},rest=[];
+  for(i=0;i<pool.length&&out.length<PICK_N;i++){if(used[pool[i].o])rest.push(pool[i]);else{used[pool[i].o]=1;out.push(pool[i]);}}
+  while(out.length<PICK_N&&rest.length)out.push(rest.shift());
   out.forEach(function(op){if(!op.kind)op.kind=op.place?'shutsujin':'kyoka';});
   return out;
 }
@@ -2158,7 +2193,6 @@ function showHelpers(){
     b.addEventListener('click',function(){if(on)return;S.helper=k;save();layout();showHelpers();});
     mt.appendChild(b);});
   o.appendChild(mt);
-  var tm=el('p','tamari');tm.innerHTML='奥義は敵を<b>'+HELP_NEED+'体</b>倒すと使える(同じ戦いで使うたびに<b>+'+HELP_STEP+'体</b>)';o.appendChild(tm);
   var sh=el('div','shita'),nb=btn('','だれも連れて行かない',function(){S.helper=null;save();layout();showHelpers();});if(!S.helper)nb.disabled=true;
   sh.appendChild(nb);sh.appendChild(btn('','戻る',showHome));o.appendChild(sh);
   o.classList.add('on');
@@ -2392,7 +2426,6 @@ function showCastle(){
   if(he){var hd0=el('div','hori');hd0.style.height=(HORI_H[he]/16)+'em';hd0.style.backgroundImage='url(img/hori'+he+'.png)';ng.appendChild(hd0);}
   if(se){var sd0=el('div','saku');sd0.style.height=(SAKU_H[se]/16)+'em';sd0.style.backgroundImage='url(img/saku'+se+'_ok.png)';ng.appendChild(sd0);}
   ng.appendChild(el('div','jibun','殿と家来 ▼'));o.appendChild(ng);
-  var sp=el('p','sub');sp.innerHTML='築いたものは、<b>次の戦いからずっと</b>残る';o.appendChild(sp);
   var nk=el('div','naka');o.appendChild(nk);
   var pc=function(v){return Math.round(v*100);};
   function kizuku(na,lv,kiki,mae,ato,label,cost,buy,meter){
@@ -2409,7 +2442,7 @@ function showCastle(){
   var b1=kizuku('柵',S.fence,'敵は柵を壊すまで先へ進めない',['耐久',S.fence?String(fenceHp(S.fence)):'なし'],String(fenceHp(S.fence+1)),S.fence?'もう1段築く':'柵を築く',fc,function(){S.fence++;});
   var a0=moatSlowOf(S.moat),a1=moatSlowOf(S.moat+1),mt=el('div','meter');
   var mi=el('i');mi.style.width=(a0/.8*100)+'%';mt.appendChild(mi);var ms=el('s');ms.style.left=(a0/.8*100)+'%';ms.style.width=((a1-a0)/.8*100)+'%';mt.appendChild(ms);mt.appendChild(el('u',null,'8割まで'));
-  kizuku('堀',S.moat,'堀を通る敵の足が遅くなる(雨の日は3割増し)',['足',S.moat?'-'+pc(a0)+'%':'そのまま'],'-'+pc(a1)+'%',S.moat?'もう1段掘る':'堀を掘る',mc,function(){S.moat++;},mt);
+  kizuku('堀',S.moat,'堀を通る敵の足が遅くなる',['足',S.moat?'-'+pc(a0)+'%':'そのまま'],'-'+pc(a1)+'%',S.moat?'もう1段掘る':'堀を掘る',mc,function(){S.moat++;},mt);
   var sh=el('div','shita');sh.appendChild(btn('','戻る',showHome));o.appendChild(sh);   /* 紺のふつうのボタン。金は「築く」だけ */
   o.classList.add('on');
   if(S.castleTut&&S.koban>=fc)coachIn(o,b1);   /* 初めて開いたとき: 柵の「築く」に光。築いたら消える */
@@ -2701,6 +2734,7 @@ function draw(){
   }
   for(i=0;i<G.fx.length;i++){var f=G.fx[i],a=f.t/f.m;ctx.globalAlpha=Math.max(0,a);
     if(f.dl>0)continue;
+    if(f.k==='L'||f.k==='N'){drawLv(f,a);continue;}
     if(fxPic(f,a))continue;
     if(f.k==='l'){ctx.strokeStyle=f.col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(f.x1,f.y1);ctx.lineTo(f.x2,f.y2);ctx.stroke();}
     else if(f.k==='r'){ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-a*.6),0,6.283);ctx.stroke();}
@@ -2727,7 +2761,7 @@ function draw(){
     else if(f.k==='i'){var il=40+(1-a)*50;ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.lineWidth=4*a+1;ctx.beginPath();ctx.moveTo(f.x-il,f.y);ctx.lineTo(f.x+il,f.y);ctx.stroke();ctx.lineCap='butt';}
     else if(f.k==='q'){ctx.globalAlpha=Math.max(0,a)*.55;ctx.fillStyle='#8a6ad0';ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.5+(1-a)*.8),0,6.283);ctx.fill();}
     else if(f.k==='v'){ctx.globalAlpha=Math.max(0,a)*.7;ctx.fillStyle='#bff0a8';ctx.beginPath();ctx.arc(f.x,f.y-(1-a)*24,9,0,6.283);ctx.fill();}
-    else{ctx.font='bold '+(f.big?15:11)+'px sans-serif';var tx=Math.max(56,Math.min(W-56,f.x)),ty=f.y-(1-a)*18;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(f.s,tx,ty);ctx.fillStyle=f.col;ctx.fillText(f.s,tx,ty);}
+    else{ctx.font='bold '+(f.big?15:11)+'px sans-serif';var tw=Math.max(56,ctx.measureText(f.s).width/2+4),tx=Math.max(tw,Math.min((f.big&&S.helper&&f.y>HELP.y-10&&f.y<HELP.y+HELP.h+10?HELP.x-2:W)-tw,f.x)),ty=f.y-(1-a)*18;   /* 長い字(「技「矢の雨」習得」など)が、端の枠で画面の外に切れないようにする */ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(f.s,tx,ty);ctx.fillStyle=f.col;ctx.fillText(f.s,tx,ty);}
   }
   ctx.globalAlpha=1;
   // 天気の演出
