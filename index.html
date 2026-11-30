@@ -206,6 +206,15 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .utabs{margin:-.3em 0 .2em}
 .utabs>div{cursor:pointer}
 .kobanrow{font-size:1em;text-align:center}
+/* 負けても育つ: 戦場にいた殿と家来の絵札。Lv が上がった札は金に光る。経験の棒は前の所から伸びる */
+.growrow{display:flex;gap:.3em;justify-content:center;flex-wrap:wrap}
+.growrow .g{display:flex;flex-direction:column;align-items:center;width:3.3em}
+.growrow .g.up .waku{animation:growHikari .9s ease-in-out infinite alternate}
+.growrow .lv{font-size:.72em;font-weight:700;color:#e8dfc8;line-height:1.3}
+.growrow .g.up .lv{color:#ffe27a;text-shadow:0 0 .4em rgba(255,200,60,.9)}
+.growrow .xb{width:2.6em;height:.28em;background:rgba(0,0,0,.55);border-radius:.2em;overflow:hidden}
+.growrow .xb i{display:block;height:100%;background:#7ac8ff;transition:width 1s ease-out .3s}
+@keyframes growHikari{from{filter:brightness(1) drop-shadow(0 0 .1em #ffd84a)}to{filter:brightness(1.3) drop-shadow(0 0 .45em #ffd84a)}}
 .kobanrow b{font-size:1.5em;margin-right:.4em}
 .box.withpic{display:flex;gap:.5em;align-items:center}
 .box.withpic>div:first-child{font-size:1.35em;flex-shrink:0}
@@ -641,9 +650,9 @@ var S=null,G=null;
 /* 第6〜10戦の敵の体力の上乗せ(射程を伸ばして易しくなった分)。第1〜5戦は入り口なので掛けない。第11戦からは LATE で合わせる */
 var MID_HP=1.25;
 var FIRST_PICK={k:5,t:8,hp:.6};
-/* 戦ごとの難しさ(第1戦から順)。HARD_HP=敵の体力(武将・中ボスも)、HARD_ATK=敵の攻撃に掛ける。詰まない(8回続けて負けない)ことを目安の回数より優先して下げてある(ユーザーの指示 2026-12-01)。第17戦はもともと壁なので1倍より下 */
-var HARD_HP =[1,1,1,1.2,1.29,1.15,1.23,1.12,1.21,1.15, 1.35,1.4,1.37,1.82,1.3,1.3,.9,1.69,1.55,1.3];
-var HARD_ATK=[1,1,1,1.1,1.1,1.1,1.1,1.1,1.1,1.15,1.1,1.1,1.1,1.1,1.15,1.1,1.1,1.1,1.1,1.15];
+/* 戦ごとの難しさ(第1戦から順)。HARD_HP=敵の体力(武将・中ボスも)、HARD_ATK=敵の攻撃に掛ける。目安は第4〜10戦1.5〜1.8回・第10戦約2.5回、第11〜20戦2.5〜3回・第15・20戦約3.5回。戦が長くなりすぎないよう体力は3倍まで・攻撃は第11戦から1.5倍まで(進行管理の指示 2026-12-01)。詰み0・最初の「どうする？」前の負け0を守る。第17戦はもともと壁なので低め */
+var HARD_HP =[1,1,1,1.35,1.45,1.35,1.66,1.6,2.18,2.5, 2.7,3,3,3,3,3,2.6,3,3,3];
+var HARD_ATK=[1,1,1,1.1,1.1,1.1,1.1,1.1,1.1,1.15, 1.65,1.65,1.65,1.65,1.725,1.65,1.65,1.65,1.65,1.725];
 var LATE={hp:1.7,atk:1,wave:.22,atkWave:.5,calm:14,boss:.9};
 function lateF(n){if(n<=10)return 0;var f=Math.min(1,.35+.65*(n-11)/9);return STAGES[n-1].boss?f*LATE.boss:f;}
 function layout(){
@@ -1253,6 +1262,7 @@ var KATA={
  fuki:{na:'吹き飛ばし',d:['当てた敵を奥へ飛ばす','周りの敵も遠くへ飛ばす','飛ばした敵が後ろの敵にぶつかる']},
  oiuchi:{na:'追い討ち',d:['弱った敵への痛手 +50%','弱った敵への痛手 +80%','追い討ちで倒すと、すぐ次を撃つ']},
  negaeri:{na:'寝返り',d:['倒した敵の1割が味方になる','2割が、長く味方になる','3割が、強い味方になる']},
+ renda:{na:'連撃',d:['攻撃が2連続(2発目は7割)','3連続(2・3発目は7割)','3連続、すべて同じ痛手']},
  uzu:{na:'渦',d:['当てた所へ敵を吸い寄せる','吸い寄せる範囲が広がる','吸い寄せた敵を足止めする']},
  juin:{na:'呪印',d:['印の敵が倒れると、近くへ痛手が伝わる','伝わる敵が2体に','伝わった敵にも印が付く']},
  kinrin:{na:'金輪',d:['金の斬撃が殿の周りを回る','回る斬撃が2本に','3本に、輪も大きく'],ko:1},
@@ -1264,13 +1274,21 @@ var KATA={
  sogeki:{na:'狙撃',d:['遠い敵ほど痛手が大きい','遠い敵への痛手がさらに大きい','いちばん遠い敵を狙う'],ko:1},
  otoshiana:{na:'落とし穴',d:['着弾の跡が穴になり、敵が落ちる','穴が長く残る','穴が2つに'],ko:1}
 };
-var KATA_OF={tono:['kinrin','baku','negaeri','inazuma'],ashigaru:['nokoriyari','fuki','kori','negaeri'],yumi:['yabusuma','bunretsu','hi','doku'],
- samurai:['zanshin','bunretsu','hi','oiuchi'],ninja:['kagenui','doku','bakudan','juin'],kiba:['jiware','fuki','hi','oiuchi'],
- teppo:['sogeki','bunretsu','baku','juin'],ozutsu:['otoshiana','bakudan','hi','uzu']};
+var KATA_OF={tono:['kinrin','baku','negaeri','inazuma'],ashigaru:['nokoriyari','fuki','kori','negaeri','renda'],yumi:['yabusuma','bunretsu','hi','doku','renda'],
+ samurai:['zanshin','bunretsu','hi','oiuchi'],ninja:['kagenui','doku','bakudan','juin','renda'],kiba:['jiware','fuki','hi','oiuchi'],
+ teppo:['sogeki','bunretsu','baku','juin','renda'],ozutsu:['otoshiana','bakudan','hi','uzu']};
 var KATA_IMG={hi:'fx_hi_yuka',doku:'fx_doku_yuka',kori:'fx_kori',kudake:'fx_kudake',bakudan:'fx_bakudan',hahen:'fx_hahen',inazuma:'fx_inazuma',fuki:'fx_kaze',oiuchi:'fx_oiuchi',
  negaeri:'fx_negaeri',uzu:'fx_uzu',juin:'fx_juin',nokoriyari:'fx_zanzou_yari',yabusuma:'fx_jin',kagenui:'fx_kunai',jiware:'fx_jiware',sogeki:'fx_shoujun',otoshiana:'fx_ana',
  juzu:'fx_juzu',taka:'fx_taka',enmaku:'fx_enmaku',kusari:'fx_kusari',miryo:'fx_miryo'};
-var DAN_KAN=['','一段','二段','三段'],KATA_P=.5;   /* KATA_P=「どうする？」に型の札が1枚まざる確率 */
+var DAN_KAN=['','一段','二段','三段'],KATA_P=.5;
+/* 家来ごとの型の呼び名(連撃は、足軽=連突き、鉄砲隊=連発。鉄砲隊の技「三段撃ち」と札が紛れないよう、型は連発にした)。dan があれば段の言い方も変える */
+var KATA_YOBI={ashigaru:{renda:{na:'連突き',dan:['二段突き','三段突き','三段突き 極']}},teppo:{renda:{na:'連発',dan:['二連発','三連発','三連発 極']}}};
+function kataNa(t,k){var y=KATA_YOBI[t]&&KATA_YOBI[t][k];return y?y.na:KATA[k].na;}
+function kataDan(t,k,n){var y=KATA_YOBI[t]&&KATA_YOBI[t][k];return y&&y.dan?y.dan[n-1]:kataNa(t,k)+' '+DAN_KAN[n];}
+/* 連撃: ふだんの攻撃のあと、0.12秒ずつ空けて同じ攻撃をくり返す。狙った敵が倒れていたら、射程の中のいちばん近い敵へ */
+function rendaGo(u,e,lc){var n=kdan(u,'renda');if(!n)return;var k2=n>=2?2:1,m=n>=3?1:.7;
+  for(var k=1;k<=k2;k++)later(.12*k,function(){if(!G||!alive(u))return;var t=e.hp>0?e:nearestEnemy(u.x,u.y,rangeOf(u));if(!t)return;
+    u.atkT=.15;atkFx(u,t,lc);if(u.type==='ashigaru')thrust(t.x,t.y-t.r*.3,-Math.PI/2);var o=strike(u,t,m);onHit(u,t,o);});}   /* KATA_P=「どうする？」に型の札が1枚まざる確率 */
 /* 型の絵(届くまでは null。読めたら使う) */
 function kimg(k){var n=KATA_IMG[k]||k,key='ui_'+n;if(!IMG[key]){var im=new Image();im.src='img/ui/'+n+'.png';IMG[key]=im;}var m=IMG[key];return m.complete&&m.naturalWidth?m:null;}
 /* 技を磨く(企画書「技を磨く」)。u.waza=1〜3。技を覚えた家来(殿は目覚めたあと)に札が出る。段はその戦いの間だけ */
@@ -1299,7 +1317,7 @@ function kataCard(u){
   var ks=KATA_OF[u.type];if(!ks)return null;
   var c=[];ks.forEach(function(k){var n=kdan(u,k);if(n>=3)return;c.push(k);});if(!c.length)return null;
   var k=c[Math.floor(Math.random()*c.length)],n=kdan(u,k)+1;
-  return {o:'kata',u:u.type,kind:'kata',kk:k,n:n,t:u.b.name+'の'+KATA[k].na+' '+DAN_KAN[n],dd:KATA[k].d[n-1],
+  return {o:'kata',u:u.type,kind:'kata',kk:k,n:n,t:u.b.name+'の'+kataDan(u.type,k,n),dd:KATA[k].d[n-1],
     f:function(){if(!u.kata)u.kata={};u.kata[k]=n;if(k==='kinrin')u.kin=u.kin||0;kimg(k);if(k==='kori')kimg('kudake');if(k==='bunretsu')kimg('hahen');}};
 }
 /* 型ごとに「n回に1回」を数える */
@@ -2010,7 +2028,7 @@ function update(dt){
       var rg=rangeOf(u),lc=u.type==='tono'?'#ffd84a':'#cfe3ff';
       e=kdan(u,'sogeki')>=3?farthestEnemy(u.x,u.y,rg):nearestEnemy(u.x,u.y,rg);
       if(e){
-        u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;atkFx(u,e,lc);o=strike(u,e,1);onHit(u,e,o);
+        u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;atkFx(u,e,lc);o=strike(u,e,1);onHit(u,e,o);rendaGo(u,e,lc);
         /* Lv5 の力(攻撃の形が変わる)。弓兵=三本の矢、忍者=大手裏剣、鉄砲隊=二つ玉 */
         if(perk(u,1)){
           if(u.type==='yumi'){var y3=inRange(e.x,e.y,80),y3n=0;for(j=0;j<y3.length&&y3n<2;j++){var ye=y3[j].e;if(ye===e||ye.hp<=0||ye.y<0)continue;atkFx(u,ye,lc);var yo=strike(u,ye,.5);onHit(u,ye,yo);y3n++;}}
@@ -2377,7 +2395,7 @@ function pickCard(op,i){
     var ut=op.place||op.u,im2=el('img','e'+(ut==='ozutsu'?' yoko':''));im2.alt='';im2.src='img/'+ut+'.png';m.appendChild(im2);
     na=UT[ut].name;if(PICK_C[ut])m.style.cssText='--m1:'+PICK_C[ut][0]+';--m2:'+PICK_C[ut][1];
     if(op.place){t='出陣<small>Lv'+lvOf(ut).l+'</small>';d=SHUTSU_D[ut]||'';}
-    else if(kd==='kata'){t=KATA[op.kk].na+'<small>'+DAN_KAN[op.n]+'</small>';d=op.dd;}
+    else if(kd==='kata'){var ky=KATA_YOBI[ut]&&KATA_YOBI[ut][op.kk];t=ky&&ky.dan?ky.dan[op.n-1]:kataNa(ut,op.kk)+'<small>'+DAN_KAN[op.n]+'</small>';d=op.dd;}
     else if(kd==='waza'){t='技を磨く<small>'+DAN_KAN[op.wn]+'</small>';d=op.d;}   /* Lv は題の横(窓の右上だと、背の高い絵の笠に重なった) */
     else{t=op.t.slice(op.t.indexOf('の')+1);var key=t.replace(/\s*\+.*$/,'');d=key==='速さ'&&ut==='daiku'?'柵の修理が早くなる':(PICK_D[key]!=null?PICK_D[key]:'');}
   }
@@ -2478,8 +2496,19 @@ $('btnRoul').addEventListener('click',function(){if(roulStop)roulStop();else if(
 $('kujiDai').addEventListener('click',function(){if(roulStop)roulStop();});
 
 /* ================= 終了処理 ================= */
+/* 負けても育つ(ユーザーの答え 2026-12-01)。負けたとき、戦場にいた殿と家来に経験を渡す。
+   量は Lv の何割か: base + step×(続けて負けた回数-1)(cap 回まで)。その戦をどこまで進めたか(出た敵の割合)で半分〜全部 */
+var LOSE_XP={base:.3,step:.15,cap:3};   /* 負けたときの経験。多すぎると倍率を上げても回数が増えないので .45/.25 から下げた */
+function loseGrow(){
+  var lc=(S.ls&&S.ls.n===G.st.n?S.ls.c:0)+1,tot=G.spawned+G.queue.filter(function(q){return q!=='gap';}).length,prog=Math.min(1,G.spawned/Math.max(1,tot)),
+      gx=(LOSE_XP.base+LOSE_XP.step*Math.min(LOSE_XP.cap,lc-1))*(.5+.5*prog),out=[];
+  for(var i=0;i<NSLOT;i++){var u=G.units[i];if(!u)continue;var l0=u.lvl,x0=u.xp/need(u.lvl);
+    gainXp(u,gx*need(u.lvl)/(u.type==='tono'?1:3));out.push({t:u.type,l0:l0,x0:x0,l1:u.lvl,x1:u.xp/need(u.lvl)});}
+  return out;
+}
 function finish(win){
   G.mode='cheer';G.win=win;G.cheerT=0;G.newUnit=null;G.newHelper=null;G.debuts=[];
+  var grow=win?null:loseGrow();
   for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u)S.lv[u.type]={l:u.lvl,x:u.xp};}
   var st=G.st,first=win&&S.cleared<st.n,lines=[],gain=0;
   if(win){
@@ -2503,7 +2532,7 @@ function finish(win){
       if(st.n===CASTLE_OPEN){G.debuts.push({k:'castle'});}
     }
     if(luckK.length)G.debuts.unshift({k:'luck',list:luckK});   /* 幸運の札は、紹介より先に出す */
-  }else{gain=loseKoban();S.koban+=gain;if(gain>0)lines.push({kind:'koban',n:gain});}
+  }else{gain=loseKoban();S.koban+=gain;if(gain>0)lines.push({kind:'koban',n:gain});if(grow&&grow.length)lines.push({kind:'grow',list:grow});}
   /* 神頼みのための数え: 同じ戦いに続けて負けた回数。勝つと消える */
   if(win)S.ls=null;else if(S.ls&&S.ls.n===st.n)S.ls.c++;else S.ls={n:st.n,c:1};
   S.lastLost=win?null:st.n;homeSel=0;
@@ -2515,6 +2544,10 @@ function finish(win){
   lines.forEach(function(x){
     if(x.kind==='koban'){var kr=el('div','box kobanrow'),kn=el('b',null,'+'+x.n);kr.appendChild(el('span','koban'));kr.appendChild(kn);kr.appendChild(document.createTextNode('所持 '+S.koban+' 枚'));pn.appendChild(kr);countUp(kn,x.n);}
     else if(x.kind==='unit'){var ub=el('div','box withpic');ub.appendChild(wakuOf('img/ui/icon_'+x.t+'.png',UT[x.t].name,null,'img/'+x.t+'.png'));ub.appendChild(el('div',null,x.s));pn.appendChild(ub);}
+    else if(x.kind==='grow'){var gr=el('div','box growrow');x.list.forEach(function(q){var up=q.l1>q.l0,g=el('div','g'+(up?' up':''));
+        g.appendChild(wakuOf('img/ui/icon_'+q.t+'.png','',null,'img/'+q.t+'.png').firstChild);g.appendChild(el('span','lv','Lv'+q.l1+(up?'▲':'')));
+        var xb=el('div','xb'),xi=el('i');xi.style.width=(up?0:q.x0*100)+'%';xb.appendChild(xi);g.appendChild(xb);gr.appendChild(g);
+        setTimeout(function(){xi.style.width=Math.min(100,q.x1*100)+'%';},60);});pn.appendChild(gr);}
     else if(x.kind==='luck'){var lb=el('div','box');lb.appendChild(el('span','chip midori','幸運'));lb.appendChild(document.createTextNode(x.s));pn.appendChild(lb);}
     else pn.appendChild(el('div','box',x));
   });
