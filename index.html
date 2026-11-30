@@ -101,12 +101,11 @@ button.kau:disabled{filter:grayscale(1) brightness(.6);opacity:1}
 .hfuda .gauge i{position:absolute;left:-.56em;top:.25em;height:.25em;border-radius:.13em;background:linear-gradient(90deg,#c9861c,#ffe27a)}
 .hfuda.kane{width:6.5em;justify-content:center;gap:.3em;font:800 .94em sans-serif;color:#ffe2a0}
 .hfuda.kane i{width:1.4em;height:1.3em;background:url(img/ui/koban.png) center/contain no-repeat}
-/* 音のあり・なしを切り替える丸いボタン(ホームの右上と、一時停止の画面)。絵は UI のものが届くまで、スピーカーの形の仮の印 */
-button.oto{width:2.6em;height:2.6em;margin:0;padding:0;flex-shrink:0;align-self:center;border:0;border-image:none;border-radius:50%;text-shadow:none;
-  background:radial-gradient(circle at 40% 35%,#2a3a70,#0f1836);box-shadow:0 0 0 .13em #e7b955,0 .15em .3em rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
-button.oto svg{width:1.5em;height:1.5em}
-button.oto.nashi{background:radial-gradient(circle at 40% 35%,#3a3a44,#17171d)}
-.otogyo{display:flex;align-items:center;justify-content:center;gap:.6em;margin:.5em 0 .2em;font:700 .9em sans-serif;color:#f3ead8}
+/* 音を消すボタン。丸いボタン(maru_btn)に、スピーカーの印(oto_ari / oto_nashi)を載せる。ホームの上の段の右端と、一時停止の画面の右上(戦いの一時停止のボタンと同じ場所) */
+button.oto{flex-shrink:0;width:2.88em;height:3em;margin:0;padding:0 0 .13em;border:0;border-image:none;text-shadow:none;background:url(img/ui/maru_btn.png) center/contain no-repeat;display:flex;align-items:center;justify-content:center}
+button.oto img{width:1.75em;height:1.75em}
+.htop button.oto{align-self:center;margin-left:.06em}
+#ovTut>button.oto{position:absolute;right:.38em;top:.38em;width:2.5em;height:2.63em;z-index:2}
 /* 題字は筆文字の絵(daiji.png)。城の画面を開くと、少し大きい所からすっと収まる。絵が読めないときは、下の字の題字(.daiji.ji)に戻る */
 .daiji{position:absolute;left:0;right:0;top:3.9em;text-align:center;z-index:4;pointer-events:none}
 .daiji img{width:19.4em;height:auto;filter:drop-shadow(0 .25em .38em rgba(0,0,0,.7));animation:daijiIn .5s ease-out both}
@@ -1375,7 +1374,7 @@ function gainXp(u,v){
 }
 function hit(e,v,src,good,quiet){
   if(e.hp<=0)return;
-  if(e.rush&&G.tut===2){var tq=tono();if(tq&&Math.sqrt((e.x-tq.x)*(e.x-tq.x)+(e.y-tq.y)*(e.y-tq.y))>Math.min(230,reachD()*TUT_RUSH.r*.92))v*=TUT_RUSH.guard;}   /* 殿の技を教える前の群れは、殿の目の前に来るまで痛手を軽くする */
+  if(e.rush&&G.tut===2)v*=TUT_RUSH.guard;   /* 殿の技を教える前の群れは、技を覚えるまで痛手を軽くする(集まる前に減らないように) */
   var real=Math.min(v,e.hp);e.hp-=v;if(!quiet){e.flash=.08;e.hitT=.16;spark(e.x+Math.random()*8-4,e.y-e.r*.4,good?'#ffd84a':'#ffffff',good);}
   if(src)gainXp(src,real/G.totalHP);
   if(good&&!quiet)txt(e.x+(Math.random()*12-6),e.y-e.r-4,Math.round(v)+'!','#ffd84a');
@@ -1644,7 +1643,7 @@ function update(dt){
       G.spawnT-=dt;
       if(G.spawnT<=0){
         spawn(G.queue.shift());G.spawned++;G.spawnT=G.baseInt*(G.spawned<(G.st.n>10?LATE.calm:10)?2.2:1)*(G.bossAlive?1.4:1);
-        if(G.tut===0&&G.spawned>=5&&G.spawned<12)G.spawnT=.38;if(G.tut===2&&G.wave>=2&&G.st.n===1){G.spawnT=TUT_RUSH.gap;G.enemies[G.enemies.length-1].rush=TUT_RUSH.spd;}   /* 殿の技を教える前の群れ: 間を詰めて、足を速く */
+        if(G.tut===0&&G.spawned>=5&&G.spawned<12)G.spawnT=.38;if(G.tut===2&&G.wave===2&&G.st.n===1){G.spawnT=TUT_RUSH.gap;var re=G.enemies[G.enemies.length-1];re.rush=TUT_RUSH.spd;re.gx=(Math.random()*2-1)*TUT_RUSH.wide;re.gy=Math.random()*TUT_RUSH.deep;if(G.rushT==null)G.rushT=G.t;}   /* 殿の技を教える前の群れ(第2波): 間を詰めて湧かせ、殿の目の前の集まる場所を1体ずつ決める */
       }
     }
   }
@@ -1757,6 +1756,10 @@ function update(dt){
     e.age+=dt;
     if(e.type==='siege'){if(alive(tono()))e.tg=tono();}
     else if(!alive(e.tg))e.tg=pickTarget(e);
+    if(e.rush&&G.tut===2){   /* 殿の技を教える前の群れ: 殿の目の前に集まるまで、攻撃せずに詰め寄る。後ろにいるものほど速く、追いついて固まる */
+      var rt=tono(),rgx=Math.max(24,Math.min(W-24,rt.x+e.gx)),rgy=rt.y-TUT_RUSH.near-e.gy,rdx=rgx-e.x,rdy=rgy-e.y,rd=Math.sqrt(rdx*rdx+rdy*rdy);
+      if(rd>4){var rsp=e.b.spd*1.15*e.rush*(1+1.6*Math.min(1,rd/reachD()));e.x+=rdx/rd*Math.min(rd,rsp*dt);e.y+=rdy/rd*Math.min(rd,rsp*dt);e.mv=true;e.wp=(e.wp==null?e.x*.37:e.wp)+rsp*dt*(WALK[e.type]||WALK.def).f;}else e.mv=false;
+      continue;}
     var tg=e.tg;if(!tg)continue;
     var dx=tg.x-e.x,dy=tg.y-e.y,d=Math.sqrt(dx*dx+dy*dy)||1;
     /* 破城槌は柵があるかぎり、コマに構わずまっすぐ柵へ向かう */
@@ -1771,7 +1774,7 @@ function update(dt){
       e.t-=dt;if(e.t<=0){e.t=e.b.cd;e.atkT=.22;if(rng>0)shot(e.x,e.y-e.r,tg.x,tg.y-tg.b.h*.5,'#ffb0a0',2);
         if(rng>0&&G.st.wx==='霧'&&Math.random()<MISS)txt(tg.x,tg.y-tg.b.h-6,'外れ','#c9d2da');else{if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy[e.type]=(G.dmgBy[e.type]||0)+dmg;}if(tg.b)slash(tg.x,tg.y-tg.b.h*.5,'#ff8a70',e.x<tg.x?1:-1,e.type==='mid'||e.type==='boss'||e.type==='juso');hurtUnit(tg,dmg);}}
     }else{
-      var sp=e.b.spd*e.wm.spd*1.15;if(e.slowT>0)sp*=.6;if(e.rush&&G.tut===2)sp*=e.rush;
+      var sp=e.b.spd*e.wm.spd*1.15;if(e.slowT>0)sp*=.6;
       if(slow>0&&e.y>MOAT_Y&&e.y<MOAT_Y+MOAT_H)sp*=(1-slow);
       e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt;e.mv=true;
       if(G.st.wx==='雪'&&e.type!=='shinobi'&&e.type!=='siege'&&e.type!=='mid'&&e.type!=='boss'&&Math.random()<(SLIP[e.type]||SLIP.def)*dt){e.stun=Math.max(e.stun,SLIP.sec);e.hitT=.3;}e.wp=(e.wp==null?e.x*.37:e.wp)+sp*dt*(WALK[e.type]||WALK.def).f;
@@ -1789,11 +1792,12 @@ function update(dt){
     }else if(G.tut===2){
       if(G.lost){G.lost=false;tn.hp=tn.max*.3;awakenTono();return;}
       var a1=G.units[1],a3=G.units[3],down=(a1&&a1.downT>0)||(a3&&a3.downT>0)||(G.units[0]&&G.units[0].downT>0)||(G.units[4]&&G.units[4].downT>0);
-      /* 殿の技を初めて使う場面は、殿の目の前に敵が溜まったときに出す(技でまとめて斬れるように)。
-         near=殿の目の前(TUT_RUSH.r)にいる敵の数。ふつうは6体。殿が危ないとき(体力55%以下か、家来が倒れた)は3体で出す。
-         敵が溜まらないまま終わりそうなときの備え: 残りの湧きが6体以下なら4体、湧きが尽きたら1体でも出す(「第3波になったら出す」はやめた) */
-      var near=inRange(tn.x,tn.y,Math.min(250,reachD()*TUT_RUSH.r)).length,left=G.queue.length;
-      if(G.t-G.tutT>6&&(near>=6||(near>=3&&(tn.hp<=tn.max*.55||down))||(left<=6&&near>=4)||(left===0&&near>=1))){awakenTono();return;}
+      /* 殿の技を初めて使う場面は、群れ(e.rush)が殿の目の前にひとかたまりに集まったときに出す。
+         集まった=第2波を出し切り、群れの全部が殿から TUT_RUSH.close 以内にいる(一閃の届く270よりずっと内側。ひとかたまりになってから)。待ちすぎないよう、群れが出始めて TUT_RUSH.wait 秒で出す。
+         殿が危ないとき(体力55%以下か、家来が倒れた)は、近くに3体いれば出す。群れがいないまま終わりそうなときの備え: 湧きが尽きたら近くに1体でも出す */
+      var near=inRange(tn.x,tn.y,Math.min(250,reachD()*TUT_RUSH.r)).length,left=G.queue.length,rs=G.enemies.filter(function(q){return q.rush&&q.hp>0;}),
+          waveOut=!left||G.queue[0]==='gap'||G.wave>2,inAll=rs.length>=4&&waveOut&&rs.every(function(q){return Math.sqrt((q.x-tn.x)*(q.x-tn.x)+(q.y-tn.y)*(q.y-tn.y))<=TUT_RUSH.close;});
+      if(inAll||(rs.length&&G.t-G.rushT>TUT_RUSH.wait)||(G.t-G.tutT>6&&((near>=3&&(tn.hp<=tn.max*.55||down))||(left===0&&!rs.length&&near>=1)))){awakenTono();return;}
     }
   }
   if(G.lost){finish(false);return;}
@@ -1881,11 +1885,16 @@ function openTut(){
   o.classList.add('on');
 }
 function tutOk(){$('ovTut').classList.remove('on');if(G&&G.mode==='tut'){G.mode='place';G.placeType='ashigaru';}}
-/* 第1戦で殿の技を教える前の群れ。射程が長く、ふつうの湧き方だと敵が殿に近づく前に倒れてしまうので、第2波からは間を詰め(gap 秒)、足を速く(spd 倍)し、
-   殿の目の前に来るまでは受ける痛手を軽く(guard 倍)して、目の前に溜まるようにする。画面の高さ(道の長さ)が違っても同じように溜まる。技を覚えたら(G.tut が2でなくなったら)元に戻る */
-var TUT_RUSH={gap:.16,spd:2.1,r:.48,guard:.15};   /* r=「目の前」とみなす殿からの距離(敵が出てくる所までの距離に対する割合。技の届く270より内側の250まで) */
+/* 第1戦で殿の技を教える前の群れ(足軽を出したあとの第2波)。射程が長く、ふつうの湧き方だと敵が殿に近づく前に倒れてしまうので、こうする:
+   - 間を詰めて湧かせ(gap 秒)、足を速く(spd 倍。後ろにいるものほどさらに速い)して、殿の目の前の集まる場所(左右 ±wide、殿の near〜near+deep 手前)にひとかたまりに寄せる
+   - 集まるまでは攻撃せず、受ける痛手も軽い(guard 倍)。全部が集まったら案内を出し、初めての一閃で群れをまとめて倒す(tutSkillTap)
+   - 群れが出始めて wait 秒たっても集まりきらなければ、そこで案内を出す。技を覚えたら(G.tut が2でなくなったら)ふつうの敵に戻る
+   r は、群れがいないときの備えで使う「目の前」の広さ(道の長さに対する割合) */
+var TUT_RUSH={gap:.16,spd:2.1,r:.48,guard:.06,wide:78,near:62,deep:84,close:185,wait:14};   /* r=「目の前」とみなす殿からの距離(敵が出てくる所までの距離に対する割合。技の届く270より内側の250まで) */
 function awakenTono(){G.tut=3;G.mode='tutskill';G.tutUnit=tono();S.tonoSkill=true;save();G.tutUnit.sk=0;G.shake=.3;}
-function tutSkillTap(){if(G.mode!=='tutskill')return;G.mode='play';G.tut=4;useSkill(G.tutUnit);G.banner={s:'技は時間がたつとまた使えます',t:3,small:true};}
+function tutSkillTap(){if(G.mode!=='tutskill')return;G.mode='play';G.tut=4;
+  G.enemies.forEach(function(q){if(q.rush&&q.hp>0)q.hp=1;});   /* 初めての一閃だけ: 集まった群れは必ず倒れる(2回目からと、第2戦からはふつうの威力) */
+  useSkill(G.tutUnit);G.banner={s:'技は時間がたつとまた使えます',t:3,small:true};}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function btn(cls,text,fn){var b=el('button',cls,text);b.addEventListener('click',fn);return b;}
 /* 画面を大きな板で包む。見出しは板の上の帯に入る。ボタンは板の外に置く */
@@ -1951,23 +1960,18 @@ function effectsOf(u){
 }
 /* ===== 一時停止 =====  戦いを止めて、戻るか、やめるかを選ぶ。閉じるのはボタンだけ(Esc や外側では閉じない) */
 var quitArmed=false;
-/* 音のあり・なし(S.mute)。今はゲームに音がないので、切り替えて覚えるだけ。BGM や効果音を付けたら、鳴らす所で S.mute を見る */
-var OTO_SVG={ari:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#ffe2a0"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#ffe2a0" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  nashi:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#9a9aa6"/><path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="#e0584a" stroke-width="2" stroke-linecap="round"/></svg>'};
-function otoBtn(onChange){
-  var b=el('button','oto');
-  function kaku(){b.className='oto'+(S.mute?' nashi':'');b.innerHTML=S.mute?OTO_SVG.nashi:OTO_SVG.ari;if(b.setAttribute)b.setAttribute('aria-label',S.mute?'音なし。押すと音あり':'音あり。押すと音なし');}
-  b.addEventListener('click',function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();S.mute=!S.mute;save();kaku();if(onChange)onChange();});
-  kaku();return b;
-}
+/* 音を消すボタン。S.mute を切り替えて保存し、印を替える。今はゲームに音がないので、切り替えて覚えるだけ。BGM や効果音を付けたら、鳴らす所で S.mute を見て黙る */
+function otoBtn(){var b=el('button','oto'),im=el('img');im.alt='';b.appendChild(im);
+  function hyoji(){im.src='img/ui/'+(S.mute?'oto_nashi':'oto_ari')+'.png';if(b.setAttribute)b.setAttribute('aria-label',S.mute?'音を出す':'音を消す');}
+  b.addEventListener('click',function(e){if(e&&e.stopPropagation)e.stopPropagation();S.mute=!S.mute;save();hyoji();});hyoji();return b;}
 function showPause(){
   if(!G||G.mode!=='play')return;
   holdEnd(false);G.mode='pause';quitArmed=false;
   var o=$('ovTut'),st=G.st;o.innerHTML='';
   var pn=panel(o,'一時停止');
+  o.appendChild(otoBtn());   /* 板の中ではなく、幕の右上に置く */
   pn.appendChild(el('p','sub','第'+st.n+'戦 '+st.name));
   pn.appendChild(el('div','box','やめても、経験値は残る'));
-  var og=el('div','otogyo'),ot2=el('span',null,S.mute?'音なし':'音あり');og.appendChild(otoBtn(function(){ot2.textContent=S.mute?'音なし':'音あり';}));og.appendChild(ot2);pn.appendChild(og);
   o.appendChild(btn('go','戦いに戻る',function(){$('ovTut').classList.remove('on');if(G&&G.mode==='pause')G.mode='play';}));
   var qb=btn('sm','やめる',function(){if(!quitArmed){quitArmed=true;qb.textContent='もう一度押すと、この戦いをやめます';return;}quitBattle();});
   o.appendChild(qb);
