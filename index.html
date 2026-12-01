@@ -793,8 +793,8 @@ var S=null,G=null;
 var MID_HP=1.25;
 var FIRST_PICK={k:5,t:8,hp:.6};
 /* 戦ごとの難しさ(第1戦から順)。HARD_HP=敵の体力(武将・中ボスも)、HARD_ATK=敵の攻撃に掛ける。目安は第4〜10戦1.5〜1.8回・第10戦約2.5回、第11〜20戦2.5〜3回・第15・20戦約3.5回。戦が長くなりすぎないよう体力は3倍まで・攻撃は第11戦から1.5倍まで(進行管理の指示 2026-12-01)。詰み0・最初の「どうする？」前の負け0を守る。第17戦はもともと壁なので低め */
-var HARD_HP =[1,1,1,1.35,1.45,1.35,1.66,1.6,2.18,2.5, 2.5,2.7,2.8,3,3,3,2.4,3,3,3];   /* 新しい家来6人を入れて、詰みが出た第12・17戦と、目安より重かった第11戦を下げた。6人を小判で買う形にして(第15戦から)、第6〜14戦は6人なしになったので、詰みの出た第12戦と重かった第13戦をさらに下げた */
-var HARD_ATK=[1,1,1,1.1,1.1,1.1,1.1,1.1,1.1,1.15, 1.65,1.65,1.65,1.65,1.725,1.65,1.65,1.65,1.65,1.725];
+var HARD_HP =[1,1,1.15,1.5,1.6,1.5,1.8,1.75,2.4,2.75, 2.6,2.8,3,3,3,3,2.6,3.4,3.5,3.2];   /* 新しい家来6人を入れて、詰みが出た第12・17戦と、目安より重かった第11戦を下げた。6人を小判で買う形にして(第15戦から)、第6〜14戦は6人なしになったので、詰みの出た第12戦と重かった第13戦をさらに下げた */
+var HARD_ATK=[1,1,1,1.15,1.15,1.15,1.27,1.22,1.35,1.3, 2.25,2.15,2.15,2.9,2.3,2.5,2.05,2.4,3.0,2.6];
 var LATE={hp:1.7,atk:1,wave:.22,atkWave:.5,calm:14,boss:.9};
 function lateF(n){if(n<=10)return 0;var f=Math.min(1,.35+.65*(n-11)/9);return STAGES[n-1].boss?f*LATE.boss:f;}
 function layout(){
@@ -953,10 +953,10 @@ var STAGES=[
  {n:14,name:'雨の砦',tm:'昼',wx:'雨',count:76,mix:{keiso:4,juso:2,kiba:1,enkyori:2,siege:.3},ev:[[4,'wall',8,'juso'],[6,'flank',10,'kiba']],reward:'daiku',side:'yagura',sideText:'砦の櫓から弓兵が左右に援護する'},
  {n:15,name:'稲葉山 斎藤道三',tm:'昼',wx:'晴れ',count:60,mix:{keiso:4,juso:2,kiba:1,enkyori:2},ev:[[4,'flank',8,'kiba'],[6,'wall',10,'juso']],boss:'dosan'},
  {n:16,name:'近江への道',tm:'昼',wx:'晴れ',count:62,mix:{keiso:5,juso:2,kiba:1,enkyori:2},ev:[[2,'rush',6,'kiba'],[5,'flank',8,'kiba']]},
- {n:17,name:'雪の関ヶ原',tm:'昼',wx:'雪',count:68,mix:{keiso:4,juso:3,kiba:1,enkyori:1,shinobi:2,siege:.3},ev:[[2,'flank',10,'kiba'],[3,'rush',10,'shinobi'],[5,'wall',10,'juso']],mid:'浅井の先鋒',reward:'gunshi'},
- {n:18,name:'夜霧の湖畔',tm:'夜',wx:'霧',count:80,mix:{keiso:3,juso:3,kiba:2,enkyori:1,shinobi:2,siege:.3},ev:[[2,'pair',10],[3,'wall',8,'juso'],[4,'flank',14,'shinobi'],[5,'pair',12],[6,'rush',10,'kiba']],mid:'湖賊の頭',pace:{int:.6,gap:14},side:'hyakusho',sideText:'湖畔の漁師と百姓が左右から加勢する'},
- {n:19,name:'姉川の雨',tm:'昼',wx:'雨',count:70,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.4},ev:[[3,'flank',14,'kiba'],[5,'wall',12,'juso'],[6,'rush',10,'kiba'],[6,'wall',1,'mid']],mid:'浅井の侍大将',pace:{int:.6,gap:14}},
- {n:20,name:'小谷城 浅井長政',tm:'昼',wx:'晴れ',count:72,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.8},ev:[[3,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'浅井の旗本',pace:{int:.72,gap:11},boss:'nagamasa',reward:'ozutsu'}
+ {n:17,name:'雪の関ヶ原',tm:'昼',wx:'雪',count:68,mix:{keiso:4,juso:3,kiba:1,enkyori:1,shinobi:2,siege:.3},ev:[[2,'flank',10,'kiba'],[3,'rush',10,'shinobi'],[5,'wall',10,'juso']],mid:'浅井の先鋒',sam:'juso',reward:'gunshi'},
+ {n:18,name:'夜霧の湖畔',tm:'夜',wx:'霧',count:80,mix:{keiso:3,juso:3,kiba:2,enkyori:1,shinobi:2,siege:.3},ev:[[2,'pair',10],[3,'wall',8,'juso'],[4,'flank',14,'shinobi'],[5,'pair',12],[6,'rush',10,'kiba']],mid:'湖賊の頭',sam:'shinobi',pace:{int:.6,gap:14},side:'hyakusho',sideText:'湖畔の漁師と百姓が左右から加勢する'},
+ {n:19,name:'姉川の雨',tm:'昼',wx:'雨',count:80,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.4},ev:[[3,'flank',14,'kiba'],[4,'pair',12],[5,'wall',12,'juso'],[6,'rush',10,'kiba'],[6,'wall',1,'mid']],mid:'浅井の侍大将',sam:'kiba',pace:{int:.6,gap:14}},
+ {n:20,name:'小谷城 浅井長政',tm:'昼',wx:'晴れ',count:82,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.8},ev:[[3,'flank',12,'shinobi'],[4,'flank',12,'kiba'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'浅井の旗本',pace:{int:.72,gap:11},boss:'nagamasa',reward:'ozutsu'}
 ];
 /* 負けたときのヒント。HINT=ステージごとの一言(手で書く)。hintFor が、おすすめの構成・道具・一言の3行を作る */
 var HINT={
@@ -1851,7 +1851,10 @@ function hasSkill(u){return u.type==='tono'?!!S.tonoSkill:u.lvl>=2;}
 function nearTono(u){return u.type!=='tono'&&Math.abs(u.slot-2)===1&&alive(tono());}
 function backU(t){for(var k=5;k<NSLOT;k++){var g=G.units[k];if(alive(g)&&g.type===t)return g;}return null;}
 /* 軍師の采配: 後ろに軍師がいれば、ほかの味方みんなの技が早く溜まる(前は隣だけ +30%。みんなに効くので +12% に弱めた) */
-function nearGunshi(u){var g=backU('gunshi');return g&&g!==u?1+.12*g.pow:1;}
+/* 後ろの支えの重なり: 後ろに3人そろうと、皆への効き目(姫・軍師・山伏・大工)をそれぞれ BACK3 倍に。合計は2人の約1.2倍(3人目も効くが、足し算にはならない) */
+var BACK3=.8;
+function backF(){var n=0;for(var k=5;k<NSLOT;k++)if(G.units[k])n++;return n>=3?BACK3:1;}
+function nearGunshi(u){var g=backU('gunshi');return g&&g!==u?1+.12*g.pow*backF():1;}
 function densest(l){var best=null,bn=0,a,b,n;for(a=0;a<l.length;a++){n=0;for(b=0;b<l.length;b++){var dx=l[a].e.x-l[b].e.x,dy=l[a].e.y-l[b].e.y;if(dx*dx+dy*dy<=3364)n++;}if(n>bn){bn=n;best=l[a].e;}}return best;}
 /* 姫の支え: 後ろに姫がいれば、ほかの味方みんなの攻撃の間隔が少し短くなる(前は隣だけ 1.15倍。みんなに効くので 1.06倍に弱めた) */
 function nearHime(u){var h=backU('hime');return !!h&&h!==u;}
@@ -1865,7 +1868,7 @@ function atkOf(u,e){
   if(u.type==='teppo'&&e&&e.type==='siege')a*=1.25;
   var low=false,oi=e&&u.kata?kdan(u,'oiuchi'):0;if(oi&&e.hp<e.max*.3){a*=oi>=2?1.8:1.5;low=true;}
   if(e&&u.kata)a*=sogekiMul(u,e);
-  var yb=backU('yamabushi');if(yb&&yb!==u)a*=1+(perk(yb,2)?.14:.08)*yb.pow;   /* 山伏の加護: 後ろに山伏がいれば、ほかの味方みんなの攻撃が上がる */
+  var yb=backU('yamabushi');if(yb&&yb!==u)a*=1+(perk(yb,2)?.14:.08)*yb.pow*backF();   /* 山伏の加護: 後ろに山伏がいれば、ほかの味方みんなの攻撃が上がる */
   if(G.horaT>G.t)a*=G.horaM;   /* 法螺貝の間 */
   if(u.type==='takajo'&&e&&(e.type==='mid'||e.type==='boss')&&perk(u,2))a*=1.5;
   if(u.type==='kusarigama'&&e&&e.hp<e.max*.3&&perk(u,2))a*=2;
@@ -1880,7 +1883,7 @@ function strike(u,e,mult){
   if(u.leech>0&&u.hp>0)u.hp=Math.min(u.max,u.hp+d*u.leech);
   return o;
 }
-function cdOf(u){if(u.quick){u.quick=false;return .08;}return u.b.cd/(u.spd*u.wm.spd*(u.buffT>0?3:1)*(nearHime(u)?1.06:1)*(G.drumT>0?1.5:1)*(u.type==='teppo'&&perk(u,2)?1.25:1));}
+function cdOf(u){if(u.quick){u.quick=false;return .08;}return u.b.cd/(u.spd*u.wm.spd*(u.buffT>0?3:1)*(nearHime(u)?1+.06*backF():1)*(G.drumT>0?1.5:1)*(u.type==='teppo'&&perk(u,2)?1.25:1));}
 function txt(x,y,s,col,big){G.fx.push({k:'t',x:x,y:y,s:s,col:col||'#fff',t:.9,m:.9,big:big});}
 function ln(x1,y1,x2,y2,col){G.fx.push({k:'l',x1:x1,y1:y1,x2:x2,y2:y2,col:col,t:.12,m:.12});}
 function ring(x,y,r,col){G.fx.push({k:'r',x:x,y:y,r:r,col:col,t:.45,m:.45});}
@@ -2341,11 +2344,11 @@ function update(dt){
       var fm=perk(u,2)?375:250;G.thorn=perk(u,0)?10*G.hpMul/1.75*u.atkMul:0;
       if(G.fence.max<fm){if(G.fence.max<=0)txt(W/2,FENCE_Y-14,'柵を建てた','#e8c98a',true);G.fence.hp+=fm-G.fence.max;G.fence.max=fm;}
       else if(G.fence.hp<=0){u.rb+=dt*u.spd;if(u.rb>=10){u.rb=0;G.fence.hp=G.fence.max*.5;u.atkT=.4;txt(W/2,FENCE_Y-14,'柵を建て直した','#e8c98a',true);}}
-      else if(G.fence.hp<G.fence.max){var fr=Math.min(G.fence.max-G.fence.hp,G.fence.max*.06*u.pow*u.spd*dt);G.fence.hp+=fr;gainXp(u,fr/(G.fence.max*10));}
+      else if(G.fence.hp<G.fence.max){var fr=Math.min(G.fence.max-G.fence.hp,G.fence.max*.06*u.pow*u.spd*backF()*dt);G.fence.hp+=fr;gainXp(u,fr/(G.fence.max*10));}
     }
     u.t-=dt;if(u.t>0)continue;
     if(u.type==='hime'){
-      var amt=(7+u.max*.02)*u.atkMul*u.pow*(perk(u,2)?1.5:1),did=0;
+      var amt=(7+u.max*.02)*u.atkMul*u.pow*(perk(u,2)?1.5:1)*backF(),did=0;
       /* 後ろから、傷のいちばん深い味方を回復し、2番目の味方にも半分の量を分ける(前は隣の2人だけだった) */
       var hw=[];for(j=0;j<NSLOT;j++){var hq=G.units[j];if(alive(hq)&&hq.hp<hq.max)hw.push(hq);}
       hw.sort(function(p1,p2){return p1.hp/p1.max-p2.hp/p2.max;});
@@ -2873,10 +2876,10 @@ $('kujiDai').addEventListener('click',function(){if(roulStop)roulStop();});
 /* ================= 終了処理 ================= */
 /* 負けても育つ(ユーザーの答え 2026-12-01)。負けたとき、戦場にいた殿と家来に経験を渡す。
    量は Lv の何割か: base + step×(続けて負けた回数-1)(cap 回まで)。その戦をどこまで進めたか(出た敵の割合)で半分〜全部 */
-var LOSE_XP={base:.3,step:.15,cap:3,late:16,lateMul:.5};   /* late: この戦から、負けの経験を lateMul 倍に弱める(家来がそろってくる頃に、負けて育って簡単になりすぎないように。ユーザー了承 2026-12-01) */   /* 負けたときの経験。多すぎると倍率を上げても回数が増えないので .45/.25 から下げた */
+var LOSE_XP={base:.3,step:.15,cap:3,late:16,lateMul:.5,ato:11,base2:.1,step2:.4,cap2:6};   /* ato: この戦からは、1回目の負けの育ちを小さく(base2)、続けて負けるほど大きく(step2、cap2回まで)。平均の回数を上げつつ、詰まないように */   /* late: この戦から、負けの経験を lateMul 倍に弱める(家来がそろってくる頃に、負けて育って簡単になりすぎないように。ユーザー了承 2026-12-01) */   /* 負けたときの経験。多すぎると倍率を上げても回数が増えないので .45/.25 から下げた */
 function loseGrow(){
   var lc=(S.ls&&S.ls.n===G.st.n?S.ls.c:0)+1,tot=G.spawned+G.queue.filter(function(q){return q!=='gap';}).length,prog=Math.min(1,G.spawned/Math.max(1,tot)),
-      gx=(LOSE_XP.base+LOSE_XP.step*Math.min(LOSE_XP.cap,lc-1))*(.5+.5*prog)*(G.st.n>=LOSE_XP.late?LOSE_XP.lateMul:1),out=[];
+      gx=(G.st.n>=LOSE_XP.ato?LOSE_XP.base2+LOSE_XP.step2*Math.min(LOSE_XP.cap2,lc-1):(LOSE_XP.base+LOSE_XP.step*Math.min(LOSE_XP.cap,lc-1))*(G.st.n>=LOSE_XP.late?LOSE_XP.lateMul:1))*(.5+.5*prog),out=[];
   for(var i=0;i<NSLOT;i++){var u=G.units[i];if(!u)continue;var l0=u.lvl,x0=u.xp/need(u.lvl);
     gainXp(u,gx*need(u.lvl)/(u.type==='tono'?1:3));out.push({t:u.type,l0:l0,x0:x0,l1:u.lvl,x1:u.xp/need(u.lvl)});}
   return out;
@@ -3200,6 +3203,9 @@ function showStageList(){
     /* 小さな絵: その戦の戦場の背景に、敵(武将・中ボス・多い敵3人)を重ねる。昼夜と天気は印だけ(3番) */
     var sm=el('span','sam'+(st.tm==='夜'?' yoru':''));sm.style.backgroundImage='url(img/'+bgFileOf(st)+'.jpg)';
     var tk=tekiOf(st),hide=function(){if(this.parentNode)this.parentNode.removeChild(this);};
+    /* 中ボスの戦は、中ボスの左右にその戦の仕掛けの敵(sam、なければいちばん多い仕掛けの敵)を添えて、戦ごとに見分けやすくする */
+    var smT=st.mid&&!st.boss?(st.sam||((st.ev||[]).map(function(v){return v[3];}).filter(function(v){return v&&v!=='mid'&&ET[v];})[0])):null;
+    if(smT)tk={zei:[{src:'img/e_'+armyOf(st.n)+smT+'_walk.png',h:4.8,dx:-7.5},{src:'img/e_'+armyOf(st.n)+smT+'_walk.png',h:4.8,dx:7.5},{src:tk.sho,h:7,dx:0}]};   /* 中ボスは最後に足して手前に */
     (tk.sho?[{src:tk.sho,h:88,dx:0}]:tk.zei.map(function(z){return {src:z.src,h:z.h*12,dx:z.dx*7};})).forEach(function(z){var im=el('img');im.alt='';im.onerror=hide;im.src=z.src;
       im.style.height=Math.min(88,z.h)+'%';im.style.transform='translateX(calc(-50% + '+z.dx+'%))';sm.appendChild(im);});
     sm.appendChild(shirushiOf(st));b.appendChild(sm);
