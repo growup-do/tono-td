@@ -168,11 +168,18 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .grid button{margin:0;font-size:.74em;padding:.5em .55em;line-height:1.45;height:auto;white-space:normal;text-align:left;text-shadow:none;border-image:none;border:.09em solid #a8873f;border-radius:.3em;background:rgba(14,22,46,.86)}
 .grid button{position:relative;padding:.45em .5em .45em .55em}
 .grid button .nm{display:block;font-weight:700;color:#f3ead8}
-.grid button.done .nm{padding-right:1.3em}
+.grid button.done .nm{padding-right:1.1em}
 .grid button .chips{display:block;margin:.15em 0 0;text-align:left}
+.grid button .sam{position:relative;display:block;height:6.2em;margin:0 0 .3em;border-radius:.2em;overflow:hidden;background:#233 center 62%/cover no-repeat;box-shadow:inset 0 0 0 .08em rgba(0,0,0,.5)}
+.grid button .sam.yoru::before{content:'';position:absolute;inset:0;background:rgba(8,14,48,.5)}
+.grid button .sam img{position:absolute;left:50%;bottom:4%;object-fit:contain;filter:drop-shadow(0 .15em .15em rgba(0,0,0,.6))}
+.grid button .sam .shiru{position:absolute;right:.25em;top:.25em}
+.grid button .sam .shiru img{position:static;width:1.5em;height:1.5em;transform:none}
+.grid button .no{display:block;font-size:.85em;font-weight:700;color:#d8b46a;line-height:1.2}
+.grid button:disabled .sam{filter:grayscale(1) brightness(.6)}
 .grid button .chip{font-size:.78em;margin:0 .1em 0 0}
 .grid button.done{border-color:#5d8a5a}
-.grid button.done::after{content:'済';position:absolute;right:.35em;top:.3em;font-size:.8em;font-weight:700;color:#9fdc8a}
+.grid button.done::after{content:'済';position:absolute;right:.45em;bottom:.45em;font-size:.8em;font-weight:700;color:#9fdc8a}
 .grid button:disabled{opacity:.35}
 .grid button.next{background:rgba(74,58,20,.9);border-color:#ffe27a;box-shadow:0 0 .5em rgba(255,226,122,.45)}
 .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:0 .3em;flex-shrink:0}
@@ -464,6 +471,12 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .kizuku .kawari b{font-size:1.67em;color:#fff6df}
 .kizuku .kawari .ya{color:#ffd56a}
 .kizuku .kawari b.ato{color:#9fdc8a}
+.ayumi{display:flex;align-items:center;gap:.12em;margin:.5em 0 .1em}
+.ayumi .e{height:1.9em;margin-right:.3em;filter:drop-shadow(0 .1em .1em rgba(0,0,0,.6))}
+.ayumi i{width:.62em;height:.8em;background:#3a4560;clip-path:polygon(0 0,55% 0,100% 50%,55% 100%,0 100%,45% 50%)}
+.ayumi i.on{background:#e8c066}
+.ayumi i.kieru{background:#e8c066;animation:ayumiKieru 1s ease-in-out infinite alternate}
+@keyframes ayumiKieru{from{opacity:1}to{opacity:.2}}
 .meter{position:relative;height:.5em;margin:.9em 0 .12em;border-radius:.25em;background:rgba(255,255,255,.1)}
 .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:.25em;background:linear-gradient(90deg,#4d7699,#8fc6ea)}
 .meter s{position:absolute;top:0;bottom:0;border-radius:0 .25em .25em 0;background:repeating-linear-gradient(45deg,rgba(159,220,138,.85) 0 3px,rgba(159,220,138,.45) 3px 6px)}
@@ -3184,9 +3197,13 @@ function showStageList(){
   STAGES.forEach(function(st){
     CHAP.forEach(function(c){if(c[0]===st.n){nk.appendChild(el('div','shou',c[1]));g=el('div','grid');nk.appendChild(g);}});
     var open=st.n<=S.cleared+1,done=st.n<=S.cleared,b=el('button',(done?'done':(open?'next':''))+(st.n===homeSel?' sel':''));
-    b.appendChild(el('span','nm','第'+st.n+'戦 '+st.name));
-    var cs=el('span','chips');cs.appendChild(chipOf(st.tm==='夜'?'shu':'',st.tm));cs.appendChild(chipOf(st.wx==='晴れ'?'':'shu',st.wx,st.tm==='夜'));
-    if(st.boss)cs.appendChild(el('span','chip shu','武将'));b.appendChild(cs);
+    /* 小さな絵: その戦の戦場の背景に、敵(武将・中ボス・多い敵3人)を重ねる。昼夜と天気は印だけ(3番) */
+    var sm=el('span','sam'+(st.tm==='夜'?' yoru':''));sm.style.backgroundImage='url(img/'+bgFileOf(st)+'.jpg)';
+    var tk=tekiOf(st),hide=function(){if(this.parentNode)this.parentNode.removeChild(this);};
+    (tk.sho?[{src:tk.sho,h:88,dx:0}]:tk.zei.map(function(z){return {src:z.src,h:z.h*12,dx:z.dx*7};})).forEach(function(z){var im=el('img');im.alt='';im.onerror=hide;im.src=z.src;
+      im.style.height=Math.min(88,z.h)+'%';im.style.transform='translateX(calc(-50% + '+z.dx+'%))';sm.appendChild(im);});
+    sm.appendChild(shirushiOf(st));b.appendChild(sm);
+    b.appendChild(el('span','no','第'+st.n+'戦'));b.appendChild(el('span','nm',st.name));
     if(!open)b.disabled=true;b.addEventListener('click',function(){homeSel=st.n;homeQuiet=true;showHome();});g.appendChild(b);if(st.n===homeSel)selB=b;});
   nk.appendChild(el('p','sub','試作版(第1〜'+STAGES.length+'戦)'));
   var rs=btn('sm','最初からやり直す',function(){if(!resetArmed){resetArmed=true;rs.textContent='もう一度押すと記録を消します';return;}S=fresh();save();homeSel=0;showHome();});
@@ -3390,8 +3407,10 @@ function showCastle(){
     mg.appendChild(b);k.appendChild(mg);nk.appendChild(k);return b;}
   var fc=fenceCost(S.fence),mc=moatCost(S.moat);
   var b1=kizuku('柵',S.fence,'敵は柵を壊すまで先へ進めない',['耐久',S.fence?String(fenceHp(S.fence)):'なし'],String(fenceHp(S.fence+1)),S.fence?'もう1段築く':'柵を築く',fc,function(){S.fence++;});
-  var a0=moatSlowOf(S.moat),a1=moatSlowOf(S.moat+1),mt=el('div','meter');
-  var mi=el('i');mi.style.width=(a0/.8*100)+'%';mt.appendChild(mi);var ms=el('s');ms.style.left=(a0/.8*100)+'%';ms.style.width=((a1-a0)/.8*100)+'%';mt.appendChild(ms);mt.appendChild(el('u',null,'8割まで'));
+  /* 敵の歩みを、歩く敵の絵と10個の矢印で見せる(6番。字と棒はやめた)。明るい矢印=今の速さ、点滅=次の段で遅くなる分 */
+  var a0=moatSlowOf(S.moat),a1=moatSlowOf(S.moat+1),mt=el('div','ayumi'),n0=Math.round(10*(1-a0)),n1=Math.round(10*(1-a1));
+  var ei=el('img','e');ei.alt='';ei.onerror=function(){if(this.parentNode)this.parentNode.removeChild(this);};ei.src='img/e_'+armyOf(Math.min(S.cleared+1,STAGES.length))+'keiso_walk.png';mt.appendChild(ei);
+  for(var ya=0;ya<10;ya++)mt.appendChild(el('i',ya<n1?'on':(ya<n0?'kieru':null)));
   kizuku('堀',S.moat,'堀を通る敵の足が遅くなる',['足',S.moat?'-'+pc(a0)+'%':'そのまま'],'-'+pc(a1)+'%',S.moat?'もう1段掘る':'堀を掘る',mc,function(){S.moat++;},mt);
   var sh=el('div','shita');sh.appendChild(btn('','戻る',showHome));o.appendChild(sh);   /* 紺のふつうのボタン。金は「築く」だけ */
   o.classList.add('on');
