@@ -120,17 +120,17 @@ button.oto img{width:1.75em;height:1.75em}
   background:linear-gradient(180deg,#fff3c4 0%,#ffd56a 38%,#d9921e 62%,#ffe7a0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 .06em 0 #3a2208) drop-shadow(0 0 .03em #3a2208) drop-shadow(0 0 .25em rgba(0,0,0,.8))}
 .daiji b em{font-style:normal;font-size:.72em}
-.gun{position:absolute;left:0;right:0;bottom:12.9em;height:9.4em;z-index:2;pointer-events:none}
+.gun{position:absolute;left:0;right:0;bottom:14.5em;height:9.4em;z-index:2;pointer-events:none}
 .gun img{position:absolute;bottom:0;filter:drop-shadow(0 .38em .25em rgba(0,0,0,.6));animation:fuwa 2.4s ease-in-out infinite}
-.gun img.tono{left:50%;height:9.4em;margin-left:-4.7em;z-index:3}
+.gun img.tono{left:50%;height:9.4em;transform:translateX(-50%);z-index:3}   /* 絵の幅は高さの約0.68倍。幅を決め打ちせず、真ん中に置く */
 .gun .kage{position:absolute;bottom:-.5em;left:50%;width:18.75em;height:1.5em;margin-left:-9.4em;
   background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 70%)}
 @keyframes fuwa{0%,100%{translate:0 0}50%{translate:0 -.19em}}
-.hikusa{position:absolute;left:0;right:0;bottom:10em;display:flex;justify-content:center;align-items:center;gap:.25em;z-index:4}
-.hikusa .na{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;height:2.5em;padding:0 .25em;line-height:1.05;
+.hikusa{position:absolute;left:0;right:0;bottom:10.5em;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.06em;z-index:4}   /* 帯の下の行に「戦を選ぶ」。どちらも左右の真ん中 */
+.hikusa .na{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;height:2.9em;max-width:calc(100% - 1.5em);padding:0 .25em .1em;line-height:1.05;
   border-style:solid;border-width:0 2.13em 0 1.94em;border-image:url(img/ui/shirase_obi.png) 0 172 0 155 fill / 0 2.13em 0 1.94em stretch}
 .hikusa .no{font:700 .63em var(--go);letter-spacing:.3em;color:#ffe2a0}
-.hikusa .mei{display:flex;align-items:center;gap:.2em;font-size:1.19em;font-weight:800;color:#fff6df;text-shadow:0 .1em 0 #0d1530}
+.hikusa .mei{display:flex;align-items:center;gap:.2em;white-space:nowrap;line-height:1;font-size:1.19em;font-weight:800;color:#fff6df;text-shadow:0 .1em 0 #0d1530}
 .hikusa .mei img{width:.95em;height:.95em}
 button.erabu{width:auto;margin:0;white-space:nowrap;flex-shrink:0;height:2.1em;padding:0 .1em;font:700 .66em var(--go);line-height:1.1;color:#f3ead8;background:none;
   border-style:solid;border-width:0 .75em 0 .81em;border-image:url(img/ui/btn_sho.png) 0 34 0 37 fill / 0 .75em 0 .81em stretch}
@@ -407,7 +407,8 @@ button.kau.hikaru{box-shadow:0 0 0 2px rgba(255,214,110,.9),0 0 1em .3em rgba(25
 img.moji{display:inline-block;width:auto;vertical-align:middle;pointer-events:none}
 #ovPick .pmi img.moji{display:block;height:1.35em;margin:0 auto;filter:drop-shadow(0 .05em .2em rgba(0,0,0,.6))}
 .endobi h1 img.moji{height:1.7em}
-button.shutsujin b img.moji{height:1.2em}
+button.shutsujin b img.moji{height:1.2em;display:block}
+button.shutsujin b:has(img.moji){letter-spacing:0;margin-right:0;line-height:0}   /* 筆文字の絵のときは字間を付けず、枠の上下・左右の真ん中に置く */
 button.go img.moji{height:1.8em;margin:-.15em 0}
 .kuji .obi b img.moji{height:1.2em}
 .kuji .shuin img.moji,.kuji .gyo .in img.moji{height:1.1em}
@@ -3130,8 +3131,10 @@ function showHome(){
   var nbO=nb('otasuke','お助け',showHelpers,S.helpers.length>0,'武将を倒すと開く');
   o.appendChild(nav);
   o.classList.add('on');
-  /* 背の低い画面では、敵と札を縮めて、殿の兜に重ならないようにする(殿の頭は下から22.3em。敵は上から4emに置く) */
-  if(o.clientHeight&&typeof getComputedStyle==='function'){var hfs=parseFloat(getComputedStyle(o).fontSize)||16,hav=o.clientHeight/hfs-4-22.9,hsc=Math.max(.5,Math.min(1,hav/12.5));
+  /* 戦の名前が帯からはみ出すときは、帯の幅に合わせて字を縮める */
+  if(mei.scrollWidth&&na.clientWidth){var room=na.clientWidth-parseFloat(getComputedStyle(na).paddingLeft)*2;if(mei.scrollWidth>room+1)mei.style.fontSize=(parseFloat(getComputedStyle(mei).fontSize)*room/mei.scrollWidth/parseFloat(getComputedStyle(na).fontSize)).toFixed(3)+'em';}
+  /* 背の低い画面では、敵と札を縮めて、殿の兜に重ならないようにする(殿の頭は下から23.9em。敵は上から4emに置く) */
+  if(o.clientHeight&&typeof getComputedStyle==='function'){var hfs=parseFloat(getComputedStyle(o).fontSize)||16,hav=o.clientHeight/hfs-4-24.5,hsc=Math.max(.5,Math.min(1,hav/12.5));
     if(hsc<1){tj.style.fontSize=hsc.toFixed(3)+'em';tj.style.top=(4/hsc).toFixed(2)+'em';}}
   /* 題字は、アプリを開いて最初のホームでだけ出す。どこを押しても消える */
   if(bootTitle){bootTitle=false;var kd=el('div','kido'),kdi=el('img');kdi.alt='殿、敵襲でござる！';kdi.src='img/ui/daiji.png';kd.appendChild(kdi);kd.appendChild(el('p',null,'画面を押して始める'));
