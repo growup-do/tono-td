@@ -62,7 +62,7 @@ button.sm{height:2.5em;font-size:.8em;padding:0 .3em;border-width:0 .88em 0 .96e
 #ovShop.shop .sub{flex-shrink:0;margin:0 .75em .38em;font-size:.69em;color:#c9bb98;text-align:left}
 #ovShop.shop .sub b{color:#ffe2a0}
 #ovShop.shop .naka{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 .63em}
-.sgrid{display:grid;grid-template-columns:1fr 1fr}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .sgrid .it{position:relative;padding:.63em .5em .75em;display:flex;flex-direction:column;align-items:center;text-align:center}
 .sgrid .it:nth-child(odd)::after{content:'';position:absolute;right:0;top:.75em;bottom:.75em;width:1px;background:linear-gradient(transparent,rgba(168,135,63,.7),transparent)}
 .sgrid .it::before{content:'';position:absolute;left:.5em;right:.5em;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(168,135,63,.7),transparent)}
@@ -382,6 +382,20 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .kasei .hito{position:absolute;left:0;right:0;top:22.5em;text-align:center;font-size:.94em;color:#fff6df;text-shadow:0 0 .4em #000}
 .kasei .kiki .ic{width:2.12em;height:2.12em;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 1.1em serif;color:#1a1004}
 .kasei .kiki.narabi .gyo{align-items:center}
+.shmi{margin:.5em 0 .1em;font:400 1em/1 fude_a,serif;color:#ffe2a0;letter-spacing:.1em;text-align:left}
+.sgrid .yubi,.efuda .yubi{position:absolute;left:50%;bottom:2.4em;margin-left:-.5em;font-size:1.3em;line-height:1;z-index:2;color:#ffd56a;text-shadow:0 0 .4em rgba(255,200,80,.9),0 .1em 0 #3a1c08;animation:yubi .9s ease-in-out infinite;pointer-events:none}
+.efuda .yubi{bottom:auto;top:-1.1em}
+.sgrid .yubi{left:-.05em;bottom:.62em;margin:0;animation-name:yubiyoko}
+@keyframes yubiyoko{50%{transform:translateX(.25em)}}
+@keyframes yubi{50%{transform:translateY(.3em)}}
+.efuda.kai{box-shadow:0 0 0 2px rgba(255,214,110,.9),0 0 1em .3em rgba(255,214,110,.7);overflow:visible}
+.kaitut{position:absolute;inset:0;z-index:30;background:rgba(5,6,12,.78);display:flex;align-items:center;justify-content:center}
+.kaitut .bx{width:16em;padding:1.1em 1em 1em;border-radius:.6em;background:linear-gradient(#1d2747,#0e1430);box-shadow:0 0 0 2px #c9a24a,0 .5em 1.5em rgba(0,0,0,.6);text-align:center}
+.kaitut .fuda{display:flex;align-items:center;gap:.5em;justify-content:center;padding:.5em;border-radius:.4em;background:rgba(255,226,140,.12);box-shadow:0 0 0 2px rgba(255,214,110,.9),0 0 1em rgba(255,214,110,.5)}
+.kaitut .fuda img{width:2.6em;height:2.6em;border-radius:50%}
+.kaitut .fuda b{font:800 1em var(--go);color:#fff6df}
+.kaitut p{margin:.8em 0 .9em;font:700 .9em var(--go);color:#f3ead8}
+.kaitut button.go{margin:0 auto}
 button.kau.hikaru{box-shadow:0 0 0 2px rgba(255,214,110,.9),0 0 1em .3em rgba(255,214,110,.7);animation:doku 1.1s ease-in-out infinite}
 /* 筆文字。A(楷書)=名前と題、B(行書)=勢いの言葉(出陣・戦の名前・勝ち負け・台詞)。使う字だけを抜き出した字体なので、字を足したら UI に作り直してもらう。太字にしない(にじむ) */
 /* 筆の字体は2つ(字体と筆文字/ の手順)。fude_a = 勇獅子 Weight 7(太い筆。短く大きく見せる言葉)、fude_b = Yuji Syuku(読ませる言葉)。
@@ -758,7 +772,7 @@ var S=null,G=null;
 var MID_HP=1.25;
 var FIRST_PICK={k:5,t:8,hp:.6};
 /* 戦ごとの難しさ(第1戦から順)。HARD_HP=敵の体力(武将・中ボスも)、HARD_ATK=敵の攻撃に掛ける。目安は第4〜10戦1.5〜1.8回・第10戦約2.5回、第11〜20戦2.5〜3回・第15・20戦約3.5回。戦が長くなりすぎないよう体力は3倍まで・攻撃は第11戦から1.5倍まで(進行管理の指示 2026-12-01)。詰み0・最初の「どうする？」前の負け0を守る。第17戦はもともと壁なので低め */
-var HARD_HP =[1,1,1,1.35,1.45,1.35,1.66,1.6,2.18,2.5, 2.5,2.8,3,3,3,3,2.4,3,3,3];   /* 新しい家来6人を入れて、詰みが出た第12・17戦と、目安より重かった第11戦を下げた */
+var HARD_HP =[1,1,1,1.35,1.45,1.35,1.66,1.6,2.18,2.5, 2.5,2.7,2.8,3,3,3,2.4,3,3,3];   /* 新しい家来6人を入れて、詰みが出た第12・17戦と、目安より重かった第11戦を下げた。6人を小判で買う形にして(第15戦から)、第6〜14戦は6人なしになったので、詰みの出た第12戦と重かった第13戦をさらに下げた */
 var HARD_ATK=[1,1,1,1.1,1.1,1.1,1.1,1.1,1.1,1.15, 1.65,1.65,1.65,1.65,1.725,1.65,1.65,1.65,1.65,1.725];
 var LATE={hp:1.7,atk:1,wave:.22,atkWave:.5,calm:14,boss:.9};
 function lateF(n){if(n<=10)return 0;var f=Math.min(1,.35+.65*(n-11)/9);return STAGES[n-1].boss?f*LATE.boss:f;}
@@ -855,6 +869,16 @@ var HELPERS={
  nagamasa:{name:'浅井長政',title:'近江の若鷹',pic:'img/nagamasa.png',line:'「義によって、助太刀いたす」',always:'両端の枠の家来の攻撃が20%上がる',ougi:'挟み撃ち',short:'挟撃',alwaysS:'両端の枠の攻撃 +20%',odescS:'伏兵が立ち、2秒止める',odesc:'左右に伏兵が20秒のあいだ立ち、すべての敵の動きを2秒止める'}
 };
 var ITEM_KEYS=Object.keys(ITEMS),BAG_MAX=3,SHOP_OPEN=5;
+/* 小判で召し抱える家来(ユーザーの注文 2026-12-01)。第KERAI_OPEN戦に勝つと、よろず屋に並ぶ。値段は、その頃の戦1〜2回分(初めて勝つと 12+3n 枚)。最初の僧兵だけ安く(第14戦の初勝利で入る54枚より下)して、案内の場で必ず買えるようにする */
+var KERAI_OPEN=14,KERAI_KAU={sohei:50,takajo:90,horoku:100,yamabushi:100,kusarigama:110,kabuki:120};
+function keraiKaeru(){return S.cleared>=KERAI_OPEN;}
+/* 案内で指す家来: まだ雇っていない中でいちばん安い者(ふつうは僧兵。古い保存データで僧兵が褒美で加わっていれば次の者) */
+function keraiMe(){return Object.keys(KERAI_KAU).filter(function(t){return S.owned.indexOf(t)<0;}).sort(function(a,b){return KERAI_KAU[a]-KERAI_KAU[b];})[0];}
+/* 案内の間だけ、指す家来を雇える小判を補う */
+function keraiOld(){return keraiKaeru()&&!S.keraiSeen&&!S.keraiTut&&!S.navTut&&!!keraiMe();}
+function keraiHokyu(){var t=keraiMe();if(t&&S.koban<KERAI_KAU[t])S.koban=KERAI_KAU[t];}
+function buyKerai(t){var c=KERAI_KAU[t];if(!c||!keraiKaeru()||S.owned.indexOf(t)>=0||S.koban<c)return false;S.koban-=c;S.owned.push(t);S.lv[t]={l:joinLv(),x:0};loadUnit(t);
+  if(!S.kaiNew)S.kaiNew=[];S.kaiNew.push(t);save();return true;}   /* kaiNew: 買った家来。次の戦の「どうする？」に、その家来の出陣の札を必ず入れる */
 /* 城の建築(柵と堀)が開く戦い。この戦いに勝ったあとから、城の画面で築け、戦の途中の「どうする？」にも柵と堀が出る。第10戦はお助け武将が加わるので、重ならないよう第13戦にしてある */
 var CASTLE_OPEN=13;
 /* まれな幸運。合わせて15戦に1回くらい。課金や広告には結びつけない。開発中は ?luck=<名前> で必ず起こせる(akindo / otoshimono / omajinai / nagaremono) */
@@ -896,19 +920,19 @@ var STAGES=[
  {n:3,name:'夜討ち',tm:'夜',wx:'晴れ',count:44,mix:{keiso:3,enkyori:1},reward:'samurai'},
  {n:4,name:'雨中の守り',tm:'昼',wx:'雨',count:44,mix:{keiso:3,kiba:1,enkyori:1},reward:'ninja'},
  {n:5,name:'霧の野盗',tm:'昼',wx:'霧',count:44,mix:{keiso:3,kiba:1,enkyori:1,shinobi:1},mid:'野盗の頭',reward:'hime'},
- {n:6,name:'今川の先触れ',tm:'昼',wx:'晴れ',count:50,mix:{keiso:4,juso:1,kiba:1},reward:'sohei'},
- {n:7,name:'雨夜の先鋒',tm:'夜',wx:'雨',count:62,mix:{keiso:3,juso:1,enkyori:1,shinobi:1},mid:'今川の先鋒',reward:'takajo'},
+ {n:6,name:'今川の先触れ',tm:'昼',wx:'晴れ',count:50,mix:{keiso:4,juso:1,kiba:1}},
+ {n:7,name:'雨夜の先鋒',tm:'夜',wx:'雨',count:62,mix:{keiso:3,juso:1,enkyori:1,shinobi:1},mid:'今川の先鋒'},
  {n:8,name:'雪の峠',tm:'昼',wx:'雪',count:52,mix:{keiso:4,juso:1,kiba:1,enkyori:1},reward:'kiba'},
- {n:9,name:'霧中の大軍',tm:'夜',wx:'霧',count:64,mix:{keiso:4,juso:1,kiba:1,enkyori:1,shinobi:1},mid:'今川の侍大将',reward:'horoku'},
+ {n:9,name:'霧中の大軍',tm:'夜',wx:'霧',count:64,mix:{keiso:4,juso:1,kiba:1,enkyori:1,shinobi:1},mid:'今川の侍大将'},
  {n:10,name:'桶狭間 今川義元',tm:'昼',wx:'雨',count:80,mix:{keiso:4,juso:2,kiba:1,enkyori:1},boss:true},
  {n:11,name:'美濃の国境',tm:'昼',wx:'晴れ',count:60,mix:{keiso:4,juso:2,kiba:1,enkyori:1},reward:'teppo'},
- {n:12,name:'夜の山道',tm:'夜',wx:'晴れ',count:74,mix:{keiso:4,juso:1,enkyori:1,shinobi:2},side:'hyakusho',sideText:'村の百姓が左右から石を投げて加勢する',reward:'yamabushi'},
+ {n:12,name:'夜の山道',tm:'夜',wx:'晴れ',count:74,mix:{keiso:4,juso:1,enkyori:1,shinobi:2},side:'hyakusho',sideText:'村の百姓が左右から石を投げて加勢する'},
  {n:13,name:'長良川の霧',tm:'昼',wx:'霧',count:64,mix:{keiso:4,juso:1,kiba:1,shinobi:1},mid:'道三の先鋒'},
  {n:14,name:'雨の砦',tm:'昼',wx:'雨',count:76,mix:{keiso:4,juso:2,kiba:1,enkyori:2},reward:'daiku',side:'yagura',sideText:'砦の櫓から弓兵が左右に援護する'},
  {n:15,name:'稲葉山 斎藤道三',tm:'昼',wx:'晴れ',count:60,mix:{keiso:4,juso:2,kiba:1,enkyori:1},boss:'dosan'},
- {n:16,name:'近江への道',tm:'昼',wx:'晴れ',count:62,mix:{keiso:5,juso:2,kiba:1,enkyori:1},reward:'kusarigama'},
+ {n:16,name:'近江への道',tm:'昼',wx:'晴れ',count:62,mix:{keiso:5,juso:2,kiba:1,enkyori:1}},
  {n:17,name:'雪の関ヶ原',tm:'昼',wx:'雪',count:68,mix:{keiso:4,juso:3,kiba:1,enkyori:1,siege:.3},mid:'浅井の先鋒',reward:'gunshi'},
- {n:18,name:'夜霧の湖畔',tm:'夜',wx:'霧',count:80,mix:{keiso:4,juso:2,enkyori:1,shinobi:2},side:'hyakusho',sideText:'湖畔の漁師と百姓が左右から加勢する',reward:'kabuki'},
+ {n:18,name:'夜霧の湖畔',tm:'夜',wx:'霧',count:80,mix:{keiso:4,juso:2,enkyori:1,shinobi:2},side:'hyakusho',sideText:'湖畔の漁師と百姓が左右から加勢する'},
  {n:19,name:'姉川の雨',tm:'昼',wx:'雨',count:70,mix:{keiso:4,juso:3,kiba:2,enkyori:1,siege:.4},mid:'浅井の侍大将'},
  {n:20,name:'小谷城 浅井長政',tm:'昼',wx:'晴れ',count:72,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.5},boss:'nagamasa',reward:'ozutsu'}
 ];
@@ -2499,7 +2523,7 @@ function genOptions(){
   /* 前の枠が空いていれば前の家来、後ろが2人そろっていなければ後ろの家来の出陣札を出す(後ろが2人そろったら、残りの後ろの家来の札は出さない) */
   var cand0=S.owned.filter(function(t){return !on[t]&&(isBack(t)?backN<BACK_SLOTS.length:empties>0);});
   if(cand0.length){
-    var cand=shuffle(cand0).slice(0,PICK_N-1);
+    var cand=shuffle(cand0);var kn=(S.kaiNew||[]).filter(function(t){return cand.indexOf(t)>=0;})[0];if(kn){cand.splice(cand.indexOf(kn),1);cand.unshift(kn);}cand=cand.slice(0,PICK_N-1);   /* 買ったばかりの家来は必ず入れる */
     cand.forEach(function(t){var b=UT[t],p=lvOf(t);out.push({t:'出陣「'+b.name+'」Lv'+p.l,d:b.desc+(p.l>=2?'。技「'+b.skill+'」':'。Lv2で技を習得'),place:t});});
   }
   var own=function(u){return upsFor(u).map(function(x){x.o=x.u=u.type;return x;});},pool=own(tono());
@@ -2524,6 +2548,7 @@ function openPick(){G.mode='pick';G.opts=genOptions();renderPick();}
 function choosePick(i){
   var o=G.opts[i];if(!o)return;
   $('ovPick').classList.remove('on');
+  if(o.place&&S.kaiNew&&S.kaiNew.indexOf(o.place)>=0){S.kaiNew.splice(S.kaiNew.indexOf(o.place),1);if(S.keraiTut===2)S.keraiTut=3;save();}
   if(o.place){G.mode='place';G.placeType=o.place;
     if(isBack(o.place)){for(var bs=0;bs<BACK_SLOTS.length;bs++)if(!G.units[BACK_SLOTS[bs]]){placeAt(BACK_SLOTS[bs]);break;}}}   /* 後ろの家来は枠を選ばず、空いている後ろの枠へすぐ立つ */
   else{o.f();if(o.u)danUp(G.units.filter(function(x){return x&&x.type===o.u;})[0]);G.mode='play';if(G.bonusPick>0){G.bonusPick--;openPick();}}
@@ -2721,7 +2746,7 @@ function renderPick(){
   var ph=mojiIn('h2','w_dousuru','どうする？');ph.className='pmi';o.appendChild(ph);
   if(G.bonusPick>0){var sb=el('p','sub');sb.appendChild(document.createTextNode('のろし: あと'));sb.appendChild(el('b',null,G.bonusPick));sb.appendChild(document.createTextNode('回、続けて選べる'));o.appendChild(sb);}
   var nr=el('div','narabi');
-  G.opts.forEach(function(op,i){var b=pickCard(op,i);b.addEventListener('click',function(){choosePick(i);});nr.appendChild(b);});
+  G.opts.forEach(function(op,i){var b=pickCard(op,i);if(S.keraiTut===2&&op.place&&S.kaiNew&&op.place===S.kaiNew[0]){b.classList.add('kai');b.appendChild(el('span','yubi','▼'));}b.addEventListener('click',function(){choosePick(i);});nr.appendChild(b);});
   o.appendChild(nr);
   var c=rerollCost(),rb=btn('hiki','',reroll);
   var kb=el('img');kb.src='img/ui/koban.png';kb.alt='';rb.appendChild(kb);rb.appendChild(document.createTextNode(' 引き直す('+c+' 枚・所持 '+S.koban+' 枚)'));
@@ -2843,6 +2868,7 @@ function finish(win){
       /* 武将を倒すと、お助け武将に加わる。初めての1人(今川義元)はそのまま連れて行く。2人目からは、紹介の画面で入れ換えるかを選ぶ */
       if(st.boss){var hk=st.boss===true?'yoshimoto':st.boss;if(HELPERS[hk]&&S.helpers.indexOf(hk)<0){S.helpers.push(hk);if(!S.helper&&S.helpers.length===1)S.helper=hk;G.newHelper=hk;G.debuts.push({k:'helper',h:hk});}}
       if(st.n===CASTLE_OPEN){G.debuts.push({k:'castle'});}
+      if(st.n===KERAI_OPEN){G.debuts.push({k:'kerai'});}
     }
     if(luckK.length)G.debuts.unshift({k:'luck',list:luckK});   /* 幸運の札は、紹介より先に出す */
   }else{gain=loseKoban();S.koban+=gain;if(gain>0)lines.push({kind:'koban',n:gain});if(grow&&grow.length)lines.push({kind:'grow',list:grow});}
@@ -2910,10 +2936,13 @@ function nextDebut(){
 var GUIDE={
  shop:{icon:'shop',name:'よろず屋',small:'行商人が城に来た',hito:'小判で、戦いで使う道具を買える',ok:'さっそく見に行く',nav:'shop',
    rows:[['items','道具','薬草・爆弾・罠など']]},
+ kerai:{icon:'kerai',name:'召し抱え',small:'浪人が城を訪ねてきた',hito:'小判で、新しい家来を召し抱えられる',ok:'さっそく見に行く',nav:'kerai',
+   rows:[['k:sohei,takajo,horoku','','よろず屋に家来が並ぶ'],['k:kusarigama,kabuki,yamabushi','','小判を貯めて1人ずつ']]},
  castle:{icon:'kenchiku',name:'城の建築',small:'第十三戦に勝った褒美',hito:'小判で、城の守りを固められる',ok:'さっそく築きに行く',nav:'kenchiku',
    rows:[['#d7b37a,#9c7440|柵','','敵は壊すまで先へ進めない'],['#8fb6d8,#4d7699|堀','','通る敵の足が遅くなる']]}
 };
-function showGuide(k){
+function showGuide(k,next){
+  if(k==='kerai'){S.keraiSeen=1;keraiHokyu();save();}
   var gd=GUIDE[k],o=$('ovTut');hideAll();o.innerHTML='';tutBare('kasei');
   o.appendChild(el('div','hikari'));o.appendChild(el('div','mi','―― 新たに開いた ――'));
   var mr=el('div','maru'),im=el('img');im.src='img/ui/shirushi_'+gd.icon+'.png';im.alt='';mr.appendChild(im);o.appendChild(mr);
@@ -2923,10 +2952,11 @@ function showGuide(k){
   var kk=el('div','kiki narabi');kk.style.top='24.6em';
   gd.rows.forEach(function(x){var g=el('div','gyo');
     if(x[0]==='items'){['herb','bomb','trap'].forEach(function(q,i){var m=el('img');m.src='img/ui/item_'+q+'.png';m.alt='';m.style.cssText='width:2.12em;height:2.12em;flex-shrink:0'+(i?';margin-left:-.9em':'');g.appendChild(m);});}
+    else if(x[0].indexOf('k:')===0){x[0].slice(2).split(',').forEach(function(q,i){var m=el('img');m.src='img/ui/icon_'+q+'.png';m.alt='';m.style.cssText='width:2.12em;height:2.12em;border-radius:50%;flex-shrink:0'+(i?';margin-left:-.7em':'');g.appendChild(m);});}
     else{var pq=x[0].split('|'),ic=el('span','ic',pq[1]);ic.style.background='linear-gradient('+pq[0]+')';g.appendChild(ic);}
     var sp=el('span');sp.innerHTML=(x[1]?'<b>'+x[1]+'</b> ':'')+x[2];g.appendChild(sp);kk.appendChild(g);});
   o.appendChild(kk);
-  o.appendChild(btn('go',gd.ok,function(){S.navTut=gd.nav;save();nextDebut();}));   /* 城に戻ったとき、その札を案内する */
+  o.appendChild(btn('go',gd.ok,function(){S.navTut=gd.nav;save();(next||nextDebut)();}));   /* 城に戻ったとき、その札を案内する */
   o.classList.add('on');
 }
 function showDebut(t){
@@ -3024,6 +3054,8 @@ function tekiOf(st){var a=armyOf(st.n);
   return {zei:[[t2,4.6,-4.1],[t1,5.5,0],[t2,4.6,4.1]].map(function(z){return {src:'img/e_'+a+z[0]+'_walk.png',h:z[1],dx:z[2]};}),tag:'敵勢',
     name:ET[t1].name+(t2!==t1?'・'+ET[t2].name:''),small:String(st.count)};}
 function showHome(){
+  /* 第14戦を越えた古い保存データ(買う形より前)で、まだ家来の案内を見ていなければ、一度だけ封印の場面から始める */
+  if(!bootTitle&&keraiOld()){G=null;showGuide('kerai',showHome);return;}
   G=null;hideAll();resetArmed=false;
   var o=$('ovHome');o.innerHTML='';
   var mx=Math.min(S.cleared+1,STAGES.length);
@@ -3090,11 +3122,12 @@ function showHome(){
     if(hsc<1){tj.style.fontSize=hsc.toFixed(3)+'em';tj.style.top=(4/hsc).toFixed(2)+'em';}}
   /* 題字は、アプリを開いて最初のホームでだけ出す。どこを押しても消える */
   if(bootTitle){bootTitle=false;var kd=el('div','kido'),kdi=el('img');kdi.alt='殿、敵襲でござる！';kdi.src='img/ui/daiji.png';kd.appendChild(kdi);kd.appendChild(el('p',null,'画面を押して始める'));
-    kd.addEventListener('click',function(){kd.classList.add('kieru');setTimeout(function(){if(kd.parentNode)kd.parentNode.removeChild(kd);},400);});o.appendChild(kd);}
+    kd.addEventListener('click',function(){kd.classList.add('kieru');setTimeout(function(){if(kd.parentNode)kd.parentNode.removeChild(kd);if(keraiOld())showHome();},400);});o.appendChild(kd);}
   /* 城に戻ったときの案内(どれも1回だけ)。新しく開いた仕組みが先。お助けの入れ換えは、次に城へ戻ったとき */
   if(S.shopTut&&S.navTut!=='shop')S.shopTut=false;
   if(S.helpers.length>=2&&!S.swapTut)nbO.classList.add('new');
   if(S.navTut==='kenchiku'&&!nbs.kenchiku.disabled){nbs.kenchiku.classList.add('new');coachHome(o,nbs.kenchiku,function(f){f.appendChild(el('span','mi','城の建築が開いた'));var d=el('div');d.innerHTML='まずは<b>柵を1段</b>築いてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.castleTut=true;save();}},showCastle);}
+  else if(S.navTut==='kerai'&&!nbs.shop.disabled){nbs.shop.classList.add('new');coachHome(o,nbs.shop,function(f){f.appendChild(el('span','mi','よろず屋に家来が並んだ'));keraiHokyu();var d=el('div');d.innerHTML='<b>'+((UT[keraiMe()]||{}).name||'家来')+'</b>を召し抱えてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.keraiTut=1;save();}},showShop);}
   else if(S.navTut==='shop'&&!nbs.shop.disabled){nbs.shop.classList.add('new');coachHome(o,nbs.shop,function(f){f.appendChild(el('span','mi','よろず屋が開いた'));var d=el('div');d.innerHTML='まずは<b>薬草</b>を1つ買ってみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.shopTut=true;save();}},showShop);}
   else if(S.helpers.length>=2&&!S.swapTut)coachSwap(o,nbO);
 }
@@ -3223,7 +3256,7 @@ function showKerai(t){
   var mg=el('div','migi');mg.appendChild(el('div','na',b.name));
   if(has){var lg=el('div','lvgyo');lg.appendChild(document.createTextNode('Lv'));lg.appendChild(el('b',null,String(lv)));mg.appendChild(lg);
     var xb=el('div','xp'),xi=el('i');xi.style.width=Math.round(Math.min(1,xp/need(lv))*100)+'%';xb.appendChild(xi);mg.appendChild(xb);}
-  else mg.appendChild(el('div','kuwawaru',kJoinSt(t)?'第'+kJoinSt(t)+'戦で加わる':'まだ加わっていない'));
+  else mg.appendChild(el('div','kuwawaru',KERAI_KAU[t]?(keraiKaeru()?'城で求める・'+KERAI_KAU[t]+'枚':'第'+(KERAI_OPEN+1)+'戦から城で求められる'):kJoinSt(t)?'第'+kJoinSt(t)+'戦で加わる':'まだ加わっていない'));
   if(b.strong){var tk=el('div','tokui'),ti=el('img');ti.src='img/ui/eicon_'+K_TEKI[b.strong]+'.png';ti.alt='';tk.appendChild(document.createTextNode(K_TEKI_NA[b.strong]+'に強い'));tk.appendChild(ti);mg.appendChild(tk);}
   var ts=el('div','tsuyosa');
   ts.appendChild(kTsuyosa('hp','linear-gradient(90deg,#c8302a,#ff7a5a)',kLvHp(b,lv)/700,kLvHp(b,lv),has?'+'+(kLvHp(b,lv+1)-kLvHp(b,lv)):''));
@@ -3275,7 +3308,18 @@ function showShop(){
   var ue=el('div','ue');ue.appendChild(el('h2',null,'よろず屋'));
   var kn=el('div','kane');kn.appendChild(el('i'));kn.appendChild(document.createTextNode(String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')));kn.appendChild(el('small',null,'枚'));ue.appendChild(kn);o.appendChild(ue);
   var sb=el('p','sub','1回の戦いで持っていける道具は ');sb.appendChild(el('b',null,BAG_MAX+'つ'));sb.appendChild(document.createTextNode(' まで'));o.appendChild(sb);
-  var nk=el('div','naka'),g=el('div','sgrid');nk.appendChild(g);o.appendChild(nk);
+  var nk=el('div','naka'),g=el('div','sgrid');o.appendChild(nk);
+  /* 家来の札(第KERAI_OPEN戦に勝ってから)。買った家来は消える。初めて並んだときは、僧兵の「召し抱える」に指さしの印 */
+  var kk=Object.keys(KERAI_KAU).filter(function(t){return S.owned.indexOf(t)<0;});
+  if(keraiKaeru()&&kk.length){nk.appendChild(el('div','shmi','家来を召し抱える'));var kg=el('div','sgrid kerai-kau');
+    kk.forEach(function(t){var b0=UT[t],c=el('div','it'),pc=el('div','pic'),im=el('img');im.alt='';im.src='img/ui/icon_'+t+'.png';pc.appendChild(im);c.appendChild(pc);
+      c.appendChild(el('div','na',b0.name));c.appendChild(el('div','desc',b0.desc.split('。')[0]));
+      var b=btn('kau','',function(){if(buyKerai(t)){var tut=S.keraiTut===1;if(tut){S.keraiTut=2;save();}showShop();if(tut)kaiTutBox(t);}});b.appendChild(el('i'));b.appendChild(document.createTextNode(KERAI_KAU[t]+' で雇う'));
+      if(S.koban<KERAI_KAU[t])b.disabled=true;
+      if(S.keraiTut===1&&t===keraiMe()){b.classList.add('hikaru');c.appendChild(el('span','yubi','▶'));}
+      c.appendChild(b);kg.appendChild(c);});
+    nk.appendChild(kg);nk.appendChild(el('div','shmi','道具'));}
+  nk.appendChild(g);
   ITEM_KEYS.forEach(function(k){var it=ITEMS[k],n=itemCount(k),c=el('div','it');
     c.appendChild(el('span','mochi'+(n?'':' zero'),'持っている '+n));
     var pc=el('div','pic'),im=el('img');im.alt='';im.src='img/ui/item_'+k+'.png';pc.appendChild(im);c.appendChild(pc);
@@ -3285,6 +3329,11 @@ function showShop(){
   var sh=el('div','shita');sh.appendChild(btn('','戻る',showHome));o.appendChild(sh);
   o.classList.add('on');shopNaka=nk;nk.scrollTop=st0;
 }
+/* 初めて家来を買ったときの案内。次の戦の出陣の札に出ることを、札の形で見せる。閉じるのは「わかった」だけ */
+function kaiTutBox(t){var o=$('ovShop'),c=el('div','kaitut'),bx=el('div','bx');
+  var f=el('div','fuda'),im=el('img');im.alt='';im.src='img/ui/icon_'+t+'.png';f.appendChild(im);f.appendChild(el('b',null,'出陣「'+UT[t].name+'」'));bx.appendChild(f);
+  bx.appendChild(el('p',null,'次の戦の「どうする？」に出る'));
+  bx.appendChild(btn('go','わかった',function(){if(c.parentNode)c.parentNode.removeChild(c);}));c.appendChild(bx);o.appendChild(c);}
 /* 柵と堀は、コマと同じく段(レベル)に上限が無い。値段は1段ごとに1.6倍(5枚きざみ)。柵 100→160→255→410…、堀 120→190→305→490… */
 function fenceCost(lv){return Math.round(100*Math.pow(1.6,lv)/5)*5;}
 function moatCost(lv){return Math.round(120*Math.pow(1.6,lv)/5)*5;}
@@ -3789,7 +3838,7 @@ function loop(ts){
   if(G&&G.mode==='play'){update(dt);if(G&&G.mode==='play'&&isFast()&&!G.ougi&&!G.bossIn&&!G.coach)update(dt);}else if(G&&G.mode==='cheer')cheerTick(dt);
   draw();window.requestAnimationFrame(loop);
 }
-window.__T={kata:function(slot,k,n){var u=G.units[slot];if(!u)return;if(!u.kata)u.kata={};u.kata[k]=n;kimg(k);},unit:function(t,slot){G.units[slot]=makeUnit(t,slot);},pick:openPick,S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,pause:showPause,quit:quitBattle,helpers:showHelpers,reach:function(){var o={d:Math.round(reachD())};G.units.forEach(function(u){if(u)o[u.type]=Math.round(rangeOf(u));});return o;},helperDebut:showHelperDebut,luckOk:function(){var f=luckDone;luckDone=null;$('ovLuck').classList.remove('on');if(f)f();},coach:function(){if(G&&G.coach)coachTap(HELP.x+HELP.w/2,HELP.y+HELP.h/2);},guide:showGuide,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
+window.__T={buyKerai:buyKerai,KERAI_KAU:KERAI_KAU,kata:function(slot,k,n){var u=G.units[slot];if(!u)return;if(!u.kata)u.kata={};u.kata[k]=n;kimg(k);},unit:function(t,slot){G.units[slot]=makeUnit(t,slot);},pick:openPick,S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,pause:showPause,quit:quitBattle,helpers:showHelpers,reach:function(){var o={d:Math.round(reachD())};G.units.forEach(function(u){if(u)o[u.type]=Math.round(rangeOf(u));});return o;},helperDebut:showHelperDebut,luckOk:function(){var f=luckDone;luckDone=null;$('ovLuck').classList.remove('on');if(f)f();},coach:function(){if(G&&G.coach)coachTap(HELP.x+HELP.w/2,HELP.y+HELP.h/2);},guide:showGuide,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
 showHome();
 window.requestAnimationFrame(loop);
 })();
