@@ -871,7 +871,8 @@ var HELPERS={
 };
 var ITEM_KEYS=Object.keys(ITEMS),BAG_MAX=3,SHOP_OPEN=5;
 /* 小判で召し抱える家来(ユーザーの注文 2026-12-01)。第KERAI_OPEN戦に勝つと、よろず屋に並ぶ。値段は、その頃の戦1〜2回分(初めて勝つと 12+3n 枚)。最初の僧兵だけ安く(第14戦の初勝利で入る54枚より下)して、案内の場で必ず買えるようにする */
-var KERAI_OPEN=14,KERAI_KAU={sohei:50,takajo:90,horoku:100,yamabushi:100,kusarigama:110,kabuki:120};
+/* 値段はユーザーの注文(2026-12-01)「80回ほど遊んだ頃に、ようやく6人がそろう」。第14戦のあと、第15〜20戦の初勝利(387枚)・負け(約60枚)・勝ち直し約45回(1回約22枚)で約1500枚。道具に3分の1ほど使うとして、家来に約1000枚。1人目(案内)は安いまま、2人目から段々高くする */
+var KERAI_OPEN=14,KERAI_KAU={sohei:50,takajo:120,horoku:150,yamabushi:190,kusarigama:230,kabuki:260};
 function keraiKaeru(){return S.cleared>=KERAI_OPEN;}
 /* 案内で指す家来: まだ雇っていない中でいちばん安い者(ふつうは僧兵。古い保存データで僧兵が褒美で加わっていれば次の者) */
 function keraiMe(){return Object.keys(KERAI_KAU).filter(function(t){return S.owned.indexOf(t)<0;}).sort(function(a,b){return KERAI_KAU[a]-KERAI_KAU[b];})[0];}
@@ -2850,10 +2851,10 @@ $('kujiDai').addEventListener('click',function(){if(roulStop)roulStop();});
 /* ================= 終了処理 ================= */
 /* 負けても育つ(ユーザーの答え 2026-12-01)。負けたとき、戦場にいた殿と家来に経験を渡す。
    量は Lv の何割か: base + step×(続けて負けた回数-1)(cap 回まで)。その戦をどこまで進めたか(出た敵の割合)で半分〜全部 */
-var LOSE_XP={base:.3,step:.15,cap:3};   /* 負けたときの経験。多すぎると倍率を上げても回数が増えないので .45/.25 から下げた */
+var LOSE_XP={base:.3,step:.15,cap:3,late:16,lateMul:.5};   /* late: この戦から、負けの経験を lateMul 倍に弱める(家来がそろってくる頃に、負けて育って簡単になりすぎないように。ユーザー了承 2026-12-01) */   /* 負けたときの経験。多すぎると倍率を上げても回数が増えないので .45/.25 から下げた */
 function loseGrow(){
   var lc=(S.ls&&S.ls.n===G.st.n?S.ls.c:0)+1,tot=G.spawned+G.queue.filter(function(q){return q!=='gap';}).length,prog=Math.min(1,G.spawned/Math.max(1,tot)),
-      gx=(LOSE_XP.base+LOSE_XP.step*Math.min(LOSE_XP.cap,lc-1))*(.5+.5*prog),out=[];
+      gx=(LOSE_XP.base+LOSE_XP.step*Math.min(LOSE_XP.cap,lc-1))*(.5+.5*prog)*(G.st.n>=LOSE_XP.late?LOSE_XP.lateMul:1),out=[];
   for(var i=0;i<NSLOT;i++){var u=G.units[i];if(!u)continue;var l0=u.lvl,x0=u.xp/need(u.lvl);
     gainXp(u,gx*need(u.lvl)/(u.type==='tono'?1:3));out.push({t:u.type,l0:l0,x0:x0,l1:u.lvl,x1:u.xp/need(u.lvl)});}
   return out;
