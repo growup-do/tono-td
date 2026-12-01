@@ -521,7 +521,7 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .erabi3 .sub b{color:#ffe2a0}
 .mitari{flex:0 0 auto;display:flex;justify-content:center;align-items:stretch;gap:.3em;margin:auto .38em}   /* 札は中身の高さだけ(縦に伸ばさない。7番) */
 .mitari .fuda{position:relative;flex:1;min-width:0;max-width:11em;width:auto;height:auto;margin:0;white-space:normal;text-shadow:none;box-sizing:border-box;padding:.25em .12em .38em;text-align:center;cursor:pointer;background:none;color:inherit;font:inherit;
-  display:flex;flex-direction:column;align-items:center;border-style:solid;border-width:.62em;border-image:url(img/ui/item_btn.png) 30 30 52 30 fill / .62em .62em 1.07em .62em round stretch}   /* 下の波は下の縁に入れて伸ばさず、横は繰り返す */
+  display:flex;flex-direction:column;align-items:center;border-style:solid;border-width:.62em;border-image:url(img/ui/fuda_waku.png) 30 30 230 30 fill / .62em .62em 4.75em stretch}   /* 縦長の札用の枠(UI 37-1)。波は下の帯だけで伸びない */
 .mitari .fuda.on{filter:drop-shadow(0 0 .56em rgba(255,214,110,.8))}
 .mitari .tag{position:absolute;left:50%;top:-1.2em;transform:translateX(-50%);padding:.06em .56em;border-radius:.56em;white-space:nowrap;
   font:800 .62em var(--go);letter-spacing:.15em;color:#fff;background:linear-gradient(#d3412f,#9a2416);box-shadow:0 0 0 1.5px #ffd56a}
@@ -3726,8 +3726,11 @@ function draw(){
     if(!ub){bar(u.x-24,top,48,5,u.hp/u.max,u.type==='tono'?'#ffd84a':'#7fd66a');
     bar(u.x-24,top+7,48,2,u.xp/need(u.lvl),'#7ac8ff');}   /* 後ろの家来は狙われないので体力の棒は出さない */
     ctx.font='bold 10px '+GO;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.fillStyle='#fff';
-    var ly=Math.min(UY+20,H-14);var lab='Lv'+u.lvl;ctx.strokeText(lab,u.x-(u.wm.sign?6:0),ly);ctx.fillText(lab,u.x-(u.wm.sign?6:0),ly);
-    if(u.wm.sign){ctx.fillStyle=u.wm.sign>0?'#7fe07a':'#ff7a6a';ctx.fillText(u.wm.sign>0?'▲':'▼',u.x+14,ly);}
+    /* 殿の真後ろ(後ろの3つ目)に家来がいるときは、殿の Lv と技の棒を頭の上(体力の棒の左と下)へ移す。後ろの家来の顔を隠さないように */
+    var ue=i===2&&!!G.units[7];
+    var ly=ue?top+4:Math.min(UY+20,H-14),lx=ue?u.x-28-(u.wm.sign?10:0):u.x-(u.wm.sign?6:0);if(ue)ctx.textAlign='right';
+    var lab='Lv'+u.lvl;ctx.strokeText(lab,lx,ly);ctx.fillText(lab,lx,ly);ctx.textAlign='center';
+    if(u.wm.sign){ctx.fillStyle=u.wm.sign>0?'#7fe07a':'#ff7a6a';ctx.fillText(u.wm.sign>0?'▲':'▼',ue?u.x-32:u.x+14,ly);}
     if(u.dan>0)drawDan(u);   /* この戦いで受けた強化の数を、足もとに金の星で並べる */
     if(!down&&hasSkill(u)){
       /* 技が使える印: 頭の上に「技」の札を浮かべる(手順書 2-7b)。溜まった瞬間は大きく出て縮む。溜まる途中は足元の細いバー */
@@ -3741,7 +3744,7 @@ function draw(){
         ctx.beginPath();ctx.moveTo(u.x-4,wy+10);ctx.lineTo(u.x+4,wy+10);ctx.lineTo(u.x,wy+15);ctx.closePath();ctx.fillStyle='#e7b955';ctx.fill();ctx.strokeStyle='#0d1530';ctx.lineWidth=1.2;ctx.stroke();
         ctx.restore();ctx.textAlign='center';ctx.textBaseline='middle';
         if(wz(u))wazaHishi(u.x,wy-15,wz(u));
-      }else if(!rdy){u.rdyT=null;var sy=Math.min(UY+31,H-6);bar(u.x-13,sy,26,3,1-u.sk/u.b.scd,'#5fb8c9');if(wz(u))wazaHishi(u.x,Math.min(UY+38,sy-9),wz(u));}
+      }else if(!rdy){u.rdyT=null;if(ue){bar(u.x-24,top+11,48,3,1-u.sk/u.b.scd,'#5fb8c9');if(wz(u))wazaHishi(u.x+34,top+4,wz(u));}else{var sy=Math.min(UY+31,H-6);bar(u.x-13,sy,26,3,1-u.sk/u.b.scd,'#5fb8c9');if(wz(u))wazaHishi(u.x,Math.min(UY+38,sy-9),wz(u));}}
     }else u.rdyT=null;
     if(ub){ctx.restore();UY=uyF;}
   }
