@@ -925,16 +925,16 @@ var STAGES=[
  {n:8,name:'雪の峠',tm:'昼',wx:'雪',count:52,mix:{keiso:4,juso:1,kiba:1,enkyori:1},reward:'kiba'},
  {n:9,name:'霧中の大軍',tm:'夜',wx:'霧',count:64,mix:{keiso:4,juso:1,kiba:1,enkyori:1,shinobi:1},mid:'今川の侍大将'},
  {n:10,name:'桶狭間 今川義元',tm:'昼',wx:'雨',count:80,mix:{keiso:4,juso:2,kiba:1,enkyori:1},boss:true},
- {n:11,name:'美濃の国境',tm:'昼',wx:'晴れ',count:60,mix:{keiso:4,juso:2,kiba:1,enkyori:1},reward:'teppo'},
- {n:12,name:'夜の山道',tm:'夜',wx:'晴れ',count:74,mix:{keiso:4,juso:1,enkyori:1,shinobi:2},side:'hyakusho',sideText:'村の百姓が左右から石を投げて加勢する'},
+ {n:11,name:'美濃の国境',tm:'昼',wx:'晴れ',count:60,mix:{keiso:4,juso:2,kiba:2,enkyori:1},ev:[[3,'rush',8,'kiba'],[5,'wall',6,'juso']],reward:'teppo'},
+ {n:12,name:'夜の山道',tm:'夜',wx:'晴れ',count:74,mix:{keiso:4,juso:2,enkyori:1,shinobi:3},ev:[[3,'pair',10],[4,'rush',8,'shinobi'],[5,'flank',12,'shinobi']],side:'hyakusho',sideText:'村の百姓が左右から石を投げて加勢する'},
  {n:13,name:'長良川の霧',tm:'昼',wx:'霧',count:64,mix:{keiso:4,juso:1,kiba:1,shinobi:1},mid:'道三の先鋒'},
- {n:14,name:'雨の砦',tm:'昼',wx:'雨',count:76,mix:{keiso:4,juso:2,kiba:1,enkyori:2},reward:'daiku',side:'yagura',sideText:'砦の櫓から弓兵が左右に援護する'},
- {n:15,name:'稲葉山 斎藤道三',tm:'昼',wx:'晴れ',count:60,mix:{keiso:4,juso:2,kiba:1,enkyori:1},boss:'dosan'},
- {n:16,name:'近江への道',tm:'昼',wx:'晴れ',count:62,mix:{keiso:5,juso:2,kiba:1,enkyori:1}},
- {n:17,name:'雪の関ヶ原',tm:'昼',wx:'雪',count:68,mix:{keiso:4,juso:3,kiba:1,enkyori:1,siege:.3},mid:'浅井の先鋒',reward:'gunshi'},
- {n:18,name:'夜霧の湖畔',tm:'夜',wx:'霧',count:80,mix:{keiso:4,juso:2,enkyori:1,shinobi:2},side:'hyakusho',sideText:'湖畔の漁師と百姓が左右から加勢する'},
- {n:19,name:'姉川の雨',tm:'昼',wx:'雨',count:70,mix:{keiso:4,juso:3,kiba:2,enkyori:1,siege:.4},mid:'浅井の侍大将'},
- {n:20,name:'小谷城 浅井長政',tm:'昼',wx:'晴れ',count:72,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.5},boss:'nagamasa',reward:'ozutsu'}
+ {n:14,name:'雨の砦',tm:'昼',wx:'雨',count:76,mix:{keiso:4,juso:2,kiba:1,enkyori:2,siege:.3},ev:[[4,'wall',8,'juso'],[6,'flank',10,'kiba']],reward:'daiku',side:'yagura',sideText:'砦の櫓から弓兵が左右に援護する'},
+ {n:15,name:'稲葉山 斎藤道三',tm:'昼',wx:'晴れ',count:60,mix:{keiso:4,juso:2,kiba:1,enkyori:2},ev:[[4,'flank',8,'kiba'],[6,'wall',10,'juso']],boss:'dosan'},
+ {n:16,name:'近江への道',tm:'昼',wx:'晴れ',count:62,mix:{keiso:5,juso:2,kiba:1,enkyori:2},ev:[[2,'rush',6,'kiba'],[5,'flank',8,'kiba']]},
+ {n:17,name:'雪の関ヶ原',tm:'昼',wx:'雪',count:68,mix:{keiso:4,juso:3,kiba:1,enkyori:1,shinobi:2,siege:.3},ev:[[2,'flank',10,'kiba'],[3,'rush',10,'shinobi'],[5,'wall',10,'juso']],mid:'浅井の先鋒',reward:'gunshi'},
+ {n:18,name:'夜霧の湖畔',tm:'夜',wx:'霧',count:80,mix:{keiso:3,juso:3,kiba:2,enkyori:1,shinobi:2,siege:.3},ev:[[2,'pair',10],[3,'wall',8,'juso'],[4,'flank',14,'shinobi'],[5,'pair',12],[6,'rush',10,'kiba']],mid:'湖賊の頭',side:'hyakusho',sideText:'湖畔の漁師と百姓が左右から加勢する'},
+ {n:19,name:'姉川の雨',tm:'昼',wx:'雨',count:70,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.4},ev:[[3,'flank',14,'kiba'],[5,'wall',12,'juso'],[6,'rush',10,'kiba'],[6,'wall',1,'mid']],mid:'浅井の侍大将'},
+ {n:20,name:'小谷城 浅井長政',tm:'昼',wx:'晴れ',count:72,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.8},ev:[[3,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'浅井の旗本',boss:'nagamasa',reward:'ozutsu'}
 ];
 /* 負けたときのヒント。HINT=ステージごとの一言(手で書く)。hintFor が、おすすめの構成・道具・一言の3行を作る */
 var HINT={
@@ -1398,7 +1398,7 @@ function startBattle(n){
   var th=0,wv=1,qi;
   for(qi=0;qi<G.queue.length;qi++){var qt=G.queue[qi];
     if(qt==='gap'){wv++;continue;}
-    th+=ET[qt].hp*(qt==='boss'?ET.boss.hm:(qt==='mid'?(1+(st.n-1)*.12):G.hpMul*waveMul(st.n,wv)));}
+    qt=qType(qt);th+=ET[qt].hp*(qt==='boss'?ET.boss.hm:(qt==='mid'?(1+(st.n-1)*.12):G.hpMul*waveMul(st.n,wv)));}
   G.hardH=HARD_HP[st.n-1]||1;G.hardA=HARD_ATK[st.n-1]||1;G.totalHP=th*G.hardH;
   G.units[2]=makeUnit('tono',2);
   /* 新しく仲間にした家来は、次の1戦だけ初めから置いておく(第4弾の注文7)。前の家来は殿の隣(左が先)、後ろの家来は後ろの左。第1戦で加わる足軽は対象外(S.hatsu を付けない) */
@@ -1795,7 +1795,7 @@ function buildQueue(st){
   for(i=0;i<keys.length;i++)tot+=st.mix[keys[i]];
   var tutor=(st.n===1&&S.owned.indexOf('ashigaru')<0),midW=Math.ceil(waves*.6)-1;
   for(w=0;w<waves;w++){
-    if(w>0)q.push('gap');
+    if(w>0)q.push('gap');var w0=q.length;
     if(st.mid&&w===midW)q.push('mid');
     if(st.boss&&w===waves-1)q.push('boss');
     for(i=0;i<per;i++,idx++){
@@ -1807,9 +1807,20 @@ function buildQueue(st){
       if(t==='kiba'&&w<1&&!tutor)t='keiso';   /* 騎馬の敵は第2波から(第8戦で、殿1人の序盤に騎馬に一気に詰められていた) */   /* 破城槌は第3波から。第17戦だけ第4波から */
       q.push(t);
     }
+    /* 戦ごとの仕掛け(敵の顔ぶれで手応えを変える)。ev:[[波,形,数,種類]]。その波の後ろの数を入れ換えるので、敵の数は変わらない
+       形: rush=群れで駆け込む / wall=重装の壁(並んで来る) / flank=左右の端から同時に挟む / pair=弓の兵の後ろに忍びを付ける */
+    if(st.ev)st.ev.forEach(function(v){if(v[0]!==w+1)return;var n=v[2],t=v[3],g=[],k;
+      if(v[1]==='rush')for(k=0;k<n;k++)g.push(t+'~');
+      else if(v[1]==='wall')for(k=0;k<n;k++)g.push(t+'~');
+      else if(v[1]==='flank')for(k=0;k<n;k++)g.push(t+(k%2?'>':'<')+'~');
+      else if(v[1]==='pair')for(k=0;k<n;k++)g.push(k%2?'shinobi~':'enkyori');
+      var need=g.length;for(k=q.length-1;k>=w0&&need>0;k--)if(q[k]==='keiso'){q.splice(k,1);need--;}   /* 入れ換えるのは、その波の歩兵(いちばん弱い敵)から */
+      if(need>0)q.splice(q.length-need,need);for(k=0;k<g.length;k++)q.push(g[k]);});
   }
   return q;
 }
+/* 待ち行列の札: 'kiba' のほかに印付き。'~'=間を詰めて続けて出る(群れ)、'<' '>'=左右の端から出る */
+function qType(q){return q.replace(/[~<>]/g,'');}
 function queueLeft(){var n=0;for(var i=0;i<G.queue.length;i++)if(G.queue[i]!=='gap')n++;return n;}
 function tono(){return G.units[2];}
 function alive(u){return u&&u.downT<=0;}
@@ -2216,8 +2227,8 @@ function bgRect(){
   var bs=Math.max(W/iw,H/ih),bw=iw*bs,bh=ih*bs;
   return {x:(W-bw)/2,y:H-bh,w:bw,h:bh};
 }
-function spawnPoint(center){
-  var r=bgRect(),z=BGZ[bgKey()],f=center?.5:Math.random();
+function spawnPoint(center,fx){
+  var r=bgRect(),z=BGZ[bgKey()],f=fx!=null?fx:(center?.5:Math.random());
   var x=r.x+(z.x0+(z.x1-z.x0)*f)*r.w,y=Math.max(40,r.y+z.y*r.h);
   return {x:Math.max(16,Math.min(W-16,x)),y:y};
 }
@@ -2232,9 +2243,10 @@ function pickTarget(e){
   return nearestUnit(e.x,e.y);
 }
 function spawn(type,x,y){
+  var side=type.indexOf('<')>=0?.04:(type.indexOf('>')>=0?.96:null);type=qType(type);   /* 端から出る印(<左・>右) */
   var b=ET[type],big=(type==='mid'||type==='boss');
   var hm=type==='boss'?b.hm:(big?(1+(G.st.n-1)*.12):G.hpMul*waveMul(G.st.n,G.wave));
-  var sp0=spawnPoint(big);
+  var sp0=spawnPoint(big,side);if(side!=null){sp0.x=side<.5?52:W-52;sp0.y+=40+Math.random()*30;}   /* 挟み: 道の外、画面の左右の端の野から出る */
   hm*=G.hardH||1;
   var e={type:type,b:b,age:0,tg:null,x:x!=null?x:sp0.x,y:y!=null?y:sp0.y,hp:b.hp*hm,max:b.hp*hm,
          t:.5,stun:0,slowT:0,flash:0,atkT:0,hitT:0,callT:0,mv:false,flip:G.enemies.length%2===1,r:b.r,poison:0,pdps:0,psrc:null,wm:wmE(type,G.st.tm,G.st.wx),sumT:5};
@@ -2286,7 +2298,8 @@ function update(dt){
     }else{
       G.spawnT-=dt;
       if(G.spawnT<=0){
-        spawn(G.queue.shift());G.spawned++;G.spawnT=G.baseInt*(G.spawned<(G.st.n>10?LATE.calm:10)?2.2:1)*(G.bossAlive?1.4:1);
+        var q0=G.queue.shift();spawn(q0);G.spawned++;G.spawnT=G.baseInt*(G.spawned<(G.st.n>10?LATE.calm:10)?2.2:1)*(G.bossAlive?1.4:1);
+        if(q0.indexOf('~')>=0&&G.queue[0]&&G.queue[0].indexOf('~')>=0)G.spawnT=.28;   /* 群れは間を詰めて続けて出る */
         if(G.tut===0&&G.spawned>=5&&G.spawned<12)G.spawnT=.38;if(G.tut===2&&G.wave===2&&G.st.n===1){G.spawnT=TUT_RUSH.gap;var re=G.enemies[G.enemies.length-1];re.rush=TUT_RUSH.spd;re.gx=(Math.random()*2-1)*TUT_RUSH.wide;re.gy=Math.random()*TUT_RUSH.deep;if(G.rushT==null)G.rushT=G.t;}   /* 殿の技を教える前の群れ(第2波): 間を詰めて湧かせ、殿の目の前の集まる場所を1体ずつ決める */
       }
     }
