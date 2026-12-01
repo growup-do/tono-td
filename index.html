@@ -934,9 +934,9 @@ var STAGES=[
  {n:15,name:'稲葉山 斎藤道三',tm:'昼',wx:'晴れ',count:60,mix:{keiso:4,juso:2,kiba:1,enkyori:2},ev:[[4,'flank',8,'kiba'],[6,'wall',10,'juso']],boss:'dosan'},
  {n:16,name:'近江への道',tm:'昼',wx:'晴れ',count:62,mix:{keiso:5,juso:2,kiba:1,enkyori:2},ev:[[2,'rush',6,'kiba'],[5,'flank',8,'kiba']]},
  {n:17,name:'雪の関ヶ原',tm:'昼',wx:'雪',count:68,mix:{keiso:4,juso:3,kiba:1,enkyori:1,shinobi:2,siege:.3},ev:[[2,'flank',10,'kiba'],[3,'rush',10,'shinobi'],[5,'wall',10,'juso']],mid:'浅井の先鋒',reward:'gunshi'},
- {n:18,name:'夜霧の湖畔',tm:'夜',wx:'霧',count:80,mix:{keiso:3,juso:3,kiba:2,enkyori:1,shinobi:2,siege:.3},ev:[[2,'pair',10],[3,'wall',8,'juso'],[4,'flank',14,'shinobi'],[5,'pair',12],[6,'rush',10,'kiba']],mid:'湖賊の頭',side:'hyakusho',sideText:'湖畔の漁師と百姓が左右から加勢する'},
- {n:19,name:'姉川の雨',tm:'昼',wx:'雨',count:70,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.4},ev:[[3,'flank',14,'kiba'],[5,'wall',12,'juso'],[6,'rush',10,'kiba'],[6,'wall',1,'mid']],mid:'浅井の侍大将'},
- {n:20,name:'小谷城 浅井長政',tm:'昼',wx:'晴れ',count:72,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.8},ev:[[3,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'浅井の旗本',boss:'nagamasa',reward:'ozutsu'}
+ {n:18,name:'夜霧の湖畔',tm:'夜',wx:'霧',count:80,mix:{keiso:3,juso:3,kiba:2,enkyori:1,shinobi:2,siege:.3},ev:[[2,'pair',10],[3,'wall',8,'juso'],[4,'flank',14,'shinobi'],[5,'pair',12],[6,'rush',10,'kiba']],mid:'湖賊の頭',pace:{int:.6,gap:14},side:'hyakusho',sideText:'湖畔の漁師と百姓が左右から加勢する'},
+ {n:19,name:'姉川の雨',tm:'昼',wx:'雨',count:70,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.4},ev:[[3,'flank',14,'kiba'],[5,'wall',12,'juso'],[6,'rush',10,'kiba'],[6,'wall',1,'mid']],mid:'浅井の侍大将',pace:{int:.6,gap:14}},
+ {n:20,name:'小谷城 浅井長政',tm:'昼',wx:'晴れ',count:72,mix:{keiso:4,juso:3,kiba:2,enkyori:1,shinobi:1,siege:.8},ev:[[3,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'浅井の旗本',pace:{int:.72,gap:11},boss:'nagamasa',reward:'ozutsu'}
 ];
 /* 負けたときのヒント。HINT=ステージごとの一言(手で書く)。hintFor が、おすすめの構成・道具・一言の3行を作る */
 var HINT={
@@ -2296,11 +2296,11 @@ function update(dt){
   if(G.queue.length){
     if(G.queue[0]==='gap'){
       G.gapT+=dt;
-      if(G.enemies.length<=8||G.gapT>25){G.queue.shift();G.gapT=0;G.wave++;G.spawnT=2;G.banner={s:'第'+G.wave+'波',t:2.2,small:true};}
+      if(G.enemies.length<=(G.st.pace?G.st.pace.gap:8)||G.gapT>25){G.queue.shift();G.gapT=0;G.wave++;G.spawnT=2;G.banner={s:'第'+G.wave+'波',t:2.2,small:true};}
     }else{
       G.spawnT-=dt;
       if(G.spawnT<=0){
-        var q0=G.queue.shift();spawn(q0);G.spawned++;G.spawnT=G.baseInt*(G.spawned<(G.st.n>10?LATE.calm:10)?2.2:1)*(G.bossAlive?1.4:1);
+        var q0=G.queue.shift();spawn(q0);G.spawned++;G.spawnT=G.baseInt*(G.spawned<(G.st.n>10?LATE.calm:10)?2.2:1)*(G.bossAlive?1.4:1)*(G.st.pace?G.st.pace.int:1);   /* pace: 敵の出る間を詰め、前へ同時に着く数を増やす(第18〜20戦) */
         if(q0.indexOf('~')>=0&&G.queue[0]&&G.queue[0].indexOf('~')>=0)G.spawnT=.28;   /* 群れは間を詰めて続けて出る */
         if(G.tut===0&&G.spawned>=5&&G.spawned<12)G.spawnT=.38;if(G.tut===2&&G.wave===2&&G.st.n===1){G.spawnT=TUT_RUSH.gap;var re=G.enemies[G.enemies.length-1];re.rush=TUT_RUSH.spd;re.gx=(Math.random()*2-1)*TUT_RUSH.wide;re.gy=Math.random()*TUT_RUSH.deep;if(G.rushT==null)G.rushT=G.t;}   /* 殿の技を教える前の群れ(第2波): 間を詰めて湧かせ、殿の目の前の集まる場所を1体ずつ決める */
       }
