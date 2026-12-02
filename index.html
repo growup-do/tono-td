@@ -332,7 +332,8 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 @keyframes obiIn{from{transform:translateX(110%) rotate(-3deg)}to{transform:rotate(-3deg)}}
 .kasei .obi small{font:800 .7em var(--go);letter-spacing:.25em;color:#7a1a10}
 .kasei .obi b{font-weight:800;font-size:2.5em;line-height:1.05}
-.kasei .serifu{font-family:var(--min);font-weight:600;position:absolute;left:0;right:0;top:24.77rem;text-align:center;font-size:min(1.3em,4.8vw);white-space:nowrap;color:#fff6df;text-shadow:0 0 .4em #000,0 .12em 0 #3a0a06}
+.kasei .serifu{font-family:var(--min);font-weight:600;position:absolute;left:0;right:0;top:25.1em;text-align:center;white-space:nowrap;color:#fff6df;text-shadow:0 0 .4em #000,0 .12em 0 #3a0a06}
+.kasei .serifu span{font-size:min(1.3em,4.8vw)}
 .kasei .kiki{position:absolute;left:1.6em;right:1.6em;top:27.5em;text-align:left;color:#f3ead8}
 .kasei .gyo{display:flex;gap:.6em;padding:.5em .1em;font-size:.82em;line-height:1.45}
 .kasei .gyo+.gyo{border-top:1px dashed rgba(255,214,110,.3)}
@@ -341,7 +342,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .kasei .gyo b{color:#ffe2a0}
 .kasei button.go{position:absolute;left:50%;bottom:1.9em;transform:translateX(-50%);margin:0;width:auto;min-width:11em}
 /* 縦が短い画面(高さ560など)では、武将の絵を小さくして帯・台詞・効き目を上へ寄せ、「頼むぞ！」と重ならないようにする。台詞は幅に合わせて字を縮める(上の位置は rem で決めて、字の大きさに引きずられないようにした) */
-@media (max-height:640px){.kasei .busho{top:3.2em;height:12.4em}.kasei .obi{top:15.3em}.kasei .serifu{top:21rem}.kasei .kiki{top:23.4em}}
+@media (max-height:640px){.kasei .busho{top:3.2em;height:12.4em}.kasei .obi{top:15.3em}.kasei .serifu{top:21.6em}.kasei .kiki{top:23.4em}}
 #ovTut.erabi{padding:0;display:none;background:radial-gradient(ellipse at 50% 30%,#1d2440 0%,#0b0f1d 60%,#05070e 100%)}
 #ovTut.erabi.on{display:block}
 .erabi .mi{display:block;margin-top:1.6em;text-align:center;font:800 .82em var(--go);letter-spacing:.35em;color:#ffe2a0}
@@ -1426,7 +1427,7 @@ function startBattle(n){
   G.units[2]=makeUnit('tono',2);
   /* 新しく仲間にした家来は、次の1戦だけ初めから置いておく(第4弾の注文7)。前の家来は殿の隣(左が先)、後ろの家来は後ろの左。第1戦で加わる足軽は対象外(S.hatsu を付けない) */
   if(S.hatsu){var hk0=S.hatsu;S.hatsu=null;save();
-    if(S.owned.indexOf(hk0)>=0){var hs=isBack(hk0)?[5,6]:[1,3,0,4];for(var hi=0;hi<hs.length;hi++)if(!G.units[hs[hi]]){G.units[hs[hi]]=makeUnit(hk0,hs[hi]);break;}}}
+    if(S.owned.indexOf(hk0)>=0){var hs=isBack(hk0)?BACK_SLOTS:[1,3,0,4];for(var hi=0;hi<hs.length;hi++)if(!G.units[hs[hi]]){G.units[hs[hi]]=makeUnit(hk0,hs[hi]);break;}}}
   if(st.side){addSides(st.side,UY-300);sideNews(st.side,st.sideText);}
   /* おまじない: この戦いで使い切る */
   if(S.charm&&CHARM[S.charm]){G.charm=S.charm;S.charm=null;save();}
@@ -2221,7 +2222,7 @@ function drawCoach(now){
   ctx.beginPath();ctx.moveTo(bx+bw-1,by+bh/2-7);ctx.lineTo(bx+bw+11,by+bh/2);ctx.lineTo(bx+bw-1,by+bh/2+7);ctx.fill();
   ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#7a1a10';ctx.font='bold 11px '+GO;ctx.fillText(full?'満ちた！':'お助けの台',bx+14,by+24);
   var hn=(HELPERS[S.helper]||HELPERS.yoshimoto),L=full?['今だ。光っている台を押して、',hn.name+'の奥義「'+hn.ougi+'」を呼ぶ']:['敵を倒すと、ここに力が溜まる。','満ちて金色に光ったら、','台を押すと奥義が出る'];
-  ctx.fillStyle='#2a1a08';ctx.font='14px serif';for(var i=0;i<L.length;i++)ctx.fillText(L[i],bx+14,by+48+i*21,bw-24);
+  ctx.fillStyle='#2a1a08';ctx.font='14px '+GO;for(var i=0;i<L.length;i++)ctx.fillText(L[i],bx+14,by+48+i*21,bw-24);
   if(!full){ctx.fillStyle='#7a5a2a';ctx.font='bold 11px '+GO;ctx.textAlign='right';ctx.fillText('画面を押して続ける ▶',bx+bw-14,by+bh-12);}
   else{var dy=4*Math.sin(now/160),ax=cx,ay=HELP.y+HELP.h+14+dy;   /* 台を指す金の矢印(下から上へ、ゆれる) */
     ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+13,ay+16);ctx.lineTo(ax+5,ay+16);ctx.lineTo(ax+5,ay+30);ctx.lineTo(ax-5,ay+30);ctx.lineTo(ax-5,ay+16);ctx.lineTo(ax-13,ay+16);ctx.closePath();
@@ -2527,7 +2528,7 @@ function upsFor(u){
   else if(u.type==='yamabushi')a.push({t:n+'の法力 +30%',d:'味方みんなの攻撃がさらに上がる',f:function(){u.pow*=1.3;}});
   else a.push({t:n+'の攻撃 +30%',d:'このステージの間、攻撃力が上がる',f:function(){u.pow*=1.3;}});
   a.push({t:n+'の速さ +25%',d:(u.type==='daiku'?'柵の修理と建て直しが早くなる':'攻撃や回復の間隔が短くなる'),f:function(){u.spd*=1.25;}});
-  a.push({t:n+'の体力 +40%',d:'最大体力が上がり全回復'+(u.type==='tono'?'':'(戦闘不能からも復帰)'),f:function(){u.max*=1.4;u.hp=u.max;u.downT=0;}});
+  if(!isBack(u.type))a.push({t:n+'の体力 +40%',d:'最大体力が上がり全回復'+(u.type==='tono'?'':'(戦闘不能からも復帰)'),f:function(){u.max*=1.4;u.hp=u.max;u.downT=0;}});
   var sn=G.st.n,ty=u.type,has=function(list){return list.indexOf(ty)>=0;};
   /* どの強化をどのコマが取れるかは、コマの特性に合わせて絞ってある(第2弾の案.md の 1-1 の表) */
   if(sn>=3&&u.multi<2&&has(['yumi','ninja','takajo']))a.push({t:n+'の複数攻撃',d:'手前の敵に加えて、射程内の敵をランダムにもう1体攻撃する(威力6割)',f:function(){u.multi++;}});
@@ -2666,7 +2667,7 @@ function effectsOf(u){
   if(w.spd<1)a.push(['shu',st.wx,'寒さで攻撃の間隔が延びる']);
   if(st.wx==='霧'&&b.range>0&&t!=='hime'){var gOn=G.units.some(function(q){return alive(q)&&q.type==='gunshi';});
     if(t==='ninja')a.push(['midori','霧','攻撃が外れない']);else if(gOn)a.push(['midori','軍師','霧でも攻撃が外れない']);else a.push(['shu','霧','遠くへの攻撃が'+Math.round(MISS*100)+'%外れる']);}
-  if(t!=='tono'&&S.helper==='yoshimoto')a.push(['midori','今川義元','体力 +15%']);
+  if(t!=='tono'&&!isBack(t)&&S.helper==='yoshimoto')a.push(['midori','今川義元','体力 +15%']);   /* 後ろの家来は狙われないので、体力の行は出さない */
   if(S.helper==='dosan')a.push(['midori','斎藤道三','攻撃 +10%']);
   if(S.helper==='nagamasa'&&(u.slot===0||u.slot===4))a.push(['midori','浅井長政','攻撃 +20%(端の枠)']);
   if(nearHime(u))a.push(['midori','姫の支え','攻撃の間隔が少し短くなる']);
@@ -2676,7 +2677,7 @@ function effectsOf(u){
   if(u.weakT>0)a.push(['shu','道三の毒','攻撃 −30%(あと'+Math.ceil(u.weakT)+'秒)。姫の技で消える']);
   if(u.pow>1.001)a.push(['','強化',(t==='hime'?'回復':(t==='daiku'?'修理':(t==='gunshi'?'采配':'攻撃')))+' +'+pct(u.pow)+'%']);
   if(u.spd>1.001)a.push(['','強化','速さ +'+pct(u.spd)+'%']);
-  if(u.max0&&u.max>u.max0*1.001)a.push(['','強化','体力 +'+pct(u.max/u.max0)+'%']);
+  if(!isBack(t)&&u.max0&&u.max>u.max0*1.001)a.push(['','強化','体力 +'+pct(u.max/u.max0)+'%']);
   if(u.multi>0)a.push(['','強化','複数攻撃(手前の敵に加えて、ランダムにもう'+u.multi+'体)']);
   if(u.tate>1)a.push(['','強化','突き通し(槍が奥まで届き、威力も上がる)']);
   if(u.yoko>(b.yoko?1:0))a.push(['','強化',b.yoko?'横薙ぎの幅が広がり、威力も上がる':'横薙ぎ(狙った敵の左右もまとめて斬る)']);
@@ -3031,7 +3032,7 @@ function showHelperDebut(k){
   o.appendChild(el('div','mi','―― お助け武将 加勢 ――'));
   var im=el('img','busho');im.src=h.pic;im.alt=h.name;o.appendChild(im);
   var ob=el('div','obi');ob.appendChild(el('small',null,h.title));ob.appendChild(BUSHO_MOJI[h.name]?mojiIn('b',BUSHO_MOJI[h.name],h.name):el('b','fude_a',h.name));o.appendChild(ob);
-  o.appendChild(el('div','serifu',h.line));
+  var sf=el('div','serifu');sf.appendChild(el('span',null,h.line));o.appendChild(sf);
   var kk=el('div','kiki');
   var g1=el('div','gyo');g1.appendChild(el('em',null,'常時'));g1.appendChild(el('span',null,h.always));kk.appendChild(g1);
   var g2=el('div','gyo');g2.appendChild(el('em','kin','奥義'));var s2=el('span');s2.appendChild(el('b',null,'「'+h.ougi+'」 '));s2.appendChild(document.createTextNode(h.odesc));g2.appendChild(s2);kk.appendChild(g2);
