@@ -267,6 +267,8 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .ita .kokoroe .e img.nai{opacity:.45}
 /* 中ボスの運試し(22章)。1em=16px のとき、見本と同じ大きさ */
 #ovRoul.kuji{background:radial-gradient(ellipse at 50% 42%,rgba(42,28,16,.97) 0%,rgba(18,12,8,.97) 55%,rgba(5,4,3,.98) 100%);justify-content:flex-start;align-items:center;overflow:hidden}
+/* 中身は naka に入れる。後光(goko)は naka の外なので、送れる範囲を広げない。中身が画面に収まらない時は kujiFit が絵馬を小さくし、それでも足りなければ字ごと縮める。最後の保険として naka は下へ送れる */
+.kuji .naka{position:relative;flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .kuji .goko{position:absolute;left:50%;top:18.75em;width:45em;height:45em;margin:-22.5em 0 0 -22.5em;pointer-events:none;opacity:.35;transition:opacity .4s;
   background:repeating-conic-gradient(rgba(255,214,110,.16) 0deg 6deg,rgba(255,214,110,0) 6deg 18deg);
   -webkit-mask:radial-gradient(circle,#000 10%,transparent 46%);mask:radial-gradient(circle,#000 10%,transparent 46%)}
@@ -320,6 +322,11 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
   .kuji .suzu{top:.9em;right:-2.3em;width:2.5em;height:2.2em}.kuji .dai{margin-top:.75em}
   .kuji.dai3 .kekka{margin-top:2.25em}.kuji .gyo{padding:.22em .12em}
 }
+/* 上と同じ小さい版を、縦長の画面でも中身が収まらない時に kujiFit が付ける */
+#ovRoul.kuji.hikui{padding-top:.4em}.kuji.hikui .mi{margin-top:0}
+.kuji.hikui .ema{width:7em;height:5.5em}.kuji.hikui .ema b{top:1.6em;font-size:1.5em}
+.kuji.hikui .suzu{top:.9em;right:-2.3em;width:2.5em;height:2.2em}.kuji.hikui .dai{margin-top:.75em}
+.kuji.hikui.dai3 .kekka{margin-top:2.25em}.kuji.hikui .gyo{padding:.22em .12em}
 .kuji .kazari{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none}
 .tutimg{width:34%;align-self:center;margin:.2em 0}
 .tutimg[src$="/nagae.png"]{width:30%}   /* 長柄足軽は細くて高い絵なので、横幅を狭めて体の大きさをほかの家来にそろえる */
@@ -918,12 +925,14 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 <div class="ov see mid" id="ovTut"></div>
 <div class="ov see mid kuji" id="ovRoul">
   <div class="goko"></div>
+  <div class="naka" id="kujiNaka">
   <p class="mi">―― 中ボス撃破 ――</p>
   <div class="ema"><b>運試し</b><div class="suzu" id="kujiSuzu"></div></div>
   <p class="sub">当たった数だけ強くなる(<b>この戦いの間だけ</b>)</p>
   <div class="dai" id="kujiDai"><div class="mado m0" id="r0"></div><div class="mado m1" id="r1"></div><div class="mado m2" id="r2"></div><div class="kazari" id="kujiKazari"></div></div>
   <div class="kekka" id="kujiKekka"></div>
   <button class="go" id="btnRoul">続ける</button>
+  </div>
 </div>
 <div class="ov kouun" id="ovLuck">
   <div class="goko"></div>
@@ -3411,7 +3420,7 @@ function renderPick(){
   o.classList.add('on');
 }
 /* ================= ルーレット ================= */
-var roulTimers=[],roulStop=null,roulEnd=0;   /* roulStop: 回っている間だけ、次の窓を止める関数 */
+var roulTimers=[],roulStop=null,roulEnd=0,roulRes=null;   /* roulStop: 回っている間だけ、次の窓を止める関数。roulRes: 3つの窓の結果(はずれは null)。kujiFit が最後の形で高さを測るのに使う */
 /* 中ボスの運試し(くじの台)。当たりの数の決め方と強化の中身は前のまま。どの窓が当たるかは混ぜる(左から当たりが並ぶと、1つ目がはずれた時点で結果が分かる)。
    画面は el() で組み立てる(自動プレイの道具の画面の代わりでも動くように、querySelector や insertAdjacentHTML は使わない) */
 function openRoulette(){
@@ -3426,6 +3435,7 @@ function openRoulette(){
   var ov=$('ovRoul'),kz=$('kujiKazari'),kk=$('kujiKekka'),suzu=$('kujiSuzu');
   ov.classList.remove('dai3');ov.classList.add('on');
   kk.innerHTML='';kz.innerHTML='';
+  roulRes=res;kujiFit();$('kujiNaka').scrollTop=0;
   function fuda(u,cls){var f=el('div','fuda'+(cls?' '+cls:'')),im=el('img','e');im.alt='';im.src='img/'+u.type+'.png';f.appendChild(im);return f;}
   function anyU(){return pool[Math.floor(Math.random()*pool.length)].u;}
   var done=0,stops=[];
@@ -3437,22 +3447,44 @@ function openRoulette(){
     for(var j=0;j<4;j++)ng.appendChild(fuda(anyU()));
     m.appendChild(ng);
     var stopF=function(){if(stops[i].done)return;stops[i].done=stops[i].hold=true;
-      var w=res[i],f,g=el('div','gyo'+(w?'':' hz'));m.innerHTML='';
-      if(w){f=fuda(w.u);var sh=mojiIn('div','w_tou','当');sh.className='shuin';f.appendChild(sh);m.appendChild(f);kujiKira(kz,i);
-        var sh2=mojiIn('span','w_tou','当');sh2.className='in';g.appendChild(sh2);var tx=el('span');tx.appendChild(el('div','t',w.t));tx.appendChild(el('div','d',w.d));g.appendChild(tx);}
-      else{f=fuda(anyU(),'hazure');f.appendChild(el('div','sumi'));m.appendChild(f);
-        g.appendChild(el('span','in x'));g.appendChild(el('span','t','はずれ'));}
+      var w=res[i],f,g=kujiGyo(w);m.innerHTML='';
+      if(w){f=fuda(w.u);var sh=mojiIn('div','w_tou','当');sh.className='shuin';f.appendChild(sh);m.appendChild(f);kujiKira(kz,i);}
+      else{f=fuda(anyU(),'hazure');f.appendChild(el('div','sumi'));m.appendChild(f);}
       suzu.classList.remove('yure');void suzu.offsetWidth;suzu.classList.add('yure');
       kk.appendChild(g);
       done++;
       if(done===3){roulStop=null;roulEnd=Date.now();
         if(wins.length===3){ov.classList.add('dai3');var ob=el('div','obi');ob.appendChild(mojiIn('b','w_ooatari','大当たり'));kz.appendChild(ob);}
         $('btnRoul').textContent='続ける';
+        var nk=$('kujiNaka');if(nk.scrollHeight>nk.clientHeight+1)nk.scrollTop=nk.scrollHeight;   /* 保険。それでも収まらない時は「続ける」が見える所まで送る */
       }
     };
     stops[i]={to:null,f:stopF,ng:ng};
   });
 }
+/* 結果の1行(w が null ならはずれ) */
+function kujiGyo(w){
+  var g=el('div','gyo'+(w?'':' hz'));
+  if(w){var sh=mojiIn('span','w_tou','当');sh.className='in';g.appendChild(sh);var tx=el('span');tx.appendChild(el('div','t',w.t));tx.appendChild(el('div','d',w.d));g.appendChild(tx);}
+  else{g.appendChild(el('span','in x'));g.appendChild(el('span','t','はずれ'));}
+  return g;
+}
+/* 運試しの中身を画面の高さに合わせる。結果の3行がそろった最後の形(大当たりなら dai3)を仮に置いて測り、
+   はみ出すなら絵馬を小さくする(hikui)。それでもはみ出すなら、中身の字の大きさごと縮める(0.7倍まで)。開いた時と、画面の大きさが変わった時に呼ぶ */
+function kujiFit(){
+  var ov=$('ovRoul'),nk=$('kujiNaka'),kk=$('kujiKekka');
+  if(!roulRes||!G||G.mode!=='roul'||!nk.scrollHeight)return;   /* 閉じている時と、試走の道具の作り物の画面(高さが無い)では何もしない */
+  var keep=[].slice.call(kk.childNodes),d3=ov.classList.contains('dai3'),st=nk.scrollTop;
+  kk.innerHTML='';roulRes.forEach(function(w){kk.appendChild(kujiGyo(w));});
+  ov.classList.toggle('dai3',roulRes.filter(Boolean).length===3);
+  ov.classList.remove('hikui');nk.style.fontSize='';
+  function over(){return nk.scrollHeight>nk.clientHeight+1;}
+  if(over())ov.classList.add('hikui');
+  for(var k=0,f=1;k<5&&over();k++){f=Math.max(.7,f*nk.clientHeight/nk.scrollHeight-.01);nk.style.fontSize=f.toFixed(3)+'em';}
+  kk.innerHTML='';keep.forEach(function(c){kk.appendChild(c);});
+  ov.classList.toggle('dai3',d3);nk.scrollTop=st;
+}
+window.addEventListener('resize',kujiFit);
 /* 当たった窓のまわりに、きらめきを4つ(位置は台の左上からの em) */
 function kujiKira(kz,i){
   var x0=[0,5.04,10.08][i];
