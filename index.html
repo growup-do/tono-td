@@ -380,6 +380,51 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .kaotachi{display:flex;flex-wrap:wrap;gap:.4em;margin:.4em 0 .15em}
 .kaotachi span{display:flex;align-items:center;gap:.25em;font:700 .78em var(--go)}
 .kaotachi img{width:1.6em;height:1.6em;border-radius:50%;box-shadow:0 0 0 1.5px #a2261a}
+/* 武将の戦の前の紹介(UI 38章)。#ovIntro に bushoov を付けて、画面いっぱいを武将の舞台にする。色は BUTAI の表から --c1 --c2 --hika で渡す */
+#ovIntro.bushoov{padding:0;overflow:hidden}
+.bsho{position:relative;width:100%;height:100%;overflow:hidden;font-size:16px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;
+  background:radial-gradient(ellipse at 50% 38%,var(--c2) 0%,var(--c1) 48%,#05060c 100%)}
+.bsho .haikei{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.45;pointer-events:none}   /* 舞台の背景の絵(届いたら出る) */
+.bsho .sen{position:absolute;left:50%;top:38%;width:56em;height:56em;margin:-28em 0 0 -28em;opacity:.28;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,230,160,.55) 0 4deg,transparent 4deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%)}
+.bsho .kamon{position:absolute;left:50%;top:3.75em;width:22.5em;height:22.5em;margin-left:-11.25em;opacity:.2;pointer-events:none;filter:drop-shadow(0 0 .75em rgba(255,214,106,.6))}
+.bsho .kamon svg,.bsho .kamon img{display:block;width:100%;height:100%}
+/* 舞うもの */
+.bsho .mau{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none}
+.bsho .mau i{position:absolute;display:block}
+.bsho .mau.kinpun i{width:.44em;height:.44em;border-radius:50%;background:#ffe08a;box-shadow:0 0 .5em #ffd56a;opacity:.8}
+.bsho .mau.doku i{width:6.9em;height:4.4em;border-radius:50%;background:radial-gradient(ellipse,rgba(170,80,220,.5),transparent 70%);filter:blur(3px)}
+.bsho .mau.hane i{width:.62em;height:1.62em;border-radius:50% 50% 50% 50%/80% 80% 20% 20%;background:linear-gradient(#fff,#cfeffc);opacity:.85;box-shadow:0 0 .4em rgba(160,230,255,.8)}
+/* 上: 何戦目と場所、天気の印(字なし) */
+.bsho .ue{position:relative;z-index:3;width:100%;display:flex;align-items:center;justify-content:space-between;padding:.9em 1em 0;box-sizing:border-box}
+.bsho .ikusa{display:flex;align-items:baseline;gap:.45em;font:800 .8em var(--go);letter-spacing:.12em;color:#ffe2a0;text-shadow:0 .06em .2em #000}
+.bsho .ikusa b{font:900 1.7em var(--min);letter-spacing:.06em;color:#fff6df;text-shadow:0 0 .2em #000,0 0 .4em #000}
+.bsho .ue .shiru img{width:1.75em;height:1.75em}
+/* 真ん中: 立ち絵と名前 */
+.bsho .butai{position:relative;flex:1;min-height:0;width:100%}
+.bsho .yuka{position:absolute;left:50%;bottom:7.4em;width:16em;height:2.9em;margin-left:-8em;border-radius:50%;background:radial-gradient(ellipse,var(--hika) 0%,transparent 70%)}
+.bsho .butai .e{position:absolute;left:50%;bottom:7.6em;height:min(19em,calc(100% - 8.4em));transform:translateX(-50%);
+  filter:drop-shadow(0 0 .9em var(--hika)) drop-shadow(0 .4em .4em rgba(0,0,0,.6))}
+.bsho .na{position:absolute;left:0;right:0;bottom:1.1em;display:flex;flex-direction:column;align-items:center}
+.bsho .na img.moji{width:18.75em;height:auto;margin-top:-.1em;filter:drop-shadow(0 .25em .4em rgba(0,0,0,.7))}
+/* 二つ名の朱の札。作字せず明朝で出す(字体と筆文字/手順と方針.md 7章)。字間の分、右の余白を .18em 減らして真ん中にそろえる */
+.bsho .futatsu{display:inline-block;padding:.18em .72em .2em .9em;background:#b3261e;border:1px solid #e8c15a;transform:rotate(-3deg);
+  font:600 .82em/1.3 var(--min);letter-spacing:.18em;color:#fff6df;text-shadow:0 .06em 0 rgba(0,0,0,.45);white-space:nowrap;box-shadow:0 .2em .4em rgba(0,0,0,.6)}
+/* 下: 1行の説明、戦い方の印、出てくる敵、出陣 */
+.bsho .hito{position:relative;margin:0 1.4em;font:700 .82em/1.6 var(--go);color:#e8dfc8;text-align:center;text-shadow:0 .06em .2em #000}
+.bsho .tatakai{position:relative;margin:.6em 0 0;display:flex;align-items:center;gap:.5em;padding:.35em .9em .35em .5em;border-radius:999px;background:rgba(0,0,0,.42);font:800 .82em var(--go);color:#fff6df}
+.bsho .tatakai i{width:2.3em;height:2.3em;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  background:radial-gradient(circle at 40% 35%,var(--c2),var(--c1));box-shadow:0 0 0 1.5px #ffd56a}
+.bsho .kago{position:relative;margin:.45em 1em 0;font:700 .7em var(--go);color:#8fd18a;text-align:center;text-shadow:0 .06em .2em #000}
+.bsho .teki{position:relative;margin:.8em 0 0;display:flex;gap:.38em;align-items:center}
+.bsho .teki img{width:min(2.4em,9.2vw);height:min(2.4em,9.2vw);border-radius:50%;background:rgba(0,0,0,.45);box-shadow:0 0 0 1.5px rgba(231,185,85,.6)}
+.bsho .teki img.bo{width:min(2.9em,11vw);height:min(2.9em,11vw);box-shadow:0 0 0 2px #ff6a4a,0 0 .6em rgba(255,80,60,.8)}
+.bsho .shita{position:relative;display:flex;align-items:center;gap:.6em;margin:1em 0 1.3em}
+.bsho .shita button{margin:0}
+.bsho .shita button.sm{width:4.6em}
+.bsho .shita button.go{width:13em;height:3.9em;filter:drop-shadow(0 0 .6em rgba(255,200,90,.6))}
+.bsho .shita button.go img.moji{height:2.5em}
 /* 新しい仕組みが開いた場面。加勢の場面(.kasei)の見た目に、光る丸と、破れて落ちる封印の札を置く */
 .kasei .maru{position:absolute;left:50%;top:9.4em;width:8.5em;height:8.5em;margin:-4.25em 0 0 -4.25em;border-radius:50%;
   background:radial-gradient(circle,#4a3214 0%,#22160a 70%);box-shadow:0 0 0 3px #c9963a,0 0 0 7px rgba(201,150,58,.25),0 0 2.5em .6em rgba(255,200,90,.45);
@@ -2165,28 +2210,137 @@ function helperHit(hk){
 /* 奥義の場面を描く(いちばん上に重ねる)。後光と花吹雪の絵(fx_goko、fx_hanafubuki)は、届いていれば使う */
 /* 武将が出てくる場面(2.4秒。その間、戦いは止まる)。暗くなり、和紙の帯が右から滑りこみ、朱の「出陣」の印が押され、台詞が出る。
    武将の絵は、暗さの上に赤い光をまとわせて大きく描く。字体は筆文字が決まったら差し替える */
-var BUSHO_KATA={yoshimoto:'駿河の大大名',dosan:'美濃の蝮',nagamasa:'近江の若鷹'};
-function drawBossIn(now){
-  var o=G.bossIn;if(!o)return;var p=2.4-o.t,b=o.b,id=b.img||'yoshimoto',v=Math.min(1,p/.2)*Math.min(1,Math.max(0,o.t)/.3);
-  ctx.save();ctx.lineJoin='round';
-  var gr=ctx.createRadialGradient(W/2,H*.4,W*.25,W/2,H*.4,H*.7);gr.addColorStop(0,'rgba(40,0,0,.15)');gr.addColorStop(1,'rgba(60,0,0,.75)');
-  ctx.globalAlpha=v;ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
-  var bk=ready(id+'_call')?id+'_call':(ready(id+'_walk')?id+'_walk':(ready(id)?id:null)),bh=(b.sh||84)*1.7,by=H*.5-18;
-  if(bk){ctx.save();ctx.shadowColor='rgba(255,60,40,.85)';ctx.shadowBlur=22;sprite(bk,W/2,by-Math.abs(Math.sin(now/260))*3,bh,v);ctx.restore();}
-  var sl=p<.3?1-Math.pow(1-p/.3,3):1,out=o.t<.3?1-Math.max(0,o.t)/.3:0,ox=(1-sl)*W*1.1-out*W*1.1,cy=H*.5+43;
-  ctx.translate(W/2+ox,cy);ctx.rotate(-.07);
-  if(!nine('obi_busho',-W*.54,-43,W*1.08,86,[27,0,25,0],[9,0,8,0])){ctx.fillStyle='#f1e6cf';ctx.fillRect(-W*.54,-40,W*1.08,80);ctx.fillStyle='#16224a';ctx.fillRect(-W*.54,-43,W*1.08,3);ctx.fillRect(-W*.54,40,W*1.08,3);}
-  var fk='face_'+id,fx0=-W*.3;
-  if(ready(fk)){ctx.save();ctx.beginPath();ctx.arc(fx0,0,31,0,6.283);ctx.fillStyle='#f1e6cf';ctx.fill();ctx.clip();ctx.drawImage(IMG[fk],fx0-31,-31,62,62);ctx.restore();
-    ctx.lineWidth=3;ctx.strokeStyle='#b3261e';ctx.beginPath();ctx.arc(fx0,0,31,0,6.283);ctx.stroke();}
-  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#7a1a10';ctx.font='bold 11px '+GO;ctx.fillText(BUSHO_KATA[id]||'',fx0+42,-15);
-  if(!(BUSHO_MOJI[b.name]&&mojiDraw(BUSHO_MOJI[b.name],fx0+34,10,56,true,W*.64-62))){ctx.fillStyle='#1a1004';ctx.font='800 40px '+GO;ctx.fillText(b.name,fx0+40,24,W*.64-74);}
-  if(o.stamp){var sp=Math.min(1,(2.05-o.t)/.12),sc=1.6-.6*sp;ctx.save();ctx.translate(W*.36,-8);ctx.rotate(-.21);ctx.scale(sc,sc);ctx.globalAlpha=sp*.92;
-    ctx.strokeStyle='#c8302a';ctx.lineWidth=3;rr(-27,-20,54,40,5);ctx.stroke();ctx.fillStyle='#c8302a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 23px '+GO;if(!mojiDraw('w_shutsujin_in',0,1,30))ctx.fillText('出陣',0,1);ctx.restore();}
-  ctx.restore();
-  if(p>.5&&b.cry){var ca=Math.min(1,(p-.5)/.2)*Math.min(1,Math.max(0,o.t)/.3);ctx.save();ctx.lineJoin='round';ctx.globalAlpha=ca;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 28px '+MIN;
-    ctx.lineWidth=5;ctx.strokeStyle='#3a0a06';ctx.strokeText('「'+b.cry+'」',W/2,cy+72,W-24);ctx.fillStyle='#fff6df';ctx.fillText('「'+b.cry+'」',W/2,cy+72,W-24);ctx.restore();}
+/* 武将の舞台(UI 38章)。武将を足すときは、この表に1行足すだけでよい。
+   ie   = 家の名。絵のファイル名に使う: 家紋 img/ui/kamon_<ie>.png、舞台の背景 img/butai_<ie>.jpg(名前の筆文字は今の b_<ie>)
+          絵が無い間は、仮の形(家紋は kamon の線の絵、背景は色の光)で出る。届いたら置くだけで替わる。二つ名は絵にせず、明朝の字で出す
+   c1/c2= 地の色(暗い/明るい)、hika = 光の色(r,g,b)
+   kamon= 家紋の仮の形(KAMON_KARI の名前。無ければ丸)、mau = 舞うもの(kinpun 金の粉 / doku 毒の煙 / hane 羽)
+   futa = 二つ名、waza = 戦い方の印(SHI_WAZA の名前)と短い言葉、hito = 人となりの1行 */
+var BUTAI={
+ yoshimoto:{ie:'imagawa',c1:'#3a1660',c2:'#8a4fd0',hika:'200,150,255',kamon:'hikiryo',mau:'kinpun',futa:'海道一の弓取り',waza:['yobu','兵を次々と呼び寄せる'],hito:'駿河・遠江・三河を治めた大大名'},
+ dosan:{ie:'saito',c1:'#0e2a1a',c2:'#3c7a3a',hika:'150,230,110',kamon:'janome',mau:'doku',futa:'美濃の蝮',waza:['doku','毒をまく。姫の祈りで消える'],hito:'油売りから国を奪った、美濃の主'},
+ nagamasa:{ie:'azai',c1:'#0b2a3a',c2:'#2f8fa8',hika:'140,230,255',kamon:'kikko',mau:'hane',futa:'近江の若鷹',waza:['hasami','左右の端から挟み撃ち'],hito:'信長の妹お市を娶った、北近江の若き主'}};
+/* 家紋の仮の形(金の線の絵)。本当の家紋の絵が届くまで使う */
+var KAMON_KARI=(function(){var g='#ffd56a',h='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">',k=[];
+  [[50,28],[30,62],[70,62]].forEach(function(p){var x=p[0],y=p[1],pt=[];for(var i=0;i<6;i++){var a=Math.PI/3*i+Math.PI/6;pt.push((x+20*Math.cos(a)).toFixed(1)+','+(y+20*Math.sin(a)).toFixed(1));}
+    k.push('<polygon points="'+pt.join(' ')+'" fill="none" stroke="'+g+'" stroke-width="4.5"/><polygon points="'+x+','+(y-8)+' '+(x+8)+','+y+' '+x+','+(y+8)+' '+(x-8)+','+y+'" fill="'+g+'"/>');});
+  return {
+   hikiryo:h+'<circle cx="50" cy="50" r="44" fill="none" stroke="'+g+'" stroke-width="7"/><rect x="12" y="34" width="76" height="11" fill="'+g+'"/><rect x="12" y="55" width="76" height="11" fill="'+g+'"/></svg>',   /* 二つ引両 */
+   janome:h+'<circle cx="50" cy="50" r="38" fill="none" stroke="'+g+'" stroke-width="16"/><circle cx="50" cy="50" r="47" fill="none" stroke="'+g+'" stroke-width="2"/></svg>',   /* 蛇の目(道三の仮。本当は二頭立波) */
+   kikko:h+k.join('')+'</svg>',   /* 三つ盛亀甲に花菱 */
+   maru:h+'<circle cx="50" cy="50" r="42" fill="none" stroke="'+g+'" stroke-width="8"/></svg>'};})();
+/* 戦い方の印(線の絵) */
+var SHI_WAZA={
+ yobu:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffe2a0" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="9" r="3"/><path d="M3 20c0-3 2.5-5 5-5s5 2 5 5"/><path d="M15 8h6M18 5v6"/></svg>',
+ doku:'<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3c3 5 6 8 6 11.5a6 6 0 0 1-12 0C6 11 9 8 12 3z" fill="#c38cff" stroke="#ffe2a0" stroke-width="1.6"/></svg>',
+ hasami:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffe2a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h6M6 9l3 3-3 3M21 12h-6M18 9l-3 3 3 3"/></svg>'};
+function butaiOf(id){return BUTAI[id]||BUTAI.yoshimoto;}
+/* 武将の舞台の絵を読む(canvas 用)。無い絵は読めないだけで、仮の形で描く */
+function loadButai(id){var t=butaiOf(id);if(t.yomu)return;t.yomu=1;
+  var ki=new Image();ki.src='img/ui/kamon_'+t.ie+'.png';IMG['kamon_'+t.ie]=ki;
+  var kk='kamonk_'+t.kamon;if(!IMG[kk]){var km=new Image();km.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(KAMON_KARI[t.kamon]||KAMON_KARI.maru);IMG[kk]=km;}}
+function kamonImg(t){return ready('kamon_'+t.ie)?IMG['kamon_'+t.ie]:(ready('kamonk_'+t.kamon)?IMG['kamonk_'+t.kamon]:null);}
+
+/* ===== 1. 戦の前の紹介(HTML)。showIntro の頭で、武将の戦ならこちらへ ===== */
+function showBushoIntro(n){
+  var st=STAGES[n-1],bo=bossOf(st),id=bo.img||'yoshimoto',t=butaiOf(id);
+  hideAll();loadArmy(armyOf(n));loadBoss(id);loadButai(id);
+  var ov=$('ovIntro');ov.innerHTML='';ov.classList.add('bushoov');
+  var o=el('div','bsho');o.style.cssText='--c1:'+t.c1+';--c2:'+t.c2+';--hika:rgba('+t.hika+',.55)';ov.appendChild(o);
+  var hk=el('img','haikei');hk.alt='';hk.onerror=function(){if(hk.parentNode)hk.parentNode.removeChild(hk);};hk.src='img/butai_'+t.ie+'.jpg';o.appendChild(hk);
+  o.appendChild(el('div','sen'));
+  var km=el('div','kamon');km.innerHTML=KAMON_KARI[t.kamon]||KAMON_KARI.maru;
+  var ki=el('img');ki.alt='';ki.onload=function(){km.innerHTML='';km.appendChild(ki);};ki.src='img/ui/kamon_'+t.ie+'.png';o.appendChild(km);
+  o.appendChild(mauEl(t.mau,n));
+  var ue=el('div','ue'),ik=el('div','ikusa');ik.appendChild(document.createTextNode('第'+st.n+'戦'));ik.appendChild(el('b',null,st.name.split(' ')[0]));
+  ue.appendChild(ik);ue.appendChild(shirushiOf(st));o.appendChild(ue);
+  var bt=el('div','butai');bt.appendChild(el('div','yuka'));
+  var e=el('img','e');e.src='img/'+id+'.png';e.alt=bo.name;bt.appendChild(e);
+  var na=el('div','na');na.appendChild(el('span','futatsu',t.futa));na.appendChild(moji(BUSHO_MOJI[bo.name]||'',bo.name));bt.appendChild(na);o.appendChild(bt);
+  o.appendChild(el('div','hito',t.hito));
+  var tk=el('div','tatakai'),ti=el('i');ti.innerHTML=SHI_WAZA[t.waza[0]]||'';tk.appendChild(ti);tk.appendChild(document.createTextNode(t.waza[1]));o.appendChild(tk);
+  var kz=[];   /* おまじない・神頼みは、あるときだけ1行で */
+  if(S.charm&&CHARM[S.charm])kz.push('おまじない「'+CHARM[S.charm].name+'」');
+  if(S.ls&&S.ls.n===n&&S.ls.c>=3)kz.push('神頼み 殿の体力+2割');
+  if(kz.length)o.appendChild(el('div','kago',kz.join('　')));
+  var tr=el('div','teki');
+  Object.keys(st.mix).forEach(function(k){var im=el('img');im.src='img/ui/eicon_'+k+'.png';im.alt=ET[k].name;tr.appendChild(im);});
+  if(st.mid){var mi=el('img');mi.src='img/ui/eicon_mid.png';mi.alt=st.mid;tr.appendChild(mi);}
+  var fb=el('img','bo');fb.src='img/face_'+id+'.png';fb.alt=bo.name;tr.appendChild(fb);o.appendChild(tr);
+  var sh=el('div','shita');sh.appendChild(btn('sm','戻る',showHome));
+  var gb=btn('go','',function(){startBattle(n);});gb.appendChild(moji('w_shutsujin','出陣'));sh.appendChild(gb);o.appendChild(sh);
+  ov.classList.add('on');
 }
+/* 舞うもの(HTML)。場所は戦の番号で決める(開くたびに変わらない) */
+function mauEl(kind,seed){var w=el('div','mau '+kind),r=seed*7+3,c=kind==='doku'?8:kind==='hane'?14:26;
+  function rnd(){r=(r*9301+49297)%233280;return r/233280;}
+  for(var i=0;i<c;i++){var d=el('i');d.style.left=(rnd()*100).toFixed(1)+'%';d.style.top=(rnd()*84).toFixed(1)+'%';d.style.transform='rotate('+Math.round(rnd()*360)+'deg) scale('+(.6+rnd()*.8).toFixed(2)+')';w.appendChild(d);}
+  return w;}
+
+/* ===== 2. 戦いの中で武将が現れる瞬間(canvas、2.4秒)。今の drawBossIn と入れ換える =====
+   時間割(p = 出てからの秒): 0〜0.3 暗くなり集中線が外へ開く / 0.3〜0.55 武将が下から跳び出す(少し行き過ぎて戻る)
+   0.6〜0.85 黒い帯と名前が右から滑り込む / 0.9 「出陣」の判を押す(画面が揺れる) / 1.0〜 叫びが出る / 2.1〜2.4 帯が左へ抜け、全体が消える */
+function drawBossIn(now){
+  var o=G.bossIn;if(!o)return;
+  var p=2.4-o.t,b=o.b,id=b.img||'yoshimoto',t=butaiOf(id),hk=t.hika,cx=W/2,cy=H*.4,
+      v=Math.min(1,p/.25)*Math.min(1,Math.max(0,o.t)/.3),out=o.t<.3?1-Math.max(0,o.t)/.3:0;
+  ctx.save();ctx.lineJoin='round';
+  /* 暗くする */
+  ctx.globalAlpha=v;var gr=ctx.createRadialGradient(cx,cy,W*.2,cx,cy,H*.75);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,.92)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  /* 集中線(武将の色) */
+  var op=Math.min(1,p/.3),r0=70,r1=(150+H*.6)*(.4+.6*(1-Math.pow(1-op,3)));
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(p*.05);ctx.fillStyle='rgba('+hk+',.2)';ctx.beginPath();
+  for(var i=0;i<40;i++){var a=i/40*6.283,da=.028;ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);ctx.lineTo(Math.cos(a-da)*r1,Math.sin(a-da)*r1);ctx.lineTo(Math.cos(a+da)*r1,Math.sin(a+da)*r1);ctx.closePath();}
+  ctx.fill();ctx.restore();
+  /* 家紋(ゆっくり回る)と後光 */
+  var km=kamonImg(t),ks=W*1.05;
+  if(km){ctx.save();ctx.globalAlpha=v*.3;ctx.translate(cx,cy);ctx.rotate(p*.35);ctx.shadowColor='rgba(255,214,106,.9)';ctx.shadowBlur=18;ctx.drawImage(km,-ks/2,-ks/2,ks,ks);ctx.restore();}
+  var gk=ctx.createRadialGradient(cx,cy,0,cx,cy,W*.4);gk.addColorStop(0,'rgba(255,240,200,.45)');gk.addColorStop(.35,'rgba('+hk+',.3)');gk.addColorStop(1,'rgba('+hk+',0)');
+  ctx.globalAlpha=v;ctx.fillStyle=gk;ctx.fillRect(0,0,W,H);
+  /* 舞うもの */
+  mauDraw(t.mau,p,v);
+  /* 武将。呼ぶポーズ(_call)が無い武将は、攻めるポーズ(_atk)で代わりにする */
+  var bk=ready(id+'_call')?id+'_call':ready(id+'_atk')?id+'_atk':ready(id)?id:null,bh=H*.42,j=Math.min(1,Math.max(0,(p-.3)/.25));
+  if(bk&&p>.3){var eb=1+2.7*Math.pow(j-1,3)+1.7*Math.pow(j-1,2),fy=cy+bh*.54+(1-eb)*H*.5-(j>=1?Math.abs(Math.sin(now/260))*3:0);
+    ctx.save();ctx.shadowColor='rgba('+hk+',1)';ctx.shadowBlur=20;sprite(bk,cx,fy,bh,v);ctx.restore();}
+  /* 黒い帯と、二つ名・名前 */
+  if(p>.6){var sl=Math.min(1,(p-.6)/.25),se=1-Math.pow(1-sl,3),ox=(1-se)*W*1.2-out*W*1.2,bw=W*1.15,bh2=H*.177;
+    ctx.save();ctx.translate(cx+ox,H*.73);ctx.rotate(-.105);ctx.globalAlpha=1;
+    var g2=ctx.createLinearGradient(-bw/2,0,bw/2,0);g2.addColorStop(0,'rgba(10,6,4,0)');g2.addColorStop(.12,'rgba(10,6,4,.9)');g2.addColorStop(.88,'rgba(10,6,4,.9)');g2.addColorStop(1,'rgba(10,6,4,0)');
+    ctx.fillStyle=g2;ctx.fillRect(-bw/2,-bh2/2,bw,bh2);ctx.fillStyle='#ffd56a';ctx.fillRect(-bw/2,-bh2/2,bw,2);ctx.fillRect(-bw/2,bh2/2-2,bw,2);
+    ctx.save();ctx.shadowColor='rgba(255,200,80,.8)';ctx.shadowBlur=14;
+    if(!(BUSHO_MOJI[b.name]&&mojiDraw(BUSHO_MOJI[b.name],0,4,bh2*.82,false,W*.88))){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 46px '+GO;ctx.fillStyle='#ffd56a';ctx.fillText(b.name,0,4,W*.85);}
+    ctx.restore();
+    futaDraw(t,-W*.33,-bh2/2);
+    ctx.restore();}
+  /* 「出陣」の判(update で o.stamp を立てたときから) */
+  if(o.stamp){var sp=Math.min(1,(1.5-o.t)/.12),sc=1.6-.6*sp;ctx.save();ctx.translate(W-58,H*.555);ctx.rotate(-.24);ctx.scale(sc,sc);ctx.globalAlpha=sp*.92*(1-out);
+    rr(-35,-35,70,70,7);ctx.fillStyle='rgba(216,53,42,.12)';ctx.fill();ctx.strokeStyle='#d8352a';ctx.lineWidth=3;ctx.stroke();
+    if(!mojiDraw('w_shutsujin_in',0,0,30,false,60)){ctx.fillStyle='#d8352a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 23px '+GO;ctx.fillText('出陣',0,1);}
+    ctx.restore();}
+  /* 叫び */
+  if(p>1&&b.cry){var ca=Math.min(1,(p-1)/.2)*(1-out),s='「'+b.cry+'」';ctx.save();ctx.globalAlpha=ca;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 29px '+MIN;
+    ctx.lineWidth=7;ctx.strokeStyle='#2a0804';ctx.strokeText(s,cx,H*.875,W-24);ctx.shadowColor='rgba('+hk+',.9)';ctx.shadowBlur=14;ctx.fillStyle='#fff6df';ctx.fillText(s,cx,H*.875,W-24);ctx.restore();}
+  /* 画面のふちを武将の色に光らせる */
+  ctx.globalAlpha=v;var ge=ctx.createRadialGradient(cx,H/2,Math.min(W,H)*.45,cx,H/2,Math.max(W,H)*.75);ge.addColorStop(0,'rgba('+hk+',0)');ge.addColorStop(1,'rgba('+hk+',.4)');
+  ctx.fillStyle=ge;ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
+/* 二つ名の朱の札(canvas)。明朝・太さ600・白。字間(.18em)は1字ずつ描いて空ける(canvas の letterSpacing は古い端末で効かない) */
+function futaDraw(t,x,y){var fs=15,sp=fs*.18,cs=t.futa.split(''),sw=fs+sp,w=cs.length*fs+(cs.length-1)*sp+fs*1.6,h=fs*1.75;ctx.save();
+  x=Math.max(x,-W*.5+w/2+14);ctx.translate(x,y);ctx.rotate(-.07);   /* 長い二つ名でも画面の左に切れない */
+  ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=6;ctx.shadowOffsetY=3;ctx.fillStyle='#b3261e';ctx.fillRect(-w/2,-h/2,w,h);ctx.shadowColor='transparent';
+  ctx.strokeStyle='#e8c15a';ctx.lineWidth=1;ctx.strokeRect(-w/2+.5,-h/2+.5,w-1,h-1);
+  ctx.font='600 '+fs+'px '+MIN;ctx.textAlign='center';ctx.textBaseline='middle';var x0=-(cs.length-1)*sw/2;
+  cs.forEach(function(c,i){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillText(c,x0+i*sw,1.9);ctx.fillStyle='#fff6df';ctx.fillText(c,x0+i*sw,1);});
+  ctx.restore();}
+/* 舞うもの(canvas)。場所は番号から決める */
+function mauDraw(kind,p,v){var n=kind==='doku'?7:kind==='hane'?16:24;ctx.save();
+  for(var i=0;i<n;i++){var rx=Math.abs(Math.sin(i*12.9898+1.3)*43758.5453)%1,ry=Math.abs(Math.sin(i*78.233+.7)*12345.678)%1,x=rx*W,y;
+    if(kind==='doku'){y=ry*H*.8;x+=Math.sin(p*1.5+i)*14;var g=ctx.createRadialGradient(x,y,0,x,y,55);g.addColorStop(0,'rgba(170,80,220,.5)');g.addColorStop(1,'rgba(170,80,220,0)');ctx.globalAlpha=v;ctx.fillStyle=g;ctx.fillRect(x-60,y-60,120,120);}
+    else if(kind==='hane'){y=(ry*H*.85+p*60)%(H*.85);ctx.save();ctx.translate(x,y);ctx.rotate(i+p*.8);ctx.globalAlpha=v*.85;ctx.fillStyle='#eaf8ff';ctx.shadowColor='rgba(160,230,255,.9)';ctx.shadowBlur=6;ctx.beginPath();ctx.ellipse(0,0,4,12,0,0,6.283);ctx.fill();ctx.restore();}
+    else{y=((ry*H*.85-p*40)%(H*.85)+H*.85)%(H*.85);ctx.globalAlpha=v*.8;ctx.fillStyle='#ffe08a';ctx.shadowColor='#ffd56a';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,2+i%3,0,6.283);ctx.fill();}}
+  ctx.restore();}
 /* 戦いの中の案内(お助けの台)。dai1=始めの案内(どこを押しても続く)、dai2=初めて満ちたとき(台を押したときだけ続き、そのまま奥義が出る)。1回だけ(S.helpTut 0→1→2) */
 function coachTap(x,y){
   var c=G.coach;if(!c)return;
@@ -2279,7 +2433,7 @@ function spawn(type,x,y){
          t:.5,stun:0,slowT:0,flash:0,atkT:0,hitT:0,callT:0,mv:false,flip:G.enemies.length%2===1,r:b.r,poison:0,pdps:0,psrc:null,wm:wmE(type,G.st.tm,G.st.wx),sumT:5};
   G.enemies.push(e);
   if(type==='mid')G.banner={s:G.st.mid+' 出現',t:2.2};
-  if(type==='boss'){G.banner=null;G.bossIn={t:2.4,b:b,e:e,stamp:0};G.bossAlive=true;}   /* 武将は特別な場面で出る(中ボスは知らせの帯のまま) */
+  if(type==='boss'){G.banner=null;loadButai(b.img||'yoshimoto');G.bossIn={t:2.4,b:b,e:e,stamp:0};G.bossAlive=true;}   /* 武将は特別な場面で出る(中ボスは知らせの帯のまま) */
 }
 function nearestUnit(x,y){
   var best=null,bd=1e9;
@@ -2307,7 +2461,7 @@ function moatSlow(){return moatSlowOf(G.moat,G.st.wx==='雨');}
 function update(dt){
   /* 奥義の場面の間は戦いを止める(エフェクトだけ進める)。終わりぎわに効き目を出す */
   if(G.coach){tickFx(dt);return;}   /* 案内の間は戦いを止める */
-  if(G.bossIn){G.bossIn.t-=dt;if(!G.bossIn.stamp&&G.bossIn.t<=2.05){G.bossIn.stamp=1;G.shake=.3;}tickFx(dt);if(G.shake>0)G.shake-=dt;if(G.bossIn.t<=0)G.bossIn=null;else return;}
+  if(G.bossIn){G.bossIn.t-=dt;if(!G.bossIn.stamp&&G.bossIn.t<=1.5){G.bossIn.stamp=1;G.shake=.3;}tickFx(dt);if(G.shake>0)G.shake-=dt;if(G.bossIn.t<=0)G.bossIn=null;else return;}
   if(G.ougi){G.ougi.t-=dt;if(!G.ougi.hit&&G.ougi.t<=.3){G.ougi.hit=1;helperHit(G.ougi.k);}tickFx(dt);if(G.shake>0)G.shake-=dt;if(G.ougi.t<=0)G.ougi=null;else return;}
   G.t+=dt;if(G.shake>0)G.shake-=dt;if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
   var i,j,u,e,o,l;
@@ -3017,7 +3171,7 @@ function showDebut(t){
 /* 戦の名前の字体: 武将の戦(城と武将の名前)は楷書、ほかは行書 */
 function ikusaFont(st){return st.boss?'fude_a':'fude_b';}
 
-function hideAll(){$('ovShop').classList.remove('keraiov');['ovHome','ovIntro','ovCastle','ovShop','ovPick','ovTut','ovRoul','ovLuck','ovEnd'].forEach(function(id){$(id).classList.remove('on');});tutPlain();}
+function hideAll(){$('ovIntro').classList.remove('bushoov');$('ovShop').classList.remove('keraiov');['ovHome','ovIntro','ovCastle','ovShop','ovPick','ovTut','ovRoul','ovLuck','ovEnd'].forEach(function(id){$(id).classList.remove('on');});tutPlain();}
 /* #ovTut を、ふつうの紹介の型(暗い幕の上の板)に戻す。加勢の場面(kasei)と選ぶ画面(erabi)は型が違うので、閉じるときに外す */
 function tutPlain(){var c=$('ovTut').classList;c.remove('kasei');c.remove('erabi');c.remove('erabi3');c.add('see');c.add('mid');}
 function tutBare(cls){var c=$('ovTut').classList;c.remove('see');c.remove('mid');c.remove('kasei');c.remove('erabi');c.remove('erabi3');c.add(cls);}
@@ -3087,7 +3241,7 @@ var BG_WX={bg1_ame:1,bg2_ame:1,bg2_yuki:1},bootTitle=true;
 function bgFileOf(st){var b=st.n<=5?'bg1':'bg2',w=st.wx==='雨'?b+'_ame':(st.wx==='雪'?b+'_yuki':'');return w&&BG_WX[w]?w:b;}
 /* ホームに出す敵。武将の戦は武将1人、中ボスの戦は中ボス、ほかは多い敵を3人(破城槌は除く) */
 function tekiOf(st){var a=armyOf(st.n);
-  if(st.boss){var k=st.boss===true?'yoshimoto':st.boss;return {sho:'img/'+k+'_walk.png',h:9.4,tag:'敵将',name:(BOSS[k]||ET.boss).name,small:BUSHO_KATA[k]||''};}
+  if(st.boss){var k=st.boss===true?'yoshimoto':st.boss;return {sho:'img/'+k+'_walk.png',h:9.4,tag:'敵将',name:(BOSS[k]||ET.boss).name,small:butaiOf(k).futa};}
   if(st.mid)return {sho:'img/e_'+a+'mid_walk.png',h:6.5,tag:'敵将',name:st.mid,small:''};
   var ks=Object.keys(st.mix).filter(function(t){return t!=='siege';}).sort(function(x,y){return st.mix[y]-st.mix[x];}),t1=ks[0],t2=ks[1]||ks[0];
   return {zei:[[t2,4.6,-4.1],[t1,5.5,0],[t2,4.6,4.1]].map(function(z){return {src:'img/e_'+a+z[0]+'_walk.png',h:z[1],dx:z[2]};}),tag:'敵勢',
@@ -3233,6 +3387,7 @@ function tenkiBlock(tm,wx){
   return box;
 }
 function showIntro(n){
+  if(STAGES[n-1].boss){showBushoIntro(n);return;}   /* 武将の戦は、武将の舞台の紹介(UI 38章) */
   var st=STAGES[n-1];hideAll();loadArmy(armyOf(n));if(st.boss)loadBoss(bossOf(st).img);
   var o=$('ovIntro');o.innerHTML='';
   var p=panel(o,'第'+st.n+'戦 '+st.name),cp=el('div','chips');
