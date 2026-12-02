@@ -949,7 +949,7 @@ var SKD={tono:'一閃: 周りの敵すべてに大ダメージ',ashigaru:'槍衾
 var HELPERS={
  yoshimoto:{name:'今川義元',title:'海道一の弓取り',pic:'img/yoshimoto.png',line:'「海道一の弓取りが、力を貸してやろう」',always:'家来の体力が15%上がる',ougi:'援軍',short:'援軍',alwaysS:'家来の体力 +15%',odescS:'押し返して2秒止める',odesc:'すべての敵を押し返して2秒のあいだ動きを止め、傷を負わせる'},
  dosan:{name:'斎藤道三',title:'美濃の蝮',pic:'img/dosan.png',line:'「蝮の毒、貸してやろう」',always:'味方の攻撃が10%上がる',ougi:'蝮の毒',short:'蝮の毒',alwaysS:'味方の攻撃 +10%',odescS:'8秒の毒で足を鈍らせる',odesc:'すべての敵に8秒のあいだ毒を浴びせ、足を鈍らせる(武将への毒は半分)'},
- ujiyasu:{name:'北条氏康',title:'相模の獅子',pic:'img/e_hojo_mid_walk.png',line:'「小田原の守り、貸してやろう」',always:'城の柵の耐久が30%上がる',ougi:'河越夜戦',short:'夜戦',alwaysS:'柵の耐久 +30%',odescS:'闇で4秒止める',odesc:'すべての敵を闇で包み、4秒のあいだ動きを止めて傷を負わせる(武将は2秒)'},
+ ujiyasu:{name:'北条氏康',title:'相模の獅子',pic:'img/ujiyasu.png',line:'「小田原の守り、貸してやろう」',always:'城の柵の耐久が30%上がる',ougi:'河越夜戦',short:'夜戦',alwaysS:'柵の耐久 +30%',odescS:'闇で4秒止める',odesc:'すべての敵を闇で包み、4秒のあいだ動きを止めて傷を負わせる(武将は2秒)'},
  nagamasa:{name:'浅井長政',title:'近江の若鷹',pic:'img/nagamasa.png',line:'「義によって、助太刀いたす」',always:'両端の枠の家来の攻撃が20%上がる',ougi:'挟み撃ち',short:'挟撃',alwaysS:'両端の枠の攻撃 +20%',odescS:'伏兵が立ち、2秒止める',odesc:'左右に伏兵が20秒のあいだ立ち、すべての敵の動きを2秒止める'}
 };
 var ITEM_KEYS=Object.keys(ITEMS),BAG_MAX=3,SHOP_OPEN=5;
@@ -1005,13 +1005,13 @@ var BOSS={yoshimoto:ET.boss,
  /* 史実の記述は、公開前に資料で確かめる(企画書の決まり) */
  ujiyasu:{img:'ujiyasu',hm:2.4,sk:'rojo',every:12,cry:'小田原の守り、破れるものか！',years:'1515〜1571',
   bio:'相模の大名。北条家の三代目で、関東に大きく力を広げた。',
-  trivia:'豆知識: 1546年の河越夜戦で、数で勝る上杉・足利の軍を夜討ちで破った。小田原城は上杉謙信にも武田信玄にも落とされなかった。',
+  trivia:'豆知識: 1546年、上杉・足利の大軍に囲まれた河越城を救い、その軍を破った(夜討ちだったと伝わる)。小田原城は上杉謙信にも武田信玄にも落とされなかった。',
   how:'戦い方: 氏康は時々「籠城」する。竹束兵を前に並べ、しばらくのあいだ敵みんなが硬くなる。籠城の間は技を取っておく。'}};
  for(var k in x)for(var f in x[k])BOSS[k][f]=x[k][f];
  /* 武将の絵は、ふつうの敵よりずっと大きく見せる(big=絵の倍率)。足元の位置と当たり判定は変えない */
  for(var k2 in BOSS)BOSS[k2].big=2;})();
 /* 武将の絵が届くまでの代わりの絵(その軍の侍大将)。絵が届いたら、ここから外し、お助けの pic を img/<武将>.png に戻す */
-var BIMG_KARI={ujiyasu:'e_hojo_mid'};
+var BIMG_KARI={};
 function bimg(id){return BIMG_KARI[id]||id;}
 function bface(id){return bimg(id)===id?'img/face_'+id+'.png':'img/'+bimg(id)+'_walk.png';}   /* 顔の絵(代わりのときは歩きの絵) */
 function bstand(id){return bimg(id)===id?'img/'+id+'.png':'img/'+bimg(id)+'_walk.png';}   /* 立ち絵 */
@@ -1053,7 +1053,7 @@ var SEN=[
  ['小谷城 浅井長政','昼晴れ',82,'keiso4 juso3 kiba2 enkyori1 shinobi1 siege.8',{ev:[[3,'flank',12,'shinobi'],[4,'flank',12,'kiba'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'浅井の旗本',pace:{int:.72,gap:11},boss:'nagamasa',reward:'ozutsu'}],
  /* 第21〜25戦 北条軍(企画書「第21〜30戦の中身」)。竹束兵は第21戦に2人だけ初めて出る。第24戦に勝つと石垣。第25戦は北条氏康(籠城) */
  ['相模への道','昼晴れ',70,'keiso5 juso2 kiba1 enkyori2',{ev:[[2,'wall',2,'takeba'],[3,'rush',8,'kiba'],[5,'wall',8,'juso']],hh:1.35,ha:1.2}],
- ['箱根の霧','昼霧',72,'keiso4 juso2 enkyori1 shinobi3 takeba.6',{ev:[[3,'rush',10,'shinobi'],[5,'flank',12,'shinobi']],mid:'風魔の頭',sam:'shinobi',side:'hyakusho',sideText:'箱根の百姓が左右から石を投げて加勢する',hh:1.22}],
+ ['箱根の霧','昼霧',72,'keiso4 juso2 enkyori1 shinobi3 takeba.6',{ev:[[3,'rush',10,'shinobi'],[5,'flank',12,'shinobi']],mid:'風魔の頭',midImg:'fuma',sam:'shinobi',side:'hyakusho',sideText:'箱根の百姓が左右から石を投げて加勢する',hh:1.22}],
  ['河越の夜','夜晴れ',76,'keiso4 juso2 kiba2 enkyori1 shinobi1 takeba.6',{ev:[[2,'flank',10,'kiba'],[4,'flank',12,'shinobi'],[5,'pair',12],[6,'flank',12,'kiba']],hh:1.2,ha:1.1}],
  ['雨の小田原口','昼雨',78,'keiso4 juso2 kiba1 enkyori2 takeba1 siege.6',{ev:[[3,'wall',10,'takeba'],[5,'wall',12,'juso']],sam:'takeba',hh:1.55,ha:1.3}],
  ['小田原城 北条氏康','昼晴れ',84,'keiso4 juso3 kiba2 enkyori2 shinobi1 takeba1 siege.5',{ev:[[3,'wall',10,'takeba'],[4,'flank',12,'kiba'],[6,'wall',12,'juso']],mid:'北条の旗本',pace:{int:.7,gap:12},boss:'ujiyasu',hh:1.08,ha:1.2}],
@@ -1072,7 +1072,7 @@ var STAGES=SEN.map(function(r,i){var o={n:i+1,name:r[0],tm:r[1].charAt(0),wx:r[1
 var ARMY_RE=new RegExp('^e_('+SHOU.map(function(c){return c.army.replace('_','');}).filter(function(a,i,l){return a&&l.indexOf(a)===i;}).join('|')+')_');
 function shouOf(n){for(var i=0;i<SHOU.length;i++)if(n>=SHOU[i].from&&n<=SHOU[i].to)return SHOU[i];return SHOU[SHOU.length-1];}
 /* 遊べる戦の数。表はこの先まであるが、中身ができるまでは戦の一覧で「支度中」にする。開発用: ?upto=30 で先まで遊べる(試走と確かめ用) */
-var PLAY_N=24;
+var PLAY_N=25;
 if(DEV){var upto=/[?&]upto=(\d+)/.exec(window.location?window.location.search:'');if(upto)PLAY_N=Math.min(STAGES.length,+upto[1]);}
 /* 負けたときのヒント。HINT=ステージごとの一言(手で書く)。hintFor が、おすすめの構成・道具・一言の3行を作る */
 var HINT={
@@ -1316,6 +1316,25 @@ var POSE={
  yoshimoto_call:{ax:0.489,h:1.008},
  dosan_call:{ax:0.471,h:1.016},
  nagamasa_call:{ax:0.483,h:1.0},
+ ujiyasu_atk:{ax:0.511,h:1.0},
+ ujiyasu_call:{ax:0.547,h:1.035},
+ ujiyasu_down:{ax:0.479,h:1.0},
+ ujiyasu_hit:{ax:0.486,h:0.982},
+ ujiyasu_walk:{ax:0.509,h:1.01},
+ ujiyasu_walk2:{ax:0.514,h:1.004},
+ ujiyasu_walkm:{ax:0.501,h:0.986},
+ e_fuma_atk:{ax:0.513,h:0.996},
+ e_fuma_down:{ax:0.468,h:1.0},
+ e_fuma_hit:{ax:0.491,h:1.0},
+ e_fuma_walk:{ax:0.511,h:1.0},
+ e_fuma_walk2:{ax:0.515,h:0.992},
+ e_fuma_walkm:{ax:0.512,h:0.975},
+ e_takeba_atk:{ax:0.557,h:0.996},
+ e_takeba_down:{ax:0.469,h:0.942},
+ e_takeba_hit:{ax:0.455,h:1.004},
+ e_takeba_walk:{ax:0.487,h:1.05},
+ e_takeba_walk2:{ax:0.49,h:1.05},
+ e_takeba_walkm:{ax:0.472,h:1.046},
  yoshimoto_down:{ax:0.496,h:0.992},
  yoshimoto_hit:{ax:0.495,h:0.992},
  yoshimoto_walk:{ax:0.496,h:1.0},
@@ -1423,7 +1442,7 @@ var POSE={
 /*POSE-END*/
 };
 /* 武将のポーズ絵は1枚が大きいので、最初には読まない。その武将と戦う戦いの開戦前の画面を開いたときに読む(loadBoss) */
-var BOSS_RE=/^(yoshimoto|dosan|nagamasa)_/,BOSS_LOADED={};
+var BOSS_RE=/^(yoshimoto|dosan|nagamasa|ujiyasu)_/,BOSS_LOADED={};
 /* コマのポーズ絵も数が多いので、最初に読むのは殿だけ。ほかは家来になったとき、または出陣するときに読む(loadUnit) */
 var UNIT_RE=new RegExp('^('+Object.keys(UT).filter(function(k){return k!=='tono';}).join('|')+')_'),UNIT_LOADED={tono:true};
 Object.keys(POSE).forEach(function(k){if(BOSS_RE.test(k)||UNIT_RE.test(k)||ARMY_RE.test(k)||/^side_/.test(k))return;var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});
@@ -1439,11 +1458,12 @@ function armyOf(n){var c=shouOf(n);return c&&!c.kari?c.army:'';}
 /* 色違いの絵は数が多いので、最初には読まない。その軍と戦う戦いの開戦前の画面を開いたときに読む(loadArmy) */
 var ARMY_LOADED={};
 function loadArmy(a){if(!a||ARMY_LOADED[a])return;ARMY_LOADED[a]=true;
+  Object.keys(POSE).forEach(function(k){if(k.indexOf('e_'+a)===0&&!IMG[k]){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;}});
   ['keiso','juso','enkyori','shinobi','kiba','mid'].concat(POSE.e_siege_walk?['siege']:[]).forEach(function(t){['walk','atk','hit','down'].concat(POSE['e_'+t+'_walk2']?['walk2']:[]).concat(POSE['e_'+t+'_walkm']?['walkm']:[]).forEach(function(q){var k='e_'+a+t+'_'+q,im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});});}
 /* 絵がまだ無い兵の代わりの絵(届いたら POSE に e_<兵>_walk が入り、自分の絵になる) */
 var E_KARI={takeba:'juso'};
-function eKari(type){return E_KARI[type]&&!POSE['e_'+type+'_walk']?E_KARI[type]:type;}
-function ekind(type){var a=armyOf(G.st.n),t=eKari(type);return (a&&ready('e_'+a+t+'_walk'))?'e_'+a+t:'e_'+t;}
+function eKari(type){if(!E_KARI[type])return type;var a=G&&G.st?armyOf(G.st.n):'';return POSE['e_'+a+type+'_walk']?type:E_KARI[type];}   /* 軍の戦では、その軍の色の絵(e_hojo_takeba_*)が届くまで仮の絵 */
+function ekind(type){if(type==='mid'&&G.st.midImg&&ready('e_'+G.st.midImg+'_walk'))return 'e_'+G.st.midImg;var a=armyOf(G.st.n),t=eKari(type);return (a&&ready('e_'+a+t+'_walk'))?'e_'+a+t:'e_'+t;}
 /* 竹束兵の仮の竹束(絵が届くまで)。体の前に、縄で束ねた竹を立てる */
 function takeKari(x,foot,sh,a){var w=sh*.5,h=sh*.58,x0=x-w/2,n=5;ctx.save();ctx.globalAlpha=a;
   for(var i=0;i<n;i++){var cx=x0+w*(i+.5)/n,top=foot-h+(i%2?3:0);ctx.fillStyle=i%2?'#7fa04a':'#93b85a';ctx.strokeStyle='#2f4a1a';ctx.lineWidth=1.2;
@@ -2411,7 +2431,10 @@ function showBushoIntro(n){
   if(S.ls&&S.ls.n===n&&S.ls.c>=3)kz.push('神頼み 殿の体力+2割');
   if(kz.length)o.appendChild(el('div','kago',kz.join('　')));
   var tr=el('div','teki');
-  Object.keys(st.mix).forEach(function(k){var im=el('img');im.src='img/ui/eicon_'+k+'.png';im.alt=ET[k].name;tr.appendChild(im);});
+  /* 印の絵がまだ無い兵(竹束兵など)は、丸にその兵の字を描いて代わりにする */
+  var jiIcon=function(ch){var c=document.createElement('canvas');c.width=c.height=96;var x=c.getContext('2d');x.fillStyle='#3a2a1a';x.beginPath();x.arc(48,48,44,0,7);x.fill();
+    x.strokeStyle='#c9a36a';x.lineWidth=5;x.stroke();x.fillStyle='#f5e6c8';x.font='bold 50px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,48,51);return c.toDataURL();};
+  Object.keys(st.mix).forEach(function(k){var im=el('img');im.onerror=function(){this.onerror=null;this.src=jiIcon(ET[k].ch);};im.src='img/ui/eicon_'+k+'.png';im.alt=ET[k].name;tr.appendChild(im);});
   if(st.mid){var mi=el('img');mi.src='img/ui/eicon_mid.png';mi.alt=st.mid;tr.appendChild(mi);}
   var fb=el('img','bo');fb.src=bface(id);fb.alt=bo.name;tr.appendChild(fb);o.appendChild(tr);
   var sh=el('div','shita');sh.appendChild(btn('sm','戻る',showHome));
@@ -2747,7 +2770,7 @@ function update(dt){
     if(e.slowT>0)e.slowT-=dt;
     if(G.trap&&e.trapped!==G.trap.id&&e.type!=='boss'&&Math.abs(e.y-G.trap.y)<12){e.trapped=G.trap.id;e.stun=Math.max(e.stun,2.5);ring(e.x,e.y,14,'#d0d0d0');hit(e,25*G.hpMul,null,false);if(e.hp<=0)continue;}
     if(e.stun>0){e.stun-=dt;continue;}
-    if(e.type==='boss'){e.sumT-=dt;if(e.sumT<=0){e.sumT=e.b.every;e.callT=.8;txt(e.x,e.y-44,e.b.cry,'#ff9ad8',true);
+    if(e.type==='boss'){e.sumT-=dt;if(e.sumT<=0){e.sumT=e.b.every*(e.b.sk==='rojo'?Math.max(1,FENCE_Y/392):1);e.callT=.8;txt(e.x,e.y-44,e.b.cry,'#ff9ad8',true);
       if(e.b.sk==='call'){for(j=-1;j<=1;j+=2)spawn('keiso',Math.max(20,Math.min(W-20,e.x+j*36)),e.y+10);}
       else if(e.b.sk==='poison'){var pv=[];for(j=0;j<5;j++)if(j!==2&&alive(G.units[j])&&!(G.units[j].weakT>0))pv.push(G.units[j]);shuffle(pv);
         for(j=0;j<pv.length&&j<2;j++){pv[j].weakT=7;ring(pv[j].x,pv[j].y-20,34,'#b06cff');txt(pv[j].x,pv[j].y-70,'毒','#d6a8ff',true);}}
