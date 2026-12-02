@@ -3244,7 +3244,7 @@ function showIntro(n){
     p.appendChild(el('div','box',bo.how));
   }
   if(st.boss===true){
-    var im=el('img','sumi');im.src='img/yoshimoto_sumi.png';im.alt='今川義元';im.style.display='block';im.style.margin='.2em auto .4em';p.appendChild(im);
+    var im=el('img','tutimg');im.src='img/yoshimoto_walk.png';im.alt='今川義元';im.style.display='block';im.style.margin='.2em auto';p.appendChild(im);   /* 墨絵はやめ、道三・長政と同じ歩きの絵に */
     var yb=el('div','box');yb.appendChild(el('b',null,'今川義元(1519〜1560)'));
     yb.appendChild(el('div',null,'駿河・遠江・三河を治めた大大名。「海道一の弓取り」と呼ばれた。'));
     yb.appendChild(el('div',null,'豆知識: 公家の文化を好み、お歯黒や置き眉をしていたと伝わる。1560年、桶狭間の戦いで織田信長に討たれた。'));
@@ -3256,7 +3256,7 @@ function showIntro(n){
   Object.keys(st.mix).forEach(function(k){er.appendChild(wakuOf('img/ui/eicon_'+k+'.png',ET[k].name));});
   if(st.mid)er.appendChild(wakuOf('img/ui/eicon_mid.png',st.mid));
   if(st.boss&&st.boss!==true){var bo2=bossOf(st);er.appendChild(wakuOf('img/face_'+bo2.img+'.png',bo2.name,null,'img/'+bo2.img+'_walk.png'));}
-  if(st.boss===true)er.appendChild(wakuOf('img/face_yoshimoto.png',ET.boss.name));
+  if(st.boss===true)er.appendChild(wakuOf('img/face_yoshimoto.png',ET.boss.name,null,'img/yoshimoto_walk.png'));
   p.appendChild(el('div','kofuda','出てくる敵'));p.appendChild(er);
   if(st.side){var sb=el('div','box');sb.appendChild(el('b',null,'地の利: '));sb.appendChild(document.createTextNode(st.sideText));p.appendChild(sb);}
   if(S.charm&&CHARM[S.charm]){var cb=el('div','box');cb.appendChild(el('span','chip midori','おまじない'));cb.appendChild(document.createTextNode('「'+CHARM[S.charm].name+'」 この戦いだけ、'+CHARM[S.charm].d));p.appendChild(cb);}
