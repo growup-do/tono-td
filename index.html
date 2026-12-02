@@ -214,6 +214,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
   text-shadow:0 0 .2em #000,0 0 .2em #000}
 .waku.off{opacity:.55}
 .wakuname{display:block;width:4.6em;margin-top:.1em;font-size:.6em;text-align:center;color:#e8dfc8}
+.wakuname.naga{display:flex;justify-content:center;white-space:nowrap;letter-spacing:-.04em}   /* 長い名前(毛利の侍大将など)は折らずに、少し小さくして左右へ均等にはみ出させる。幅は wakuOf で元の枠と同じにそろえる */
 .row{display:flex;flex-wrap:wrap;gap:.35em .3em;align-items:flex-start;justify-content:center}
 .kofuda{display:block;width:max-content;margin:.35em auto .15em;font-size:.74em;height:2.2em;line-height:2.2em;
   padding:0 .4em;color:#ffe2a0;border-style:solid;border-width:0 2.05em 0 2.17em;
@@ -3224,7 +3225,7 @@ function jiIcon(ch){var c=document.createElement('canvas');c.width=c.height=96;v
 function wakuOf(src,name,n,alt,off){var w=el('div'),f=el('div','waku'+(off?' off':'')),im=el('img');
   im.alt=name;im.onerror=function(){if(alt&&im.src.indexOf(alt)<0)im.src=alt;else if(im.parentNode)im.parentNode.removeChild(im);};im.src=src;
   f.appendChild(im);if(n!=null)f.appendChild(el('span','n','×'+n));
-  w.appendChild(f);w.appendChild(el('span','wakuname',name));return w;}
+  var wn=el('span','wakuname',name);if(name&&name.length>5){wn.classList.add('naga');wn.style.fontSize=(.6*5.6/name.length).toFixed(3)+'em';wn.style.width=(4.6*name.length/5.6).toFixed(2)+'em';}w.appendChild(f);w.appendChild(wn);return w;}
 /* 0 から n まで数え上げる(0.6秒)。押すと最後の数に飛ぶ */
 function countUp(node,n){
   var t0=Date.now(),k=0,done=false;node.textContent='+0';
