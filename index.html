@@ -845,7 +845,7 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .ichi .f .jo svg{width:100%;height:100%}
 .ichi .f .n{margin-top:.25em;font:700 .69em var(--go);color:#e8dfc8;white-space:nowrap}
 .ichi .f.mada .n{color:#6a6070}
-.ichi .f.nashi .k{box-shadow:0 0 0 .13em #3a3040}.ichi .f.nashi .k img{filter:brightness(.32) grayscale(.7)}.ichi .f.nashi .n{color:#6a6070}   /* 話がまだ無い家来: 暗くして押せない */
+.ichi .f.nashi .k{box-shadow:0 0 0 .13em #3a3040}.ichi .f.nashi .k img{filter:brightness(.45)}.ichi .f.nashi .n{color:#6a6070}   /* 話がまだ無い家来: 暗くして押せない */
 .emaki-hishi{display:flex;gap:.13em;margin-top:.19em}
 .emaki-hishi i{width:.44em;height:.44em;transform:rotate(45deg);background:#3a3040}
 .emaki-hishi i.on{background:var(--kin);box-shadow:0 0 .25em rgba(255,213,106,.9)}
@@ -857,6 +857,7 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .hito .mei{position:absolute;left:9.4em;top:1em;right:.75em}
 .hito .mei .n{font:600 1.75em var(--min);letter-spacing:.2em;color:#fff6df}
 .hito .mei .lv{font:900 1.13em var(--go);color:var(--kin);margin-top:.11em}
+.hito .mei .emaki-hishi{margin-top:.9em;gap:.45em;padding-left:.2em}.hito .mei .emaki-hishi i{width:.75em;height:.75em}   /* 5話すべて開いた時、棒の代わり */
 .hito .mei .tsugi{margin-top:.75em;display:flex;align-items:center;gap:.5em;font:700 .81em var(--go);color:#cdbf9f}
 .hito .mei .tsugi .bar{flex:1;height:.62em;border-radius:.31em;background:rgba(255,255,255,.12);overflow:hidden}
 .hito .mei .tsugi .bar i{display:block;height:100%;background:linear-gradient(90deg,#4aa0ff,#9fe0ff)}
@@ -1744,7 +1745,7 @@ function makeUnit(type,slot){
           multi:0,yoko:b.yoko?1:0,tate:b.tate?1:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,rng:ch==='oikaze'?1.15:1,crit:(ch==='buun'?.1:0)+(type==='kabuki'&&p.l>=3?.12:0),leech:0,slow:0,charge:1,t:.3,sk:b.scd*.6,buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
 }
 function startBattle(n){
-  var st=STAGES[n-1];G=null;layout();S.owned.forEach(loadUnit);if(n===1)loadUnit('ashigaru');loadArmy(armyOf(n));ET.boss=bossOf(st)||BOSS.yoshimoto;if(st.boss)loadBoss(bimg(ET.boss.img));
+  emakiInit();var st=STAGES[n-1];G=null;layout();S.owned.forEach(loadUnit);if(n===1)loadUnit('ashigaru');loadArmy(armyOf(n));ET.boss=bossOf(st)||BOSS.yoshimoto;if(st.boss)loadBoss(bimg(ET.boss.img));
   G={st:st,mode:'play',units:[null,null,null,null,null,null,null,null],enemies:[],fx:[],dead:[],kills:0,nextPick:10,pickGap:14,later:[],ougi:null,gauge:0,gmax:helperNeed(0),helpN:0,
      fence:{hp:S.cleared>=CASTLE_OPEN?fenceHp(S.fence):0,max:S.cleared>=CASTLE_OPEN?fenceHp(S.fence):0},moat:S.cleared>=CASTLE_OPEN?S.moat:0,t:0,spawnT:.3,spawned:0,wave:1,gapT:0,queue:buildQueue(st),
      baseInt:Math.max(.42,.92-st.n*.05),hpMul:(1.75+(st.n-1)*.14)*(1+(LATE.hp-1)*lateF(st.n))*(st.n>=6&&st.n<=10?MID_HP:1),atkMul:(2.5+(st.n-1)*.06)*(st.n>10?LATE.atk:1),
@@ -3610,7 +3611,7 @@ function showHome(){
   /* いちばん下の入口の札。4つともいつも同じ場所に出し、まだ開いていないものは灰色 */
   var nav=el('div','hnav');
   var nb=function(key,text,fn,open,lock){var b=btn('',null,fn);b.appendChild(shiImg(key));b.appendChild(document.createTextNode(text));if(!open){b.disabled=true;b.title=lock;}nav.appendChild(b);nbs[key]=b;return b;},nbs={};
-  var nbK=nb('kerai','家来',function(){showKerai('tono');},S.owned.length>0,'第1戦に勝つと開く');if(EMAKI_OPEN&&emakiMada().length)nbK.classList.add('new');
+  var nbK=nb('kerai','家来',function(){showKerai('tono');},S.owned.length>0,'第1戦に勝つと開く');emakiInit();if(EMAKI_OPEN&&emakiMada().length)nbK.classList.add('new');
   nb('shop','よろず屋',showShop,S.cleared>=SHOP_OPEN,'第'+SHOP_OPEN+'戦に勝つと開く');
   nb('kenchiku','城',showCastle,S.cleared>=CASTLE_OPEN,'第'+CASTLE_OPEN+'戦に勝つと開く');
   var nbO=nb('otasuke','お助け',showHelpers,S.helpers.length>0,'武将を倒すと開く');
@@ -3834,7 +3835,11 @@ function emakiMada(){return S.emakiMada||(S.emakiMada=[]);}
 function emakiHas(t){return t!=='tono'&&S.owned.indexOf(t)>=0;}
 function emakiN(t){return (S.emaki&&S.emaki[t])||0;}   /* 開いた話の数 */
 function emakiKazu(t){var w=EMAKI[t];if(!w||!emakiHas(t))return 0;var l=lvOf(t).l,n=0;for(var i=0;i<w.length&&i<5;i++)if(l>=EMAKI_LV[i])n=i+1;return n;}
-function emakiCheck(){if(!EMAKI_OPEN)return;if(!S.emaki)S.emaki={};
+/* 絵巻が出る前からの保存データ: その時もう加わっている家来の話(1話目と、もう越えた Lv の話)は、届く場面を出さずに開き、赤い点を付ける。
+   届く場面を出すのは、このあと新しく加わる家来と、このあと Lv の区切りを越えた話だけ。S.emakiInit が立てば2度とはしない */
+function emakiInit(){if(!EMAKI_OPEN||S.emakiInit)return;S.emakiInit=1;if(!S.emaki)S.emaki={};
+  K_ORDER.forEach(function(t){var n=emakiKazu(t),h=emakiN(t);for(var i=h;i<n;i++)emakiMada().push(t+':'+(i+1));if(n>h)S.emaki[t]=n;});save();}
+function emakiCheck(){if(!EMAKI_OPEN)return;emakiInit();if(!S.emaki)S.emaki={};
   K_ORDER.forEach(function(t){var n=emakiKazu(t),h=emakiN(t);for(var i=h;i<n;i++){emakiQ.push({t:t,i:i});emakiMada().push(t+':'+(i+1));}if(n>h)S.emaki[t]=n;});}
 function emakiYonda(t,i){var m=emakiMada(),k=m.indexOf(t+':'+(i+1));if(k>=0){m.splice(k,1);save();}}
 /* 結果の画面のあと。届いた話を1つずつ出し、終わったら next */
@@ -3874,7 +3879,7 @@ function emakiYomu(t,i,done){var w=EMAKI[t][i],o=emakiOv('yomu'),pg=0;emakiYonda
   show();}
 /* 3〜5. 絵巻の画面。back は戻る先 */
 var emakiBack=null;
-function emakiOpen(tab,t,back){if(back)emakiBack=back;if(tab==='busho')emakiBusho(t);else if(t)emakiHito(t);else emakiIchi();}
+function emakiOpen(tab,t,back){emakiInit();if(back)emakiBack=back;if(tab==='busho')emakiBusho(t);else if(t)emakiHito(t);else emakiIchi();}
 function emakiFrame(cls,tab){var o=emakiOv('maki3 '+cls),ue=el('div','ue');ue.appendChild(el('h1',null,'絵巻'));
   var tot=0,got=0;K_ORDER.forEach(function(t){if(emakiHas(t)){tot+=Math.min(5,(EMAKI[t]||[]).length);got+=emakiN(t);}});   /* 分母は台本がある話の数(話が足されると増える) */
   var kz=el('div','kazu');kz.appendChild(el('span','mk'));kz.appendChild(document.createTextNode(String(got)));kz.appendChild(el('small',null,'/ '+tot));ue.appendChild(kz);
@@ -3887,7 +3892,7 @@ function emakiPt(t){return emakiMada().some(function(x){return x.indexOf(t+':')=
 function emakiIchi(){var F=emakiFrame('ichiov','kerai'),g=el('div','ichi');F.nk.appendChild(g);
   K_ORDER.forEach(function(t){if(t==='tono')return;var ok=emakiHas(t),aru=!!EMAKI[t],f=el('button','f'+(ok?(aru?'':' nashi'):' mada')),k=el('div','k');k.appendChild(kKaoImg(t));
     if(!ok){var j=el('span','jo');j.innerHTML=EMAKI_JO;j.style.color='#a89878';k.appendChild(j);}
-    f.appendChild(k);f.appendChild(el('div','n',ok?UT[t].name:'？'));f.appendChild(emakiHishi(ok?emakiN(t):0));
+    f.appendChild(k);f.appendChild(el('div','n',ok?UT[t].name:'？'));if(!ok||aru)f.appendChild(emakiHishi(ok?emakiN(t):0));   /* 支度中の家来は菱を出さない */
     if(ok&&emakiPt(t))f.appendChild(el('span','pt'));
     if(ok&&aru)f.onclick=function(){emakiHito(t);};else f.disabled=true;   /* 話がまだ無い家来は、巻が開かない */
     g.appendChild(f);});
@@ -3895,7 +3900,8 @@ function emakiIchi(){var F=emakiFrame('ichiov','kerai'),g=el('div','ichi');F.nk.
 function emakiHito(t){var F=emakiFrame('hito','kerai'),w=EMAKI[t]||[],l=lvOf(t).l,n=emakiN(t);
   var u2=el('div','ue2'),ta=el('img','tachi');ta.src='img/'+t+'.png';ta.alt='';u2.appendChild(ta);
   var mei=el('div','mei');mei.appendChild(el('div','n',UT[t].name));mei.appendChild(el('div','lv','Lv '+l));
-  if(n>=1&&n<5&&n<w.length){var lo=EMAKI_LV[n-1]||0,hi=EMAKI_LV[n],tg=el('div','tsugi'),bar=el('div','bar'),bi=el('i');bi.style.width=Math.max(0,Math.min(100,(l-lo)/(hi-lo)*100))+'%';bar.appendChild(bi);tg.appendChild(bar);
+  if(n>=5)mei.appendChild(emakiHishi(5));   /* 5話すべて開いたら、棒の代わりに金の菱5つ */
+  else if(n>=2&&n<w.length){   /* 棒は、次の話が2話目より先の時だけ */var lo=EMAKI_LV[n-1]||0,hi=EMAKI_LV[n],tg=el('div','tsugi'),bar=el('div','bar'),bi=el('i');bi.style.width=Math.max(0,Math.min(100,(l-lo)/(hi-lo)*100))+'%';bar.appendChild(bi);tg.appendChild(bar);
     var sp=el('span',null,EMAKI_KAN.charAt(n)+'の巻まで');sp.appendChild(el('b',null,'Lv'+Math.max(1,hi-l)));tg.appendChild(sp);mei.appendChild(tg);}
   u2.appendChild(mei);F.o.insertBefore(u2,F.nk);
   var g=el('div','maki5');F.nk.appendChild(g);
@@ -3903,7 +3909,7 @@ function emakiHito(t){var F=emakiFrame('hito','kerai'),w=EMAKI[t]||[],l=lvOf(t).
     if(i<n){b=btn('w'+wide,'',function(){emakiYomu(t,i,function(){emakiHito(t);});});var ph=el('div','ph');emakiE(t,i,ph);ph.classList.remove('kari');b.appendChild(ph);
       var d=el('div','dai');d.appendChild(el('b',null,EMAKI_KAN.charAt(i)));d.appendChild(document.createTextNode(w[i].dai));b.appendChild(d);
       if(emakiMada().indexOf(t+':'+(i+1))>=0){var pt=el('span','pt');pt.style.cssText='position:absolute;right:.3em;top:.3em;width:.75em;height:.75em;border-radius:50%;background:#ff4a3a;box-shadow:0 0 .5em #ff4a3a';b.appendChild(pt);}}
-    else{b=el('div','w mada'+wide+(i===n&&i<w.length?' tsugi':''));var lk=el('div','lk'),j=el('span');j.innerHTML=EMAKI_JO;lk.appendChild(j);lk.appendChild(document.createTextNode(i===0?EMAKI_KAN.charAt(0):(i<w.length?'Lv'+EMAKI_LV[i]:'支度中')));   /* 1話目は加わった時の話なので Lv を出さない */b.appendChild(lk);}
+    else{b=el('div','w mada'+wide+(i===n&&i<w.length?' tsugi':''));var lk=el('div','lk'),j=el('span');j.innerHTML=EMAKI_JO;lk.appendChild(j);if(i>0)lk.appendChild(document.createTextNode('Lv'+EMAKI_LV[i]));   /* 1話目は加わった時に開く。台本がまだ無い時だけ、錠前の枠を数字なしで出す */b.appendChild(lk);}
     g.appendChild(b);})(i);
   F.fin();}
 /* 5. 武将の巻。今遊べる戦に出る武将を並べ、倒した武将だけ読める。出すのは「人」と「話」(戦い方は出さない) */
