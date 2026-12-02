@@ -2670,9 +2670,6 @@ function showBushoIntro(n){
   if(S.ls&&S.ls.n===n&&S.ls.c>=3)kz.push('神頼み 殿の体力+2割');
   if(kz.length)o.appendChild(el('div','kago',kz.join('　')));
   var tr=el('div','teki');
-  /* 印の絵がまだ無い兵(竹束兵など)は、丸にその兵の字を描いて代わりにする */
-  var jiIcon=function(ch){var c=document.createElement('canvas');c.width=c.height=96;var x=c.getContext('2d');x.fillStyle='#3a2a1a';x.beginPath();x.arc(48,48,44,0,7);x.fill();
-    x.strokeStyle='#c9a36a';x.lineWidth=5;x.stroke();x.fillStyle='#f5e6c8';x.font='bold 50px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,48,51);return c.toDataURL();};
   Object.keys(st.mix).forEach(function(k){var im=el('img');im.onerror=function(){this.onerror=null;this.src=jiIcon(ET[k].ch);};im.src='img/ui/eicon_'+k+'.png';im.alt=ET[k].name;tr.appendChild(im);});
   if(st.mid){var mi=el('img');mi.src='img/ui/eicon_mid.png';mi.alt=st.mid;tr.appendChild(mi);}
   var fb=el('img','bo');fb.src=bface(id);fb.alt=bo.name;tr.appendChild(fb);o.appendChild(tr);
@@ -3221,6 +3218,9 @@ function ibtn(key,text,fn){var b=btn('sm','',fn),im=el('img','shirushi');im.alt=
   b.appendChild(im);b.appendChild(document.createTextNode(text));return b;}
 function panel(o,title){var p=el('div','ita');p.appendChild(el('h2',null,title));o.appendChild(p);return p;}
 /* 絵の枠。n=右下の数、alt=絵が読めないときに試す別の絵。どちらも読めなければ名前だけ残る */
+/* 印の絵がまだ無い兵(水軍兵など)は、丸にその兵の字を描いて代わりにする */
+function jiIcon(ch){var c=document.createElement('canvas');c.width=c.height=96;var x=c.getContext('2d');x.fillStyle='#3a2a1a';x.beginPath();x.arc(48,48,44,0,7);x.fill();
+  x.strokeStyle='#c9a36a';x.lineWidth=5;x.stroke();x.fillStyle='#f5e6c8';x.font='bold 50px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,48,51);return c.toDataURL();}
 function wakuOf(src,name,n,alt,off){var w=el('div'),f=el('div','waku'+(off?' off':'')),im=el('img');
   im.alt=name;im.onerror=function(){if(alt&&im.src.indexOf(alt)<0)im.src=alt;else if(im.parentNode)im.parentNode.removeChild(im);};im.src=src;
   f.appendChild(im);if(n!=null)f.appendChild(el('span','n','×'+n));
@@ -3839,7 +3839,7 @@ function showIntro(n){
   }
   var tk=tenkiBlock(st.tm,st.wx);if(tk)p.appendChild(tk);   /* 天気の効き目は、敵と味方に分けた丸い絵と短い言葉で見せる */
   var er=el('div','row');
-  Object.keys(st.mix).forEach(function(k){er.appendChild(wakuOf('img/ui/eicon_'+k+'.png',ET[k].name));});
+  Object.keys(st.mix).forEach(function(k){er.appendChild(wakuOf('img/ui/eicon_'+k+'.png',ET[k].name,null,jiIcon(ET[k].ch)));});   /* 印の絵が無い敵(水軍兵)は丸に字 */
   if(st.mid)er.appendChild(wakuOf('img/ui/eicon_mid.png',st.mid));
   if(st.boss&&st.boss!==true){var bo2=bossOf(st);er.appendChild(wakuOf(bface(bo2.img),bo2.name,null,'img/'+bimg(bo2.img)+'_walk.png'));}
   if(st.boss===true)er.appendChild(wakuOf('img/face_yoshimoto.png',ET.boss.name,null,'img/yoshimoto_walk.png'));
