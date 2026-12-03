@@ -1069,9 +1069,9 @@ var S=null,G=null;
 var MID_HP=1.25;
 var FIRST_PICK={k:5,t:8,hp:.6};
 /* 戦ごとの難しさ(第1戦から順)。HARD_HP=敵の体力(武将・中ボスも)、HARD_ATK=敵の攻撃に掛ける。目安は第4〜10戦1.5〜1.8回・第10戦約2.5回、第11〜20戦2.5〜3回・第15・20戦約3.5回。戦が長くなりすぎないよう体力は3倍まで・攻撃は第11戦から1.5倍まで(進行管理の指示 2026-12-01)。詰み0・最初の「どうする？」前の負け0を守る。第17戦はもともと壁なので低め */
-var HARD_HP =[1,1,1.15,1.5,1.6,2.05,2.4,2.4,2.9,3, 2.85,2.75,2.82,2.82,2.95,2.82,2.44,3.2,3.1,2.9];   /* 近・中・遠の型を入れて: 第6〜10戦は易しくなった分を上げ、第11戦からは殿が遠くの敵をまとめて斬れなくなった分を 6% 下げた */   /* 新しい家来6人を入れて、詰みが出た第12・17戦と、目安より重かった第11戦を下げた。6人を小判で買う形にして(第15戦から)、第6〜14戦は6人なしになったので、詰みの出た第12戦と重かった第13戦をさらに下げた */
+var HARD_HP =[1,1,1.15,1.5,1.6,2.05,2.4,2.4,2.9,3, 2.85,2.95,3.05,3.05,3.0,2.82,2.55,3.2,3.1,2.9];   /* 近・中・遠の型を入れて: 第6〜10戦は易しくなった分を上げ、第11戦からは殿が遠くの敵をまとめて斬れなくなった分を 6% 下げた */   /* 新しい家来6人を入れて、詰みが出た第12・17戦と、目安より重かった第11戦を下げた。6人を小判で買う形にして(第15戦から)、第6〜14戦は6人なしになったので、詰みの出た第12戦と重かった第13戦をさらに下げた */
 var HARD_ATK=[1,1,1,1.15,1.15,1.15,1.27,1.22,1.35,1.3, 2.25,2.15,2.15,2.9,2.3,2.5,2.05,2.4,3.0,2.6];
-var LATE={hp:1.7,atk:1,wave:.22,atkWave:.5,calm:14,boss:.9};
+var LATE={hp:1.7,atk:1,wave:.22,atkWave:.5,calm:14,calm2:20,boss:.9};
 function lateF(n){if(n<=10)return 0;var f=Math.min(1,.35+.65*(n-11)/9);return STAGES[n-1].boss?f*LATE.boss:f;}
 /* 第21戦から先の難しさは表で持たず、戦の番号から出す(企画書「第21戦から先の計画」)。第16〜20戦の平均(体力3.1・攻撃2.5)から、1戦ごとに体力2.5%・攻撃2%ずつ上げ、武将の戦は体力を1割増し。
    重さの主役は章の仕掛け・兵の数・新しい兵種で、この倍率は脇役。数字は仮で、第21〜30戦を作るときに試走で合わせる */
@@ -1348,13 +1348,13 @@ var SEN=[
  ['箱根の霧','昼霧',72,'keiso4 juso2 enkyori1 shinobi3 takeba.6',{ev:[[3,'rush',10,'shinobi'],[5,'flank',12,'shinobi']],mid:'風魔の頭',midImg:'fuma',sam:'shinobi',side:'hyakusho',sideText:'箱根の百姓が左右から石を投げて加勢する',hh:1.22}],
  ['河越の夜','夜晴れ',76,'keiso4 juso2 kiba2 enkyori1 shinobi1 takeba.6',{ev:[[2,'flank',10,'kiba'],[4,'flank',12,'shinobi'],[5,'pair',12],[6,'flank',12,'kiba']],hh:1.2,ha:1.1}],
  ['雨の小田原口','昼雨',78,'keiso4 juso2 kiba1 enkyori2 takeba1 siege.6',{ev:[[3,'wall',10,'takeba'],[5,'wall',12,'juso']],sam:'takeba',hh:1.55,ha:1.3}],
- ['小田原城 北条氏康','昼晴れ',84,'keiso4 juso3 kiba2 enkyori2 shinobi1 takeba1 siege.5',{ev:[[3,'wall',10,'takeba'],[4,'flank',12,'kiba'],[6,'wall',12,'juso']],mid:'北条の旗本',pace:{int:.7,gap:12},boss:'ujiyasu',hh:1.08,ha:1.2}],
+ ['小田原城 北条氏康','昼晴れ',84,'keiso4 juso3 kiba2 enkyori2 shinobi1 takeba1 siege.5',{ev:[[3,'wall',10,'takeba'],[4,'flank',12,'kiba'],[6,'wall',12,'juso']],mid:'北条の旗本',pace:{int:.7,gap:12},boss:'ujiyasu',hh:1,ha:1.2}],
  /* 第26〜30戦 毛利軍(企画書「第21〜30戦の中身」)。水軍兵は第26戦の第3波に初めて出る。第30戦は嵐の夜の厳島で毛利元就(謀) */
  ['瀬戸内の浜','昼晴れ',72,'keiso5 juso2 kiba1 enkyori2',{ev:[[3,'wall',4,'suigun'],[5,'wall',6,'suigun'],[5,'rush',10,'kiba']],hh:1.6,ha:1.25}],
  ['海賊の夜','夜霧',78,'keiso3 juso2 kiba1 enkyori1 shinobi2 suigun1',{ev:[[2,'pair',10],[4,'flank',12,'shinobi'],[5,'wall',6,'suigun']],mid:'村上の海賊大将',midImg:'murakami',sam:'shinobi',side:'hyakusho',sideText:'浜の漁師が左右から加勢する',hh:1.6,ha:1.2}],
  ['吉田郡山の雪','昼雪',64,'keiso4 juso2 kiba1 enkyori1 suigun.5 takeba.5',{bg:'bg2',ev:[[4,'wall',8,'juso']],hh:1.3}],
- ['嵐の前','昼雨',82,'keiso4 juso2 kiba2 enkyori1 suigun1 takeba.6 siege.4',{ev:[[3,'flank',12,'kiba'],[4,'wall',6,'suigun'],[5,'wall',10,'juso'],[6,'rush',10,'kiba']],mid:'毛利の侍大将',sam:'suigun',pace:{int:.62,gap:13},hh:1.75,ha:1.3}],
- ['厳島 毛利元就','夜嵐',84,'keiso4 juso3 kiba1 enkyori1 shinobi1 suigun1 takeba.6 siege.4',{ev:[[3,'wall',6,'suigun'],[4,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',10,'juso']],mid:'毛利の旗本',pace:{int:.7,gap:12},boss:'motonari',hh:1.7,ha:1.4}]];
+ ['嵐の前','昼雨',82,'keiso4 juso2 kiba2 enkyori1 suigun1 takeba.6 siege.4',{ev:[[3,'flank',12,'kiba'],[4,'wall',6,'suigun'],[5,'wall',10,'juso'],[6,'rush',10,'kiba']],mid:'毛利の侍大将',sam:'suigun',pace:{int:.62,gap:13},hh:1.6,ha:1.3}],
+ ['厳島 毛利元就','夜嵐',84,'keiso4 juso3 kiba1 enkyori1 shinobi1 suigun1 takeba.6 siege.4',{ev:[[3,'wall',6,'suigun'],[4,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',10,'juso']],mid:'毛利の旗本',pace:{int:.7,gap:12},boss:'motonari',hh:1.58,ha:1.4}]];
 var STAGES=SEN.map(function(r,i){var o={n:i+1,name:r[0],tm:r[1].charAt(0),wx:r[1].slice(1),count:r[2],mix:{}};
   r[3].split(' ').forEach(function(w){var m=/^([a-z]+)([\d.]+)$/.exec(w);o.mix[m[1]]=parseFloat(m[2]);});
   var x=r[4]||{};for(var k in x)o[k]=x[k];return o;});
@@ -2018,11 +2018,12 @@ function startBattle(n){
   /* 流れ者の助太刀: まれに、この戦いの間だけ左右に立つ(第1戦は除く) */
   if(n>=2&&lucky('nagaremono')){addSides('ronin',UY-240);if(!S.seenSide)S.seenSide={};S.seenSide.ronin=true;   /* 流れ者は幸運の札が説明を兼ねる(初めての加勢の説明は出さない)。札の間は G.mode='luck' で戦いが止まる */
     later(.6,function(){if(G&&G.mode==='play'){G.mode='luck';showLuck([{k:'nagaremono'}],function(){if(G&&G.mode==='luck')G.mode='play';},true);}});}
-  /* 神頼み: 同じ戦いに3回続けて負けていたら、この挑戦だけ殿の体力が2割増し */
-  if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kt=tono();if(kt){kt.max*=1.2;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;G.banner={s:'神頼み: 殿の体力が上がった',t:4,small:true};}
+  /* 神頼み: 同じ戦いに3回続けて負けていたら、この挑戦だけ殿の体力が2割増し。5回続けて負けていたら4割5分増し(後半で何度も崩されて先へ進めなくなるのを防ぐ) */
+  if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kt=tono();if(kt){kt.max*=S.ls.c>=KAMI2?1.45:1.2;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;G.banner={s:'神頼み: 殿の体力が上がった',t:4,small:true};}
   if(S.helper&&(S.helpTut||0)<1)later(1,function(){if(G.mode==='play')G.coach={k:'dai1'};});   /* お助けを連れた最初の戦い: 始まって1秒で台の案内 */
   hideAll();
 }
+var KAMI2=5;   /* 神頼みが強まる、続けて負けた回数 */
 function waveMul(n,wv){return 1+(.05+(LATE.wave-.05)*lateF(n))*(wv-1);}
 /* 堀の帯(MOAT_Y〜MOAT_Y+MOAT_H)に体がかかる高さなら、堀の手前へずらす */
 /* 加勢の絵(side_<名前>_idle / _atk)は、その加勢が出るときに読む */
@@ -2548,7 +2549,7 @@ var TOBI={reach:.72,pow:.5,max:3,maxFar:2,slow:1.6,past:60};
 /* 近・中・遠の型(攻撃の間合い)。段は、前の列から奥へ測った深さ(敵が出てくる所までを1)で分ける。b1 より手前が「近」、b2 より奥が「遠」、あいだが「中」。
    mul=段ごとの威力の倍率[近,中,遠]。far=近型が飛ぶ斬撃で届く深さ(刀の射程とは別。刀の届く所より奥は、弱い飛ぶ斬撃になる)。
    射程を伸ばすもの(遠眼鏡・射程+・追い風)は、強い間合いの段を広げる。騎馬兵と後ろの列は型の外 */
-var KYORI={b1:.36,b2:.68,far:1.0,tooshi:3,mul:{chika:[1.8,.75,.5],naka:[.95,1.4,.7],too:[.9,1.15,1.3]}};
+var KYORI={b1:.36,b2:.68,far:1.0,tooshi:3,semaru:3,mul:{chika:[1.8,.75,.5],naka:[.95,1.4,.7],too:[.9,1.15,1.3]}};
 var KYORI_KATA={tono:'chika',samurai:'chika',kabuki:'chika',sohei:'chika',ashigaru:'naka',nagae:'naka',kusarigama:'naka',ninja:'naka',yumi:'too',teppo:'too',ozutsu:'too',takajo:'too',horoku:'too'};
 var KYORI_TSUYOI={chika:0,naka:1,too:2};
 function kyKata(u){return KYORI_KATA[u.type]||null;}
@@ -2563,6 +2564,7 @@ function kyAbunai(e){return e.y+e.r>=FENCE_Y-4;}
 /* 狙う敵を型で選ぶ。l=inRange の形。近型=いちばん近い敵。中型・遠型=危ない敵→強い間合いの敵(遠型は無ければ中)→いちばん近い敵 */
 function kyNarabe(u,l){var k=kyKata(u);if(!k||k==='chika'||!l.length)return l;
   var ab=l.filter(function(z){return kyAbunai(z.e);});if(ab.length)return ab;
+  var ch=l.filter(function(z){return kyBan(u,z.e)===0;});if(ch.length>=KYORI.semaru)return ch;   /* 間近に敵が押し寄せていたら、まずそれを撃つ(開戦すぐに押し切られる負けが増えたため) */
   var w=KYORI_TSUYOI[k],c=l.filter(function(z){return kyBan(u,z.e)===w;});if(!c.length&&k==='too')c=l.filter(function(z){return kyBan(u,z.e)===1;});
   return c.length?c:l;}
 function kyNerai(u,l){l=kyNarabe(u,l);var b=null,bd=1e9;for(var i=0;i<l.length;i++)if(l[i].d<bd){bd=l[i].d;b=l[i].e;}return b;}
@@ -3113,7 +3115,7 @@ function update(dt){
     }else{
       G.spawnT-=dt;
       if(G.spawnT<=0){
-        var q0=G.queue.shift();spawn(q0);G.spawned++;G.spawnT=G.baseInt*(G.spawned<(G.st.n>10?LATE.calm:10)?2.2:1)*(G.bossAlive?1.4:1)*(G.st.pace?G.st.pace.int:1);   /* pace: 敵の出る間を詰め、前へ同時に着く数を増やす(第18〜20戦) */
+        var q0=G.queue.shift();spawn(q0);G.spawned++;G.spawnT=G.baseInt*(G.spawned<(G.st.n>20?LATE.calm2:G.st.n>10?LATE.calm:10)?2.2:1)*(G.bossAlive?1.4:1)*(G.st.pace?G.st.pace.int:1);   /* pace: 敵の出る間を詰め、前へ同時に着く数を増やす(第18〜20戦) */
         if(q0.indexOf('~')>=0&&G.queue[0]&&G.queue[0].indexOf('~')>=0)G.spawnT=.28;   /* 群れは間を詰めて続けて出る */
         if(G.tut===0&&G.spawned>=5&&G.spawned<12)G.spawnT=.38;if(G.tut===2&&G.wave===2&&G.st.n===1){G.spawnT=TUT_RUSH.gap;var re=G.enemies[G.enemies.length-1];re.rush=TUT_RUSH.spd;re.gx=(Math.random()*2-1)*TUT_RUSH.wide;re.gy=Math.random()*TUT_RUSH.deep;if(G.rushT==null)G.rushT=G.t;}   /* 殿の技を教える前の群れ(第2波): 間を詰めて湧かせ、殿の目の前の集まる場所を1体ずつ決める */
       }
@@ -3180,13 +3182,13 @@ function update(dt){
       if(kdan(u,'sogeki')>=3)e=farthestEnemy(u.x,u.y,rg);
       else if(kk)e=kyNerai(u,inRange(u.x,u.y,kk==='chika'?Math.max(rg,kyFar(u)):rg).filter(function(z){return z.e.y>=0;}));   /* 近・中・遠の型で狙う敵を選ぶ */
       else e=nearestEnemy(u.x,u.y,rg);
-      if(e&&kk==='chika'&&kyBan(u,e)>0){
-        /* 近型の、間近より奥の敵: 弱い飛ぶ斬撃だけ(払い・横薙ぎ・型の効き目は間近の一撃だけ) */
+      if(e&&kk==='chika'&&kyBan(u,e)>0&&Math.sqrt((e.x-u.x)*(e.x-u.x)+(e.y-u.y)*(e.y-u.y))>rg){
+        /* 近型の、刀の届く所より奥の敵: 弱い飛ぶ斬撃だけ(払い・横薙ぎ・型の効き目は刀の届く敵だけ)。刀が届けば、段の倍率のまま、ふつうの一撃 */
         u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;u.futsu=1;kyTobu(u,e,lc);kyTooshi(u,e);u.futsu=0;
         if(u.tobi>0){var tz0=tobiTargets(u,e);for(var tb0=0;tb0<u.tobi;tb0++)tobiZan(u,tz0[tb0]||e,lc,tz0[tb0]?null:e,0,tb0);}
         u.t=cdOf(u);
       }else if(e){
-        u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;u.futsu=1;if(kk==='chika')kyOokiku(u,e,lc);else atkFx(u,e,lc);o=strike(u,e,1);onHit(u,e,o);rendaGo(u,e,lc);
+        u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;u.futsu=1;if(kk==='chika'){if(kyBan(u,e)>0)kyTobu(u,e,lc);else kyOokiku(u,e,lc);}else atkFx(u,e,lc);o=strike(u,e,1);onHit(u,e,o);rendaGo(u,e,lc);
         /* Lv5 の力(攻撃の形が変わる)。弓兵=三本の矢、忍者=大手裏剣、鉄砲隊=二つ玉 */
         if(perk(u,1)){
           if(u.type==='yumi'){var y3=inRange(e.x,e.y,80),y3n=0;for(j=0;j<y3.length&&y3n<2;j++){var ye=y3[j].e;if(ye===e||ye.hp<=0||ye.y<0)continue;atkFx(u,ye,lc);var yo=strike(u,ye,.5);onHit(u,ye,yo);y3n++;}}
