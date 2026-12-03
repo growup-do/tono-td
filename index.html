@@ -104,8 +104,8 @@ button.kau:disabled{filter:grayscale(1) brightness(.6);opacity:1}
 .hfuda.kane{width:6.5em;justify-content:center;gap:.3em;font:800 .94em var(--go);color:#ffe2a0}
 .hfuda.kane i{width:1.4em;height:1.3em;background:url(img/ui/koban.png) center/contain no-repeat}
 /* 音を消すボタン。丸いボタン(maru_btn)に、スピーカーの印(oto_ari / oto_nashi)を載せる。ホームの上の段の右端と、一時停止の画面の右上(戦いの一時停止のボタンと同じ場所) */
-button.oto{flex-shrink:0;width:2.88em;height:3em;margin:0;padding:0 0 .13em;border:0;border-image:none;text-shadow:none;background:url(img/ui/maru_btn.png) center/contain no-repeat;display:flex;align-items:center;justify-content:center}
-button.oto img{width:1.75em;height:1.75em}
+button.oto{flex-shrink:0;width:2.88em;height:3em;margin:0;padding:0 0 .057em .024em;border:0;border-image:none;text-shadow:none;background:url(img/ui/maru_btn.png) center/contain no-repeat;display:flex;align-items:center;justify-content:center}
+button.oto img{width:1.75em;height:1.75em;position:relative;left:-.046em}   /* 中身は紺の円の中心へ(padding は円の中心と箱の中心の差)。スピーカーの絵は、絵の箱の中で右へ 2.5/96 寄っているぶん戻す */
 .htop button.oto{align-self:center;margin-left:.06em}
 #ovTut>button.oto{position:absolute;right:.38em;top:.38em;width:2.5em;height:2.63em;z-index:2}
 /* 題字は筆文字の絵(daiji.png)。城の画面を開くと、少し大きい所からすっと収まる。絵が読めないときは、下の字の題字(.daiji.ji)に戻る */
@@ -136,7 +136,7 @@ button.oto img{width:1.75em;height:1.75em}
 button.erabu{width:auto;margin:0;white-space:nowrap;flex-shrink:0;height:2.1em;padding:0 .1em;font:700 .66em var(--go);line-height:1.1;color:#f3ead8;background:none;
   border-style:solid;border-width:0 .75em 0 .81em;border-image:url(img/ui/btn_sho.png) 0 34 0 37 fill / 0 .75em 0 .81em stretch}
 .hshita{position:absolute;left:0;right:0;bottom:4.45em;display:flex;justify-content:center;align-items:center;gap:.38em;z-index:4}
-.hshita .ya{width:2.88em;height:3em;margin:0;padding:0 0 .13em;border:0;background:url(img/ui/maru_btn.png) center/contain no-repeat;
+.hshita .ya{width:2.88em;height:3em;margin:0;padding:0 0 .057em .024em;display:inline-flex;align-items:center;justify-content:center;border:0;background:url(img/ui/maru_btn.png) center/contain no-repeat;
   font:800 1.13em var(--go);color:#ffe2a0;border-image:none}
 .hshita .ya:disabled{opacity:.3}
 button.shutsujin{position:relative;box-sizing:border-box;width:14em;height:4.38em;margin:0;padding:0;background:none;
@@ -161,7 +161,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .hmado{position:absolute;inset:0;z-index:20;background:rgba(4,6,14,.72);display:flex;align-items:center;justify-content:center;padding:.6em;box-sizing:border-box}
 .hmado .ita{position:relative;width:100%;max-height:100%;display:flex;flex-direction:column;box-sizing:border-box}
 .hmado .naka{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
-.hmado .tojiru{position:absolute;right:-.45em;top:-3.3em;width:2.2em;height:2.2em;margin:0;padding:0;border:0;background:url(img/ui/maru_btn.png) center/contain no-repeat;
+.hmado .tojiru{position:absolute;right:-.45em;top:-3.3em;width:2.2em;height:2.2em;margin:0;padding:0 0 .042em .018em;display:flex;align-items:center;justify-content:center;border:0;background:url(img/ui/maru_btn.png) center/contain no-repeat;
   font:800 1em var(--go);color:#ffe2a0;border-image:none}
 .hmado .grid button.sel{box-shadow:0 0 0 .13em #ffe27a,0 0 .6em rgba(255,226,122,.6)}
 .shou{display:flex;align-items:center;gap:.4em;margin:.35em 0 .2em;font-size:.66em;color:#c9bb98;flex-shrink:0}
@@ -239,10 +239,10 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .box.withpic>div:first-child{font-size:1.35em;flex-shrink:0}
 /* 結果の画面の見出しの帯(手順書 9-1)。画面より広く、左右は外で切れる */
 #ovEnd{overflow-x:hidden}
-.endobi{flex-shrink:0;width:30.375em;margin:0 0 .4em calc(50% - 15.19em);display:flex;align-items:center;justify-content:center;
-  background:center/100% 100% no-repeat}
-.endobi.shori{height:4.03em;background-image:url(img/ui/obi_shori.png)}
-.endobi.haiboku{height:3.63em;background-image:url(img/ui/obi_haiboku.png)}
+.endobi{flex-shrink:0;width:min(22em,100%);margin:.55em auto .95em;display:flex;align-items:center;justify-content:center;
+  background:center/contain no-repeat}   /* 帯の絵は比のまま(字の高さで箱が高くなっても、絵は contain で伸びない)(縦にも横にも伸ばさない)。左右の金具が画面の中に見える幅。字は帯から上下にはみ出す飾り字 */
+.endobi.shori{aspect-ratio:1458/156;background-image:url(img/ui/obi_shori.png)}
+.endobi.haiboku{aspect-ratio:1458/132;background-image:url(img/ui/obi_haiboku.png)}
 .endobi h1{margin:0;font-size:1.6em;letter-spacing:.2em}
 /* 結果の画面(手順書 14)。枠は外側の板と押せるボタンだけ。倒した敵は字で、心得の3行は点線で区切る */
 #ovEnd .ita.kachi,#ovEnd .ita.kachi .box{text-align:center}   /* 勝ちの結果は字をすべて中央に(17番) */
@@ -379,7 +379,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .tsutoban .han3 .ya{color:#b07a22;font-size:.9em}
 .tsutoban .han3 .kura{width:2.9em;height:2.5em;object-fit:contain}
 .tsutoban .ho{margin:.1em 0 0;text-align:center;font:900 .86em var(--go);color:#4a2c10}
-.tsutoban button.batsu{position:absolute;right:.7em;top:.7em;width:2.6em;height:2.6em;margin:0;padding:0;border-radius:50%;background:rgba(10,8,6,.78);border:.12em solid #d9a640;box-shadow:none;color:#ffe2a0;font:900 1.3em/1 var(--go)}
+.tsutoban button.batsu{position:absolute;right:.7em;top:.7em;width:2.6em;height:2.6em;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(10,8,6,.78);border:.12em solid #d9a640;box-shadow:none;color:#ffe2a0;font:900 1.3em/1 var(--go)}
 /* 42章: 務めが開いた日に一度だけ出る説明(閉じるのは「承知」だけ) */
 .tsutohajime{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:1em 1em 1.3em;box-sizing:border-box;overflow:hidden;container-type:size;background:radial-gradient(ellipse at 50% 36%,rgba(74,48,14,.98) 0%,rgba(20,13,8,.98) 58%,#050403 100%)}
 .tsutohajime>*{position:relative;flex-shrink:0}
@@ -828,8 +828,17 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 #ovPick .narabi{justify-content:center}
 .efuda{height:auto;white-space:normal;text-shadow:none;border-image:none;flex-shrink:0;cursor:pointer}
 #ovPick button.hiki{width:auto;margin:0;text-shadow:none;flex-shrink:0}
-.efuda .d{font-size:.6em;line-height:1.4;height:4.2em;margin-left:.75em;margin-right:.75em;word-break:auto-phrase;text-wrap:balance}   /* 字を小さくし、文節で改行(12番)。3行まで */   /* 9字の説明が札の縁に触れていたので、字を少し小さくして左右を空ける */
-.efuda .mado .e.yoko{max-width:6.5em}   /* 大筒の砲身が、札の左へはみ出して印の丸に重なっていた */
+.efuda .d{font-size:.6em;line-height:1.4;height:2.8em;margin-left:1em;margin-right:1em;text-wrap:balance}   /* 2行まで。折り所は文節(bunSet)。auto-phrase は Chrome 系だけなので使わない */   /* 字を小さくし、文節で改行(12番)。3行まで */   /* 9字の説明が札の縁に触れていたので、字を少し小さくして左右を空ける */
+.efuda .mado .e.yoko{max-width:6.5em}
+.bs{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}   /* 文節の中では折らない(折り所は bunHTML の <wbr>)。1行に入らない長い文節だけは折る */
+/* 札の題(ユーザー「枠ギリギリで余白が全然ない」): 紙の左右に、紙の幅の1割ほどを空ける。段・Lv・数は題の横に並べず、下の段に小さく。
+   題の箱は2段ぶんの高さに決めて、題が1段の札も2段の札も、説明と朱の線の位置がそろう */
+.efuda .t{margin:.4em 1.2em 0;height:2.2em;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
+.efuda .t b{display:block;font:inherit;font-size:1em;line-height:1.15}
+.efuda .t.naga b{font-size:.88em;letter-spacing:0}   /* 5字の題(吹き飛ばし・追加の爆弾・数珠の結界)は、紙の左右の余白を保つため少しだけ小さく */
+.efuda .t small,.efuda .t i{display:block;margin:.08em 0 0;font-size:.74em;line-height:1.1;font-style:normal}
+.efuda .t i{color:#c0281c;font-size:.8em;font-weight:900}
+.efuda .d{margin-top:.25em}   /* 大筒の砲身が、札の左へはみ出して印の丸に重なっていた */
 /* 家来の画面(UI 36章・36-5) */
 .kerai{position:relative;width:100%;height:100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;font-size:16px;box-sizing:border-box;display:flex;flex-direction:column;
   background:radial-gradient(ellipse at 30% 30%,#1d2c5e 0%,#0d1530 55%,#060914 100%)}
@@ -931,7 +940,9 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 /* ===== 絵巻(UI 39章)。見本 UI指示/参考/絵巻_見本.html の px を 16 で割って em にした ===== */
 #ovEmaki{padding:0;overflow:hidden;--kin:#ffd56a;--washi:#efe3c4;--sumi:#2a1d12}
 #ovEmaki .batsu{position:absolute;right:.63em;top:.63em;width:2.13em;height:2.13em;border-radius:50%;background:rgba(0,0,0,.5);box-shadow:0 0 0 .09em rgba(255,213,106,.7);color:#ffe2a0;font:700 1.13em/2.13em var(--go);text-align:center;z-index:5;padding:0;margin:0;border:0}
-#ovEmaki .batsu{font-size:1em;line-height:2.13em}
+#ovEmaki .batsu{font-size:1em;line-height:2.13em;display:flex;align-items:center;justify-content:center}
+.hshita .ya svg.shirushi{width:1.15em;height:1.15em}
+svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:currentColor;flex-shrink:0;pointer-events:none}   /* 丸いボタンの印(◀▶✕)。字の形はブラウザで上下・左右に寄るので、絵(SVG)で描いて真ん中に置く */
 #ovEmaki button.modoru{width:8.25em;height:2.75em;margin:0;padding:0 0 0 .3em;border:0;background:url(img/ui/btn_kettei.png) center/100% 100% no-repeat;font:900 1em var(--min);color:#3a1d0a;letter-spacing:.3em;text-shadow:none;box-shadow:none}
 /* 1. 届く */
 #ovEmaki.todoku{background:radial-gradient(ellipse at 50% 42%,#6a3c12 0%,#2a1608 45%,#07050a 100%)}
@@ -954,32 +965,41 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .emaki-maki.toku .himo{transition:transform .35s ease-in,opacity .35s ease-in;transform:translate(-50%,4.5em) rotate(28deg);opacity:0}
 .emaki-maki.toku .dai{transition:opacity .2s;opacity:0}
 .emaki-hiraku{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
-.emaki-hiraku .kami{position:absolute;inset:0;background:var(--washi);transform-origin:50% var(--y);transform:scaleY(0);transition:transform .45s cubic-bezier(.3,.75,.3,1)}
-.emaki-hiraku .bo{position:absolute;left:-6%;width:112%;height:3.1em;top:var(--y);margin-top:-1.55em;scale:.79;rotate:-7deg;transition:translate .45s cubic-bezier(.3,.75,.3,1),scale .3s,rotate .3s;filter:drop-shadow(0 .3em .5em rgba(0,0,0,.6))}
-.emaki-hiraku.hiraku .kami{transform:scaleY(1)}
-.emaki-hiraku.hiraku .bo{scale:1;rotate:0deg}
-.emaki-hiraku.hiraku .bo.u{translate:0 calc(var(--y) * -1 - 1.8em)}
-.emaki-hiraku.hiraku .bo.s{translate:0 calc(var(--h) - var(--y) + 1.8em)}
+/* ひらく: ①巻物の所にあった2本の軸が、まっすぐになって上へ ②下の軸が下へ降り、その後ろに紙が上から下へ開く。読む画面の軸と紙の位置で止まる。
+   位置は top と height の移り変わりだけ(transform と個別プロパティを混ぜない) */
+.emaki-hiraku .kami{position:absolute;left:1.875em;right:1.875em;top:1.875em;height:0;background:var(--washi);transition:height .5s cubic-bezier(.3,.75,.3,1)}
+.emaki-hiraku .jiku{top:var(--y);margin-top:-1.25em;scale:.79;rotate:-7deg;transition:top .3s ease-out,scale .3s,rotate .3s}
+.emaki-hiraku.a .jiku{top:.25em;margin-top:0;scale:1;rotate:0deg}
+.emaki-hiraku.b .jiku.s{top:calc(100% - 2.75em);transition:top .5s cubic-bezier(.3,.75,.3,1)}
+.emaki-hiraku.b .kami{height:calc(100% - 3.75em)}
 @media (prefers-reduced-motion:reduce){.emaki-maki{animation:none}}
 .todoku .mei{position:absolute;top:calc(10% + 14.9em);left:0;right:0;text-align:center;font:600 1.38em var(--min);letter-spacing:.3em;color:#ffe9b8;text-shadow:0 0 .4em rgba(255,180,60,.8)}
 .todoku button.hiraku{position:absolute;left:50%;bottom:calc(6% + 3em);width:13.75em;height:4.13em;margin:0 0 0 -6.88em;padding:0 0 0 .4em;border:0;background:url(img/ui/btn_kettei.png) center/100% 100% no-repeat;font:900 1.5em var(--min);font-size:1.5em;width:9.17em;height:2.75em;margin-left:-4.58em;letter-spacing:.4em;color:#3a1d0a;filter:drop-shadow(0 0 .6em rgba(255,200,90,.6));text-shadow:none;box-shadow:none}
 .todoku button.ato{position:absolute;left:0;right:0;bottom:6%;width:auto;margin:0;padding:.5em;border:0;background:none;box-shadow:none;text-align:center;font:700 .88em var(--go);color:#cdbf9f;letter-spacing:.2em}
 /* 2. 読む */
-#ovEmaki.yomu{background:var(--washi)}
-.yomu .e{position:absolute;left:0;right:0;top:0;height:min(21.88em,50%);overflow:hidden;background:#3a2a1a center/cover}
-.yomu .e>img.zu{width:100%;height:100%;object-fit:cover;object-position:50% 0}   /* 読む画面は絵の上の端を切らない(下の 1/8 は和紙にぼける) */
+/* ユーザーの頼みで作り直し: 縦に開く巻物。上と下に横向きの金の軸、その間の紙(.kami)を指で下へ送って読む。字は横書きのゴシック。
+   挿絵は紙と一緒に送る(上に残すと 375×667 で字の所が半分になり、背の低い画面では数行しか見えないため)。✕も挿絵の右上に乗せて一緒に送り、読み終わりには「閉じる」を置く */
+#ovEmaki.yomu{padding:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#4a2c10 0%,#1c1008 60%,#07050a 100%)}
+/* 44章: 和紙は軸の鍔の内側(左右 30px=1.875em 内)に収め、上下は軸(高さ 40px=2.5em)の裏へ 14px=.875em 潜らせる */
+.yomu .kami{position:absolute;left:1.875em;right:1.875em;top:1.875em;bottom:1.875em;background:var(--washi);overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:0 0 1em rgba(0,0,0,.6)}
+.yomu .kage{position:absolute;left:1.875em;right:1.875em;top:1.875em;bottom:1.875em;pointer-events:none;z-index:2;background:linear-gradient(rgba(60,35,10,.38),rgba(60,35,10,0) 1.125em,rgba(60,35,10,0) calc(100% - 1.125em),rgba(60,35,10,.38))}   /* 軸の際のうすい影(上下 18px)。紙が軸から垂れて見える */
+.yomu .e{position:relative;aspect-ratio:15/14;overflow:hidden;background:#3a2a1a center/cover}   /* 前と同じ切り取り(375 幅で 350 の高さ。39章の絵の決まりはそのまま) */
+.yomu .e>img.zu{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .yomu .e.kari::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,140,60,.35),rgba(60,20,40,.35))}
 .yomu .e .t{position:absolute;bottom:.63em;height:70%}
 .yomu .e .t.tono{left:2.5em}.yomu .e .t.ko{right:2.25em;height:64%;transform:scaleX(-1)}
 .yomu .e .kari{position:absolute;left:.75em;bottom:.63em;font:700 .69em var(--go);color:#fff;background:rgba(0,0,0,.5);padding:.18em .73em;border-radius:.82em}
 .yomu .e::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12.5%;background:linear-gradient(transparent,var(--washi))}
-.yomu .ban{position:absolute;right:1em;top:3.38em;writing-mode:vertical-rl;font:600 .94em var(--min);color:#fff6df;background:#b3261e;box-shadow:0 0 0 .07em #e8c15a;padding:.67em .27em;letter-spacing:.2em;z-index:3}
-.yomu .bun{position:absolute;right:1.5em;top:calc(min(21.88em,50%) + .5em);bottom:3.25em;left:1.5em;writing-mode:vertical-rl;font:500 1.19em/2.1 var(--min);color:var(--sumi);letter-spacing:.08em;overflow:hidden}
-.yomu .bun .kagi{color:#1a1208;font-weight:600}
-.yomu .meku{position:absolute;left:0;right:0;bottom:1em;display:flex;justify-content:center;gap:.5em;flex-direction:row-reverse}
-.yomu .meku i{width:.5em;height:.5em;border-radius:50%;background:#c4b088}.yomu .meku i.on{background:#b3261e}
-.yomu .tsugi{position:absolute;left:.75em;bottom:.38em;font:700 1.38em var(--go);color:#b3261e;animation:emTsugi 1.2s ease-in-out infinite;pointer-events:none}
-@keyframes emTsugi{50%{transform:translateX(-.3em)}}
+#ovEmaki.yomu .kami .batsu{position:absolute;right:.63em;top:.63em}
+.yomu .midashi{margin:.5em 1.25em 0;display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap}
+.yomu .ban{font:700 .75em var(--go);color:#fff6df;background:#b3261e;box-shadow:0 0 0 .07em #e8c15a;padding:.2em .6em;letter-spacing:.1em;white-space:nowrap}
+.yomu .dai{font:700 1.13em var(--go);color:var(--sumi);letter-spacing:.04em}
+.yomu .bun{padding:.7em 1.25em 0;font:500 .9em/1.85 var(--go);color:var(--sumi);letter-spacing:.02em;text-align:left;word-break:normal;line-break:strict}
+.yomu .bun p{margin:0;font:inherit;color:inherit;text-wrap:pretty}   /* ゲーム全体の p(小さく淡い字)を引き継がない */
+.yomu .bun p+p{margin-top:1.4em}   /* 台本の「---」の区切りは、段の間の空き */
+.yomu .bun .kagi{color:#1a1208;font-weight:700}
+.yomu .owari{display:flex;justify-content:center;padding:1.6em 0 1.9em}
+#ovEmaki .yomu .owari button.modoru,#ovEmaki.yomu .owari button.modoru{font-size:1.25em}   /* 字を金ボタンの「ひらく」に近い大きさに */
 /* 3・4・5 共通 */
 #ovEmaki.maki3{background:linear-gradient(#1b1222,#0d0a12);display:none;flex-direction:column}
 #ovEmaki.maki3.on{display:flex}
@@ -1048,8 +1068,12 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .todoku button.hiraku{margin:auto 0 0}
 .todoku button.ato{margin:.3em 0 0}
 .todoku .sen{z-index:0}
-/* 40章: 読む画面。字の所の右の端に、紙を引き出した金の軸を立てる。挿絵は今どおり幅いっぱい(39章の絵の決まりはそのまま) */
-.yomu .jiku{position:absolute;right:.25em;top:calc(min(21.88em,50%) - .2em);bottom:.35em;width:1.05em;box-sizing:border-box;border-style:solid;border-width:.76em 0;border-image:url(img/ui/maki_jiku.png) 64 0 fill stretch;pointer-events:none;z-index:2;filter:drop-shadow(-.12em .12em .2em rgba(60,30,0,.35))}
+/* 読む画面と「ひらく」の軸。横向きの絵(maki_jiku_ue/shita か maki_jiku_yoko)があればそれを、無ければ縦の軸 maki_jiku を回して出す */
+.jiku{position:absolute;left:0;right:0;height:2.5em;z-index:3;pointer-events:none;container-type:inline-size;filter:drop-shadow(0 .19em .19em rgba(0,0,0,.45))}   /* 44章: 高さ 40px・端 34px */
+.yomu .jiku.u{top:.25em}.yomu .jiku.s{bottom:.25em}
+.jiku i{position:absolute;left:50%;top:50%;width:2.5em;height:100vw;margin:-50vw 0 0 -1.25em;height:100cqw;margin:-50cqw 0 0 -1.25em;box-sizing:border-box;border-style:solid;border-width:1.8em 0;border-image:url(img/ui/maki_jiku.png) 10% 0 fill stretch;transform:rotate(90deg)}   /* 横向きの絵が読めない時だけ、縦の軸を回して出す。この i は動かさない */
+.jiku.ejk i{display:none}
+.jiku.ejk{box-sizing:border-box;border-style:solid;border-width:0 2.125em;border-image:var(--jk) 0 103 0 102 fill / 0 2.125em stretch}   /* 44章: 9分割の切り幅は左102・右103。真ん中だけ伸ばす */
 /* 40章: 家来ひとりの巻。読んだ巻は、左に金の軸、右に巻いた紅の束。その間の紙に帯の絵がのぞく。まだの巻は灰色の閉じた巻物に題箋で Lv */
 .hito .maki5{inset:.2em .4em .2em}
 .hito .w{overflow:visible;border-radius:0;box-shadow:none;background:none}
@@ -2187,22 +2211,22 @@ var KATA={
  fuki:{na:'吹き飛ばし',d:['当てた敵を奥へ飛ばす','周りの敵も遠くへ飛ばす','飛ばした敵が後ろの敵にぶつかる']},
  oiuchi:{na:'追い討ち',d:['弱った敵への痛手 +50%','弱った敵への痛手 +80%','追い討ちで倒すと、すぐ次を撃つ']},
  negaeri:{na:'寝返り',d:['倒した敵の1割が味方になる','2割が、長く味方になる','3割が、強い味方になる']},
- renda:{na:'連撃',d:['攻撃が2連続(2発目は7割)','3連続(2・3発目は7割)','3連続、すべて同じ痛手']},
+ renda:{na:'連撃',d:['攻撃が2連続(2発目は7割)','3連続(2発目から7割)','3連続、すべて同じ痛手']},
  uzu:{na:'渦',d:['当てた所へ敵を吸い寄せる','吸い寄せる範囲が広がる','吸い寄せた敵を足止めする']},
  juin:{na:'呪印',d:['印の敵が倒れると、近くへ痛手が伝わる','伝わる敵が2体に','伝わった敵にも印が付く']},
  kinrin:{na:'金輪',d:['金の斬撃が殿の周りを回る','回る斬撃が2本に','3本に、輪も大きく'],ko:1},
  nokoriyari:{na:'残り槍',d:['突いた所に槍の残像が残る','残像が長く、2本に','残像に刺さった敵が止まる'],ko:1},
- yabusuma:{na:'矢衾の陣',d:['時々、矢が降り続ける場所を作る','場所が長く続く','場所が2つに'],ko:1},
+ yabusuma:{na:'矢衾の陣',d:['矢が降り続ける場を時々作る','場所が長く続く','場所が2つに'],ko:1},
  zanshin:{na:'残心',d:['斬った所に、もう一度斬撃が走る','あとの斬撃が強くなる','あとの斬撃が2回に'],ko:1},
  kagenui:{na:'影縫い',d:['時々、敵をその場に縫い止める','縫い止めが長くなる','縫い止めた敵へは必ず会心'],ko:1},
  jiware:{na:'地割れ',d:['駆けた跡が割れ、敵が転ぶ','地割れが長く残る','転んだ敵が痛手を受ける'],ko:1},
  sogeki:{na:'狙撃',d:['遠い敵ほど痛手が大きい','遠い敵への痛手がさらに大きい','いちばん遠い敵を狙う'],ko:1},
- otoshiana:{na:'落とし穴',d:['着弾の跡が穴になり、敵が落ちる','穴が長く残る','穴が2つに'],ko:1},
- juzu:{na:'数珠の結界',d:['前に数珠の輪。中の敵の攻撃と足が2割落ちる','攻撃と足が3割落ちる','輪が大きくなる'],ko:1},
- taka:{na:'目潰し',d:['時々、鷹が敵の目を突き、あらぬ方へ歩かせる','迷う時間が長くなる','2体の目を突く'],ko:1},
- enmaku:{na:'煙幕',d:['時々煙幕を張る。中の敵の攻撃が半分外れる','煙幕が長く、広くなる','中の敵がむせて止まる'],ko:1},
+ otoshiana:{na:'落とし穴',d:['弾の跡が穴になり、敵が落ちる','穴が長く残る','穴が2つに'],ko:1},
+ juzu:{na:'数珠の結界',d:['輪の中の敵の攻撃と足が2割落ちる','攻撃と足が3割落ちる','輪が大きくなる'],ko:1},
+ taka:{na:'目潰し',d:['鷹が時々、敵の目を突いて迷わせる','迷う時間が長くなる','2体の目を突く'],ko:1},
+ enmaku:{na:'煙幕',d:['煙幕の中の敵は、攻撃が半分外れる','煙幕が長く、広くなる','中の敵がむせて止まる'],ko:1},
  kusari:{na:'縛り鎖',d:['時々、鎖で2体を縛って止める','3体を縛る','縛った敵への痛手 +30%'],ko:1},
- miryo:{na:'魅了',d:['時々、敵1体を魅了し、まわりの敵を攻撃させる','魅了が長く続く','2体を魅了する'],ko:1}
+ miryo:{na:'魅了',d:['時々、敵を魅了して仲間を襲わせる','魅了が長く続く','2体を魅了する'],ko:1}
 };
 var KATA_OF={tono:['kinrin','baku','negaeri','inazuma'],ashigaru:['nokoriyari','fuki','kori','negaeri','renda'],yumi:['yabusuma','bunretsu','hi','doku','renda'],
  samurai:['zanshin','bunretsu','hi','oiuchi'],ninja:['kagenui','doku','bakudan','juin','renda'],kiba:['jiware','fuki','hi','oiuchi'],
@@ -2230,10 +2254,10 @@ var WAZA_D={tono:['一閃の範囲 +15%','一閃の痛手 +30%、金の斬撃','
  teppo:['撃つ帯が広くなる','痛手 +30%','四段撃ちになる'],ozutsu:['爆発の範囲 +15%','気絶が1秒長く','弾が1発増える'],
  hime:['回復が75%に','8秒の間、じわじわ体力が戻る','10秒の間、1回だけ倒れを防ぐ'],gunshi:['敵を止める時間が4秒に','味方の技の溜まりを4割進める','止めた敵への痛手 +25%'],
  daiku:['柵の固さ +300','堀が2段深くなる','6秒の間、柵の受ける痛手が半分'],
- nagae:['壁が12秒立つ','壁の痛手 +30%','壁が消えるとき、前の敵をまとめて押し返す'],
- sohei:['仁王立ちが13秒に','受ける痛手が3割に、押し返しが広く','終わりに周りの敵へ大きな一撃'],takajo:['鷹が8体を襲う','痛手 +30%、迷いが3秒に','少しあとに、もう一度襲う'],
+ nagae:['壁が12秒立つ','壁の痛手 +30%','壁が消える時、前の敵を押し返す'],
+ sohei:['仁王立ちが13秒に','痛手は3割に、押し返しも広く','終わりに周りの敵へ大きな一撃'],takajo:['鷹が8体を襲う','痛手 +30%、迷いが3秒に','少しあとに、もう一度襲う'],
  horoku:['焙烙玉が4か所に','爆発が広く、痛手 +30%','焼けた跡に火の床が残る'],kusarigama:['縛る範囲が広くなる','縛りが4秒に、痛手 +30%','縛った敵への痛手 +30%'],
- kabuki:['見惚れが5秒に','範囲が広く、弱りが +50%に','見惚れた敵どうしが斬り合う'],yamabushi:['続く時間が20秒に','攻撃が4割上がる','吹き終わりに敵すべてを2秒止める']};
+ kabuki:['見惚れが5秒に','範囲が広く、弱りが +50%に','見惚れた敵どうしが斬り合う'],yamabushi:['続く時間が20秒に','攻撃が4割上がる','最後に敵すべてを2秒止める']};
 function wz(u){return u.waza||0;}
 /* 技が溜まった土台の光。土台の色は変えず、縁に明滅する水色の輪と、上へ立ちのぼる光の筋を重ねる(sc=大きさ。後ろの枠は小さく) */
 function wazaGlow(x,y,sc,now,sd){var p=.5+.5*Math.sin(now/130+sd),rx=31*sc,ry=12.5*sc;ctx.save();
@@ -3281,13 +3305,14 @@ function update(dt){
       if(kdan(u,'sogeki')>=3)e=farthestEnemy(u.x,u.y,rg);
       else if(kk)e=kyNerai(u,inRange(u.x,u.y,kk==='chika'?Math.max(rg,kyFar(u)):rg).filter(function(z){return z.e.y>=0;}));   /* 近・中・遠の型で狙う敵を選ぶ */
       else e=nearestEnemy(u.x,u.y,rg);
-      if(e&&kk==='chika'&&kyBan(u,e)>0&&Math.sqrt((e.x-u.x)*(e.x-u.x)+(e.y-u.y)*(e.y-u.y))>rg){
-        /* 近型の、刀の届く所より奥の敵: 弱い飛ぶ斬撃だけ(払い・横薙ぎ・型の効き目は刀の届く敵だけ)。刀が届けば、段の倍率のまま、ふつうの一撃 */
+      if(e&&kk==='chika'&&kyBan(u,e)===2){
+        /* 近型の一撃は、射程の数ではなく敵のいる段で決める(ユーザー「近距離系の遠距離攻撃がなくなってる」)。遠の段の敵へは、殿も含めてかならず弱い剣気だけ(払い・横薙ぎ・型の効き目は無し)。
+           近の段=大きな斬撃で強い、中の段=ふつうの斬撃。殿は射程が長く、前は遠の段の敵にも「刀が届く」として斬撃の絵が出ていた */
         u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;u.futsu=1;kyTobu(u,e,lc);kyTooshi(u,e);u.futsu=0;
         if(u.tobi>0){var tz0=tobiTargets(u,e);for(var tb0=0;tb0<u.tobi;tb0++)tobiZan(u,tz0[tb0]||e,lc,tz0[tb0]?null:e,0,tb0);}
         u.t=cdOf(u);
       }else if(e){
-        u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;u.futsu=1;if(kk==='chika'&&kyBan(u,e)===0)kyOokiku(u,e,lc);else atkFx(u,e,lc);   /* 刀の届く敵は、どの段でも斬撃の絵(近の段は大きな斬撃、中の段はふつうの斬撃)。剣気の絵は、刀の届かない奥への弱い一撃だけ */o=strike(u,e,1);onHit(u,e,o);rendaGo(u,e,lc);
+        u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;u.futsu=1;if(kk==='chika'&&kyBan(u,e)===0)kyOokiku(u,e,lc);else atkFx(u,e,lc);   /* 近の段は大きな斬撃、中の段はふつうの斬撃(遠の段は上の剣気) */o=strike(u,e,1);onHit(u,e,o);rendaGo(u,e,lc);
         /* Lv5 の力(攻撃の形が変わる)。弓兵=三本の矢、忍者=大手裏剣、鉄砲隊=二つ玉 */
         if(perk(u,1)){
           if(u.type==='yumi'){var y3=inRange(e.x,e.y,80),y3n=0;for(j=0;j<y3.length&&y3n<2;j++){var ye=y3[j].e;if(ye===e||ye.hp<=0||ye.y<0)continue;atkFx(u,ye,lc);var yo=strike(u,ye,.5);onHit(u,ye,yo);y3n++;}}
@@ -3503,7 +3528,7 @@ function reroll(){
 function placeAt(i){
   if(G.mode!=='place'||G.units[i]||isBack(G.placeType)!==(i>=5))return false;   /* 後ろの家来は後ろの枠だけ、前の家来は前の枠だけ */
   G.units[i]=makeUnit(G.placeType,i);G.obiU=G.units[i];G.obiT=G.t+1.6;   /* 置いたあと少しの間、強い間合いの帯を光らせる */
-  if(G.tut===1){G.tut=2;G.tutT=G.t;G.banner={s:'家来は自動で戦います',t:3,small:true};}ring(SLOT_X[i],i>=5?BY:UY,40,'#ffe27a');G.placeType=null;G.mode='play';if(G.bonusPick>0){G.bonusPick--;openPick();}return true;
+  if(G.tut===1){G.tut=2;G.tutT=G.t;}   /* 前は「家来は自動で戦います」の帯を出していた。技は自分で押し、ふるまいも殿と同じなので消した(ユーザーの頼み) */ring(SLOT_X[i],i>=5?BY:UY,40,'#ffe27a');G.placeType=null;G.mode='play';if(G.bonusPick>0){G.bonusPick--;openPick();}return true;
 }
 function openTut(){
   G.tut=1;G.mode='tut';
@@ -3529,6 +3554,40 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 /* 筆文字の絵(35章)。alt に元の言葉を入れる(読み上げと、絵が読めないときのため) */
 function moji(file,alt){var i=el('img','moji');i.src='img/moji/'+file+'.png';i.alt=alt;return i;}
 function mojiIn(t,file,alt){var e=el(t);e.appendChild(moji(file,alt));return e;}
+var MARU_SHIRUSHI={'◀':'<polygon points="18,4 18,20 6,12" stroke="none"/>','▶':'<polygon points="6,4 6,20 18,12" stroke="none"/>','✕':'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke-width="3.2" stroke-linecap="round"/>'};
+MARU_SHIRUSHI['×']=MARU_SHIRUSHI['✕'];
+function maruShirushi(b){var t=b.textContent,g=MARU_SHIRUSHI[t];if(!g)return b;b.innerHTML='<svg class="shirushi" viewBox="0 0 24 24" aria-hidden="true">'+g+'</svg>';if(b.setAttribute&&!(b.getAttribute&&b.getAttribute('aria-label')))b.setAttribute('aria-label',t==='◀'?'前へ':(t==='▶'?'次へ':'閉じる'));return b;}
+/* 文節で折る(ユーザー「改行がおかしい」)。word-break:auto-phrase は Chrome 系だけなので、文を文節に分けて <wbr> でつなぎ、
+   .bs(word-break:keep-all)で、文節の中では折らない。分け方は Intl.Segmenter(Safari 14.1・Chrome 87 から)の語に、
+   助詞・送り仮名・句読点・閉じかっこ・数の後の字をくっつける。Intl.Segmenter が無い時は、ひらがなの後の漢字・カタカナの前で分ける */
+var BS_SEG=null,BS_ATO=/^[、。，．！？!?」』）)\]…ー〜～%％・：:]+$/,BS_MAE=/([「『（(\[+＋\-−×・]|その|この|あの|どの)$/,BS_HIRA=/^[ぁ-ゖ]+$/,
+  BS_FUKUGO=/^[続始出込合返直止抜付取上下切回立寄落飛去戻過終掛払崩潰]/,BS_RENYO=/[りきしちいみびぎじえけせねべめれげ]$/,BS_KAN=/[一-龠々]/,
+  BS_FUZOKU=['どうし','すべて','ながら','られる','ている','ていた','ておく','てくる','ていく','させる','ました','ません','でしょう','だった','ので','から','より','まで','など','だけ','ほど','くらい','ばかり','しか','こそ','でも','ても','には','とは','では','への','ずつ'];
+function bunsetsu(s){s=String(s);var w=[];
+  try{if(BS_SEG===null)BS_SEG=(typeof Intl!=='undefined'&&Intl.Segmenter)?new Intl.Segmenter('ja',{granularity:'word'}):false;}catch(e){BS_SEG=false;}
+  if(BS_SEG){var it=BS_SEG.segment(s);if(it&&it[Symbol.iterator])for(var g of it)w.push(g.segment);}
+  if(!w.length)w=s.match(/[ぁ-ゖ]+|[^ぁ-ゖ]/g)||[s];
+  var c=[];w.forEach(function(x){var L=c.length?c[c.length-1]:null,lc=L?L.charAt(L.length-1):'';
+    var tsuku=L!==null&&(BS_ATO.test(x)||BS_MAE.test(L)||/^\s+$/.test(x)&&false||
+      (BS_HIRA.test(x)&&(x.length<=2||BS_FUZOKU.indexOf(x)>=0)&&!/[、。！？」\s]/.test(lc))||
+      (/^[0-9０-９.]+$/.test(x)&&/[0-9０-９.+＋\-]$/.test(L))||(/^[一-龠々]$/.test(x)&&/[0-9０-９]$/.test(lc))||
+      (BS_KAN.test(x.charAt(0))&&BS_KAN.test(lc))||(/^[ァ-ヺー]/.test(x)&&/[ァ-ヺー]$/.test(L))||   /* 漢字どうし・カタカナどうしは1語(「斬撃」が分かれないように) */
+      (BS_FUKUGO.test(x)&&BS_RENYO.test(lc)&&L.length>=2));   /* 「降り続ける」など、続けて1つの動詞になるもの */
+    if(tsuku)c[c.length-1]+=x;else c.push(x);});
+  return c;}
+function bsEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function bunHTML(s){return bunsetsu(s).map(bsEsc).join('<wbr>');}
+function bunSet(e,s){e.innerHTML=bunHTML(s);if(e.classList)e.classList.add('bs');return e;}
+/* 画面(HTML)に出る文すべてに、文節の折り所を入れる。8字以上の日本語の文だけ。札(bunSet)や絵巻の文のように先に分けてある物は、分け直しても変わらない */
+var BS_SUMI=typeof WeakSet!=='undefined'?new WeakSet():null;
+function bunNode(t){if(!t||!t.parentNode||(BS_SUMI&&BS_SUMI.has(t)))return;var s=t.data;if(!s||s.length<8||!/[ぁ-ゖ一-龠]/.test(s))return;
+  var p=t.parentNode,tg=p.nodeName;if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA'||tg==='OPTION'||tg==='TITLE')return;
+  var c=bunsetsu(s);if(c.length<2){if(BS_SUMI)BS_SUMI.add(t);return;}
+  var f=document.createDocumentFragment();c.forEach(function(x,i){if(i)f.appendChild(document.createElement('wbr'));var n=document.createTextNode(x);if(BS_SUMI)BS_SUMI.add(n);f.appendChild(n);});
+  p.replaceChild(f,t);if(p.classList&&!p.classList.contains('bs'))p.classList.add('bs');}
+function bunWalk(r){if(!r)return;if(r.nodeType===3){bunNode(r);return;}if(r.nodeType!==1)return;var a=[],w=document.createTreeWalker(r,4),n;while(n=w.nextNode())a.push(n);a.forEach(bunNode);}
+(function(){if(typeof MutationObserver==='undefined'||typeof document.createTreeWalker!=='function')return;var st=document.getElementById('stage');if(!st)return;
+  new MutationObserver(function(ms){ms.forEach(function(m){for(var i=0;i<m.addedNodes.length;i++)bunWalk(m.addedNodes[i]);});}).observe(st,{childList:true,subtree:true});bunWalk(st);})();
 function btn(cls,text,fn){var b=el('button',cls,text);b.addEventListener('click',fn);return b;}
 /* 画面を大きな板で包む。見出しは板の上の帯に入る。ボタンは板の外に置く */
 /* 昼夜と天気の小札。文字の左に印を添える */
@@ -3668,7 +3727,7 @@ var PICK_D={'攻撃':'','回復':'回復する量が増える','修理':'柵を�
   '飛ぶ斬撃':'斬撃をもう1本飛ばす','射程':'より遠くまで届く','会心':'時々2.5倍の痛手','吸収':'与えた痛手で回復','足止め':'当てた敵の足が鈍る','気合':'技が3割早く溜まる','法力':'みんなの攻撃がさらに上がる'};
 var SHUTSU_D={ashigaru:'盾役。騎馬に強い',yumi:'遠くまで射る。歩兵に強い',samurai:'一撃が重い。武将に強い',ninja:'手数と毒。忍びに強い',hime:'後ろで味方を回復する',kiba:'駆けて突く。遠距離兵に強い',
   teppo:'後ろまで貫く。重装兵に強い',daiku:'後ろで柵を建てて直す',gunshi:'後ろで敵の足を鈍らせる',ozutsu:'固まりを吹き飛ばす',
-  sohei:'周りも払う。騎馬に強い',takajo:'鷹で襲う。遠距離兵に強い',horoku:'固まりを焼く。歩兵に強い',kusarigama:'足を鈍らせる。忍びに強い',kabuki:'見惚れさせて止める',nagae:'上から叩き、押し返す。竹束兵に強い',yamabushi:'後ろで味方の攻撃を上げる'};
+  sohei:'周りも払う。騎馬に強い',takajo:'鷹で襲う。遠距離兵に強い',horoku:'固まりを焼く。歩兵に強い',kusarigama:'足を鈍らせる。忍びに強い',kabuki:'見惚れさせて止める',nagae:'叩いて押し返す。竹束兵に強い',yamabushi:'後ろで味方の攻撃を上げる'};
 /* 札の窓の色(家来ごと。[暗い色, 明るい色])。絵の装束に合わせ、並んだ3枚が見分けやすいよう色相を散らしてある */
 var PICK_C={tono:['#101c54','#3458c8'],ashigaru:['#0c3c40','#2f9ca6'],yumi:['#22400e','#6aa22e'],samurai:['#4a1214','#b83a36'],ninja:['#1e1238','#5c3e9c'],hime:['#4a1632','#c4588c'],
   kiba:['#46200c','#b8622a'],teppo:['#1c232c','#5a6e84'],daiku:['#3a2c12','#a08440'],gunshi:['#1a4a44','#6ac8b0'],ozutsu:['#241c18','#70594a'],
@@ -3690,7 +3749,11 @@ function pickCard(op,i){
     else{t=op.t.slice(op.t.indexOf('の')+1);var key=t.replace(/\s*\+.*$/,'');d=key==='速さ'&&ut==='daiku'?'柵の修理が早くなる':(PICK_D[key]!=null?PICK_D[key]:'');}
   }
   b.appendChild(m);b.appendChild(el('div','na',na));
-  var tt=el('div','t');tt.innerHTML=t.replace(/(\+\d+%)/,'<i>$1</i>');b.appendChild(tt);b.appendChild(el('div','d',d));
+  var tt=el('div','t'),hon=t,shita='';var mt=/^(.*?)<small>(.*)<\/small>$/.exec(t);
+  if(mt){hon=mt[1];shita='<small>'+mt[2]+'</small>';}
+  else if(/\s*\+\d+%$/.test(t)){shita='<i>'+t.replace(/^.*?\s*(\+\d+%)$/,'$1')+'</i>';hon=t.replace(/\s*\+\d+%$/,'');}
+  else if(/\s/.test(t)){shita='<small>'+t.slice(t.search(/\s/)+1)+'</small>';hon=t.slice(0,t.search(/\s/));}   /* 「三段突き 極」など */
+  if(hon.replace(/<[^>]*>/g,'').length>=5)tt.classList.add('naga');tt.innerHTML='<b>'+hon+'</b>'+shita;b.appendChild(tt);b.appendChild(bunSet(el('div','d'),d||''));
   return b;
 }
 function renderPick(){
@@ -3873,7 +3936,7 @@ function showTsuto(o,hl){S.tsutoSeen=1;save();if(hl&&hl.classList)hl.classList.r
   var h3=el('div','han3'),sm=tsutoSumi(T);for(var j=0;j<3;j++)h3.appendChild(el('div','ok'+(j<sm?' osu':'')));
   if(buguOpen()){h3.appendChild(el('span','ya','▶'));var ku=el('img','kura');ku.alt='';ku.src='img/ui/tsuto_kura'+(T.zen?'_hiraku':'')+'.png';h3.appendChild(ku);}   /* 蔵が開く前(第7〜9戦)は、3つそろえても蔵開きは無いので蔵を出さない */
   nk.appendChild(h3);nk.appendChild(el('div','ho','ひとつ果たせば 小判'+tsutoKoban()+'枚'));
-  ks.appendChild(nk);c.appendChild(ks);c.appendChild(btn('batsu','×',function(){if(c.parentNode)c.parentNode.removeChild(c);}));o.appendChild(c);}
+  ks.appendChild(nk);c.appendChild(ks);c.appendChild(maruShirushi(btn('batsu','×',function(){if(c.parentNode)c.parentNode.removeChild(c);})));o.appendChild(c);}
 /* 務めが開いて初めて天守に来た時に、一度だけ出す説明。閉じるのは「承知」だけ */
 function showTsutoHajime(o,hl){var c=el('div','tsutohajime');c.appendChild(el('div','goko'));
   var d=el('img','dai');d.alt='日々の務め';d.src='img/ui/daiji_hibi.png';c.appendChild(d);
@@ -3893,7 +3956,7 @@ function tsutoShirase(r){var o=$('ovEnd'),c=el('div','tsutoshirase');
 function buguErabi(t){
   var B=buguInit(),ov=$('ovShop'),c=el('div','buguerabi'),bx=el('div','bx');
   bx.appendChild(el('h3',null,UT[t].name+'の武具'));
-  bx.appendChild(btn('batsu','×',function(){if(c.parentNode)c.parentNode.removeChild(c);}));
+  bx.appendChild(maruShirushi(btn('batsu','×',function(){if(c.parentNode)c.parentNode.removeChild(c);})));
   var li=el('div','ichiran'),ima=B.eq[t]||'';
   var keys=Object.keys(B.mochi).filter(function(k){return B.mochi[k]>0;}).sort(function(a,b){var pa=a.split('.'),pb=b.split('.');return (+pb[1])-(+pa[1])||Object.keys(BUGU).indexOf(pa[0])-Object.keys(BUGU).indexOf(pb[0]);});
   function dare(k){var n=0;Object.keys(B.eq).forEach(function(x){if(x!==t&&B.eq[x]===k)n++;});return n;}
@@ -4216,11 +4279,11 @@ function showHome(){
   o.appendChild(ik);
   /* ◀ [出陣] ▶。上の赤い小札は、直前に負けた戦いなら「再挑戦」、もう勝った戦いなら「もう一度」 */
   var sh=el('div','hshita');
-  var pv=btn('ya','◀',function(){homeSel=n-1;homeQuiet=true;showHome();});if(pv.setAttribute)pv.setAttribute('aria-label','前の戦へ');if(n<=1)pv.disabled=true;
+  var pv=maruShirushi(btn('ya','◀',function(){homeSel=n-1;homeQuiet=true;showHome();}));if(pv.setAttribute)pv.setAttribute('aria-label','前の戦へ');if(n<=1)pv.disabled=true;
   var go=btn('shutsujin','',function(){showIntro(n);});
   var tag=n===S.lastLost?'再挑戦':(n<=S.cleared?'もう一度':'');if(tag)go.appendChild(el('small',null,tag));
   go.appendChild(el('i','hana'));go.appendChild(mojiIn('b','w_shutsujin','出陣'));go.appendChild(el('i','hana'));
-  var nx=btn('ya','▶',function(){homeSel=n+1;homeQuiet=true;showHome();});if(nx.setAttribute)nx.setAttribute('aria-label','次の戦へ');if(n>=mx)nx.disabled=true;
+  var nx=maruShirushi(btn('ya','▶',function(){homeSel=n+1;homeQuiet=true;showHome();}));if(nx.setAttribute)nx.setAttribute('aria-label','次の戦へ');if(n>=mx)nx.disabled=true;
   sh.appendChild(pv);sh.appendChild(go);sh.appendChild(nx);o.appendChild(sh);
   /* いちばん下の入口の札。4つともいつも同じ場所に出し、まだ開いていないものは灰色 */
   var nav=el('div','hnav');
@@ -4272,7 +4335,7 @@ function coachSwap(o,nb){
 /* 戦を選ぶ小窓。閉じるのは × だけ(外側を押しても Esc でも閉じない)。戦いを押すと、その戦いを選んで小窓を閉じる(すぐには始めない) */
 function showStageList(){
   var o=$('ovHome'),m=el('div','hmado'),p=panel(m,'戦を選ぶ');
-  var x=btn('tojiru','×',function(){if(m.parentNode)m.parentNode.removeChild(m);});if(x.setAttribute)x.setAttribute('aria-label','閉じる');p.appendChild(x);
+  var x=maruShirushi(btn('tojiru','×',function(){if(m.parentNode)m.parentNode.removeChild(m);}));if(x.setAttribute)x.setAttribute('aria-label','閉じる');p.appendChild(x);
   var nk=el('div','naka');p.appendChild(nk);
   var CHAP=[],g=null,selB=null;
   SHOU.forEach(function(c){var l=CHAP[CHAP.length-1];if(l&&l.mi===c.mi)l.to=c.to;else CHAP.push({from:c.from,to:c.to,mi:c.mi});});
@@ -4499,33 +4562,31 @@ function emakiMaki(dai){var m=el('div','emaki-maki');[['hon','maki_hon'],['himo'
 function emakiHiraku(o,done){var m=o.querySelector('.emaki-maki');
   if(!m||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){done();return;}
   o.onclick=null;o.querySelectorAll('button').forEach(function(b){b.disabled=true;});m.classList.add('toku');
-  setTimeout(function(){var h=el('div','emaki-hiraku'),r=m.getBoundingClientRect(),ro=o.getBoundingClientRect();h.style.setProperty('--h',o.clientHeight+'px');h.style.setProperty('--y',(r.top+r.height/2-ro.top)+'px');   /* 巻物の真ん中から開く */h.appendChild(el('div','kami'));
-    ['u','s'].forEach(function(c){var b=el('img','bo '+c);b.alt='';b.src='img/ui/maki_hon.png';h.appendChild(b);});
-    m.style.visibility='hidden';o.appendChild(h);h.offsetWidth;h.classList.add('hiraku');setTimeout(done,470);},300);}
-/* 2. 読む。右から左へめくる: 左へ払う・左半分を押す=次、右へ払う=前。最後の次で閉じる */
+  setTimeout(function(){var h=el('div','emaki-hiraku'),r=m.getBoundingClientRect(),ro=o.getBoundingClientRect();h.style.setProperty('--y',(r.top+r.height/2-ro.top)+'px');   /* 巻物の真ん中から */
+    h.appendChild(el('div','kami'));h.appendChild(emakiJiku('u'));h.appendChild(emakiJiku('s'));
+    m.style.visibility='hidden';o.appendChild(h);h.offsetWidth;h.classList.add('a');
+    setTimeout(function(){h.classList.add('b');setTimeout(done,520);},300);},300);}
+/* 横向きの軸。絵(UI指示/部品/ゲーム用 から img/ui へ写す)の有る無しを一度だけ調べ、無ければ縦の軸を回したもの */
+var EMAKI_JIKU=null;
+function emakiJikuShirabe(){if(EMAKI_JIKU)return;EMAKI_JIKU={u:'maki_jiku_yoko',s:'maki_jiku_yoko'};   /* 44章の横向きの軸(上下とも同じ絵)。読めなかった時だけ、縦の軸を回したものに戻す */
+  var im=new Image();im.onerror=function(){EMAKI_JIKU={};document.querySelectorAll('.jiku.ejk').forEach(function(j){j.classList.remove('ejk');});};im.src='img/ui/maki_jiku_yoko.png';}
+function emakiJikuNuri(){document.querySelectorAll('.jiku').forEach(function(j){var na=EMAKI_JIKU[j.classList.contains('u')?'u':'s'];if(na){j.classList.add('ejk');j.style.setProperty('--jk','url(img/ui/'+na+'.png)');}});}
+function emakiJiku(c){var j=el('div','jiku '+c);j.appendChild(el('i'));emakiJikuShirabe();var na=EMAKI_JIKU[c];if(na){j.classList.add('ejk');j.style.setProperty('--jk','url(img/ui/'+na+'.png)');}return j;}
+/* 2. 読む。1話を1枚の縦長の紙にまとめ、指で下へ送る。✕と、いちばん下の「閉じる」で閉じる(Esc・外側では閉じない) */
 function emakiEsc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function emakiE(t,i,box){var w=EMAKI[t][i];
   if(w.e){var z=el('img','zu');z.alt='';z.onerror=function(){if(this.parentNode)this.parentNode.removeChild(this);emakiKari(t,box);};z.src='img/emaki/'+w.e+'.jpg';box.appendChild(z);}
   else emakiKari(t,box);}
 function emakiKari(t,box){box.classList.add('kari');box.style.backgroundImage='url(img/bg1.jpg)';   /* 絵が届くまで: 殿と家来の立ち絵を戦場に置く */
   var a=el('img','t tono');a.src='img/tono.png';a.alt='';box.appendChild(a);var b=el('img','t ko');b.src='img/'+t+'.png';b.alt='';box.appendChild(b);box.appendChild(el('span','kari','絵は仮'));}
-function emakiYomu(t,i,done){var w=EMAKI[t][i],o=emakiOv('yomu'),pg=0;emakiYonda(t,i);
-  var ebox=el('div','e');emakiE(t,i,ebox);o.appendChild(ebox);o.appendChild(el('div','jiku'));
-  o.appendChild(el('div','ban',UT[t].name+' '+EMAKI_KAN.charAt(i)+'の巻'));
-  var bt=btn('batsu','✕',function(ev){if(ev)ev.stopPropagation();done();});bt.setAttribute('aria-label','閉じる');o.appendChild(bt);
-  var bun=el('div','bun');o.appendChild(bun);var mk=el('div','meku');o.appendChild(mk);var ts=el('div','tsugi','◀');o.appendChild(ts);
-  function show(){bun.style.fontSize='';bun.innerHTML=emakiEsc(w.p[pg]).replace(/「[^」]*」/g,function(m){return '<span class="kagi">'+m+'</span>';}).replace(/\n/g,'<br>');
-    for(var k=0;k<6&&bun.scrollWidth>bun.clientWidth+1;k++)bun.style.fontSize=(1.19*(1-.07*(k+1))).toFixed(3)+'em';   /* 背の低い画面で和紙からはみ出すときは字を縮める */
-    mk.innerHTML='';w.p.forEach(function(_,k){mk.appendChild(el('i',k===pg?'on':null));});ts.style.visibility='visible';}
-  function go(d){var n=pg+d;if(n<0)return;if(n>=w.p.length){done();return;}pg=n;show();}
-  var x0=null,y0=0,moved=false;
-  setTimeout(function(){   /* 開いた時の押しが、そのまま「次へ」にならないよう、受け付けは次の間から */
-  o.onpointerdown=function(ev){x0=ev.clientX;y0=ev.clientY;moved=false;};
-  o.onpointerup=function(ev){if(x0===null)return;var dx=ev.clientX-x0,dy=ev.clientY-y0;x0=null;
-    if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)){moved=true;go(dx<0?1:-1);}};
-  o.onclick=function(ev){if(moved){moved=false;return;}var r=o.getBoundingClientRect();if(ev.clientX<r.left+r.width/2)go(1);};
-  },0);
-  show();}
+function emakiYomu(t,i,done){var w=EMAKI[t][i],o=emakiOv('yomu');emakiYonda(t,i);
+  var kami=el('div','kami');o.appendChild(kami);o.appendChild(el('div','kage'));o.appendChild(emakiJiku('u'));o.appendChild(emakiJiku('s'));
+  var ebox=el('div','e');emakiE(t,i,ebox);kami.appendChild(ebox);
+  var bt=btn('batsu','✕',function(ev){if(ev)ev.stopPropagation();done();});bt.setAttribute('aria-label','閉じる');maruShirushi(bt);kami.appendChild(bt);
+  var mh=el('div','midashi');mh.appendChild(el('span','ban',UT[t].name+' '+EMAKI_KAN.charAt(i)+'の巻'));if(w.dai)mh.appendChild(el('span','dai',w.dai));kami.appendChild(mh);
+  var bun=el('div','bun');bun.innerHTML=w.p.map(function(p){return '<p>'+emakiEsc(p).replace(/「[^」]*」/g,function(m){return '<span class="kagi">'+m+'</span>';}).replace(/\n/g,'<br>')+'</p>';}).join('');kami.appendChild(bun);
+  var ow=el('div','owari');ow.appendChild(btn('modoru','閉じる',function(){done();}));kami.appendChild(ow);
+  kami.scrollTop=0;}
 /* 3〜5. 絵巻の画面。back は戻る先 */
 var emakiBack=null;
 function emakiOpen(tab,t,back){emakiInit();if(back)emakiBack=back;if(tab==='busho')emakiBusho(t);else if(t)emakiHito(t);else emakiIchi();}
@@ -4742,6 +4803,13 @@ function lockMark(x,y){
   ctx.fillStyle='#0d1530';ctx.fillRect(x-.7,y+.3,1.4,3.2);ctx.restore();
 }
 /* 紺の縁取りの文字(中央そろえ)。mw=横幅の上限 */
+/* 丸いボタンの紺の円の中心。maru_btn(120×126)を 40×42 で描いた時の、金の輪の内側の円の中心(絵を測った値 60.5,61.8)。
+   maru_btn_on(127×132)は円の中心が少しずれているので、42.2×44 で描く時に MARU_ON だけずらして、円をそろえる(押した時に字が跳ねない) */
+var MARU_C=[20.17,20.6],MARU_ON=[20.17-62.39*42.2/127,20.6-65.3*44/132];
+/* 字を、実際に描かれる範囲(actualBoundingBox)の中心で (x,y) に置く。textBaseline の middle はブラウザで上下がずれ、「×」と「2」の幅の違いでも寄るため */
+function otNaka(s,x,y,font,col){ctx.save();ctx.font=font;ctx.textAlign='left';ctx.textBaseline='alphabetic';var m=ctx.measureText(s),l=m.actualBoundingBoxLeft,r=m.actualBoundingBoxRight,a=m.actualBoundingBoxAscent,d=m.actualBoundingBoxDescent;
+  if(!(r>0||l>0)){ctx.restore();ot(s,x,y,font,col);return;}   /* 測れない時は前の置き方 */
+  var px=x-(r-l)/2,py=y+(a-d)/2;ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#0d1530';ctx.fillStyle=col;ctx.strokeText(s,px,py);ctx.fillText(s,px,py);ctx.restore();}
 function ot(s,x,y,font,col,mw){ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#0d1530';ctx.fillStyle=col;
   if(mw){ctx.strokeText(s,x,y,mw);ctx.fillText(s,x,y,mw);}else{ctx.strokeText(s,x,y);ctx.fillText(s,x,y);}ctx.restore();}
 /* rot=足元を中心にした傾き、sy=縦の伸び縮み(横は逆に縮む) */
@@ -5104,24 +5172,28 @@ function draw(){
   if(G.mode==='play'||G.mode==='pick'||G.mode==='place'||G.mode==='roul'){
     /* 一時停止のボタン(縦棒2本) */
     if(!uimg('maru_btn',PAUSE.x,PAUSE.y,40,42)){rr(PAUSE.x,PAUSE.y,PAUSE.w,PAUSE.h,7);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.stroke();}
-    ctx.fillStyle='#0d1530';rr(PAUSE.x+12.5,PAUSE.y+12.5,6,16,1.5);ctx.fill();rr(PAUSE.x+21.5,PAUSE.y+12.5,6,16,1.5);ctx.fill();
-    ctx.fillStyle='#fff';rr(PAUSE.x+13.5,PAUSE.y+13.5,4,14,1);ctx.fill();rr(PAUSE.x+22.5,PAUSE.y+13.5,4,14,1);ctx.fill();
+    var pcx=PAUSE.x+MARU_C[0],pcy=PAUSE.y+MARU_C[1];   /* 縦棒2本は、紺の円の中心(絵の箱の中心ではない)にそろえる */
+    ctx.fillStyle='#0d1530';rr(pcx-7.5,pcy-8,6,16,1.5);ctx.fill();rr(pcx+1.5,pcy-8,6,16,1.5);ctx.fill();
+    ctx.fillStyle='#fff';rr(pcx-6.5,pcy-7,4,14,1);ctx.fill();rr(pcx+2.5,pcy-7,4,14,1);ctx.fill();
     var cf=canFast(),fo=isFast();
-    if(!(fo?uimg('maru_btn_on',FAST.x-1.1,FAST.y-1,42.2,44):uimg('maru_btn',FAST.x,FAST.y,40,42))){rr(FAST.x,FAST.y,FAST.w,FAST.h,7);ctx.fillStyle=fo?'#d9a441':'rgba(0,0,0,.6)';ctx.fill();ctx.strokeStyle=fo?'#ffe27a':'rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.stroke();}
-    if(cf)ot(fo?'×2':'×1',FAST.x+20,FAST.y+20,'bold 13px '+GO,'#fff');
-    else{ctx.fillStyle='rgba(8,12,28,.45)';ctx.beginPath();ctx.arc(FAST.x+20,FAST.y+21,15,0,6.283);ctx.fill();ot('×2',FAST.x+18,FAST.y+19,'bold 13px '+GO,'#9a8f78');lockMark(FAST.x+31,FAST.y+31);}
+    if(!(fo?uimg('maru_btn_on',FAST.x+MARU_ON[0],FAST.y+MARU_ON[1],42.2,44):uimg('maru_btn',FAST.x,FAST.y,40,42))){rr(FAST.x,FAST.y,FAST.w,FAST.h,7);ctx.fillStyle=fo?'#d9a441':'rgba(0,0,0,.6)';ctx.fill();ctx.strokeStyle=fo?'#ffe27a':'rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.stroke();}
+    var fcx=FAST.x+MARU_C[0],fcy=FAST.y+MARU_C[1];
+    if(cf)otNaka(fo?'×2':'×1',fcx,fcy,'bold 13px '+GO,'#fff');
+    else{ctx.fillStyle='rgba(8,12,28,.45)';ctx.beginPath();ctx.arc(fcx,fcy,15,0,6.283);ctx.fill();otNaka('×2',fcx,fcy,'bold 13px '+GO,'#9a8f78');lockMark(FAST.x+31,FAST.y+31);}
   }
   if(G.banner){var bx=ibd.length?48:0;if(!nine('shirase_obi',bx,150,W-bx,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx,150,W-bx,40);}ctx.fillStyle=G.banner.small?'#9ff0ff':'#ff9ad8';ctx.font='bold '+(G.banner.small?14:18)+'px '+GO;ctx.fillText(G.banner.s,(bx+W)/2,171,W-bx-16);}
   if(G.mode==='cheer'){
     var ca=Math.min(1,G.cheerT/.6),cy0=H*.36;
-    var obi=G.win?'obi_shori':'obi_haiboku',os=G.win?[68,0,64,0]:[52,0,56,0],ob=G.win?[22.7,0,21.3,0]:[17.3,0,18.7,0];
-    ctx.globalAlpha=ca;
-    if(!nine(obi,-63,cy0-52,486,104,os,ob)){ctx.globalAlpha=1;ctx.fillStyle='rgba(0,0,0,'+(.62*ca)+')';ctx.fillRect(0,cy0-46,W,104);
-      ctx.fillStyle=(G.win?'rgba(255,226,122,':'rgba(255,150,140,')+ca+')';ctx.fillRect(0,cy0-46,W,2);ctx.fillRect(0,cy0+56,W,2);}
+    /* 勝利・敗北の帯(obi_shori・obi_haiboku)は、決まった高さの1本の絵。縦にも横にも伸ばさず、絵の比のまま画面の幅に収めて置く
+       (前は nine で高さ104に伸ばし、青海波が縦長になったり上が切れたりした。左右の金具も画面の外へ出ていた。ユーザーの指摘)。
+       「勝利」の筆文字は帯に重ねて大きく(帯から上下にはみ出す飾り字)、下の文は帯の外に、縁取りした字だけで出す */
+    var obi=G.win?'obi_shori':'obi_haiboku',oim=IMG['ui_'+obi],cyM=cy0-24;
     ctx.globalAlpha=ca;ctx.textAlign='center';ctx.textBaseline='middle';
-    /* 大きな字は帯の上へはみ出してよい。下の説明との間をあける(16・18番) */
-    if(!mojiDraw(G.win?'w_shori':'w_haiboku',W/2,cy0-24,68)){ctx.fillStyle=G.win?'#ffe27a':'#ff9a8a';ctx.font='800 46px '+GO;ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#1a1004';ctx.strokeText(G.win?'勝利':'敗北',W/2,cy0-24);ctx.fillText(G.win?'勝利':'敗北',W/2,cy0-24);}
-    ctx.fillStyle='#f3ead8';ctx.font='bold 14px '+GO;ctx.fillText(G.cheerMsg,W/2,cy0+30);
+    if(oim&&oim.complete&&oim.naturalWidth){var ow=W-6,oh=ow*oim.naturalHeight/oim.naturalWidth;ctx.drawImage(oim,(W-ow)/2,cyM-oh/2,ow,oh);}
+    else{ctx.globalAlpha=1;ctx.fillStyle='rgba(0,0,0,'+(.62*ca)+')';ctx.fillRect(0,cyM-20,W,40);
+      ctx.fillStyle=(G.win?'rgba(255,226,122,':'rgba(255,150,140,')+ca+')';ctx.fillRect(0,cyM-20,W,2);ctx.fillRect(0,cyM+18,W,2);ctx.globalAlpha=ca;}
+    if(!mojiDraw(G.win?'w_shori':'w_haiboku',W/2,cyM,68)){ctx.fillStyle=G.win?'#ffe27a':'#ff9a8a';ctx.font='800 46px '+GO;ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#1a1004';ctx.strokeText(G.win?'勝利':'敗北',W/2,cyM);ctx.fillText(G.win?'勝利':'敗北',W/2,cyM);}
+    ctx.font='bold 15px '+GO;ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='rgba(16,10,4,.92)';ctx.strokeText(G.cheerMsg,W/2,cy0+34,W-24);ctx.fillStyle='#fff3d8';ctx.fillText(G.cheerMsg,W/2,cy0+34,W-24);
     ctx.globalAlpha=1;
     if(G.cheerT>1.2){ctx.globalAlpha=.6+.4*Math.sin(now/260);ot('タップで進む',W/2,cy0+66,'bold 12px '+GO,'#fff');ctx.globalAlpha=1;}
   }
