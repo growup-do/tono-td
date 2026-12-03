@@ -122,7 +122,8 @@ button.oto img{width:1.75em;height:1.75em}
 .daiji b em{font-style:normal;font-size:.72em}
 .gun{position:absolute;left:0;right:0;bottom:15em;height:9.4em;z-index:2;pointer-events:none}
 .gun img{position:absolute;bottom:0;filter:drop-shadow(0 .38em .25em rgba(0,0,0,.6));animation:fuwa 2.4s ease-in-out infinite}
-.gun img.tono{left:50%;height:9.4em;transform:translateX(-55%);z-index:3}   /* 絵の幅は高さの約0.68倍。幅を決め打ちせず置く。tono_win は左に刀の腕があり、体の軸(顔は幅の約56%、足もとは約53%)が右に寄るので、軸を画面の真ん中に合わせるため絵の幅の55%を左へ引く */
+.gun .tonobako{position:absolute;left:50%;bottom:0;height:9.4em;width:6.385em;margin-left:-3.511em;z-index:3}   /* 殿の置き場。絵の幅は高さの0.679倍(tono_win 163×240)。体の軸(絵の幅の55%)が画面の真ん中に来るよう、55%ぶん(3.511em)を左へ引く。位置決めは transform を使わずにこの箱で、ふわふわ(fuwa の translate)は中の絵で持つ。同じ要素に両方を掛けると、Safari で transform が落ちて殿が右へずれた(ユーザー「1番最初のステージ、殿が中央からずれている」2026-12-03) */
+.gun .tonobako img.tono{left:0;height:100%}
 .gun .kage{position:absolute;bottom:-.5em;left:50%;width:18.75em;height:1.5em;margin-left:-9.4em;
   background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 70%)}
 @keyframes fuwa{0%,100%{translate:0 0}50%{translate:0 -.19em}}
@@ -403,7 +404,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .tsutoshirase .ho img{width:1.25em;animation:tsHane .5s both}
 .tsutoshirase .kura{font:900 1em var(--go);color:#ffe2a0;animation:tsDeru .3s .75s both}
 .tsutoshirase.kieru{transition:opacity .3s;opacity:0}
-@keyframes tsHan{0%{opacity:0;transform:scale(2.4)}100%{opacity:1;transform:scale(1)}}
+@keyframes tsHan{0%{opacity:0;scale:2.4}100%{opacity:1;scale:1}}
 @keyframes tsHane{0%{transform:translateY(.8em);opacity:0}60%{transform:translateY(-.5em);opacity:1}100%{transform:none;opacity:1}}
 @keyframes tsDeru{from{opacity:0;transform:translateY(-.4em)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.tsutohajime .goko,.tsutoshirase,.tsutoshirase *{animation:none}}
@@ -711,9 +712,9 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .ov.kouun{padding:0 0 .75em;align-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(60,40,12,.94) 0%,rgba(14,10,6,.96) 60%,rgba(4,3,2,.98) 100%)}
 .ov.kouun.sen{background:rgba(8,6,4,.72)}
 .kouun.sen .mi{margin-top:4.4em}   /* 戦いの途中は上の札(第何戦・残りの敵)が透けるので、見出しをその下へ */   /* 戦いの途中(流れ者)は、後ろの戦場が透ける */
-.kouun .goko{position:absolute;left:50%;top:44%;width:26em;height:26em;margin:-13em 0 0 -13em;pointer-events:none;opacity:0;background:url(img/ui/fx_goko.png) center/contain no-repeat;transform:scale(.6)}
+.kouun .goko{position:absolute;left:50%;top:44%;width:26em;height:26em;margin:-13em 0 0 -13em;pointer-events:none;opacity:0;background:url(img/ui/fx_goko.png) center/contain no-repeat;scale:.6}   /* 大きさは scale、回るのは rotate(mawaruR)。transform と混ぜない */
 .kouun.hiraku .goko{animation:koukou 1.2s ease-out forwards,mawaruR 24s linear infinite}
-@keyframes koukou{to{opacity:.55;transform:scale(1)}}
+@keyframes koukou{to{opacity:.55;scale:1}}
 @keyframes mawaruR{from{rotate:0deg}to{rotate:360deg}}
 .kouun .mi{position:relative;margin:1.6em 0 0;font:800 .72em var(--go);letter-spacing:.4em;color:#ffe2a0}
 .kouun .narabi{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:.6em;perspective:60em}
@@ -770,12 +771,12 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .kouun.hiraku .go{animation-delay:.75s}
 @keyframes lkOri{from{opacity:0;transform:translateY(-.6em)}to{opacity:1;transform:none}}
 @keyframes lkPop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
-@keyframes tsHan{0%{opacity:0;transform:scale(2.4)}100%{opacity:1;transform:scale(1)}}
+@keyframes tsHan{0%{opacity:0;scale:2.4}100%{opacity:1;scale:1}}
 /* 戦いの途中(流れ者)は軽く: 戦場が透け、後光は淡く小さく、宝尽くしは出さず、ボタンも早く押せる */
 #ovLuck.kouun.sen,.ov.kouun.sen{background:rgba(8,6,4,.55)}
 .kouun.sen .goko{width:18em;height:18em;margin:-9em 0 0 -9em}
 .kouun.sen.hiraku .goko{animation:koukouS .6s ease-out forwards,mawaruR 24s linear infinite}
-@keyframes koukouS{to{opacity:.35;transform:scale(1)}}
+@keyframes koukouS{to{opacity:.35;scale:1}}
 .kouun.sen .takara{display:none}
 .kouun.sen .dai{margin-top:4.4em}   /* 上の札(第何戦・残りの敵)の下へ */
 .kouun.sen .e .w{height:min(12em,30cqh)}
@@ -940,25 +941,25 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .todoku .kao img{width:100%;height:100%;object-fit:cover}
 .todoku .na{position:absolute;top:calc(10% + 4.47em);z-index:2;left:0;right:0;text-align:center;font:600 1.88em var(--min);letter-spacing:.18em;color:#fff6df;text-shadow:0 0 .3em #000}
 .todoku .na b{font:900 .6em var(--go);color:var(--kin);letter-spacing:.05em;margin-left:.4em}
-/* 40章: 届く画面の巻物は絵(img/ui/maki_hon・maki_himo・maki_daisen)。斜めは rotate、揺れは emYure の transform で別々に持つ */
+/* 40章: 届く画面の巻物は絵(img/ui/maki_hon・maki_himo・maki_daisen)。斜めは rotate、揺れは emYure の translate。transform と混ぜない(Safari で片方が落ちるのを避ける) */
 .emaki-maki{position:absolute;left:50%;top:calc(10% + 14.2em);width:20em;height:5.5em;margin-left:-10em;rotate:-7deg;animation:emYure 2.4s ease-in-out infinite;filter:drop-shadow(0 .6em .8em rgba(0,0,0,.7))}
 .emaki-maki::before{content:"";position:absolute;left:-10%;right:-10%;top:-90%;bottom:-90%;background:radial-gradient(ellipse,rgba(255,200,90,.45) 0%,rgba(255,170,60,.15) 40%,transparent 70%);pointer-events:none}
 .emaki-maki img{position:absolute;display:block;pointer-events:none}
 .emaki-maki .hon{left:0;top:0;width:100%;height:100%}
 .emaki-maki .himo{left:50%;top:-1.7em;height:7.3em;width:auto;transform:translateX(-50%)}
 .emaki-maki .dai{position:absolute;left:50%;top:50%;width:6.73em;height:2.48em;margin:-1.24em 0 0 -3.36em;padding-left:.2em;box-sizing:border-box;background:url(img/ui/maki_daisen.png) center/100% 100% no-repeat;font:900 1.13em/2.48em var(--min);text-align:center;color:var(--sumi);letter-spacing:.2em}
-@keyframes emYure{50%{transform:translateY(-.38em)}}
+@keyframes emYure{50%{translate:0 -.38em}}
 /* 40章: 「ひらく」で、ひもがほどけて落ち、巻物が上下に開いて読む画面になる(初めて開く時だけ。約0.8秒) */
 .emaki-maki.toku{animation:none}
 .emaki-maki.toku .himo{transition:transform .35s ease-in,opacity .35s ease-in;transform:translate(-50%,4.5em) rotate(28deg);opacity:0}
 .emaki-maki.toku .dai{transition:opacity .2s;opacity:0}
 .emaki-hiraku{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
 .emaki-hiraku .kami{position:absolute;inset:0;background:var(--washi);transform-origin:50% var(--y);transform:scaleY(0);transition:transform .45s cubic-bezier(.3,.75,.3,1)}
-.emaki-hiraku .bo{position:absolute;left:-6%;width:112%;height:3.1em;top:var(--y);margin-top:-1.55em;scale:.79;rotate:-7deg;transition:transform .45s cubic-bezier(.3,.75,.3,1),scale .3s,rotate .3s;filter:drop-shadow(0 .3em .5em rgba(0,0,0,.6))}
+.emaki-hiraku .bo{position:absolute;left:-6%;width:112%;height:3.1em;top:var(--y);margin-top:-1.55em;scale:.79;rotate:-7deg;transition:translate .45s cubic-bezier(.3,.75,.3,1),scale .3s,rotate .3s;filter:drop-shadow(0 .3em .5em rgba(0,0,0,.6))}
 .emaki-hiraku.hiraku .kami{transform:scaleY(1)}
 .emaki-hiraku.hiraku .bo{scale:1;rotate:0deg}
-.emaki-hiraku.hiraku .bo.u{transform:translateY(calc(var(--y) * -1 - 1.8em))}
-.emaki-hiraku.hiraku .bo.s{transform:translateY(calc(var(--h) - var(--y) + 1.8em))}
+.emaki-hiraku.hiraku .bo.u{translate:0 calc(var(--y) * -1 - 1.8em)}
+.emaki-hiraku.hiraku .bo.s{translate:0 calc(var(--h) - var(--y) + 1.8em)}
 @media (prefers-reduced-motion:reduce){.emaki-maki{animation:none}}
 .todoku .mei{position:absolute;top:calc(10% + 14.9em);left:0;right:0;text-align:center;font:600 1.38em var(--min);letter-spacing:.3em;color:#ffe9b8;text-shadow:0 0 .4em rgba(255,180,60,.8)}
 .todoku button.hiraku{position:absolute;left:50%;bottom:calc(6% + 3em);width:13.75em;height:4.13em;margin:0 0 0 -6.88em;padding:0 0 0 .4em;border:0;background:url(img/ui/btn_kettei.png) center/100% 100% no-repeat;font:900 1.5em var(--min);font-size:1.5em;width:9.17em;height:2.75em;margin-left:-4.58em;letter-spacing:.4em;color:#3a1d0a;filter:drop-shadow(0 0 .6em rgba(255,200,90,.6));text-shadow:none;box-shadow:none}
@@ -4204,7 +4205,7 @@ function showHome(){
     var ps=POS[i],im=el('img');im.alt='';im.onerror=function(){this.onerror=null;this.src='img/'+t+'.png';};im.src='img/'+t+'_win.png';
     if(ps.left)im.style.left=ps.left;else im.style.right=ps.right;
     im.style.height=ps.h+'em';im.style.bottom=ps.b+'em';im.style.zIndex=ps.z;im.style.animationDelay=ps.d+'s';gun.appendChild(im);});
-  var tn=el('img','tono');tn.alt='殿';tn.onerror=function(){this.onerror=null;this.src='img/tono.png';};tn.src='img/tono_win.png';gun.appendChild(tn);o.appendChild(gun);
+  var tb=el('div','tonobako'),tn=el('img','tono');tn.alt='殿';tn.onerror=function(){this.onerror=null;this.src='img/tono.png';};tn.src='img/tono_win.png';tb.appendChild(tn);gun.appendChild(tb);o.appendChild(gun);
   /* 戦いの名前(夜は月、天気の印)と「戦を選ぶ」 */
   var ik=el('div','hikusa'),na=el('div','na');na.appendChild(el('span','no','第'+kanNum(n)+'戦'));
   var mei=el('span','mei '+ikusaFont(st));if(st.tm==='夜')mei.appendChild(shiImg('yoru'));
