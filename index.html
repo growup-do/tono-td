@@ -1367,6 +1367,32 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .ikf .mae{padding-top:.9em}
 .ikf .mae .no{font-size:.66em}
 .ikf button.shutsujin{height:3.2em}
+/* 46章: 戦の前の画面に、武将の大きな絵(img/ui/oki_<名>.png 720×960、地は透明)。大きな絵がある時は .bsho に oki が付き、前の小さな立ち絵と床の光は隠す。
+   字と札は画面の大きさに合わせて伸び縮みさせる(前は 16px に決めていたので、幅の広い窓では字とボタンが小さかった) */
+.bsho{font-size:1em}
+.bsho.oki .butai .e,.bsho.oki .yuka{display:none}
+.bsho.oki .butai{overflow:visible}
+.bsho .okie{position:absolute;left:0;right:0;top:-2.6em;bottom:3.2em;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 78%,transparent 99%);mask:linear-gradient(#000 78%,transparent 99%)}   /* 位置決めの箱。動き(okiDon)は中の img */
+.bsho .okie img{display:block;width:100%;height:100%;object-fit:cover;object-position:42% 0;animation:okiDon .45s cubic-bezier(.2,1.4,.4,1) both;
+  filter:drop-shadow(0 0 1.2em var(--hika)) drop-shadow(0 .5em .6em rgba(0,0,0,.6))}
+@keyframes okiDon{0%{transform:scale(1.14);opacity:0}60%{opacity:1}100%{transform:scale(1);opacity:1}}
+.bsho.hikui .okie{bottom:0}
+.bsho.hikui .okie img{object-fit:contain;object-position:0 0}   /* 背の低い画面(高さ 37em 未満): 絵を幅に合わせず、高さに収める。顔・扇・拳が名の上に収まる */
+.bsho .honoo{position:absolute;left:0;right:0;top:0;height:72%;pointer-events:none;overflow:hidden}
+.bsho .honoo i{position:absolute;bottom:-10%;width:42%;height:85%;border-radius:50% 50% 40% 40%/70% 70% 30% 30%;
+  background:radial-gradient(ellipse at 50% 80%,var(--c2),transparent 70%);filter:blur(10px);opacity:.9;animation:yurameki 1.6s ease-in-out infinite alternate}
+.bsho .honoo i:nth-child(1){left:-6%}.bsho .honoo i:nth-child(2){left:30%;height:100%;animation-delay:-.5s}.bsho .honoo i:nth-child(3){right:-6%;animation-delay:-1s}
+@keyframes yurameki{0%{transform:scaleY(.9) translateY(4%)}100%{transform:scaleY(1.08) translateY(-3%)}}
+.bsho .serifu{position:absolute;right:.5em;top:1.1em;max-height:calc(100% - 7.5em);z-index:2;pointer-events:none}
+.bsho .serifu span{display:block;writing-mode:vertical-rl;font:900 1.65em/1.18 var(--min);letter-spacing:.04em;color:#fffaf0;
+  text-shadow:0 0 .06em #3a0a0a,0 0 .12em #3a0a0a,0 0 .18em #3a0a0a,0 .1em .5em rgba(0,0,0,.9);
+  animation:serifuDe .7s .35s ease-out both}
+@keyframes serifuDe{0%{clip-path:inset(0 0 100% 0)}100%{clip-path:inset(0 0 0 0)}}
+.bsho.oki .na{bottom:.2em}
+/* 出てくる敵の顔の並び: 多い戦(元就の第30戦は10個)でも1行に収まるよう、JS が字の大きさごと縮める */
+.bsho .teki{max-width:calc(100% - 1em);flex-wrap:nowrap}
+.bsho .teki img{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -3293,6 +3319,26 @@ function showBushoIntro(n){
   var sh=el('div','shita');sh.appendChild(btn('sm','戻る',showHome));
   var gb=btn('go','',function(){startBattle(n);});gb.appendChild(moji('w_shutsujin','出陣'));sh.appendChild(gb);o.appendChild(sh);
   ov.classList.add('on');
+  bushoOki(o,id);   /* 46章 */
+}
+/* 46章: 戦の前の画面の、武将の大きな絵・炎・一言・敵の顔の並びの縮め。showBushoIntro の ov.classList.add('on') の後で呼ぶ */
+/* 一言は BUTAI の iu(武将ごとの2行)から読む。書き換えは BUTAI の所だけでよい */
+function bushoOki(o,id){
+  var bt=o.querySelector('.butai'),tr=o.querySelector('.teki');
+  /* 背の低い画面(.bsho の高さが 37em 未満)は、絵を高さに収める形に */
+  var fs=parseFloat(getComputedStyle(o).fontSize)||16;if(o.clientHeight&&o.clientHeight/fs<37)o.classList.add('hikui');
+  /* 敵の顔の並び: 幅に収まらなければ、並びごと縮める(顔は 1行のまま) */
+  if(tr&&tr.scrollWidth>tr.clientWidth+1)tr.style.fontSize=Math.max(.6,tr.clientWidth/tr.scrollWidth).toFixed(3)+'em';
+  var oi=new Image();oi.onload=function(){if(!o.parentNode)return;o.classList.add('oki');
+    var ho=el('div','honoo');ho.innerHTML='<i></i><i></i><i></i>';o.insertBefore(ho,o.querySelector('.kamon').nextSibling);
+    var w=el('div','okie');w.appendChild(oi);bt.insertBefore(w,bt.firstChild);
+    var iu=(butaiOf(id)||{}).iu;if(iu&&iu.length){var sf=el('div','serifu'),sp=el('span');sp.appendChild(document.createTextNode(iu[0]));sp.appendChild(document.createElement('br'));sp.appendChild(document.createTextNode(iu[1]||''));sf.appendChild(sp);bt.appendChild(sf);
+      /* セリフが名の字(img.moji)に掛かる時は、字を縮めて名の上で止める(広い画面で hikui になると、名が上がってくる) */
+      var mj=o.querySelector('.na img.moji');
+      var fit=function(){if(!sf.parentNode||!mj)return;sp.style.fontSize='';var a=sp.getBoundingClientRect(),b=mj.getBoundingClientRect(),lim=b.top-fs*.6;
+        if(b.height&&a.right>b.left&&a.bottom>lim&&a.height)sp.style.fontSize=(1.65*Math.max(.55,(lim-a.top)/a.height)).toFixed(3)+'em';};
+      fit();if(mj&&!mj.complete)mj.addEventListener('load',fit);}};
+  oi.alt='';oi.src='img/ui/oki_'+id+'.png';   /* 絵が無い武将(これから増える武将)は、前の小さな立ち絵のまま */
 }
 /* 舞うもの(HTML)。場所は戦の番号で決める(開くたびに変わらない) */
 function mauEl(kind,seed){var w=el('div','mau '+kind),r=seed*7+3,c=kind==='doku'?8:kind==='hane'?14:26;
