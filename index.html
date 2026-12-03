@@ -1315,6 +1315,12 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .kura2 .nidai .obi2{bottom:3.5em;height:3em}
 .kura2 .nidai.shu .mono{bottom:5.9em}
 .kura2 .nidai.shu .mono img.e{width:7em;height:5.8em}
+/* 49章: お助け武将のカードの顔(大きな絵の上を正方形に) */
+.kao2{display:block;width:100%;box-sizing:border-box;border:.1em solid #c9a24a;border-radius:.35em;background-repeat:no-repeat;background-position:50% 0,50% 100%,0 0;background-size:cover,auto 92%,100% 100%;box-shadow:0 .2em .35em rgba(0,0,0,.55),inset 0 0 0 .06em rgba(255,240,200,.25)}
+.mitari .kao2{height:7em}
+.mitari.ooi .kao2{height:5.8em}
+.mitari.hitori .kao2{height:12em}
+.futari .kao2{height:8.4em;margin-top:.25em}
 </style>
 </head>
 <body>
@@ -4505,13 +4511,18 @@ function showHelperDebut(k){
   o.classList.add('on');
 }
 /* ② 2人目からは、今の武将と新しい武将の札を並べて、どちらを連れて行くかを選ぶ。初めは新しい武将を選んだ形で開く */
+/* 49章: お助け武将のカードの顔。武将の大きな絵の上を正方形に切った絵(img/ui/otasuke_kao_<名>.jpg)。
+   絵が無い武将(これから増える武将)は、前の立ち絵(h.pic)を家の色の地に置く */
+function otasukeKao(id){var h=HELPERS[id],b=(typeof BUTAI!=='undefined'&&BUTAI[id])||{},k=el('div','kao2');
+  k.style.backgroundImage='url(img/ui/otasuke_kao_'+id+'.jpg),url('+h.pic+'),radial-gradient(ellipse at 50% 30%,'+(b.c2||'#3a4a6a')+','+(b.c1||'#141c28')+' 75%)';
+  k.setAttribute('role','img');k.setAttribute('aria-label',h.name);return k;}
 function showHelperPick(k){
   var o=$('ovTut'),cur=S.helper&&HELPERS[S.helper]&&S.helper!==k?S.helper:null,sel=k;o.innerHTML='';tutBare('erabi');
   o.appendChild(otasukeKasei('span'));
   o.appendChild(el('h2','fude_a',cur?'どちらを連れて行く？':HELPERS[k].name+'が加わった'));
   var ft=el('div','futari'),fudas={};
   function fuda(id,tag,tcls){var h=HELPERS[id],b=el('button','fuda');b.appendChild(el('span','tag '+tcls,tag));
-    var im=el('img');im.src=h.pic;im.alt='';b.appendChild(im);b.appendChild(el('div','kt',h.title));b.appendChild(el('div','nm fude_a',h.name));
+    b.appendChild(otasukeKao(id));b.appendChild(el('div','kt',h.title));b.appendChild(el('div','nm fude_a',h.name));
     var ef=el('div','ef');ef.appendChild(el('em',null,'常時スキル'));ef.appendChild(document.createTextNode(h.alwaysS));ef.appendChild(el('em','kin','奥義「'+h.ougi+'」'));ef.appendChild(document.createTextNode(h.odescS));b.appendChild(ef);
     b.addEventListener('click',function(){sel=id;mark();});fudas[id]=b;ft.appendChild(b);}
   if(cur)fuda(cur,'今','ima');
@@ -4530,7 +4541,7 @@ function showHelpers(){
   var mt=el('div','mitari'+(S.helpers.length>3?' ooi':S.helpers.length===1?' hitori':''));   /* 1人の時は札を大きく真ん中に(すかすかに見せない) */
   S.helpers.forEach(function(k){var h=HELPERS[k];if(!h)return;var on=S.helper===k,b=el('button','fuda'+(on?' on':''));
     if(on)b.appendChild(el('span','tag','選択中'));   /* 選んでいる印は上の札の1か所だけ(下のボタンは出さない) */
-    var im=el('img');im.src=h.pic;im.alt='';b.appendChild(im);
+    b.appendChild(otasukeKao(k));
     b.appendChild(el('div','kt',h.title));b.appendChild(el('div','nm fude_a',h.name));
     var ef=el('div','ef');ef.appendChild(el('em',null,'常時スキル'));ef.appendChild(document.createTextNode(h.alwaysS));ef.appendChild(el('em','kin','奥義「'+h.ougi+'」'));ef.appendChild(document.createTextNode(h.odescS));b.appendChild(ef);
     if(!on)b.appendChild(el('span','tsure','連れて行く'));
