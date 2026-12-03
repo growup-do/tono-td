@@ -938,6 +938,7 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .hito .w.tsugi{box-shadow:0 0 0 .13em var(--kin),0 0 .75em rgba(255,213,106,.6)}
 .hito .w.tsugi .lk{color:var(--kin)}
 .hito .w.wide{grid-column:1/3}
+.hito .maki5.futa{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,7.4em));gap:.9em;padding-top:.4em}
 /* 40章: 届く画面は縦の並びにして、空きを高さに合わせて配る(背の低い画面で題が「ひらく」に隠れていたのも直る) */
 #ovEmaki.todoku.on{display:flex;flex-direction:column;align-items:center;padding:7% 0 3%;box-sizing:border-box;container-type:size}
 .todoku .kao,.todoku .na,.todoku .emaki-maki,.todoku .mei,.todoku button.hiraku,.todoku button.ato{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex-shrink:0}
@@ -964,6 +965,9 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .hito .w>span{z-index:3}   /* まだ読んでいない赤い点を、紅の束より上に */
 .hito .w.mada.tsugi{filter:drop-shadow(0 0 .35em rgba(255,213,106,.9))}
 .hito .w.mada.tsugi .lk{color:#7a4a10}
+.hito .maki5.futa .w::before{width:1em;border-width:.7em 0}.hito .maki5.futa .w::after{width:2.95em;top:-.4em;bottom:-.4em}   /* 2巻の時は巻が大きいので、軸と紅の束も同じ割合で大きく */
+.hito .maki5.futa .w .ph{left:.72em;right:2em}.hito .maki5.futa .w .dai{left:.72em;right:2em;font-size:.88em;padding:.3em .6em}
+.hito .maki5.futa .w.mada .lk{font-size:1em}
 /* 5. 武将の巻 */
 .busho .kaor{flex:0 0 3.6em;display:flex;gap:.63em;justify-content:center;align-items:center}
 .busho .kaor button{width:2.75em;height:2.75em;margin:0;padding:0;border:0;border-radius:50%;overflow:hidden;background:#1a1222;box-shadow:0 0 0 .13em #6a5a7a}
@@ -4348,12 +4352,13 @@ function emakiFrame(cls,tab){var o=emakiOv('maki3 '+cls),ue=el('div','ue');ue.ap
   if(emakiMada().length)b1.appendChild(el('span','pt'));tb.appendChild(b1);tb.appendChild(b2);ue.appendChild(tb);o.appendChild(ue);
   var nk=el('div','naka');o.appendChild(nk);var sh=el('div','shita');sh.appendChild(btn('modoru','戻る',function(){var f=emakiBack||showHome;emakiBack=null;f();}));
   return {o:o,nk:nk,sh:sh,fin:function(){o.appendChild(sh);}};}
-function emakiHishi(n){var h=el('div','emaki-hishi');for(var i=0;i<5;i++)h.appendChild(el('i',i<n?'on':null));return h;}
+function emakiMakiSu(t){return Math.min(5,(EMAKI[t]||[]).length);}   /* 台本のある話の数。巻の棚・菱はこの数だけ出す(話の無い巻は出さない。台本が足されると増える) */
+function emakiHishi(n,m){var h=el('div','emaki-hishi');for(var i=0;i<(m==null?5:m);i++)h.appendChild(el('i',i<n?'on':null));return h;}
 function emakiPt(t){return emakiMada().some(function(x){return x.indexOf(t+':')===0;});}
 function emakiIchi(){var F=emakiFrame('ichiov','kerai'),g=el('div','ichi');F.nk.appendChild(g);
   K_ORDER.forEach(function(t){var ok=emakiHas(t),aru=!!EMAKI[t],f=el('button','f'+(ok?(aru?'':' nashi'):' mada')),k=el('div','k');k.appendChild(kKaoImg(t));
     if(!ok){var j=el('span','jo');j.innerHTML=EMAKI_JO;j.style.color='#a89878';k.appendChild(j);}
-    f.appendChild(k);f.appendChild(el('div','n',ok?UT[t].name:'？'));if(!ok||aru)f.appendChild(emakiHishi(ok?emakiN(t):0));   /* 支度中の家来は菱を出さない */
+    f.appendChild(k);f.appendChild(el('div','n',ok?UT[t].name:'？'));if(aru)f.appendChild(emakiHishi(ok?emakiN(t):0,emakiMakiSu(t)));   /* 支度中の家来は菱を出さない。菱は話のある数だけ */
     if(ok&&emakiPt(t))f.appendChild(el('span','pt'));
     if(ok&&aru)f.onclick=function(){emakiHito(t);};else f.disabled=true;   /* 話がまだ無い家来は、巻が開かない */
     g.appendChild(f);});
@@ -4361,12 +4366,13 @@ function emakiIchi(){var F=emakiFrame('ichiov','kerai'),g=el('div','ichi');F.nk.
 function emakiHito(t){var F=emakiFrame('hito','kerai'),w=EMAKI[t]||[],l=lvOf(t).l,n=emakiN(t);
   var u2=el('div','ue2'),ta=el('img','tachi');ta.onload=function(){if(this.naturalWidth>this.naturalHeight*1.3)this.classList.add('hiroi');};ta.src='img/'+t+'.png';ta.alt='';u2.appendChild(ta);
   var mei=el('div','mei');mei.appendChild(el('div','n',UT[t].name));mei.appendChild(el('div','lv','Lv '+l));
-  if(n>=5)mei.appendChild(emakiHishi(5));   /* 5話すべて開いたら、棒の代わりに金の菱5つ */
+  var su=emakiMakiSu(t);
+  if(n>=su)mei.appendChild(emakiHishi(su,su));   /* 話のある巻をすべて開いたら、棒の代わりに金の菱(話の数だけ) */
   else if(n>=2&&n<w.length){   /* 棒は、次の話が2話目より先の時だけ */var lo=EMAKI_LV[n-1]||0,hi=EMAKI_LV[n],tg=el('div','tsugi'),bar=el('div','bar'),bi=el('i');bi.style.width=Math.max(0,Math.min(100,(l-lo)/(hi-lo)*100))+'%';bar.appendChild(bi);tg.appendChild(bar);
     var sp=el('span',null,EMAKI_KAN.charAt(n)+'の巻まで');sp.appendChild(el('b',null,'Lv'+Math.max(1,hi-l)));tg.appendChild(sp);mei.appendChild(tg);}
   u2.appendChild(mei);F.o.insertBefore(u2,F.nk);
-  var g=el('div','maki5');F.nk.appendChild(g);
-  for(var i=0;i<5;i++)(function(i){var wide=i===4?' wide':'',b;
+  var g=el('div','maki5'+(su<=2?' futa':''));F.nk.appendChild(g);   /* 2巻までは1列に大きく並べる */
+  for(var i=0;i<su;i++)(function(i){var wide=(su>2&&su%2&&i===su-1)?' wide':'',b;
     if(i<n){b=btn('w'+wide,'',function(){emakiYomu(t,i,function(){emakiHito(t);});});var ph=el('div','ph');emakiE(t,i,ph);ph.classList.remove('kari');var zu=ph.querySelector('img.zu');if(zu&&w[i].y!=null)zu.style.objectPosition='50% '+w[i].y+'%';   /* 帯の切り取り位置(台本の「- 帯の位置:」) */b.appendChild(ph);
       var d=el('div','dai');d.appendChild(el('b',null,EMAKI_KAN.charAt(i)));d.appendChild(document.createTextNode(w[i].dai));b.appendChild(d);
       if(emakiMada().indexOf(t+':'+(i+1))>=0){var pt=el('span','pt');pt.style.cssText='position:absolute;right:.1em;top:-.2em;width:.75em;height:.75em;border-radius:50%;background:#ff4a3a;box-shadow:0 0 0 .14em #fff6df,0 0 .5em #ff4a3a';b.appendChild(pt);}}
@@ -4390,7 +4396,7 @@ function emakiBusho(k){var L=emakiBushoList();if(!k)k=L.filter(emakiTaoshita)[0]
   F.o.appendChild(yo);F.fin();}
 /* 家来の画面の入口の札。押すとその家来の巻 */
 function emakiFuda(t){var aru=!!EMAKI[t],b=btn('emakifuda','',function(){if(aru)emakiOpen('kerai',t,function(){showKerai(t);});else emakiOpen('kerai',null,function(){showKerai(t);});});
-  var im=el('img');im.alt='';im.src='img/ui/shirushi_emaki.png';b.appendChild(im);b.appendChild(el('span',null,'絵巻'));b.appendChild(emakiHishi(emakiN(t)));
+  var im=el('img');im.alt='';im.src='img/ui/shirushi_emaki.png';b.appendChild(im);b.appendChild(el('span',null,'絵巻'));b.appendChild(emakiHishi(emakiN(t),aru?emakiMakiSu(t):5));
   if(emakiPt(t))b.appendChild(el('span','pt'));b.setAttribute('aria-label',UT[t].name+'の絵巻');return b;}
 function buyItem(k){var it=ITEMS[k];if(!it||S.koban<it.cost)return false;S.koban-=it.cost;S.items[k]=itemCount(k)+1;S.shopTut=false;save();return true;}
 var shopNaka=null;   /* ショップの、縦に送る所。買ったあとに作り直しても、送った位置を戻すために覚えておく */
