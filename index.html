@@ -1413,9 +1413,6 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .kerai .hon .eb.d2:not(.enashi) img.e{filter:drop-shadow(0 0 .2em rgba(255,214,110,.45)) drop-shadow(0 .4em .6em rgba(0,0,0,.6))}
 .kerai .hon .eb.d3 img.e,.kerai .hon .eb.enashi img.e{filter:drop-shadow(0 0 .3em rgba(255,214,110,.75)) drop-shadow(0 .4em .6em rgba(0,0,0,.6))}
 /* 金の気迫(fx_kiai_kin.png 256×256 を横4こま。根もとは下の端)。人の後ろ、足もとから立ちのぼる */
-.kerai .hon .eb .kiai{position:absolute;left:50%;bottom:-.5em;width:11em;height:11em;margin-left:-5.5em;pointer-events:none;opacity:.8;mix-blend-mode:screen;
-  background:url(img/ui/fx_kiai_kin.png) 0 0/400% 100% no-repeat;animation:kiaiKoma .48s steps(4) infinite}
-.kerai .hon .eb.enashi.d2 .kiai{width:9em;height:7.5em;margin-left:-4.5em;opacity:.7}
 @keyframes kiaiKoma{to{background-position:133.333% 0}}
 .kerai .hon .eb .wa{position:absolute;left:50%;bottom:-.35em;width:7em;height:1.3em;margin-left:-3.5em;border-radius:50%;pointer-events:none;
   box-shadow:0 0 0 .09em #f5cf6a,0 0 .5em .08em rgba(255,206,90,.7),inset 0 0 .5em rgba(255,206,90,.35);animation:waIki 2.4s ease-in-out infinite}
@@ -1468,6 +1465,23 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .tsutoshirase{background:none}
 .tsutoshirase::before{content:"";position:absolute;left:0;right:0;top:0;height:178.6%;z-index:-1;pointer-events:none;
   background:linear-gradient(rgba(5,4,3,.98),rgba(5,4,3,.98) 60%,rgba(5,4,3,.84))}   /* 178.6% = 画面の高さ(箱は上の 56%) */
+/* 53章: 家来の画面の金の気(52章の .kiai を差し替え)。炎の形のままだと「燃えている」に見えるので、ぼかして舌の形を消し、白金に寄せ、ゆっくり、上へ消える */
+.kerai .hon .eb .kiai{position:absolute;left:50%;bottom:-.3em;width:10em;height:13em;margin-left:-5em;pointer-events:none;opacity:.95;mix-blend-mode:screen;
+  background:url(img/ui/fx_kiai_kin.png) 0 0/400% 100% no-repeat;filter:blur(.16em) saturate(.6) brightness(1.35);
+  -webkit-mask:linear-gradient(0deg,#000 50%,transparent 100%);mask:linear-gradient(0deg,#000 50%,transparent 100%);animation:kiaiKoma .8s steps(4) infinite}
+.kerai .hon .eb.enashi.d2 .kiai{width:8.5em;height:10em;margin-left:-4.25em;opacity:.5}
+/* 54章: 初めて武具を持たせる時の案内。吹き出しは城の案内(.fukidashi)と同じ色の和紙。尾の位置は --sx */
+.annai54{position:absolute;z-index:30;box-sizing:border-box;padding:.45em .8em;border-radius:.55em;cursor:pointer;white-space:nowrap;
+  background:linear-gradient(#f6ecd3,#e6d6b0);color:#2a1a08;font:700 .8em/1.5 var(--go);text-shadow:none;box-shadow:0 .25em .6em rgba(0,0,0,.6)}
+.annai54 b{color:#a2261a}
+.annai54::after{content:'';position:absolute;left:var(--sx,50%);margin-left:-.45em;bottom:-.7em;border:.45em solid transparent;border-top:.75em solid #e6d6b0;border-bottom:0}
+.annai54.shita::after{bottom:auto;top:-.7em;border-top:0;border-bottom:.75em solid #f6ecd3}
+/* 指す枠: 金の輪が脈打つ。指(▼▶)は位置を決める要素と動く要素を分けず、動きは translate だけ(Safari) */
+.kerai .bugu6 button.waku.annai{box-shadow:inset 0 0 0 .1em #ffd56a,0 0 0 .12em rgba(255,214,110,.9),0 0 .7em .2em rgba(255,214,110,.7);animation:doku 1.1s ease-in-out infinite}
+.yubi54{position:absolute;left:50%;top:-1.35em;margin-left:-.45em;font-size:1em;line-height:1;color:#ffd56a;text-shadow:0 0 .4em rgba(255,200,80,.9),0 .1em 0 #3a1c08;animation:yubi .9s ease-in-out infinite;pointer-events:none}
+.buguerabi .r.annai{position:relative;box-shadow:inset 0 0 0 .12em #ffd56a,0 0 .6em rgba(255,214,110,.55);animation:hika54 1.1s ease-in-out infinite}   /* 行は幅いっぱいなので、大きさは変えず光だけ脈打つ */
+@keyframes hika54{50%{box-shadow:inset 0 0 0 .12em #ffd56a,0 0 1em .2em rgba(255,214,110,.85)}}
+.yubi54.yoko{left:-.2em;top:50%;margin:-.5em 0 0;font-size:1.1em;animation-name:yubiyoko}
 </style>
 </head>
 <body>
@@ -4875,6 +4889,7 @@ function showHome(){
   if(S.navTut==='kenchiku'&&!nbs.kenchiku.disabled){nbs.kenchiku.classList.add('new');coachHome(o,nbs.kenchiku,function(f){f.appendChild(el('span','mi','城の建築が開いた'));var d=el('div');d.innerHTML='まずは<b>柵を1段</b>築いてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.castleTut=true;save();}},showCastle);}
   else if(S.navTut==='kerai'&&!nbs.shop.disabled){nbs.shop.classList.add('new');coachHome(o,nbs.shop,function(f){f.appendChild(el('span','mi','よろず屋に家来が並んだ'));keraiHokyu();var d=el('div');d.innerHTML='<b>'+((UT[keraiMe()]||{}).name||'家来')+'</b>を召し抱えてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.keraiTut=1;save();}},showShop);}
   else if(S.navTut==='kura'&&nbs.kura&&!nbs.kura.disabled){nbs.kura.classList.add('new');coachHome(o,nbs.kura,function(f){f.appendChild(el('span','mi','武具蔵が開いた'));var d=el('div');d.innerHTML='毎日1回、<b>無料で</b>開ける';f.appendChild(d);},function(){if(S.navTut){S.navTut='';save();}},showKura);}
+  else if(buguAnnaiShiro(o,nbs)){}   /* 54章 */
   else if(S.navTut==='shop'&&!nbs.shop.disabled){nbs.shop.classList.add('new');coachHome(o,nbs.shop,function(f){f.appendChild(el('span','mi','よろず屋が開いた'));var d=el('div');d.innerHTML='まずは<b>薬草</b>を1つ買ってみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.shopTut=true;save();}},showShop);}
   else if(S.helpers.length>=2&&!S.swapTut)coachSwap(o,nbO);
 }
@@ -5467,7 +5482,9 @@ function fxPic(f,a){
   else if(f.k==='q'){w=h=f.r*2*(.5+q*.8);add=false;al*=.85;}
   else if(f.k==='v'){w=48;h=56;y-=q*24;}
   ctx.save();ctx.globalAlpha=al;if(add)ctx.globalCompositeOperation='lighter';
-  ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx<0)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return true;
+  ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx<0)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2,w,h);
+  if(f.kin){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=al*.75;ctx.drawImage(tintOf(key,'#ffc83a'),-w/2,-h/2,w,h);}   /* 53章: 3段の攻めの跡は金を重ねる */
+  ctx.restore();return true;
 }
 /* 近・中・遠の段。戦の間は境を薄い点線で引き、家来を置く時・押した時(と置いた直後)は、その家来の強い間合いの段を帯で光らせる */
 var KYORI_IRO={chika:'255,128,88',naka:'255,214,106',too:'128,196,255'};
@@ -5605,6 +5622,7 @@ function draw(){
   drawNega(now);
   var uyF=UY;
   drawKyori(now);
+  gokuTsubuN=0;   /* 53章 */
   for(var ui=0;ui<NSLOT;ui++){i=ui<3?5+ui:ui-3;u=G.units[i];if(!u)continue;   /* 後ろの列(5〜7)を先に描く: 前の列の足もとの字が後ろの絵に隠れないように */
     var ub=i>=5;if(ub){UY=u.y+BACK_DY;ctx.save();}
     var down=u.downT>0,rdy=!down&&hasSkill(u)&&u.sk<=0,cx=u.x,cy=u.y-u.b.h/2;
@@ -5619,8 +5637,11 @@ function draw(){
       else if(u.hitT>0){off+=3;px+=Math.sin(now/22)*2.5;}
     }
     var upo=u.weakT>0&&!down,usd=u.sid||(u.sid=Math.random());
+    gokuUshiro(u,px,UY+6+off,u.b.h,now,down);   /* 53章: 体の後ろに輪と気 */
     if(u.type==='ninja'&&u.buffT>0&&!down){var zx=10+Math.sin(now/140+usd*9)*5;sprite(pk,px-zx-8,UY+6+off,u.b.h,.35,u.face<0&&pk.indexOf('_b_')>0);sprite(pk,px+zx+8,UY+6+off,u.b.h,.35,u.face<0&&pk.indexOf('_b_')>0);}   /* 影分身が効いている間、左右に薄い分身 */
+    gokuKage(u,down);   /* 53章 */
     if(!sprite(pk,px,UY+6+off,u.b.h,down?(pk===u.type?.3:.8):1,u.face<0&&pk.indexOf('_b_')>0,urot,0,upo?{col:STC.poison.col,a:.36}:null)){ctx.fillStyle=down?'#4a4540':'#d9a441';ctx.beginPath();ctx.arc(cx,cy,22,0,6.283);ctx.fill();ctx.fillStyle='#15110d';ctx.font='bold 18px '+GO;ctx.fillText(u.b.name.charAt(0),cx,cy);}
+    ctx.shadowBlur=0;ctx.shadowColor='transparent';   /* 53章: 3段の縁の光を、ほかの物へ移さない */
     if(upo)rise(u.x,UY+6,u.b.h,36,now,usd,1,4);
     if(u.flash>0&&!down){ctx.fillStyle='rgba(255,80,60,.35)';ctx.beginPath();ctx.arc(cx,cy,24,0,6.283);ctx.fill();}
     if(u.buffT>0){ctx.strokeStyle='#c9a8ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,34,0,6.283);ctx.stroke();}
@@ -5832,6 +5853,90 @@ function keraiTachi(hon,t,has){
     if(dan!==mae){bx.offsetWidth;bx.classList.add(dan>mae?'agaru':'sagaru');}};
   p.onerror=function(){bx.style.visibility='';};p.src='img/'+t+'.png';
 }
+/* 53章: 戦場の極上品の段。絵は替えず、足もとの輪・立ちのぼる気・縁の光・攻めの跡の金で見せる。
+   1段=金の輪、2段=輪と金の気、3段=輪を二重・気を大きく・縁の金の光・ふだんの攻めの跡を金に。
+   金の気(fx_kiai_kin)は炎の形なので、そのまま重ねると「燃えている」に見える。白金に寄せて薄く、細く背を高く、こまをゆっくり、重ね方は「明るく足す(lighter)」にして、火ではなく気に見せる */
+var GOKU_SEN={kiai:{fps:5,a2:.45,a3:.6,w2:.8,h2:1.1,w3:1,h3:1.4,boke:9},wa:{rx:38,ry:15,rx2:45,ry2:18.5,dy:4},tsubu:{n:4,max:40},kage:9};
+/* 気の絵: 読めた時に1回だけ、ぼかして(炎の舌の形を消す)白金に寄せた絵を作る(KIAI_Y)。戦の間は、この絵を描くだけ */
+var KIAI_Y=null;
+(function(){var im=new Image();im.onload=function(){var W2=im.naturalWidth,H2=im.naturalHeight,c=document.createElement('canvas');c.width=W2;c.height=H2;var x=c.getContext('2d'),R2=GOKU_SEN.kiai.boke,n=16;
+    for(var k=0;k<n;k++){var t=k/n*6.283;x.globalAlpha=1.6/n;x.drawImage(im,Math.cos(t)*R2,Math.sin(t)*R2*1.6-R2);}   /* 輪の上に16回ずらして重ね、ぼかす(縦に長く、上へ寄せる) */
+    x.globalAlpha=1;x.globalCompositeOperation='source-atop';var g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,'rgba(255,252,236,.85)');g.addColorStop(.6,'rgba(255,238,170,.6)');g.addColorStop(1,'rgba(255,214,106,.35)');x.fillStyle=g;x.fillRect(0,0,W2,H2);
+    /* 半分の大きさにして持つ(ぼかした絵なので見た目は変わらず、8人3段の1こまが約9ms→約6.6msに軽くなる。375×667 で測った) */
+    var c2=document.createElement('canvas');c2.width=Math.round(W2/2);c2.height=Math.round(H2/2);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);KIAI_Y=c2;};im.onerror=function(){KIAI_Y=null;};im.src='img/ui/fx_kiai_kin.png';IMG.fx_kiai_kin=im;})();
+function gokuSenDan(u){if(u.gd==null)u.gd=(typeof gokuDan==='function'&&S&&S.bugu)?gokuDan(u.type):0;return u.gd;}
+var gokuTsubuN=0;   /* この1こまで描いた金の粒の数(画面じゅうで GOKU_SEN.tsubu.max まで) */
+/* 体の後ろ: 足もとの輪と、立ちのぼる気 */
+function gokuUshiro(u,x,foot,h,now,down){var d=gokuSenDan(u);if(!d||down)return;var C=GOKU_SEN,i;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  if(d>=2&&KIAI_Y){var K2=C.kiai,fw=KIAI_Y.width/4,fr=Math.floor(now/(1000/K2.fps)+(u.sid||0)*4)%4,w=h*(d>=3?K2.w3:K2.w2),hh=h*(d>=3?K2.h3:K2.h2);
+    ctx.globalAlpha=d>=3?K2.a3:K2.a2;ctx.drawImage(KIAI_Y,fr*fw,0,fw,KIAI_Y.height,x-w/2,foot+3-hh,w,hh);}
+  ctx.restore();
+  /* 足もとの輪: 台(65.6×28.5)の縁には技が溜まった水色の光(wazaGlow 31×12.5)が出るので、金の輪は台の外に置く。
+     仁王立ちの金の輪(34×13・太く速く明滅)と見分けるよう、細く・ゆっくり・やわらかな光をまとわせる。砂地で白く飛ばないよう、重ね方はふつう */
+  ctx.save();var al=.75+.2*Math.sin(now/600+(u.sid||0)*6),wy=foot-C.wa.dy;
+  ctx.shadowColor='rgba(255,206,90,.9)';ctx.shadowBlur=6;ctx.strokeStyle='rgba(255,214,98,'+al.toFixed(3)+')';ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(x,wy,C.wa.rx,C.wa.ry,0,0,6.283);ctx.stroke();
+  if(d>=3){ctx.lineWidth=1.4;ctx.globalAlpha=.8;ctx.beginPath();ctx.ellipse(x,wy,C.wa.rx2,C.wa.ry2,0,0,6.283);ctx.stroke();}
+  ctx.restore();
+  if(d>=3){var n=Math.min(C.tsubu.n,C.tsubu.max-gokuTsubuN);   /* 3段: 金の粒がまっすぐ上へ */
+    for(i=0;i<n;i++){var q=(now/1500+i/n+(u.sid||0))%1,px=x+Math.sin(i*2.3+(u.sid||0)*9)*h*.28,py=foot-q*h*1.1,pa=q<.2?q/.2:1-(q-.2)/.8;
+      ctx.globalAlpha=Math.max(0,pa)*.9;ctx.fillStyle=i%2?'#fff3c0':'#ffd84a';ctx.fillRect(px-1.3,py-1.3,2.6,2.6);}
+    ctx.globalAlpha=1;gokuTsubuN+=n;}
+}
+/* 3段は体の縁に金の光(shadowBlur は3段の家来だけ) */
+function gokuKage(u,down){if(!down&&gokuSenDan(u)>=3){ctx.shadowColor='rgba(255,214,110,.9)';ctx.shadowBlur=GOKU_SEN.kage;}}
+/* 3段の家来のふだんの攻め(atkFx)から出る跡を金にする。atkFx の中で足した跡にだけ印(kin)を付け、fxPic が金を重ねる */
+var GOKU_FX=false,gokuAtkFx0=atkFx,gokuFxAdd0=fxAdd;
+atkFx=function(u,e,col){GOKU_FX=gokuSenDan(u)>=3;try{return gokuAtkFx0.apply(this,arguments);}finally{GOKU_FX=false;}};
+fxAdd=function(o){if(GOKU_FX&&o){o.kin=1;if(o.col&&o.k!=='t')o.col='#ffd84a';}return gokuFxAdd0(o);};
+/* 54章: 初めて武具を持たせる時の案内。細かい説明はせず、指さしと1行だけ。
+   (1) 武具が手に入って、まだ誰にも持たせていない間: 城では「家来」の札を指す → 家来の画面では、持たせられる枠を指す → 選ぶ札では、いちばん上の武具を指す。
+       1つ持たせたら終わり(S.buguTut=1)。家来を替えても、その家来の枠を指す。
+   (2) 初めて極上品を持たせた時だけ、家来の画面の判の下に1〜2行の吹き出し(S.gokuTut=1)。段の絵のある家来は「姿が変わる」、無い家来は「金の気をまとう」 */
+function buguMochiAri(){var B=S.bugu;return !!(B&&B.mochi&&Object.keys(B.mochi).some(function(k){return B.mochi[k]>0;}));}
+function buguDareMo(){var B=S.bugu;return !!(B&&B.eq&&Object.keys(B.eq).some(function(t){var e=B.eq[t];return e&&e.w&&(e.w.some(Boolean)||e.b.some(Boolean));}));}
+/* 案内の要る間か。もう誰かが持っていれば(前の版で持たせた人も)、印を付けて二度と出さない */
+function buguAnnaiNow(){if(S.buguTut||!buguOpen()||!buguMochiAri())return false;if(buguDareMo()){S.buguTut=1;save();return false;}return true;}
+/* 指す類: 持っている中でいちばん良い武具の類(w か b) */
+function buguAnnaiRui(){var B=S.bugu,best=null;Object.keys(B.mochi).forEach(function(k){if(B.mochi[k]>0&&BUGU[k.split('.')[0]]&&(!best||+k.split('.')[1]>+best.split('.')[1]))best=k;});return best?BUGU[best.split('.')[0]].r:'w';}
+/* 吹き出し(1行。指す物の上に出し、尾を下へ)。入力の無い表示だけの物なので、押すと消える。画面が描き直されれば一緒に消える */
+function annaiFuki(ov,tgt,html,cls){var f=el('div','annai54'+(cls?' '+cls:''));f.innerHTML=html;ov.appendChild(f);
+  /* 字の大きさは、指す物のある画面(家来の画面は 16px に決まっている)に合わせる。ov の字は広い画面で大きくなり、吹き出しが指から離れて上の行を隠すため(686×1000 で見た) */
+  var ba=tgt.closest('.kerai')||ov,fs=parseFloat(getComputedStyle(ba).fontSize)||16;if(ba!==ov)f.style.fontSize=(fs*.8).toFixed(2)+'px';
+  /* 置き場は、指す物の今の位置から決める。武具の欄は中の絵が後から読み込まれて横へ動くことがあるので、少し後にもう一度合わせる(375×667 で尾が 17px ずれた) */
+  var oku=function(){if(!f.parentNode||!tgt.isConnected)return;var r=tgt.getBoundingClientRect(),rs=ov.getBoundingClientRect(),w=f.offsetWidth,cx=r.left+r.width/2-rs.left,x=Math.max(.6*fs,Math.min(rs.width-w-.6*fs,cx-w/2));
+    if(cls==='shita'){f.style.top=(r.bottom-rs.top+ov.scrollTop+.55*fs)+'px';}else f.style.top=(r.top-rs.top+ov.scrollTop-f.offsetHeight-1.9*fs)+'px';   /* 指す物の上の指(▼)が尾に隠れないよう、指の分だけ上に */
+    f.style.left=x+'px';f.style.setProperty('--sx',(cx-x)+'px');};
+  oku();requestAnimationFrame(oku);setTimeout(oku,300);setTimeout(oku,900);
+  f.addEventListener('click',function(){if(f.parentNode)f.parentNode.removeChild(f);});return f;}
+var gokuAnnaiT=null;   /* 初めて極上品を持たせた家来(次の家来の画面で一度だけ吹き出しを出す) */
+var buguMotsu54=buguMotsu;
+buguMotsu=function(t,key,rui,i){var r=buguMotsu54.apply(this,arguments);
+  if(r===true&&key){if(!S.buguTut){S.buguTut=1;save();}
+    if(+key.split('.')[1]===2&&!S.gokuTut){S.gokuTut=1;save();gokuAnnaiT=t;}}
+  return r;};
+var showKerai54=showKerai;
+showKerai=function(t){showKerai54.apply(this,arguments);var ov=$('ovShop'),has=t==='tono'||S.owned.indexOf(t)>=0;if(!has)return;
+  if(buguAnnaiNow()){var rui=buguAnnaiRui(),dan=[].slice.call(ov.querySelectorAll('.kerai .bugu6 .dan')),g=dan[rui==='w'?0:1],wk=g&&g.querySelector('button.waku.kara');
+    if(wk){wk.classList.add('annai');wk.appendChild(el('span','yubi54','▼'));annaiFuki(ov,wk,'ここを押して、'+BUGU_RUI[rui]+'を持たせる');}}
+  if(gokuAnnaiT===t){gokuAnnaiT=null;var eb=ov.querySelector('.kerai .hon .eb'),ari=GOKU_E[t]>0;
+    /* 姿が変わる見せ方(52-4。光って入れ替わり、「姿が変わった」の帯が出て消える)を隠さないよう、帯のアニメが終わってから立ち絵の下に出す。
+       帯が無い時(段の絵の無い家来・段が上がらなかった時)は 0.6 秒後。合図が来ない時のために 3 秒で出す。その間に画面が替わっていれば出さない */
+    if(eb){var deta=false,ob=eb.querySelector('.obi3'),dasu=function(){if(deta||!eb.isConnected)return;deta=true;
+        annaiFuki(ov,eb,'<b>極上品</b>を持たせると、'+(ari?'<b>姿が変わる</b>':'<b>◆</b>が増える')+'<br>'+(ari?'足すほど ◆ が増え、姿も上がる':'◆ が2つで、金の気をまとう'),'shita');};
+      /* 段の絵は読み込めてから入れ替わる(52章の keraiTachi が onload で agaru を付ける)ので、0.6 秒までは agaru が付くのを待つ */
+      var mati=0,miru=function(){if(eb.classList.contains('agaru')&&ob){ob.addEventListener('animationend',dasu);setTimeout(dasu,3000);}else if(++mati<6)setTimeout(miru,100);else dasu();};miru();}}
+};
+var buguErabi54=buguErabi;
+buguErabi=function(t,rui,i){[].slice.call(document.querySelectorAll('.annai54')).forEach(function(f){f.parentNode.removeChild(f);});   /* 家来の画面の吹き出しは、選ぶ札を開いたら消す */
+  buguErabi54.apply(this,arguments);if(!buguAnnaiNow())return;
+  var r=[].slice.call($('ovShop').querySelectorAll('.buguerabi .ichiran button.r')).filter(function(b){return !b.disabled&&!b.classList.contains('ima')&&b.textContent.indexOf('外す')!==0;})[0];
+  if(r){r.classList.add('annai');r.appendChild(el('span','yubi54 yoko','▶'));}
+};
+/* 城: 蔵の案内(navTut='kura')の後、武具を誰にも持たせていなければ「家来」の札を指す */
+function buguAnnaiShiro(o,nbs){if(!buguAnnaiNow()||S.navTut||!nbs.kerai||nbs.kerai.disabled)return false;
+  coachHome(o,nbs.kerai,function(f){f.appendChild(el('span','mi','武具が手に入った'));var d=el('div');d.innerHTML='<b>家来</b>に持たせて、強くしよう';f.appendChild(d);},function(){},function(){showKerai('tono');});return true;}
 showHome();
 window.requestAnimationFrame(loop);
 })();
