@@ -834,15 +834,26 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .todoku .kao img{width:100%;height:100%;object-fit:cover}
 .todoku .na{position:absolute;top:calc(10% + 4.47em);z-index:2;left:0;right:0;text-align:center;font:600 1.88em var(--min);letter-spacing:.18em;color:#fff6df;text-shadow:0 0 .3em #000}
 .todoku .na b{font:900 .6em var(--go);color:var(--kin);letter-spacing:.05em;margin-left:.4em}
-.emaki-maki{position:absolute;left:50%;top:calc(10% + 13.2em);width:17.5em;height:6em;margin-left:-8.75em;filter:drop-shadow(0 .6em .9em rgba(0,0,0,.7));animation:emYure 2.4s ease-in-out infinite}
-.emaki-maki .tsutsu{position:absolute;left:1.13em;right:1.13em;top:.5em;bottom:.5em;border-radius:.9em;background:linear-gradient(#f6ecd2 0%,#d9c49a 45%,#a9895a 100%)}
-.emaki-maki .hyoushi{position:absolute;left:2.9em;right:2.9em;top:.5em;bottom:.5em;background:linear-gradient(#7a1f1a,#4a0f0c);box-shadow:inset 0 0 0 .13em #c9a24a}
-.emaki-maki .hyoushi::after{content:"";position:absolute;inset:.38em;background:repeating-linear-gradient(45deg,rgba(255,213,106,.18) 0 .25em,transparent .25em .63em)}
-.emaki-maki .jiku{position:absolute;top:0;bottom:0;width:1.38em;border-radius:.38em;background:linear-gradient(90deg,#8a6420,#ffe08a,#8a6420)}
-.emaki-maki .jiku.l{left:0}.emaki-maki .jiku.r{right:0}
-.emaki-maki .himo{position:absolute;left:50%;top:-.38em;bottom:-.88em;width:.63em;margin-left:-.31em;background:linear-gradient(90deg,#b3261e,#ff6a4a,#b3261e)}
-.emaki-maki .dai{position:absolute;left:50%;top:50%;width:4.75em;height:1.88em;margin:-.94em 0 0 -2.38em;background:var(--washi);box-shadow:0 0 0 .09em #c9a24a;font:700 .94em/2em var(--min);text-align:center;color:var(--sumi);letter-spacing:.2em;z-index:2}
+/* 40章: 届く画面の巻物は絵(img/ui/maki_hon・maki_himo・maki_daisen)。斜めは rotate、揺れは emYure の transform で別々に持つ */
+.emaki-maki{position:absolute;left:50%;top:calc(10% + 14.2em);width:20em;height:5.5em;margin-left:-10em;rotate:-7deg;animation:emYure 2.4s ease-in-out infinite;filter:drop-shadow(0 .6em .8em rgba(0,0,0,.7))}
+.emaki-maki::before{content:"";position:absolute;left:-10%;right:-10%;top:-90%;bottom:-90%;background:radial-gradient(ellipse,rgba(255,200,90,.45) 0%,rgba(255,170,60,.15) 40%,transparent 70%);pointer-events:none}
+.emaki-maki img{position:absolute;display:block;pointer-events:none}
+.emaki-maki .hon{left:0;top:0;width:100%;height:100%}
+.emaki-maki .himo{left:50%;top:-1.7em;height:7.3em;width:auto;transform:translateX(-50%)}
+.emaki-maki .dai{position:absolute;left:50%;top:50%;width:6.73em;height:2.48em;margin:-1.24em 0 0 -3.36em;padding-left:.2em;box-sizing:border-box;background:url(img/ui/maki_daisen.png) center/100% 100% no-repeat;font:900 1.13em/2.48em var(--min);text-align:center;color:var(--sumi);letter-spacing:.2em}
 @keyframes emYure{50%{transform:translateY(-.38em)}}
+/* 40章: 「ひらく」で、ひもがほどけて落ち、巻物が上下に開いて読む画面になる(初めて開く時だけ。約0.8秒) */
+.emaki-maki.toku{animation:none}
+.emaki-maki.toku .himo{transition:transform .35s ease-in,opacity .35s ease-in;transform:translate(-50%,4.5em) rotate(28deg);opacity:0}
+.emaki-maki.toku .dai{transition:opacity .2s;opacity:0}
+.emaki-hiraku{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.emaki-hiraku .kami{position:absolute;inset:0;background:var(--washi);transform-origin:50% var(--y);transform:scaleY(0);transition:transform .45s cubic-bezier(.3,.75,.3,1)}
+.emaki-hiraku .bo{position:absolute;left:-6%;width:112%;height:3.1em;top:var(--y);margin-top:-1.55em;scale:.79;rotate:-7deg;transition:transform .45s cubic-bezier(.3,.75,.3,1),scale .3s,rotate .3s;filter:drop-shadow(0 .3em .5em rgba(0,0,0,.6))}
+.emaki-hiraku.hiraku .kami{transform:scaleY(1)}
+.emaki-hiraku.hiraku .bo{scale:1;rotate:0deg}
+.emaki-hiraku.hiraku .bo.u{transform:translateY(calc(var(--y) * -1 - 1.8em))}
+.emaki-hiraku.hiraku .bo.s{transform:translateY(calc(var(--h) - var(--y) + 1.8em))}
+@media (prefers-reduced-motion:reduce){.emaki-maki{animation:none}}
 .todoku .mei{position:absolute;top:calc(10% + 14.9em);left:0;right:0;text-align:center;font:600 1.38em var(--min);letter-spacing:.3em;color:#ffe9b8;text-shadow:0 0 .4em rgba(255,180,60,.8)}
 .todoku button.hiraku{position:absolute;left:50%;bottom:calc(6% + 3em);width:13.75em;height:4.13em;margin:0 0 0 -6.88em;padding:0 0 0 .4em;border:0;background:url(img/ui/btn_kettei.png) center/100% 100% no-repeat;font:900 1.5em var(--min);font-size:1.5em;width:9.17em;height:2.75em;margin-left:-4.58em;letter-spacing:.4em;color:#3a1d0a;filter:drop-shadow(0 0 .6em rgba(255,200,90,.6));text-shadow:none;box-shadow:none}
 .todoku button.ato{position:absolute;left:0;right:0;bottom:6%;width:auto;margin:0;padding:.5em;border:0;background:none;box-shadow:none;text-align:center;font:700 .88em var(--go);color:#cdbf9f;letter-spacing:.2em}
@@ -918,6 +929,32 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .hito .w.tsugi{box-shadow:0 0 0 .13em var(--kin),0 0 .75em rgba(255,213,106,.6)}
 .hito .w.tsugi .lk{color:var(--kin)}
 .hito .w.wide{grid-column:1/3}
+/* 40章: 届く画面は縦の並びにして、空きを高さに合わせて配る(背の低い画面で題が「ひらく」に隠れていたのも直る) */
+#ovEmaki.todoku.on{display:flex;flex-direction:column;align-items:center;padding:7% 0 3%;box-sizing:border-box;container-type:size}
+.todoku .kao,.todoku .na,.todoku .emaki-maki,.todoku .mei,.todoku button.hiraku,.todoku button.ato{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex-shrink:0}
+.todoku .kao{width:min(7.5em,19cqh);height:min(7.5em,19cqh);margin:0}
+.todoku .na{margin:.25em 0 0}
+.todoku .emaki-maki{margin:auto 0 0;top:auto}
+.todoku .mei{margin:1.1em 0 0}
+.todoku button.hiraku{margin:auto 0 0}
+.todoku button.ato{margin:.3em 0 0}
+.todoku .sen{z-index:0}
+/* 40章: 読む画面。字の所の右の端に、紙を引き出した金の軸を立てる。挿絵は今どおり幅いっぱい(39章の絵の決まりはそのまま) */
+.yomu .jiku{position:absolute;right:.25em;top:calc(min(21.88em,50%) - .2em);bottom:.35em;width:1.05em;box-sizing:border-box;border-style:solid;border-width:.76em 0;border-image:url(img/ui/maki_jiku.png) 64 0 fill stretch;pointer-events:none;z-index:2;filter:drop-shadow(-.12em .12em .2em rgba(60,30,0,.35))}
+/* 40章: 家来ひとりの巻。読んだ巻は、左に金の軸、右に巻いた紅の束。その間の紙に帯の絵がのぞく。まだの巻は灰色の閉じた巻物に題箋で Lv */
+.hito .maki5{inset:.2em .4em .2em}
+.hito .w{overflow:visible;border-radius:0;box-shadow:none;background:none}
+.hito .w::before{content:"";position:absolute;left:0;top:-.15em;bottom:-.15em;width:.78em;box-sizing:border-box;border-style:solid;border-width:.57em 0;border-image:url(img/ui/maki_jiku.png) 64 0 fill stretch;z-index:2}
+.hito .w::after{content:"";position:absolute;right:-.1em;top:-.3em;bottom:-.3em;width:2.15em;background:url(img/ui/maki_taba.png) center/100% 100% no-repeat;z-index:2;filter:drop-shadow(-.15em .1em .2em rgba(0,0,0,.5))}
+.hito .w .ph{left:.55em;right:1.45em;top:.08em;bottom:.08em;background-color:var(--washi);box-shadow:inset 0 0 0 .08em rgba(90,60,20,.45)}
+.hito .w .dai{left:.55em;right:1.45em;bottom:.08em}
+.hito .w.mada,.hito .w.mada.tsugi{background:url(img/ui/maki_hai.png) center/contain no-repeat;box-shadow:none}
+.hito .w.mada::before,.hito .w.mada::after{content:none}
+.hito .w.mada .lk svg{display:none}
+.hito .w.mada .lk{inset:auto;left:50%;top:50%;width:4.4em;height:1.63em;margin:-.82em 0 0 -2.2em;flex-direction:row;background:url(img/ui/maki_daisen.png) center/100% 100% no-repeat;font:800 .88em/1 var(--go);color:#6a6070}
+.hito .w>span{z-index:3}   /* まだ読んでいない赤い点を、紅の束より上に */
+.hito .w.mada.tsugi{filter:drop-shadow(0 0 .35em rgba(255,213,106,.9))}
+.hito .w.mada.tsugi .lk{color:#7a4a10}
 /* 5. 武将の巻 */
 .busho .kaor{flex:0 0 3.6em;display:flex;gap:.63em;justify-content:center;align-items:center}
 .busho .kaor button{width:2.75em;height:2.75em;margin:0;padding:0;border:0;border-radius:50%;overflow:hidden;background:#1a1222;box-shadow:0 0 0 .13em #6a5a7a}
@@ -4212,9 +4249,16 @@ function emakiTodoku(t,i,next){var w=EMAKI[t][i],o=emakiOv('todoku');
   o.appendChild(el('div','sen'));var kao=el('div','kao');kao.appendChild(kKaoImg(t));o.appendChild(kao);
   var na=el('div','na',UT[t].name);if(i>0)na.appendChild(el('b',null,'Lv'+lvOf(t).l));o.appendChild(na);
   o.appendChild(emakiMaki(EMAKI_KAN.charAt(i)+'の巻'));o.appendChild(el('div','mei',w.dai));
-  o.appendChild(btn('hiraku','ひらく',function(){emakiYomu(t,i,function(){emakiThen(next);});}));
+  o.appendChild(btn('hiraku','ひらく',function(){emakiHiraku(o,function(){emakiYomu(t,i,function(){emakiThen(next);});});}));
   o.appendChild(btn('ato','あとで読む',function(){emakiQ=[];save();next();}));}   /* 残りの話も「まだ読んでいない」のまま */
-function emakiMaki(dai){var m=el('div','emaki-maki');['tsutsu','hyoushi','himo','jiku l','jiku r'].forEach(function(c){m.appendChild(el('div',c));});m.appendChild(el('div','dai',dai));return m;}
+function emakiMaki(dai){var m=el('div','emaki-maki');[['hon','maki_hon'],['himo','maki_himo']].forEach(function(a){var im=el('img',a[0]);im.alt='';im.src='img/ui/'+a[1]+'.png';m.appendChild(im);});m.appendChild(el('div','dai',dai));return m;}
+/* 40章: 届く画面の「ひらく」。ひもが落ち、巻物が上下に開いてから done(読む画面)。動きを減らす設定の時はすぐ done */
+function emakiHiraku(o,done){var m=o.querySelector('.emaki-maki');
+  if(!m||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){done();return;}
+  o.onclick=null;o.querySelectorAll('button').forEach(function(b){b.disabled=true;});m.classList.add('toku');
+  setTimeout(function(){var h=el('div','emaki-hiraku'),r=m.getBoundingClientRect(),ro=o.getBoundingClientRect();h.style.setProperty('--h',o.clientHeight+'px');h.style.setProperty('--y',(r.top+r.height/2-ro.top)+'px');   /* 巻物の真ん中から開く */h.appendChild(el('div','kami'));
+    ['u','s'].forEach(function(c){var b=el('img','bo '+c);b.alt='';b.src='img/ui/maki_hon.png';h.appendChild(b);});
+    m.style.visibility='hidden';o.appendChild(h);h.offsetWidth;h.classList.add('hiraku');setTimeout(done,470);},300);}
 /* 2. 読む。右から左へめくる: 左へ払う・左半分を押す=次、右へ払う=前。最後の次で閉じる */
 function emakiEsc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function emakiE(t,i,box){var w=EMAKI[t][i];
@@ -4223,7 +4267,7 @@ function emakiE(t,i,box){var w=EMAKI[t][i];
 function emakiKari(t,box){box.classList.add('kari');box.style.backgroundImage='url(img/bg1.jpg)';   /* 絵が届くまで: 殿と家来の立ち絵を戦場に置く */
   var a=el('img','t tono');a.src='img/tono.png';a.alt='';box.appendChild(a);var b=el('img','t ko');b.src='img/'+t+'.png';b.alt='';box.appendChild(b);box.appendChild(el('span','kari','絵は仮'));}
 function emakiYomu(t,i,done){var w=EMAKI[t][i],o=emakiOv('yomu'),pg=0;emakiYonda(t,i);
-  var ebox=el('div','e');emakiE(t,i,ebox);o.appendChild(ebox);
+  var ebox=el('div','e');emakiE(t,i,ebox);o.appendChild(ebox);o.appendChild(el('div','jiku'));
   o.appendChild(el('div','ban',UT[t].name+' '+EMAKI_KAN.charAt(i)+'の巻'));
   var bt=btn('batsu','✕',function(ev){if(ev)ev.stopPropagation();done();});bt.setAttribute('aria-label','閉じる');o.appendChild(bt);
   var bun=el('div','bun');o.appendChild(bun);var mk=el('div','meku');o.appendChild(mk);var ts=el('div','tsugi','◀');o.appendChild(ts);
@@ -4270,7 +4314,7 @@ function emakiHito(t){var F=emakiFrame('hito','kerai'),w=EMAKI[t]||[],l=lvOf(t).
   for(var i=0;i<5;i++)(function(i){var wide=i===4?' wide':'',b;
     if(i<n){b=btn('w'+wide,'',function(){emakiYomu(t,i,function(){emakiHito(t);});});var ph=el('div','ph');emakiE(t,i,ph);ph.classList.remove('kari');var zu=ph.querySelector('img.zu');if(zu&&w[i].y!=null)zu.style.objectPosition='50% '+w[i].y+'%';   /* 帯の切り取り位置(台本の「- 帯の位置:」) */b.appendChild(ph);
       var d=el('div','dai');d.appendChild(el('b',null,EMAKI_KAN.charAt(i)));d.appendChild(document.createTextNode(w[i].dai));b.appendChild(d);
-      if(emakiMada().indexOf(t+':'+(i+1))>=0){var pt=el('span','pt');pt.style.cssText='position:absolute;right:.3em;top:.3em;width:.75em;height:.75em;border-radius:50%;background:#ff4a3a;box-shadow:0 0 .5em #ff4a3a';b.appendChild(pt);}}
+      if(emakiMada().indexOf(t+':'+(i+1))>=0){var pt=el('span','pt');pt.style.cssText='position:absolute;right:.1em;top:-.2em;width:.75em;height:.75em;border-radius:50%;background:#ff4a3a;box-shadow:0 0 0 .14em #fff6df,0 0 .5em #ff4a3a';b.appendChild(pt);}}
     else{b=el('div','w mada'+wide+(i===n&&i<w.length?' tsugi':''));var lk=el('div','lk'),j=el('span');j.innerHTML=EMAKI_JO;lk.appendChild(j);if(i>0)lk.appendChild(document.createTextNode('Lv'+EMAKI_LV[i]));   /* 1話目は加わった時に開く。台本がまだ無い時だけ、錠前の枠を数字なしで出す */b.appendChild(lk);}
     g.appendChild(b);})(i);
   F.fin();}
