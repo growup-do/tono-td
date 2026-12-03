@@ -1194,6 +1194,16 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .kerai .hon .emakifuda img{width:2.2em;height:2.2em}
 .kerai .hon .emakifuda .pt{position:absolute;right:-.3em;top:-.3em;width:.8em;height:.8em;border-radius:50%;background:#e8453c;box-shadow:0 0 0 .15em #fff}
 .kerai .hon .emakifuda .emaki-hishi i{width:.5em;height:.5em}
+/* 題の作字(UI 47章) */
+.sakuji{letter-spacing:0!important;text-indent:0!important;line-height:1}
+.sakuji img.moji{display:block;width:auto;max-width:none;margin:0 auto;filter:drop-shadow(0 .06em .1em rgba(0,0,0,.55))}
+.sakuji.futatsu{display:flex;justify-content:center;align-items:flex-end;gap:.25em}
+.sakuji.futatsu img.moji{margin:0}
+.kasei .mi.sakuji img.moji,.erabi .mi.sakuji img.moji{height:2.3em}
+.kuji .mi.sakuji img.moji{height:2.9em}
+.ita h2.sakuji img.moji{height:1.6em}
+.maki3 .ue h1.sakuji img.moji{height:1.1em}
+#ovTut h2.sakuji img.moji{height:1.5em}   /* 助太刀の案内と、城の「お助け」の画面の題(どちらも #ovTut の h2) */
 </style>
 </head>
 <body>
@@ -1208,7 +1218,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 <div class="ov see mid kuji" id="ovRoul">
   <div class="goko"></div>
   <div class="naka" id="kujiNaka">
-  <p class="mi">中ボス撃破</p>
+  <p class="mi sakuji"><img class="moji" src="img/moji/daiji_chuboss.png" alt="中ボス撃破"></p>
   <div class="ema"><b>運試し</b><div class="suzu" id="kujiSuzu"></div></div>
   <p class="sub">当たった数だけ強くなる(<b>この戦いの間だけ</b>)</p>
   <div class="dai" id="kujiDai"><div class="mado m0" id="r0"></div><div class="mado m1" id="r1"></div><div class="mado m2" id="r2"></div><div class="kazari" id="kujiKazari"></div></div>
@@ -3632,7 +3642,7 @@ function placeAt(i){
 function openTut(){
   G.tut=1;G.mode='tut';
   var o=$('ovTut');o.innerHTML='';
-  o.appendChild(el('h2',null,'「殿、助太刀いたす！」'));
+  o.appendChild(sakujiNi(el('h2',null,'「殿、助太刀いたす！」'),'daiji_sukedachi'));
   var im=el('img','tutimg');im.src='img/ashigaru.png';im.alt='足軽';o.appendChild(im);
   o.appendChild(el('div','box','足軽が駆けつけた。体力が高く、騎馬に強い'));
   o.appendChild(btn('go','頼むぞ',tutOk));
@@ -3654,6 +3664,8 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 function moji(file,alt){var i=el('img','moji');i.onerror=function(){i.onerror=null;if(i.parentNode)i.parentNode.replaceChild(document.createTextNode(alt||''),i);};   /* 絵が読めない時は字に戻す */
   i.src='img/moji/'+file+'.png';i.alt=alt;return i;}
 function mojiIn(t,file,alt){var e=el(t);e.appendChild(moji(file,alt));return e;}
+function otasukeKasei(t){var e=el(t,'mi sakuji futatsu');e.appendChild(moji('daiji_otasuke','お助け武将'));e.appendChild(moji('daiji_kasei','加勢'));return e;}
+function sakujiNi(e,file){var t=e.textContent;e.textContent='';e.appendChild(moji(file,t));e.classList.add('sakuji');return e;}   /* 題の字を筆文字の絵に替える(UI 47章)。絵が読めない時は元の字に戻る */
 var MARU_SHIRUSHI={'◀':'<polygon points="18,4 18,20 6,12" stroke="none"/>','▶':'<polygon points="6,4 6,20 18,12" stroke="none"/>','✕':'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke-width="3.2" stroke-linecap="round"/>'};
 MARU_SHIRUSHI['×']=MARU_SHIRUSHI['✕'];
 function maruShirushi(b){var t=b.textContent,g=MARU_SHIRUSHI[t];if(!g)return b;b.innerHTML='<svg class="shirushi" viewBox="0 0 24 24" aria-hidden="true">'+g+'</svg>';if(b.setAttribute&&!(b.getAttribute&&b.getAttribute('aria-label')))b.setAttribute('aria-label',t==='◀'?'前へ':(t==='▶'?'次へ':'閉じる'));return b;}
@@ -3776,7 +3788,7 @@ function showPause(){
   if(!G||G.mode!=='play')return;
   holdEnd(false);G.mode='pause';quitArmed=false;
   var o=$('ovTut'),st=G.st;o.innerHTML='';
-  var pn=panel(o,'一時停止');pn.classList.add('teishi');
+  var pn=panel(o,'一時停止');pn.classList.add('teishi');sakujiNi(pn.querySelector('h2'),'daiji_ichiji');
   o.appendChild(otoBtn());   /* 板の中ではなく、幕の右上に置く */
   pn.appendChild(el('p','sub','第'+st.n+'戦 '+st.name));
   pn.appendChild(el('div','box','やめても、経験値は残る'));
@@ -4298,7 +4310,7 @@ function showGuide(k,next){
   if(k==='kerai'){S.keraiSeen=1;keraiHokyu();save();}
   if(k==='bugu'){S.buguSeen=1;save();}
   var gd=GUIDE[k],o=$('ovTut');hideAll();o.innerHTML='';tutBare('kasei');
-  o.appendChild(kaseiHikari());o.appendChild(el('div','mi','新たに開いた'));
+  o.appendChild(kaseiHikari());o.appendChild(sakujiNi(el('div','mi','新たに開いた'),'daiji_aratani'));
   var mon=el('div','mon'),mr=el('div','maru'),im=el('img');im.onerror=function(){this.onerror=null;this.src=jiIcon(gd.name.charAt(gd.name.length-1));};im.src='img/ui/shirushi_'+gd.icon+'.png';   /* 印の絵がまだ無い時は丸に1字(武具蔵の「蔵」) */im.alt='';mr.appendChild(im);mon.appendChild(mr);
   mon.appendChild(el('div','fu l fude_a','封印'));mon.appendChild(el('div','fu r fude_a','封印'));o.appendChild(mon);   /* 同じ札を2枚重ね、左半分と右半分に切って見せる。0.5秒で左右に破れて落ちる */
   var ob=el('div','obi');ob.appendChild(el('small',null,gd.small));ob.appendChild(GUIDE_MOJI[gd.name]?(function(){var b=mojiIn('b',GUIDE_MOJI[gd.name],gd.name);b.className='gmoji';return b;})():el('b','fude_c',gd.name));o.appendChild(ob);
@@ -4316,7 +4328,7 @@ function showGuide(k,next){
 }
 function showDebut(t){
   var b=UT[t],d=DEBUT[t]||{line:'',sk:'',wx:''},o=$('ovTut');hideAll();o.innerHTML='';
-  var pn=panel(o,'新たな家来');
+  var pn=panel(o,'新たな家来');sakujiNi(pn.querySelector('h2'),'daiji_kerai_new');
   pn.appendChild(el('h1',null,b.name));
   var im=el('img','tutimg');im.src='img/'+t+'.png';im.alt=b.name;im.style.display='block';im.style.margin='.2em auto';pn.appendChild(im);
   if(d.line)pn.appendChild(el('p','kserifu','「'+d.line.replace(/^「|」$/g,'')+'」'));
@@ -4345,7 +4357,7 @@ function showHelperDebut(k){
   /* ① 加勢の場面(1人目)。光の筋を背に武将が立ち、和紙の帯に二つ名と名前、台詞、効き目2行。使い方は戦いの中の案内(coach)で見せる */
   tutBare('kasei');
   o.appendChild(kaseiHikari());
-  o.appendChild(el('div','mi','お助け武将 加勢'));
+  o.appendChild(otasukeKasei('div'));
   var be=el('div','e'),im=el('img','busho');im.src=h.pic;im.alt=h.name;be.appendChild(im);o.appendChild(be);   /* 立ち絵は余った高さで縮む箱に */
   var ob=el('div','obi');ob.appendChild(el('small',null,h.title));ob.appendChild(BUSHO_MOJI[h.name]?mojiIn('b',BUSHO_MOJI[h.name],h.name):el('b','fude_a',h.name));o.appendChild(ob);
   var sf=el('div','serifu');sf.appendChild(bunSet(el('span'),h.line));o.appendChild(sf);
@@ -4359,7 +4371,7 @@ function showHelperDebut(k){
 /* ② 2人目からは、今の武将と新しい武将の札を並べて、どちらを連れて行くかを選ぶ。初めは新しい武将を選んだ形で開く */
 function showHelperPick(k){
   var o=$('ovTut'),cur=S.helper&&HELPERS[S.helper]&&S.helper!==k?S.helper:null,sel=k;o.innerHTML='';tutBare('erabi');
-  o.appendChild(el('span','mi','お助け武将 加勢'));
+  o.appendChild(otasukeKasei('span'));
   o.appendChild(el('h2','fude_a',cur?'どちらを連れて行く？':HELPERS[k].name+'が加わった'));
   var ft=el('div','futari'),fudas={};
   function fuda(id,tag,tcls){var h=HELPERS[id],b=el('button','fuda');b.appendChild(el('span','tag '+tcls,tag));
@@ -4378,7 +4390,7 @@ function showHelperPick(k){
 /* 城の画面の「お助け」。加わった武将を並べ、連れて行く1人を選ぶ */
 function showHelpers(){
   var o=$('ovTut');hideAll();o.innerHTML='';tutBare('erabi3');
-  o.appendChild(el('h2','fude_a','お助け武将'));
+  o.appendChild(sakujiNi(el('h2','fude_a','お助け武将'),'daiji_otasuke'));
   var mt=el('div','mitari'+(S.helpers.length>3?' ooi':S.helpers.length===1?' hitori':''));   /* 1人の時は札を大きく真ん中に(すかすかに見せない) */
   S.helpers.forEach(function(k){var h=HELPERS[k];if(!h)return;var on=S.helper===k,b=el('button','fuda'+(on?' on':''));
     if(on)b.appendChild(el('span','tag','選択中'));   /* 選んでいる印は上の札の1か所だけ(下のボタンは出さない) */
@@ -4515,7 +4527,7 @@ function coachSwap(o,nb){
 }
 /* 戦を選ぶ小窓。閉じるのは × だけ(外側を押しても Esc でも閉じない)。戦いを押すと、その戦いを選んで小窓を閉じる(すぐには始めない) */
 function showStageList(){
-  var o=$('ovHome'),m=el('div','hmado'),p=panel(m,'戦を選ぶ');
+  var o=$('ovHome'),m=el('div','hmado'),p=panel(m,'戦を選ぶ');sakujiNi(p.querySelector('h2'),'daiji_ikusa_erabu');
   var x=maruShirushi(btn('tojiru','×',function(){if(m.parentNode)m.parentNode.removeChild(m);}));if(x.setAttribute)x.setAttribute('aria-label','閉じる');p.appendChild(x);
   var nk=el('div','naka');p.appendChild(nk);
   var CHAP=[],g=null,selB=null;
@@ -4771,7 +4783,7 @@ function emakiYomu(t,i,done){var w=EMAKI[t][i],o=emakiOv('yomu');emakiYonda(t,i)
 /* 3〜5. 絵巻の画面。back は戻る先 */
 var emakiBack=null;
 function emakiOpen(tab,t,back){emakiInit();if(back)emakiBack=back;if(tab==='busho')emakiBusho(t);else if(t)emakiHito(t);else emakiIchi();}
-function emakiFrame(cls,tab){var o=emakiOv('maki3 '+cls),ue=el('div','ue');ue.appendChild(el('h1',null,'絵巻'));
+function emakiFrame(cls,tab){var o=emakiOv('maki3 '+cls),ue=el('div','ue');ue.appendChild(sakujiNi(el('h1',null,'絵巻'),'daiji_emaki'));
   var tot=0,got=0;K_ORDER.forEach(function(t){if(emakiHas(t)){tot+=Math.min(5,(EMAKI[t]||[]).length);got+=emakiN(t);}});   /* 分母は台本がある話の数(話が足されると増える) */
   var kz=el('div','kazu');kz.appendChild(el('span','mk'));kz.appendChild(document.createTextNode(String(got)));kz.appendChild(el('small',null,'/ '+tot));ue.appendChild(kz);
   var tb=el('div','tabs'),b1=btn(tab==='kerai'?'on':'','家来の巻',function(){emakiIchi();}),b2=btn(tab==='busho'?'on':'','武将の巻',function(){emakiBusho();});
