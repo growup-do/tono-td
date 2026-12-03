@@ -1393,6 +1393,17 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 /* 出てくる敵の顔の並び: 多い戦(元就の第30戦は10個)でも1行に収まるよう、JS が字の大きさごと縮める */
 .bsho .teki{max-width:calc(100% - 1em);flex-wrap:nowrap}
 .bsho .teki img{flex-shrink:0}
+/* 51章: 加勢の紹介の大きな絵。敵の時(46章)の炎ではなく、背から差す明るい金と白の光。絵の下は帯へ溶かす */
+.kasei .e.oki{margin-top:.6em;max-height:19.5em}   /* 大きな絵の時は、背の高い画面で余る高さを絵に回す(前の立ち絵は 15.6em まで) */
+.kasei .okie2{position:absolute;left:0;right:0;top:0;bottom:-.7em;container-type:size;pointer-events:none}   /* 帯(.obi の上 -.7em)の下まで絵を伸ばす */
+.kasei .okie2 .mikari{position:absolute;left:50%;top:42%;width:24em;height:24em;margin:-12em 0 0 -12em;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,252,236,.95) 0%,rgba(255,234,170,.75) 14%,rgba(255,206,100,.32) 34%,rgba(255,206,100,0) 62%);
+  animation:mikariIki 3.2s ease-in-out infinite}
+@keyframes mikariIki{0%,100%{opacity:.75}50%{opacity:1}}
+.kasei .okie2 img.okiE{position:absolute;left:0;right:0;top:0;margin:0 auto;display:block;width:min(100%,135cqh);height:100%;object-fit:cover;object-position:50% 0;
+  -webkit-mask:linear-gradient(180deg,#000 72%,transparent 100%),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;
+  mask:linear-gradient(180deg,#000 72%,transparent 100%),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect;
+  filter:drop-shadow(0 0 .5em rgba(255,236,180,.9)) drop-shadow(0 0 1.4em rgba(255,200,90,.5));animation:agaru .6s ease-out both}
 </style>
 </head>
 <body>
@@ -4579,6 +4590,13 @@ function ikusaFont(st){return st.boss?'fude_a':'fude_b';}
 
 function hideAll(){$('ovIntro').classList.remove('bushoov');$('ovShop').classList.remove('keraiov');['ovHome','ovIntro','ovCastle','ovShop','ovPick','ovTut','ovRoul','ovKura','ovLuck','ovEnd','ovEmaki'].forEach(function(id){$(id).classList.remove('on');});tutPlain();}
 /* 加勢の型の後ろの光の筋。大きな絵が送れる範囲を広げないよう、画面の大きさの箱(.haikei)で切り取る */
+/* 51章: 加勢の紹介を、戦の前の画面(46章)と同じ武将の大きな絵でそろえる。絵が読めた時だけ大きな絵に替える(無い武将は前の立ち絵 h.pic のまま) */
+function kaseiOki(be,im,k){
+  var oi=new Image();oi.onload=function(){if(!be.parentNode)return;
+    var w=el('div','okie2');w.appendChild(el('div','mikari'));w.appendChild(oi);   /* 位置は箱(.okie2)、動きは中の光と絵 */
+    be.replaceChild(w,im);be.classList.add('oki');};
+  oi.alt=im.alt;oi.className='okiE';oi.src='img/ui/oki_'+k+'.png';
+}
 function kaseiHikari(){var w=el('div','haikei');w.appendChild(el('div','hikari'));return w;}
 /* #ovTut を、ふつうの紹介の型(暗い幕の上の板)に戻す。加勢の場面(kasei)と選ぶ画面(erabi)は型が違うので、閉じるときに外す */
 function tutPlain(){var c=$('ovTut').classList;c.remove('kasei');c.remove('erabi');c.remove('erabi3');c.add('see');c.add('mid');}
@@ -4592,7 +4610,7 @@ function showHelperDebut(k){
   tutBare('kasei');
   o.appendChild(kaseiHikari());
   o.appendChild(otasukeKasei('div'));
-  var be=el('div','e'),im=el('img','busho');im.src=h.pic;im.alt=h.name;be.appendChild(im);o.appendChild(be);   /* 立ち絵は余った高さで縮む箱に */
+  var be=el('div','e'),im=el('img','busho');im.src=h.pic;im.alt=h.name;be.appendChild(im);o.appendChild(be);kaseiOki(be,im,HELPERS[k]?k:'yoshimoto');   /* 立ち絵は余った高さで縮む箱に。大きな絵があれば替える */
   var ob=el('div','obi');ob.appendChild(el('small',null,h.title));ob.appendChild(BUSHO_MOJI[h.name]?mojiIn('b',BUSHO_MOJI[h.name],h.name):el('b','fude_a',h.name));o.appendChild(ob);
   var sf=el('div','serifu');sf.appendChild(bunSet(el('span'),h.line));o.appendChild(sf);
   var kk=el('div','kiki');
