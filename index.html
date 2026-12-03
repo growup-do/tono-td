@@ -1321,6 +1321,52 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .mitari.ooi .kao2{height:5.8em}
 .mitari.hitori .kao2{height:12em}
 .futari .kao2{height:8.4em;margin-top:.25em}
+/* 50章: 天守の画面(案オ)。背景は戦場ではなく自分の城。絵は高さに合わせ(auto 100%)、はみ出す幅の広い画面では左右を城の端の色を暗くした土の色で埋める。
+   城の育つ段は、柵・水の帯の切り抜きを背景の上に重ねる(柵を上、水を下)。重ね方は JS で style.background に入れる */
+#ovHome.tenshu{background-color:#2a2418;background-image:linear-gradient(180deg,#502e36 0%,#603629 10%,#312c1f 20%,#212214 30%,#332d15 40%,#614e3e 50%,#45392d 60%,#573d26 70%,#2a2a16 80%,#2c2a20 90%,#4f3f1e 100%)}
+#ovHome.tenshu .bgtint{background:linear-gradient(180deg,rgba(5,8,18,.55) 0%,rgba(5,8,18,0) 11%,rgba(5,8,18,0) 70%,rgba(5,8,18,.55) 84%,rgba(5,8,18,.85) 100%)}
+#ovHome.tenshu .shiroE{position:absolute;top:0;bottom:0;left:0;right:0;pointer-events:none;background-repeat:no-repeat}
+/* 殿と家来: 広場(絵の高さの 33〜57%)に全員。1列7人を目安に列を足し(今の18人で3列、5列まで)、それでも多ければ列の人数を増やして小さくする(JS が位置と高さを入れる) */
+.niwa{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;pointer-events:none}
+.niwa .ke{position:absolute;display:flex;justify-content:center;align-items:flex-end}   /* 位置決めの箱(left・width・bottom・height)。動きは中の img */
+.niwa .ke img{display:block;height:100%;width:auto;filter:drop-shadow(0 .2em .15em rgba(0,0,0,.55));animation:fuwa 2.4s ease-in-out infinite}
+.niwa .ke::before{content:'';position:absolute;left:50%;bottom:-.12em;width:2.4em;height:.55em;margin-left:-1.2em;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.5),rgba(0,0,0,0) 70%)}
+.niwa .ke.goku::after{content:'';position:absolute;left:50%;bottom:-.2em;width:2.6em;height:.7em;margin-left:-1.3em;border-radius:50%;box-shadow:0 0 0 .08em #f5cf6a,0 0 .4em .05em rgba(255,206,90,.75);pointer-events:none}   /* 極の段: 足もとの金の輪 */
+.niwa .ke.tono img{filter:drop-shadow(0 0 .3em rgba(255,226,160,.55)) drop-shadow(0 .2em .15em rgba(0,0,0,.55))}
+/* 戦の札: ◀ [小さな戦場の絵(押すと戦を選ぶ) | 第○戦 名 / 出陣] ▶。札の中身は JS で縮める(--f)。◀▶ は縮めず、押せる大きさ(2.9em)を保つ */
+.hfuda2{position:absolute;left:0;right:0;bottom:5.05em;display:flex;justify-content:center;align-items:center;gap:.12em;z-index:4}
+.hfuda2 .ya{flex-shrink:0;width:2.8em;height:3em;margin:0;padding:0 0 .057em .024em;display:inline-flex;align-items:center;justify-content:center;border:0;background:url(img/ui/maru_btn.png) center/contain no-repeat;font:800 1em var(--go);color:#ffe2a0;border-image:none}   /* 2.8em = 縮めない時 45px。押せる大きさ(44px)を保つ */
+.hfuda2 .ya:disabled{opacity:.3}
+.hfuda2 .ya svg.shirushi{width:1.3em;height:1.3em}
+.ikf{position:relative;display:flex;align-items:stretch;box-sizing:border-box;width:16.2em;height:6.5em;padding:.22em;border-radius:.5em;flex-shrink:0;
+  background:linear-gradient(180deg,#2b2117,#120c07);box-shadow:inset 0 0 0 .1em #c9a24a,inset 0 0 0 .2em #3a2a14,0 .25em .6em rgba(0,0,0,.6)}
+.ikf .e{position:relative;flex-shrink:0;width:4.8em;height:100%;margin:0;padding:0;border:0;border-radius:.32em;overflow:hidden;background:#233 center 62%/cover no-repeat;box-shadow:inset 0 0 0 .08em rgba(255,226,160,.55);cursor:pointer}
+.ikf .e.yoru::before{content:'';position:absolute;inset:0;background:rgba(8,14,48,.5)}
+.ikf .e img{position:absolute;left:50%;bottom:20%;object-fit:contain;filter:drop-shadow(0 .15em .15em rgba(0,0,0,.6))}
+.ikf .e .erabu2{position:absolute;left:0;right:0;bottom:0;padding:.3em 0 .28em;font:800 .66em/1 var(--go);letter-spacing:.06em;color:#fff6df;text-align:center;
+  background:linear-gradient(180deg,rgba(10,8,4,0),rgba(10,8,4,.85) 35%);text-shadow:0 .08em 0 #000}
+.ikf .mae{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:.28em .15em 0 .3em}
+.ikf .mae .no{font:700 .6em/1 var(--go);letter-spacing:.3em;color:#ffe2a0;margin-right:-.3em}
+.ikf .mae .mei{display:flex;align-items:center;justify-content:center;gap:.16em;max-width:100%;white-space:nowrap;line-height:1.05;font-size:1em;font-weight:800;color:#fff6df;text-shadow:0 .1em 0 #0d1530;margin-top:.14em}
+.ikf .mae .mei img{width:.9em;height:.9em}
+.ikf button.shutsujin{width:100%;height:3.85em;margin-top:.12em;gap:.3em;border-width:0 1.05em 0 1.15em;border-image:url(img/ui/btn_tsujo.png) 0 34 0 37 fill / 0 1.05em 0 1.15em stretch}
+.ikf button.shutsujin .hana{width:.85em;height:.8em}
+.ikf button.shutsujin b{font-size:2.2em}
+.ikf .tag{position:absolute;right:.7em;top:-.62em;padding:.08em .63em;border-radius:.56em;white-space:nowrap;z-index:1;
+  font:800 .64em var(--go);letter-spacing:.2em;color:#fff;background:linear-gradient(#d3412f,#9a2416);box-shadow:0 0 0 .1em #ffd56a;pointer-events:none}
+/* 50章の追補: 武将の戦の天守。空に家の色(JS が色を入れる)。札は家の色の地に朱と金の縁、左上に「武将の戦」。小さな絵の武将は大きく、家の光で縁取る */
+#ovHome.tenshu .bossora{position:absolute;left:0;right:0;top:0;height:26%;pointer-events:none}
+.ikf.bossen{background:linear-gradient(180deg,var(--bc2),var(--bc1) 55%,#0d0805);box-shadow:inset 0 0 0 .1em #ffd56a,inset 0 0 0 .22em #b3261a,0 0 .9em rgba(var(--bhika),.55),0 .25em .6em rgba(0,0,0,.6)}
+.ikf .bsen{position:absolute;left:.7em;top:-.62em;padding:.08em .6em;border-radius:.56em;white-space:nowrap;z-index:1;font:800 .64em var(--go);letter-spacing:.2em;color:#fff;background:linear-gradient(#d3412f,#9a2416);box-shadow:0 0 0 .1em #ffd56a;pointer-events:none}
+.ikf .e.bossen{box-shadow:inset 0 0 0 .1em #ffd56a}
+.ikf .e.bossen::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(var(--bhika),.35),rgba(var(--bhika),0) 70%);pointer-events:none}
+.ikf .e.bossen img.sho{height:86%!important;bottom:6%;z-index:1;filter:drop-shadow(0 0 .25em rgba(var(--bhika),.95)) drop-shadow(0 .15em .15em rgba(0,0,0,.6))}
+.ikf .e.bossen .erabu2{z-index:2}
+/* 50章の直し(2026-12-04): 札の上の「第○戦」が、右上の小札(もう一度・再挑戦)と左上の「武将の戦」に近すぎた。
+   出陣のボタンを少し低くして、その分を札の中の上の余白と「第○戦」の字に回す(札の高さは変えない。水にかからないまま) */
+.ikf .mae{padding-top:.9em}
+.ikf .mae .no{font-size:.66em}
+.ikf button.shutsujin{height:3.2em}
 </style>
 </head>
 <body>
@@ -4567,83 +4613,134 @@ function tekiOf(st){var a=armyOf(st.n);
   var ks=Object.keys(st.mix).filter(function(t){return t!=='siege';}).sort(function(x,y){return st.mix[y]-st.mix[x];}),t1=ks[0],t2=ks[1]||ks[0];
   return {zei:[[t2,4.6,-4.1],[t1,5.5,0],[t2,4.6,4.1]].map(function(z){return {src:'img/e_'+a+z[0]+'_walk.png',h:z[1],dx:z[2]};}),tag:'敵勢',
     name:ET[t1].name+(t2!==t1?'・'+ET[t2].name:''),small:String(st.count)};}
+/* 50章: 天守の画面(案オ)。背景は自分の城(柵・水の段が育つ)。殿と家来は広場に3列で全員。戦場の絵と敵は、出陣の札の小さな絵へ */
+/* 城の背景の重ね。絵は高さに合わせる(auto 100%)。帯の切り抜きは、帯の高さが絵の高さに対して h、上の端が t の時、
+   background-size: auto (h*100)% ・ 縦の位置 t/(1-h)*100 % で、背景の絵とぴったり重なる */
+var SHIRO_OBI={saku:{t:.24,h:.36},hori:{t:.53,h:.19}};
+function shiroDan(lv){var e=wallE(lv);return e>=2?2:e;}   /* 城の画面の段(wallE 0〜3)→ 絵の版(0・1・2)。3段目からは版2のまま */
+function shiroHaikei(){
+  var on=S.cleared>=CASTLE_OPEN,sd=on?shiroDan(S.fence):0,hd=on?shiroDan(S.moat):0,L=[];
+  /* 先に書いたものが上。柵を水の上に(水の帯の上の端が、手前の柵にかかるため) */
+  [['saku',sd],['hori',hd]].forEach(function(a){if(!a[1])return;var b=SHIRO_OBI[a[0]];
+    L.push('url(img/ui/kaki_'+a[0]+a[1]+'.png) 50% '+(b.t/(1-b.h)*100).toFixed(2)+'%/auto '+(b.h*100)+'% no-repeat');});
+  L.push('url(img/ui/shiro_haikei.jpg) 50% 0/auto 100% no-repeat');
+  return L.join(',');
+}
+/* 極上品の段(極上品の数 n → Math.ceil(n/2))と、その段の立ち絵。アイディアが gokuDan・GOKU_E を入れたらそちらを使う */
+function tenshuDan(t){if(typeof gokuDan==='function')return gokuDan(t);if(!S.bugu)return 0;var e=buguEq(t),n=0;
+  e.w.concat(e.b).forEach(function(k){if(k&&+String(k).split('.')[1]===2)n++;});return Math.ceil(n/2);}
+function tenshuE(t,dan){var G2=typeof GOKU_E!=='undefined'?GOKU_E:{};return dan&&G2[t]>=dan?'img/'+t+'_goku'+dan+'.png':'img/'+t+'_win.png';}
+/* 広場の列。y=足の高さ(絵の高さに対する %)、w=列の幅(画面の幅に対する %)、h=立ち絵の高さ(em)。前の列の真ん中は殿。
+   1列7人を目安に列を足す(今の18人までで3列)。将来もっと増えたら5列まで重ね、それでも多ければ列の人数を増やして小さくする */
+var NIWA={mae:{y:56,w:80,h:4.3},oku:{y:37,w:60,h:3.1},maxR:5,hitoR:7};
+function niwaRetsu(r){var a=[];for(var j=0;j<r;j++){var u=r>1?j/(r-1):0,m=NIWA.mae,k=NIWA.oku;
+  if(r===2)u=j*.5;   /* 2列の時は、前と真ん中に */
+  a.push({y:m.y+(k.y-m.y)*u,w:m.w+(k.w-m.w)*u,h:m.h+(k.h-m.h)*u});}return a;}
+function tenshuNiwa(){
+  var niwa=el('div','niwa'),ke=S.owned.slice().sort(function(a,b){return lvOf(b).l-lvOf(a).l;}),n=ke.length+1;   /* +1 は殿 */
+  var r=Math.min(NIWA.maxR,Math.max(1,Math.ceil(n/NIWA.hitoR))),k=Math.ceil(n/r),i=0,RS=niwaRetsu(r);
+  /* 列の人数。前の列は、殿をいつもちょうど真ん中に置くため奇数にする(偶数だと真ん中の席が無く、殿が左へずれる) */
+  var c0=Math.min(n,k%2?k:k+1),rest=n-c0,CN=[c0];
+  for(var j=1;j<r;j++){var c=Math.ceil(rest/(r-j));CN.push(c);rest-=c;}
+  for(var j=0;j<r;j++){
+    var R=RS[j],cnt=CN[j];if(!cnt)continue;
+    /* 席の並び: 前の列は殿を真ん中(0)に、家来を左右へ交互(-1,+1,-2,+2…)。奥の列は真ん中から左右へ */
+    var off=[];if(j===0){off.push(0);for(var q=1;off.length<cnt;q++){off.push(-q);if(off.length<cnt)off.push(q);}}
+    else{var mid=(cnt-1)/2,za=[];for(var q=0;q<cnt;q++)za.push(q);za.sort(function(a,b){return Math.abs(a-mid)-Math.abs(b-mid)||a-b;});off=za.map(function(q){return q-mid;});}
+    var seki=j===0?2*Math.ceil((cnt-1)/2)+1:cnt,slot=R.w/seki;   /* slot = 1人ぶんの幅(画面の %) */
+    var h=Math.min(R.h,slot/100*22.5*1.25/.7);   /* 立ち絵の幅は高さの約0.7倍。隣と少し重なる(1.25倍)まで縮める。画面の幅は 22.5em */
+    off.forEach(function(d,qi){
+      var t=j===0&&qi===0?'tono':ke[i++];if(!t)return;
+      var tono=t==='tono',dan=tono?0:tenshuDan(t),b=el('div','ke'+(tono?' tono':'')+(dan?' goku':'')),im=el('img');
+      im.alt=tono?'殿':((UT[t]||{}).name||'');im.onerror=function(){var w='img/'+t+'_win.png';if(this.src.indexOf('_goku')>=0){this.src=w;return;}this.onerror=null;this.src='img/'+t+'.png';};   /* 段の絵 → 勝ちの絵 → ふだんの絵 */
+      im.src=tono?'img/tono_win.png':tenshuE(t,dan);
+      im.style.animationDelay=(-(i*.37)%2.4).toFixed(2)+'s';
+      var hh=tono?h*1.18:h;
+      b.style.left=(50+d*slot-slot/2)+'%';b.style.width=slot+'%';
+      b.style.bottom=(100-R.y)+'%';b.style.height=hh+'em';b.style.zIndex=String(10-j*3+(tono?2:0));
+      b.appendChild(im);niwa.appendChild(b);});
+  }
+  return niwa;
+}
+/* 戦の小さな絵(戦を選ぶ小窓の絵と同じ作り): その戦の戦場の背景に、敵(武将・中ボス・多い敵3人)を重ねる */
+function ikusaSam(st,sm){
+  sm.style.backgroundImage='url(img/'+bgFileOf(st)+'.jpg)';if(st.tm==='夜')sm.classList.add('yoru');
+  var tk=tekiOf(st),hide=function(){if(this.parentNode)this.parentNode.removeChild(this);};
+  var smT=st.mid&&!st.boss?(st.sam||((st.ev||[]).map(function(v){return v[3];}).filter(function(v){return v&&v!=='mid'&&ET[v];})[0])):null;
+  if(smT)tk={zei:[{src:'img/e_'+armyOf(st.n)+smT+'_walk.png',h:4.8,dx:-7.5},{src:'img/e_'+armyOf(st.n)+smT+'_walk.png',h:4.8,dx:7.5},{src:tk.sho,h:7,dx:0}]};
+  (tk.sho?[{src:tk.sho,h:88,dx:0}]:tk.zei.map(function(z){return {src:z.src,h:z.h*12,dx:z.dx*7};})).forEach(function(z){var im=el('img',tk.sho?'sho':null);im.alt='';im.onerror=hide;im.src=z.src;
+    im.style.height=Math.min(66,z.h*.75)+'%';im.style.transform='translateX(calc(-50% + '+z.dx+'%))';sm.appendChild(im);});
+  return sm;   /* 昼夜・天気の印は、札の右の名の横に出すので、絵には重ねない */
+}
+/* 50章の追補: 武将の戦(st.boss)の天守。城と家来は隠さず、空(絵の高さの 0〜26%)に武将の家の色を重ね、札を家の色と朱に、小さな絵の武将を大きく光らせる */
+function hexA(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+function tenshuBossen(o,st,ik,e){
+  var k=st.boss===true?'yoshimoto':st.boss,b=butaiOf(k);o.classList.add('bossen');
+  o.style.setProperty('--bc1',b.c1);o.style.setProperty('--bc2',b.c2);o.style.setProperty('--bhika',b.hika||'255,120,90');
+  var so=el('div','bossora');so.style.background='linear-gradient(180deg,'+hexA(b.c1,.82)+' 0%,'+hexA(b.c2,.5)+' 45%,'+hexA(b.c2,0)+' 100%)';
+  o.insertBefore(so,o.querySelector('.bgtint'));
+  ik.classList.add('bossen');ik.insertBefore(el('span','bsen','武将の戦'),ik.firstChild);
+  e.classList.add('bossen');
+}
 function showHome(){
-  /* 第14戦を越えた古い保存データ(買う形より前)で、まだ家来の案内を見ていなければ、一度だけ封印の場面から始める */
   if(!bootTitle&&keraiOld()){G=null;showGuide('kerai',showHome);return;}
   if(!bootTitle&&buguOld()){G=null;showGuide('bugu',showHome);return;}
   G=null;hideAll();resetArmed=false;emakiOiTsuki();
-  var o=$('ovHome');o.innerHTML='';
+  var o=$('ovHome');o.innerHTML='';o.classList.remove('yoru','bossen');o.classList.add('tenshu');
   var mx=Math.min(S.cleared+1,PLAY_N);
   if(!homeSel||homeSel>mx)homeSel=(S.lastLost&&S.lastLost<=mx)?S.lastLost:mx;
   var n=homeSel,st=STAGES[n-1];
-  if(st.tm==='夜')o.classList.add('yoru');else o.classList.remove('yoru');
-  if(o.style&&o.style.setProperty)o.style.setProperty('--bg','url(img/'+bgFileOf(st)+'.jpg)');   /* 背景は、選んだ戦の戦場 */
+  var sE=el('div','shiroE');sE.style.background=shiroHaikei();o.appendChild(sE);   /* 背景は自分の城。柵と水は城の画面の段で育つ */
   o.appendChild(el('div','bgtint'));
-  /* 上の段: 殿の札(顔・Lv・経験値の目盛り。押すと家来の画面)と小判 */
+  /* 上の段: 殿の札(顔・Lv・経験値の目盛り。押すと家来の画面)と小判 — 今のまま */
   var tp=el('div','htop'),tf=el('div','hfuda tono'),kao=el('div','kao'),ki=el('img');ki.alt='';ki.src='img/ui/icon_tono.png';
   kao.appendChild(ki);tf.appendChild(kao);
   var tl=lvOf('tono'),inf=el('div'),nm=el('div','nm','殿');nm.appendChild(el('b',null,'Lv '+tl.l));inf.appendChild(nm);
   var ga=el('div','gauge'),gi=el('i');gi.style.width='calc((100% + 1.1em) * '+Math.max(0,Math.min(1,tl.x/need(tl.l))).toFixed(3)+')';ga.appendChild(gi);inf.appendChild(ga);
   tf.appendChild(inf);if(S.owned.length)tf.addEventListener('click',function(){showKerai('tono');});tp.appendChild(tf);
   var kn=el('div','hfuda kane');kn.appendChild(el('i'));kn.appendChild(document.createTextNode(String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')));tp.appendChild(kn);
-  tp.appendChild(otoBtn());   /* 音のあり・なし(右上) */
+  tp.appendChild(otoBtn());
   o.appendChild(tp);
-  if(tsutoOpen()){var T0=tsutoInit(),sm0=tsutoSumi(T0),hl=btn('htsuto','',function(){showTsuto(o,hl);});hl.setAttribute('aria-label','本日の務め');hl.appendChild(el('span','na','務め'));hl.appendChild(el('b',null,sm0+'/3'));tsutoIriNuri(hl);if(!S.tsutoSeen)hl.classList.add('new');o.appendChild(hl);   /* 受け取り待ちがあれば光る(tsutoIriNuri) */
-    if(!S.tsutoIntro)showTsutoHajime(o,hl);}   /* 42章: 説明は一度だけ。前の高札を見たことがある記録(tsutoSeen)にも、新しい説明を一度出す */
-  /* 戦場の天気(雨・雪・霧)と、上の真ん中の敵(武将 → 中ボス → 多い敵3人) */
-  if(isAme(st.wx))o.appendChild(el('div','hame'));else if(st.wx==='雪')o.appendChild(el('div','hyuki'));else if(st.wx==='霧')o.appendChild(el('div','hkiri'));
+  if(tsutoOpen()){var T0=tsutoInit(),sm0=tsutoSumi(T0),hl=btn('htsuto','',function(){showTsuto(o,hl);});hl.setAttribute('aria-label','本日の務め');hl.appendChild(el('span','na','務め'));hl.appendChild(el('b',null,sm0+'/3'));tsutoIriNuri(hl);if(!S.tsutoSeen)hl.classList.add('new');o.appendChild(hl);
+    if(!S.tsutoIntro)showTsutoHajime(o,hl);}
   homeQuiet=false;
-  var tk=tekiOf(st),tj=el('div','tekijin'),gone=function(){if(this.parentNode)this.parentNode.removeChild(this);};tj.appendChild(el('div','kage'));
-  if(tk.sho){var tim=el('img','sho');tim.alt='';tim.onerror=gone;tim.src=tk.sho;tim.style.height=tk.h+'em';tj.appendChild(tim);}
-  else tk.zei.forEach(function(z){var zim=el('img');zim.alt='';zim.onerror=gone;zim.src=z.src;zim.style.height=z.h+'em';zim.style.transform='translateX(calc(-50% + '+z.dx+'em))';tj.appendChild(zim);});
-  var tna=el('div','na');tna.appendChild(el('em',tk.tag==='敵勢'?'zei':null,tk.tag));
-  if(tk.tag==='敵将')tna.appendChild(el('b','fude_a',tk.name));else tna.appendChild(document.createTextNode(tk.name));
-  if(tk.small)tna.appendChild(el('small',null,tk.small));tj.appendChild(tna);
-  o.appendChild(tj);
   if(S.charm&&CHARM[S.charm]){var om=el('div','omaji');om.appendChild(el('span','chip midori','おまじない'));om.appendChild(document.createTextNode(CHARM[S.charm].name+'(次の戦いだけ、'+CHARM[S.charm].d+')'));o.appendChild(om);}
-  /* 殿と家来(Lv の高い順に4人まで)。勝ったときの絵 */
-  var gun=el('div','gun');gun.appendChild(el('div','kage'));
-  var POS=[{left:'13%',h:6.6,b:.25,z:2,d:-.6},{right:'13%',h:6.5,b:.25,z:2,d:-.9},{left:'-1%',h:5.8,b:1.1,z:1,d:-1.2},{right:'-1%',h:5.9,b:1.1,z:1,d:-1.5}];
-  S.owned.slice().sort(function(a,b){return lvOf(b).l-lvOf(a).l;}).slice(0,4).forEach(function(t,i){
-    var ps=POS[i],im=el('img');im.alt='';im.onerror=function(){this.onerror=null;this.src='img/'+t+'.png';};im.src='img/'+t+'_win.png';
-    if(ps.left)im.style.left=ps.left;else im.style.right=ps.right;
-    im.style.height=ps.h+'em';im.style.bottom=ps.b+'em';im.style.zIndex=ps.z;im.style.animationDelay=ps.d+'s';gun.appendChild(im);});
-  var tb=el('div','tonobako'),tn=el('img','tono');tn.alt='殿';tn.onerror=function(){this.onerror=null;this.src='img/tono.png';};tn.src='img/tono_win.png';tb.appendChild(tn);gun.appendChild(tb);o.appendChild(gun);
-  /* 戦いの名前(夜は月、天気の印)と「戦を選ぶ」 */
-  var ik=el('div','hikusa'),na=el('div','na');na.appendChild(el('span','no','第'+kanNum(n)+'戦'));
-  var mei=el('span','mei '+ikusaFont(st));if(st.tm==='夜')mei.appendChild(shiImg('yoru'));
-  mei.appendChild(el('span',null,st.name));   /* flex の中で wbr が字を別々の箱に分けると、間の空きが消える(Safari)。名は span で包む */
-  var wk=SHIRUSHI[st.wx];if(wk&&!(st.wx==='晴れ'&&st.tm==='夜'))mei.appendChild(shiImg(wk));
-  na.appendChild(mei);ik.appendChild(na);
-  var eb=btn('erabu','戦を選ぶ',showStageList);ik.appendChild(eb);
-  o.appendChild(ik);
-  /* ◀ [出陣] ▶。上の赤い小札は、直前に負けた戦いなら「再挑戦」、もう勝った戦いなら「もう一度」 */
-  var sh=el('div','hshita');
+  /* 殿と家来: 全員を広場に */
+  o.appendChild(tenshuNiwa());
+  /* ◀ [戦の札] ▶。札の左は戦場の小さな絵(押すと戦を選ぶ)、右は第○戦・名と出陣 */
+  var fr=el('div','hfuda2'),ik=el('div','ikf');
   var pv=maruShirushi(btn('ya','◀',function(){homeSel=n-1;homeQuiet=true;showHome();}));if(pv.setAttribute)pv.setAttribute('aria-label','前の戦へ');if(n<=1)pv.disabled=true;
+  var e=ikusaSam(st,btn('e','',showStageList));e.appendChild(el('span','erabu2','戦を選ぶ'));e.setAttribute('aria-label','戦を選ぶ(今は 第'+kanNum(n)+'戦 '+st.name+')');ik.appendChild(e);
+  var mae=el('div','mae');mae.appendChild(el('span','no','第'+kanNum(n)+'戦'));
+  var mei=el('span','mei '+ikusaFont(st));if(st.tm==='夜')mei.appendChild(shiImg('yoru'));
+  mei.appendChild(el('span',null,st.name));
+  var wk=SHIRUSHI[st.wx];if(wk&&!(st.wx==='晴れ'&&st.tm==='夜'))mei.appendChild(shiImg(wk));
+  mae.appendChild(mei);
   var go=btn('shutsujin','',function(){showIntro(n);});
-  var tag=n===S.lastLost?'再挑戦':(n<=S.cleared?'もう一度':'');if(tag)go.appendChild(el('small',null,tag));
-  go.appendChild(el('i','hana'));go.appendChild(mojiIn('b','w_shutsujin','出陣'));go.appendChild(el('i','hana'));
+  go.appendChild(el('i','hana'));go.appendChild(mojiIn('b','w_shutsujin','出陣'));go.appendChild(el('i','hana'));go.setAttribute('aria-label','出陣');
+  mae.appendChild(go);ik.appendChild(mae);
+  var tag=n===S.lastLost?'再挑戦':(n<=S.cleared?'もう一度':'');if(tag)ik.appendChild(el('span','tag',tag));
   var nx=maruShirushi(btn('ya','▶',function(){homeSel=n+1;homeQuiet=true;showHome();}));if(nx.setAttribute)nx.setAttribute('aria-label','次の戦へ');if(n>=mx)nx.disabled=true;
-  sh.appendChild(pv);sh.appendChild(go);sh.appendChild(nx);o.appendChild(sh);
-  /* いちばん下の入口の札。4つともいつも同じ場所に出し、まだ開いていないものは灰色 */
+  fr.appendChild(pv);fr.appendChild(ik);fr.appendChild(nx);o.appendChild(fr);
+  if(st.boss)tenshuBossen(o,st,ik,e);   /* 追補: 武将の戦 */
+  /* いちばん下の入口の札 — 今のまま */
   var nav=el('div','hnav');
   var nb=function(key,text,fn,open,lock){var b=btn('',null,fn);b.appendChild(shiImg(key));b.appendChild(document.createTextNode(text));if(!open){b.disabled=true;b.title=lock;}nav.appendChild(b);nbs[key]=b;return b;},nbs={};
   var nbK=nb('kerai','家来',function(){showKerai('tono');},S.owned.length>0,'第1戦に勝つと開く');emakiInit();if(EMAKI_OPEN&&emakiMada().length)nbK.classList.add('new');
   nb('shop','よろず屋',showShop,S.cleared>=SHOP_OPEN,'第'+SHOP_OPEN+'戦に勝つと開く');
   nb('kenchiku','城',showCastle,S.cleared>=CASTLE_OPEN,'第'+CASTLE_OPEN+'戦に勝つと開く');
   var nbO=nb('otasuke','お助け',showHelpers,S.helpers.length>0,'武将を倒すと開く');
-  if(BUGU_HIRAKU){var nbB=nb('kura','蔵',showKura,buguOpen(),'第'+BUGU_OPEN+'戦に勝つと開く');if(buguOpen()&&(buguCan()==='tada'||buguCan()==='tsuto'))nbB.classList.add('new');}   /* 今日のただの1回が残っていれば赤い点 */
+  if(BUGU_HIRAKU){var nbB=nb('kura','蔵',showKura,buguOpen(),'第'+BUGU_OPEN+'戦に勝つと開く');if(buguOpen()&&(buguCan()==='tada'||buguCan()==='tsuto'))nbB.classList.add('new');}
   o.appendChild(nav);
   o.classList.add('on');
-  /* 戦の名前が帯からはみ出すときは、帯の幅に合わせて字を縮める */
-  if(mei.scrollWidth&&na.clientWidth){var room=na.clientWidth-parseFloat(getComputedStyle(na).paddingLeft)*2;if(mei.scrollWidth>room+1)mei.style.fontSize=(parseFloat(getComputedStyle(mei).fontSize)*room/mei.scrollWidth/parseFloat(getComputedStyle(na).fontSize)).toFixed(3)+'em';}
-  /* 背の低い画面では、敵と札を縮めて、殿の兜に重ならないようにする(殿の頭は下から23.9em。敵は上から4emに置く) */
-  if(o.clientHeight&&typeof getComputedStyle==='function'){var hfs=parseFloat(getComputedStyle(o).fontSize)||16,hav=o.clientHeight/hfs-4-24.5,hsc=Math.max(.5,Math.min(1,hav/12.5));
-    if(hsc<1){tj.style.fontSize=hsc.toFixed(3)+'em';tj.style.top=(4/hsc).toFixed(2)+'em';}}
-  /* 題字は、アプリを開いて最初のホームでだけ出す。どこを押しても消える */
+  /* 札は、水(絵の高さの 62〜71%)にかからない高さ(上の端が 71%)まで縮める(8割まで。背の低い 360×560 の時だけ縮む)。◀▶ は縮めない(押せる大きさを保つ) */
+  if(o.clientHeight&&typeof getComputedStyle==='function'){var fs=parseFloat(getComputedStyle(o).fontSize)||16,Hm=o.clientHeight/fs,f=Math.max(.8,Math.min(1,(Hm*.29-5.05)/6.5));
+    ik.style.fontSize=f.toFixed(3)+'em';
+    /* 戦の名前が札からはみ出すときは、字を縮める */
+    var room=mae.clientWidth-6;if(mei.scrollWidth>room+1)mei.style.fontSize=(room/mei.scrollWidth).toFixed(3)+'em';}
+  /* 題字と、城に戻ったときの案内 — 今のまま */
   if(bootTitle){bootTitle=false;var kd=el('div','kido'),kdi=el('img');kdi.alt='殿、敵襲でござる！';kdi.src='img/ui/daiji.png';kd.appendChild(kdi);kd.appendChild(el('p',null,'画面を押して始める'));
     kd.addEventListener('click',function(){kd.classList.add('kieru');setTimeout(function(){if(kd.parentNode)kd.parentNode.removeChild(kd);if(keraiOld()||buguOld())showHome();},400);});o.appendChild(kd);}
-  /* 城に戻ったときの案内(どれも1回だけ)。新しく開いた仕組みが先。お助けの入れ換えは、次に城へ戻ったとき */
   if(S.shopTut&&S.navTut!=='shop')S.shopTut=false;
   if(S.helpers.length>=2&&!S.swapTut)nbO.classList.add('new');
   if(S.navTut==='kenchiku'&&!nbs.kenchiku.disabled){nbs.kenchiku.classList.add('new');coachHome(o,nbs.kenchiku,function(f){f.appendChild(el('span','mi','城の建築が開いた'));var d=el('div');d.innerHTML='まずは<b>柵を1段</b>築いてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.castleTut=true;save();}},showCastle);}
