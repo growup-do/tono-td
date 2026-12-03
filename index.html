@@ -365,6 +365,15 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .kerai .bugu img{width:1.5em;height:1.5em;object-fit:contain;border-radius:50%;background:radial-gradient(circle,rgba(255,232,180,.3) 0 55%,rgba(255,232,180,0) 72%);filter:drop-shadow(0 0 .06em rgba(255,240,205,.95)) drop-shadow(0 0 .06em rgba(255,240,205,.6))}   /* 小さい印(打刀は細い・旗は紺)が濃い地に沈まないよう、明るい地と細いふち */
 .kerai .bugu.nashi{color:#9c917c;border-style:dashed}
 .kerai .bugu small{color:#cdbf9f;font-weight:600}
+.kerai .bugu6{align-self:stretch;margin-top:.12em;display:flex;justify-content:flex-end;gap:.35em}   /* 武具6枠(区切り1の仮の形) */
+.kerai .bugu6 .dan{display:flex;align-items:center;gap:.14em}
+.kerai .bugu6 .rui{margin-right:.08em;font:800 .66em var(--go);color:#cdbf9f}
+.kerai .bugu6 button.waku{flex:0 0 auto;width:1.42em;height:1.42em;margin:0;padding:0;border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,8,6,.55);box-shadow:inset 0 0 0 .08em rgba(255,214,110,.45);color:#cdbf9f;font:700 .8em/1 var(--go);text-shadow:none}
+.kerai .bugu6 button.waku.kara{box-shadow:inset 0 0 0 .08em rgba(255,214,110,.28)}
+.kerai .bugu6 button.waku img{width:1.18em;height:1.18em;object-fit:contain}
+.kerai .bugu6 button.waku.g1{box-shadow:inset 0 0 0 .1em #8fb6d8}
+.kerai .bugu6 button.waku.g2{box-shadow:inset 0 0 0 .11em #ffd56a,0 0 .3em rgba(255,214,110,.7)}
+.buguerabi .kei{margin:-.2em 0 .5em;text-align:center;font:600 .66em/1.45 var(--go);color:#ffe2a0}
 /* 42章: 天守の「本日の務め」の入口。小さな高札の絵(img/ui/tsuto_iri)に「務め」と進み(0/3)をゲームの字で重ねる。押せる所は絵そのもの(高さ約50px) */
 .htsuto{position:absolute;left:auto;right:.8em;top:5em;width:4.2em;height:3.66em;min-width:0;z-index:6;margin:0;padding:0;border:none;border-radius:0;background:url(img/ui/tsuto_iri.png) center/100% 100% no-repeat;box-shadow:none;font-size:1em;cursor:pointer;filter:drop-shadow(0 .15em .25em rgba(0,0,0,.6))}
 .htsuto .na,.htsuto b{position:absolute;left:13%;right:13%;text-align:center;font:900 .8em/1 var(--go);color:#2e1504;letter-spacing:.04em;text-shadow:0 0 .1em #fff4d8,0 0 .1em #fff4d8,0 0 .18em #fff4d8}
@@ -1397,28 +1406,37 @@ var LUCK={akindo:.025,otoshimono:.015,omajinai:.02,nagaremono:.015};
 var LUCK_TEST=DEV?((/[?&]luck=(\w+)/.exec(window.location?window.location.search:'')||[])[1]||''):'';
 function lucky(k){return LUCK_TEST===k||Math.random()<LUCK[k];}
 /* おまじない(次の1戦だけ効く札) */
-/* 武具蔵(2026-12-02)。中身の決まった蔵から1枚ずつ引き(蔵開き)、引いた札は蔵から減る。家来1人に武具1つ。数字は小さく、重ねられない(1人1つが上限)
-   BUGU: 武具6種。k は効き目(a=攻撃 h=体力 s=攻撃の速さ r=射程 k=技の溜まり t=得意な敵への攻撃)、v は格(0=並 1=上 2=名物)ごとの上げ幅
-   名物の数字は試走で決めた(2026-12-02): 出る家来全員に名物を持たせて、第5〜30戦の平均の手こずりが 1.93→1.84(下がり幅0.09。目標0.08〜0.12)。並は名物のおよそ5分の1、上は名物の半分(ディレクションの注文。72枚のどれも、持たせれば効きが分かるように)
-   BUGU_KURA: 蔵。open の戦に勝つと開く。先の章で新しい蔵を足すときは、ここに1行足す(「そろえたら次」ではなく「章が進んだら開く」)。naka は武具ごとの [並,上,名物] の枚数
-   保存データ S.bugu = {kura:{蔵の名:{武具:[並,上,名物]の残り}}, mochi:{'katana.2':持つ数}, eq:{家来:'katana.2'}, hi:'日付', tada:今日ただで引いた数, koban:今日小判で引いた数}
-   BUGU_HIRAKU が false の間は、入口を出さない(蔵の画面と持たせる画面がそろうまで) */
+/* 武具蔵(2026-12-02)。中身の決まった蔵から1枚ずつ引き(蔵開き)、引いた札は蔵から減る
+   武具6枠(ユーザーの決定「その案で進める」2026-12-03): 家来1人に、武器3枠・防具3枠。同じ種は1人に1つ(重ねない)。効き目は種ごとに足す
+   BUGU: 武具8種。r は類(w=武器 b=防具)。k は効き目(a=攻撃 s=攻撃の速さ r=射程 t=得意な敵への攻撃 h=体力 k=技の溜まり d=受ける痛手を減らす j=倒れから起き上がる速さ)
+     v は格(0=並 1=上 2=極上品)ごとの、1枠だった時の上げ幅。戦では BUGU_BAI を掛けて使う(6枠で強くなりすぎないよう、試走で決めた割合)
+   1枠の時の極上品の数字は試走で決めた(2026-12-02): 出る家来全員に持たせて、第5〜30戦の平均の手こずりが 1.93→1.84。並は極上品のおよそ5分の1、上は半分
+   BUGU_KURA: 蔵。open の戦に勝つと開く。naka は武具ごとの [並,上,極上品] の枚数。兜・陣羽織は二の蔵から
+   保存データ S.bugu = {kura:{蔵の名:{武具:[並,上,極上品]の残り}}, mochi:{'katana.2':持つ数}, eq:{家来:{w:[3枠],b:[3枠]}}, hi:'日付', tada:今日無料で引いた数, koban:今日小判で引いた数}
+     前の形(eq:{家来:'katana.2'})は buguInit で新しい形に移す(持たせていた1つは、その類の1枠目へ) */
 var BUGU={
- katana:{name:'打刀',k:'a',v:[.06,.16,.32]},
- gusoku:{name:'具足',k:'h',v:[.08,.20,.40]},
- kote:{name:'籠手',k:'s',v:[.05,.12,.24]},
- megane:{name:'遠眼鏡',k:'r',v:[.05,.12,.24]},
- saihai:{name:'采配',k:'k',v:[.06,.16,.32]},
- hata:{name:'旗指物',k:'t',v:[.10,.24,.48]}
+ katana:{name:'打刀',r:'w',k:'a',v:[.06,.16,.32]},
+ kote:{name:'籠手',r:'w',k:'s',v:[.05,.12,.24]},
+ megane:{name:'遠眼鏡',r:'w',k:'r',v:[.05,.12,.24]},
+ hata:{name:'旗指物',r:'w',k:'t',v:[.10,.24,.48]},
+ gusoku:{name:'具足',r:'b',k:'h',v:[.08,.20,.40]},
+ saihai:{name:'采配',r:'b',k:'k',v:[.06,.16,.32]},
+ kabuto:{name:'兜',r:'b',k:'d',v:[.06,.15,.30]},
+ jinbaori:{name:'陣羽織',r:'b',k:'j',v:[.15,.40,.80]}
 };
+var BUGU_RUI={w:'武器',b:'防具'},BUGU_WAKU=3,BUGU_BAI=.55;
 var BUGU_KAKU=['並','上','極上品'],BUGU_OPEN=10,BUGU_NEDAN=50,BUGU_KOBAN_MAX=3,BUGU_HIRAKU=true;   /* ユーザーの了承「開けてよい」(2026-12-03、ディレクション経由) */
 if(DEV&&/[?&]bugu=1/.test(window.location?window.location.search:''))BUGU_HIRAKU=true;   /* 開発中は ?bugu=1 で入口を出して試せる */
-var BUGU_KURA=[{id:'ichi',name:'一の蔵',open:BUGU_OPEN,naka:{katana:[6,4,2],gusoku:[6,4,2],kote:[6,4,2],megane:[6,4,2],saihai:[6,4,2],hata:[6,4,2]}}];
+var BUGU_KURA=[{id:'ichi',name:'一の蔵',open:BUGU_OPEN,naka:{katana:[6,4,2],gusoku:[6,4,2],kote:[6,4,2],megane:[6,4,2],saihai:[6,4,2],hata:[6,4,2]}},
+  {id:'ni',name:'二の蔵',open:20,naka:{katana:[5,3,1],kote:[5,3,1],megane:[5,3,1],hata:[5,3,1],gusoku:[5,3,1],saihai:[5,3,1],kabuto:[5,3,1],jinbaori:[5,3,1]}},
+  {id:'san',name:'三の蔵',open:30,naka:{katana:[5,3,1],kote:[5,3,1],megane:[5,3,1],hata:[5,3,1],gusoku:[5,3,1],saihai:[5,3,1],kabuto:[5,3,1],jinbaori:[5,3,1]}}];   /* どの蔵も72枚。8種×[5,3,1] */
 function buguHi(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 /* 保存データを整える。開いた蔵を足し、日付が変われば今日の数を戻す */
 function buguInit(){
   if(!S.bugu)S.bugu={kura:{},mochi:{},eq:{},hi:'',tada:0,koban:0};
-  var B=S.bugu;
+  var B=S.bugu;if(!B.kura)B.kura={};if(!B.mochi)B.mochi={};if(!B.eq)B.eq={};
+  Object.keys(B.eq).forEach(function(t){var e=B.eq[t];if(e&&typeof e==='object'&&e.w&&e.b)return;var n={w:[null,null,null],b:[null,null,null]};
+    if(typeof e==='string'){var bb=BUGU[e.split('.')[0]];if(bb)n[bb.r][0]=e;}B.eq[t]=n;});   /* 前の形(家来に1つ)を、6枠の形へ移す */
   BUGU_KURA.forEach(function(k){if(S.cleared>=k.open&&!B.kura[k.id]){var o={};Object.keys(k.naka).forEach(function(b){o[b]=k.naka[b].slice();});B.kura[k.id]=o;}});
   var h=buguHi();if(B.hi!==h){B.hi=h;B.tada=0;B.koban=0;}
   return B;
@@ -1439,15 +1457,25 @@ function buguHiku(){
   var key=x[1]+'.'+x[2];B.mochi[key]=(B.mochi[key]||0)+1;save();
   return {b:x[1],g:x[2],key:key,how:how};
 }
-/* 家来 t に武具 key を持たせる(key が空なら外す)。持つ数より多くの家来には持たせられない */
-function buguMotsu(t,key){
-  var B=buguInit();
-  if(key){var n=0;Object.keys(B.eq).forEach(function(k){if(k!==t&&B.eq[k]===key)n++;});if(n>=(B.mochi[key]||0))return false;B.eq[t]=key;}
-  else delete B.eq[t];
+/* 家来 t の6枠。{w:[3],b:[3]}(空の枠は null) */
+function buguEq(t){var B=S.bugu;var e=B&&B.eq&&B.eq[t];return e&&e.w&&e.b?e:{w:[null,null,null],b:[null,null,null]};}
+/* key を持たせている枠の数(家来 t の rui の i 枠は数えない) */
+function buguTsukau(key,t,rui,i){var n=0,B=S.bugu;if(!B||!B.eq)return 0;Object.keys(B.eq).forEach(function(x){var e=B.eq[x];if(!e||!e.w)return;['w','b'].forEach(function(r){e[r].forEach(function(k,j){if(k===key&&!(x===t&&r===rui&&j===i))n++;});});});return n;}
+/* 家来 t の rui(w=武器 b=防具)の i 枠に、武具 key を持たせる(key が空なら外す)。
+   持つ数より多くは持たせられない。類が違う武具や、同じ家来がもう持っている種は入れない。返すのは true か、断った訳('kazu' 'rui' 'onaji') */
+function buguMotsu(t,key,rui,i){
+  var B=buguInit();rui=rui||'w';i=i||0;
+  var e=B.eq[t]&&B.eq[t].w?B.eq[t]:(B.eq[t]={w:[null,null,null],b:[null,null,null]});
+  if(key){var kd=key.split('.')[0],bb=BUGU[kd];if(!bb||bb.r!==rui)return 'rui';
+    if(e[rui].some(function(k,j){return j!==i&&k&&k.split('.')[0]===kd;}))return 'onaji';
+    if(buguTsukau(key,t,rui,i)>=(B.mochi[key]||0))return 'kazu';
+    e[rui][i]=key;}
+  else e[rui][i]=null;
   save();return true;
 }
-/* 家来 t の武具の効き目。{k:'a',v:.08} か null */
-function buguOf(t){var e=S&&S.bugu&&S.bugu.eq&&S.bugu.eq[t];if(!e)return null;var p=e.split('.'),b=BUGU[p[0]];return b?{k:b.k,v:b.v[+p[1]]||0,b:p[0],g:+p[1]}:null;}
+/* 家来 t の武具の効き目を、効き目ごとに足したもの。{a:.18,h:.22,...}(BUGU_BAI を掛けた後)。何も無ければ null */
+function buguOf(t){var e=S&&S.bugu&&S.bugu.eq&&S.bugu.eq[t];if(!e||!e.w)return null;var o=null;
+  ['w','b'].forEach(function(r){e[r].forEach(function(k){if(!k)return;var p=k.split('.'),b=BUGU[p[0]];if(!b)return;o=o||{};o[b.k]=(o[b.k]||0)+(b.v[+p[1]]||0)*BUGU_BAI;});});return o;}
 var CHARM={oikaze:{name:'追い風',d:'射程 +15%'},buun:{name:'武運',d:'会心 +10%'},fuku:{name:'福',d:'もらえる小判が1.5倍'}};
 /* 側面に立つ味方。敵に狙われない。強さはステージに合わせて伸びる */
 var SIDE={
@@ -2181,8 +2209,8 @@ function makeUnit(type,slot){
   var ch=G&&G.charm;
   var b=UT[type],p=lvOf(type),hp=b.hp*lvHpM(p.l);
   if(type!=='tono'&&S.helper==='yoshimoto')hp*=1.15;
-  var bg=buguOf(type),bv=function(k){return bg&&bg.k===k?1+bg.v:1;};hp*=bv('h');   /* 武具 */
-  return {bga:bv('a'),bgs:bv('s'),bgr:bv('r'),bgk:bv('k'),bgt:bv('t'),type:type,b:b,slot:slot,x:SLOT_X[slot],y:slot>=5?BY:UY,hp:hp,max:hp,max0:hp,atkMul:lvAtkM(p.l)*(S.helper==='dosan'?1.1:1),pow:1,spd:1,lvl:p.l,xp:p.x,
+  var bg=buguOf(type),bv=function(k){return bg&&bg[k]?1+bg[k]:1;};hp*=bv('h');   /* 武具(6枠の効き目を足したもの) */
+  return {bga:bv('a'),bgs:bv('s'),bgr:bv('r'),bgk:bv('k'),bgt:bv('t'),bgd:bv('d'),bgj:bv('j'),type:type,b:b,slot:slot,x:SLOT_X[slot],y:slot>=5?BY:UY,hp:hp,max:hp,max0:hp,atkMul:lvAtkM(p.l)*(S.helper==='dosan'?1.1:1),pow:1,spd:1,lvl:p.l,xp:p.x,
           multi:0,yoko:b.yoko?1:0,tate:b.tate?1:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,rng:ch==='oikaze'?1.15:1,crit:(ch==='buun'?.1:0)+(type==='kabuki'&&p.l>=3?.12:0),leech:0,slow:0,charge:1,t:.3,sk:b.scd*.6,buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
 }
 function startBattle(n){
@@ -3267,6 +3295,7 @@ function hurtUnit(u,v){
   if(u.hp<=0)return;
   if(u.type==='ashigaru')v*=perk(u,2)?.64:(perk(u,0)?.8:1);
   if(u.type==='sohei'){if(perk(u,0))v*=.8;if(u.niouT>0)v*=u.niouW;}
+  if(u.bgd>1)v/=u.bgd;   /* 兜: 受ける痛手を減らす */
   gainXp(u,Math.min(v,u.hp)/(u.max*20));
   u.hp-=v;u.flash=.1;u.hitT=.28;
   if(u.hp<=0&&u.guardT>0){u.guardT=0;u.hp=u.max*.15;txt(u.x,u.y-70,'姫の守り','#ffb7d0',true);ring(u.x,u.y,40,'#ffb7d0');return;}   /* 技を磨く(姫)三段: 1回だけ倒れを防ぐ */
@@ -3275,7 +3304,7 @@ function hurtUnit(u,v){
       if(!G.autoRev&&itemCount('revive')>0){G.autoRev=true;S.items.revive--;save();u.hp=u.max*.5;txt(u.x,u.y-70,'復活薬！','#bff0a8',true);ring(u.x,u.y,120,'#bff0a8');
         var rl=inRange(u.x,u.y,120);for(var ri=0;ri<rl.length;ri++){rl[ri].e.stun=Math.max(rl[ri].e.stun,2);if(rl[ri].e.type!=='boss')rl[ri].e.y-=60;}}
       else G.lost=true;}
-    else{u.downT=12;txt(u.x,u.y-52,'戦闘不能','#ff8a8a',true);}
+    else{u.downT=12/(u.bgj||1);txt(u.x,u.y-52,'戦闘不能','#ff8a8a',true);}
   }
 }
 /* 堀が敵の足を遅くする割合。段に上限は無いが、深くするほど伸びは小さくなり、8割に近づく(1段22%、2段39%、3段50%、5段65%)。雨の日は3割増しで、85%まで */
@@ -3909,11 +3938,11 @@ function kujiFit(){
 }
 window.addEventListener('resize',kujiFit);
 /* ================= 武具蔵の画面 ================= */
-var BUGU_JI={katana:'刀',gusoku:'具',kote:'籠',megane:'眼',saihai:'采',hata:'旗'},BUGU_KIKI={a:'攻撃',h:'体力',s:'攻撃の速さ',r:'射程',k:'技の溜まり',t:'得意な敵への攻撃'};
+var BUGU_JI={katana:'刀',gusoku:'具',kote:'籠',megane:'眼',saihai:'采',hata:'旗',kabuto:'兜',jinbaori:'陣'},BUGU_KIKI={a:'攻撃',h:'体力',s:'攻撃の速さ',r:'射程',k:'技の溜まり',t:'得意な敵への攻撃',d:'受ける痛手',j:'起き上がる速さ'};   /* 兜・陣羽織の絵(bugu_kabuto.png・bugu_jinbaori.png)が無い間は1字の丸 */
 /* 武具の印。絵(img/ui/bugu_<武具>.png)がまだ無ければ、丸に1字 */
 function buguImg(b,cls){var im=el('img',cls||null);im.alt='';im.onerror=function(){this.onerror=null;this.src=jiIcon(BUGU_JI[b]||'?');};im.src='img/ui/bugu_'+b+'.png';return im;}
 function buguNa(key){var p=key.split('.');return (+p[1]===2?'極上品 ':+p[1]===1?'上 ':'')+BUGU[p[0]].name;}
-function buguKiki(key){var p=key.split('.'),b=BUGU[p[0]];return BUGU_KIKI[b.k]+' +'+Math.round(b.v[+p[1]]*100)+'%';}
+function buguKiki(key){var p=key.split('.'),b=BUGU[p[0]],v=b.v[+p[1]]*BUGU_BAI;return b.k==='d'?BUGU_KIKI.d+' −'+Math.round((1-1/(1+v))*100)+'%':BUGU_KIKI[b.k]+' +'+Math.round(v*100)+'%';}   /* 戦で効く数(BUGU_BAI を掛けた後)を見せる */
 var kuraStop=null,kuraEnd=0;
 function showKura(){
   hideAll();var o=$('ovKura');o.innerHTML='';o.classList.remove('dai3','hikui');kuraStop=null;
@@ -3977,12 +4006,17 @@ function kuraKakunin(o,ok){var w=el('div','kakunin'),p=el('div','ban');p.appendC
   var r=el('div','ne');r.appendChild(el('i','kb'));r.appendChild(el('b',null,String(BUGU_NEDAN)));r.appendChild(el('span',null,'枚'));p.appendChild(r);
   p.appendChild(el('div','m','今日の無料の回は使い切った。ここからは、小判で開く'));p.appendChild(el('div','m sm','手持ち 小判 '+String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')+'枚'));
   var bs=el('div','bs');bs.appendChild(btn('','やめる',function(){if(w.parentNode)w.parentNode.removeChild(w);}));bs.appendChild(btn('go','開く',function(){if(w.parentNode)w.parentNode.removeChild(w);ok();}));p.appendChild(bs);w.appendChild(p);o.appendChild(w);}
-/* 家来の画面の武具の欄。押すと、持たせる武具を選ぶ札を開く */
+/* 家来 t の武具の効き目の合計を、短い字で */
+function buguKei(t){var o=buguOf(t);if(!o)return '';return Object.keys(BUGU_KIKI).filter(function(k){return o[k];}).map(function(k){return k==='d'?'痛手 −'+Math.round((1-1/(1+o[k]))*100)+'%':BUGU_KIKI[k].replace('得意な敵への攻撃','得意な敵').replace('攻撃の速さ','速さ').replace('起き上がる速さ','起き上がり')+' +'+Math.round(o[k]*100)+'%';}).join('・');}
+/* 家来の画面の武具の欄(区切り1の仮の形。UI の見本が来たら作り替える)。武器3枠・防具3枠を1行に並べ(「武」「防」の印のあとに3つずつ)、枠を押すと、その枠に持たせる武具を選ぶ札を開く */
 function buguRan(t){
-  var key=S.bugu&&S.bugu.eq&&S.bugu.eq[t],b=el('div','bugu'+(key?'':' nashi'));
-  if(key){b.appendChild(buguImg(key.split('.')[0]));var sp=el('span',null,buguNa(key)+' ');sp.appendChild(el('small',null,buguKiki(key)));b.appendChild(sp);}   /* 1行に収め、下の「成長の道」にかからないようにする */
-  else b.appendChild(document.createTextNode('武具 ＋'));
-  b.onclick=function(){buguErabi(t);};return b;
+  var e=buguEq(t),w=el('div','bugu6');
+  ['w','b'].forEach(function(r){var g=el('div','dan');g.appendChild(el('span','rui',BUGU_RUI[r].charAt(0)));
+    e[r].forEach(function(k,i){var bt=btn('waku'+(k?' g'+k.split('.')[1]:' kara'),'',function(){buguErabi(t,r,i);});
+      if(k){bt.appendChild(buguImg(k.split('.')[0]));bt.setAttribute('aria-label',buguNa(k));}else{bt.appendChild(document.createTextNode('＋'));bt.setAttribute('aria-label',BUGU_RUI[r]+'の枠 '+(i+1));}
+      g.appendChild(bt);});
+    w.appendChild(g);});
+  return w;
 }
 /* 日々の務め(ユーザーの決定 2026-12-03「おすすめで進めて」)。第TSUTOME_OPEN戦に勝つと天守に出る。1日3つ、3つの組から1つずつ(端末の日付で選ぶので、同じ日は同じ顔ぶれ)。
    続けた日数の褒美は無く、果たせなかった務めは日付が変わると静かに入れ替わるだけ。褒美は1つにつき小判(3つで、いちばん進んだ戦のやり直し1回ぶん)。
@@ -4089,18 +4123,21 @@ function tsutoShirase(r){var o=$('ovEnd'),c=el('div','tsutoshirase');
   c.appendChild(bunSet(el('div','uke'),'天守の高札で、褒美を受け取る'));
   var t=null;function kesu(){if(t)clearTimeout(t);t=null;c.classList.add('kieru');setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},300);}
   c.onclick=kesu;t=setTimeout(kesu,2600);o.appendChild(c);}
-function buguErabi(t){
-  var B=buguInit(),ov=$('ovShop'),c=el('div','buguerabi'),bx=el('div','bx');
-  bx.appendChild(el('h3',null,UT[t].name+'の武具'));
+/* 武具を選ぶ札。家来 t の rui(w=武器 b=防具)の i 枠に持たせる。閉じるのは×と選んだ時だけ */
+function buguErabi(t,rui,i){
+  rui=rui||'w';i=i||0;
+  var B=buguInit(),ov=$('ovShop'),c=el('div','buguerabi'),bx=el('div','bx'),eq=buguEq(t);
+  bx.appendChild(el('h3',null,UT[t].name+'の'+BUGU_RUI[rui]+' '+(i+1)));
   bx.appendChild(maruShirushi(btn('batsu','×',function(){if(c.parentNode)c.parentNode.removeChild(c);})));
-  var li=el('div','ichiran'),ima=B.eq[t]||'';
-  var keys=Object.keys(B.mochi).filter(function(k){return B.mochi[k]>0;}).sort(function(a,b){var pa=a.split('.'),pb=b.split('.');return (+pb[1])-(+pa[1])||Object.keys(BUGU).indexOf(pa[0])-Object.keys(BUGU).indexOf(pb[0]);});
-  function dare(k){var n=0;Object.keys(B.eq).forEach(function(x){if(x!==t&&B.eq[x]===k)n++;});return n;}
-  if(ima){var hz=btn('r','',function(){buguMotsu(t,'');showKerai(t);});hz.appendChild(document.createTextNode('外す'));li.appendChild(hz);}
-  keys.forEach(function(k){var nok=B.mochi[k]-dare(k),r=btn('r'+(k===ima?' ima':'')+(+k.split('.')[1]===2?' meibutsu':''),'',function(){if(k===ima||buguMotsu(t,k))showKerai(t);});
+  var kei=buguKei(t);if(kei)bx.appendChild(el('div','kei','いまの効き目: '+kei));   /* 6枠の効き目の合計 */
+  var li=el('div','ichiran'),ima=eq[rui][i]||'';
+  var hoka=eq[rui].filter(function(k,j){return j!==i&&k;}).map(function(k){return k.split('.')[0];});   /* 同じ家来のほかの枠にある種(重ねて持てない) */
+  var keys=Object.keys(B.mochi).filter(function(k){var bb=BUGU[k.split('.')[0]];return B.mochi[k]>0&&bb&&bb.r===rui;}).sort(function(a,b){var pa=a.split('.'),pb=b.split('.');return (+pb[1])-(+pa[1])||Object.keys(BUGU).indexOf(pa[0])-Object.keys(BUGU).indexOf(pb[0]);});
+  if(ima){var hz=btn('r','',function(){buguMotsu(t,'',rui,i);showKerai(t);});hz.appendChild(document.createTextNode('外す'));li.appendChild(hz);}
+  keys.forEach(function(k){var nok=B.mochi[k]-buguTsukau(k,t,rui,i),dup=hoka.indexOf(k.split('.')[0])>=0,r=btn('r'+(k===ima?' ima':'')+(+k.split('.')[1]===2?' meibutsu':''),'',function(){if(k===ima||buguMotsu(t,k,rui,i)===true)showKerai(t);});
     r.appendChild(buguImg(k.split('.')[0]));var sp=el('span');sp.appendChild(el('b',null,buguNa(k)));sp.appendChild(el('br'));sp.appendChild(document.createTextNode(buguKiki(k)));r.appendChild(sp);
-    r.appendChild(el('span','mk',k===ima?'持っている':'残り'+nok));if(nok<=0&&k!==ima)r.disabled=true;li.appendChild(r);});
-  if(!keys.length)li.appendChild(el('div','r','まだ武具が無い。蔵を開くと出る'));
+    r.appendChild(el('span','mk',k===ima?'持っている':dup?'ほかの枠に同じ種':'残り'+nok));if((nok<=0||dup)&&k!==ima)r.disabled=true;li.appendChild(r);});
+  if(!keys.length)li.appendChild(el('div','r','まだ'+BUGU_RUI[rui]+'が無い。蔵を開くと出る'));
   bx.appendChild(li);c.appendChild(bx);ov.appendChild(c);
 }
 /* 当たった窓のまわりに、きらめきを4つ(位置は台の左上からの em) */
