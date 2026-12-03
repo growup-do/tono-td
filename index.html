@@ -355,10 +355,10 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .htsuto.hatashi{filter:drop-shadow(0 0 .35em rgba(255,206,90,.95)) drop-shadow(0 .15em .25em rgba(0,0,0,.6))}
 .htsuto.hatashi b{visibility:hidden}   /* 3つとも果たした日は、数の代わりに「済」の判 */
 .htsuto.hatashi::after{content:"";position:absolute;right:-.45em;bottom:-.25em;width:1.75em;height:1.68em;background:url(img/ui/tsuto_sumi.png) center/contain no-repeat;rotate:-12deg}
-.htsuto.new::before{content:"";position:absolute;right:-.15em;top:.35em;width:.6em;height:.6em;border-radius:50%;background:#ff4a3a;box-shadow:0 0 .3em #ff4a3a}
+.htsuto.new::before,.htsuto.machi::before{content:"";position:absolute;right:-.15em;top:.35em;width:.6em;height:.6em;border-radius:50%;background:#ff4a3a;box-shadow:0 0 .3em #ff4a3a}
 /* 42章: 「本日の務め」の高札(天守で入口を押すと開く)。閉じるのは右上の×だけ */
 .tsutoban{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(5,4,3,.78);container-type:size}
-.tsutoban .ks{position:relative;font-size:min(1em,2.45cqh,4.3cqw);width:21em;height:32.3em;background:url(img/ui/tsuto_kousatsu.png) center/100% 100% no-repeat;filter:drop-shadow(0 .5em 1em rgba(0,0,0,.7))}
+.tsutoban .ks{position:relative;font-size:.86em;font-size:min(1em,2.45cqh,4.3cqw);width:21em;height:32.3em;background:url(img/ui/tsuto_kousatsu.png) center/100% 100% no-repeat;filter:drop-shadow(0 .5em 1em rgba(0,0,0,.7))}
 .tsutoban .dai{position:absolute;left:50%;top:25.6%;height:2.45em;transform:translate(-50%,-50%)}
 .tsutoban .naka{position:absolute;left:12%;right:13%;top:35%;bottom:14.5%;display:flex;flex-direction:column;gap:.2em}
 .tsutoban .r{position:relative;flex:0 0 4.2em;align-self:stretch;margin:0;width:auto;display:flex;align-items:center;gap:.4em;padding:.9em 1.25em 0 .5em;box-sizing:border-box;background:url(img/ui/tsuto_fuda.png) center/100% 100% no-repeat;color:#3a1c08;filter:drop-shadow(0 .15em .2em rgba(60,30,0,.45))}
@@ -381,33 +381,57 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .tsutoban .ho{margin:.1em 0 0;text-align:center;font:900 .86em var(--go);color:#4a2c10}
 .tsutoban button.batsu{position:absolute;right:.7em;top:.7em;width:2.6em;height:2.6em;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(10,8,6,.78);border:.12em solid #d9a640;box-shadow:none;color:#ffe2a0;font:900 1.3em/1 var(--go)}
 /* 42章: 務めが開いた日に一度だけ出る説明(閉じるのは「承知」だけ) */
-.tsutohajime{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:1em 1em 1.3em;box-sizing:border-box;overflow:hidden;container-type:size;background:radial-gradient(ellipse at 50% 36%,rgba(74,48,14,.98) 0%,rgba(20,13,8,.98) 58%,#050403 100%)}
+.tsutohajime{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:1em 1em 1.7em;box-sizing:border-box;overflow:hidden;background:radial-gradient(ellipse at 50% 36%,rgba(74,48,14,.98) 0%,rgba(20,13,8,.98) 58%,#050403 100%)}
+/* ユーザーの注文「説明文が無さすぎてわからない」「絵が左寄り」(2026-12-03): いちばん背の低い画面(論理 35em)でも収まる大きさを em で決める。
+   容器の単位(cqh)と、% の入った min() を絵の幅に使うのはやめた(Safari の縦長の窓で題字が絵の元の幅 720px のまま出て、左右が切れていた見込み) */
 .tsutohajime>*{position:relative;flex-shrink:0}
-.tsutohajime .goko{position:absolute;left:50%;top:36%;width:26em;height:26em;margin:-13em 0 0 -13em;opacity:.45;background:url(img/ui/fx_goko.png) center/contain no-repeat;animation:mawaruR 24s linear infinite;pointer-events:none}
-.tsutohajime .dai{width:min(17em,80%)}
-.tsutohajime .ks{width:min(13.5em,29cqh);aspect-ratio:585/900;background:url(img/ui/tsuto_kousatsu.png) center/100% 100% no-repeat;filter:drop-shadow(0 .4em .8em rgba(0,0,0,.6))}
-.tsutohajime .naka{position:absolute;left:12%;right:13%;top:35%;bottom:13%;display:flex;flex-direction:column;justify-content:space-around}
-.tsutohajime .r{height:30%;display:flex;align-items:center;justify-content:flex-start;padding:7% 0 0 12%;box-sizing:border-box;background:url(img/ui/tsuto_fuda.png) center/100% 100% no-repeat}
-.tsutohajime .r img{height:150%;max-width:42%;object-fit:contain;filter:drop-shadow(0 .1em .15em rgba(60,30,0,.4))}   /* 紐の輪をよけて左に大きく */
-.tsutohajime .gyo{display:flex;align-items:center;gap:.7em;width:16em}
-.tsutohajime .gyo img{width:3.6em;height:3.2em;object-fit:contain;filter:drop-shadow(0 0 .5em rgba(255,200,90,.55))}
-.tsutohajime .gyo small{display:block;font:800 .82em var(--go);color:#f1dfba;letter-spacing:.1em}
-.tsutohajime .gyo b{display:block;font:900 1.9em/1.15 var(--go);color:#ffd56a;letter-spacing:.12em;text-shadow:0 .06em 0 #5a3000,0 0 .5em rgba(255,180,40,.5)}
-.tsutohajime button.go{width:9.6em;height:2.15em;margin:0}
-.tsutohajime button.go,.kouun .go{font-weight:900;font-size:1.4em;letter-spacing:.3em;color:#3a1d0a;padding:0 0 0 .3em;border-width:0 .9em 0 .98em;filter:drop-shadow(0 0 .5em rgba(255,200,90,.45));text-shadow:0 .04em 0 rgba(255,240,205,.55)}   /* 金のボタンの字を「ひらく」と同じ濃さ・太さに(前は細く小さく沈んでいた。ディレクション 2026-12-03) */
-/* 42章: 務めを果たした時の知らせ(結果の画面の上に約2.6秒。押すとすぐ消える。ボタンは無い) */
+.tsutohajime .goko{position:absolute;left:50%;top:40%;width:26em;height:26em;margin:-13em 0 0 -13em;opacity:.45;background:url(img/ui/fx_goko.png) center/contain no-repeat;animation:mawaruR 24s linear infinite;pointer-events:none}
+.tsutohajime .dai{width:14em}
+.tsutohajime .dai img{display:block;width:100%;height:auto}
+.tsutohajime .setsu{max-width:19.5em;font:800 .95em/1.45 var(--go);color:#f6e7c6;letter-spacing:.06em;text-align:center;text-shadow:0 .08em .2em rgba(0,0,0,.8)}
+.tsutohajime .naka{width:15.6em;display:flex;flex-direction:column;gap:.25em}
+.tsutohajime .r{height:4.2em;display:flex;align-items:center;justify-content:center;gap:.55em;padding:1.6em 1.5em .3em;box-sizing:border-box;background:url(img/ui/tsuto_fuda.png) center/100% 100% no-repeat;filter:drop-shadow(0 .15em .25em rgba(0,0,0,.55))}   /* 上の4割は紐の輪なので、絵と字は板の所に。絵と字はひとまとまりで真ん中 */
+.tsutohajime .r img{width:2.2em;height:2.2em;object-fit:contain;flex-shrink:0}
+.tsutohajime .r .na{min-width:0;font:900 .95em/1.15 var(--go);color:#3a1c08;text-wrap:balance}
+.tsutohajime .gyos{display:flex;justify-content:center;gap:1.3em}
+.tsutohajime .gyo{display:flex;align-items:center;gap:.5em}
+.tsutohajime .gyo img{width:3em;height:2.7em;object-fit:contain;filter:drop-shadow(0 0 .5em rgba(255,200,90,.55))}
+.tsutohajime .gyo small{display:block;font:800 .78em var(--go);color:#f1dfba;letter-spacing:.08em}
+.tsutohajime .gyo b{display:block;font:900 1.6em/1.15 var(--go);color:#ffd56a;letter-spacing:.1em;text-shadow:0 .06em 0 #5a3000,0 0 .5em rgba(255,180,40,.5)}
+.tsutohajime .komaka{font:700 .74em/1.4 var(--go);color:#cdbf9f;letter-spacing:.06em;text-align:center}
+.tsutohajime button.go,.tsutokaku button.go{width:9.6em;height:2.15em;margin:0}
+.tsutohajime button.go,.kouun .go,.tsutokaku button.go{font-weight:900;font-size:1.4em;letter-spacing:.3em;color:#3a1d0a;padding:0 0 0 .3em;border-width:0 .9em 0 .98em;filter:drop-shadow(0 0 .5em rgba(255,200,90,.45));text-shadow:0 .04em 0 rgba(255,240,205,.55)}   /* 金のボタンの字を「ひらく」と同じ濃さ・太さに(前は細く小さく沈んでいた。ディレクション 2026-12-03) */
+/* 42章: 務めを果たした時の知らせ(結果の画面の上に約2.6秒。押すとすぐ消える。ボタンは無い)。小判の数は出さず、高札で受け取ることだけ */
 .tsutoshirase{position:absolute;left:0;right:0;top:0;height:56%;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;padding-bottom:6%;box-sizing:border-box;background:linear-gradient(rgba(5,4,3,.93),rgba(5,4,3,.9) 78%,rgba(5,4,3,0));animation:tsDeru .25s ease-out;cursor:pointer}
-.tsutoshirase .f{position:relative;width:16.5em;height:4.6em;display:flex;align-items:center;gap:.5em;padding:.95em .8em 0;box-sizing:border-box;background:url(img/ui/tsuto_fuda.png) center/100% 100% no-repeat;color:#3a1c08;font:900 .95em/1.2 var(--go);filter:drop-shadow(0 .2em .3em rgba(0,0,0,.6))}
-.tsutoshirase .f img{width:2.5em;height:2.5em;object-fit:contain;flex-shrink:0}
-.tsutoshirase .f .han{position:absolute;right:-.5em;top:-.3em;width:3.9em;height:3.75em;background:url(img/ui/tsuto_sumi.png) center/contain no-repeat;rotate:-14deg;animation:tsHan .35s .3s cubic-bezier(.3,1.6,.5,1) both}
-.tsutoshirase .ho{display:flex;align-items:center;gap:.2em;font:900 1.45em var(--go);color:#ffd56a;text-shadow:0 .06em 0 #5a3000,0 0 .45em rgba(255,180,40,.7);animation:tsDeru .3s .55s both}
-.tsutoshirase .ho img{width:1.25em;animation:tsHane .5s both}
-.tsutoshirase .kura{font:900 1em var(--go);color:#ffe2a0;animation:tsDeru .3s .75s both}
+.tsutoshirase .f,.tsutokaku .f{position:relative;width:16.5em;height:4.6em;display:flex;align-items:center;justify-content:center;gap:.5em;padding:1.75em 2.6em .3em 1.4em;box-sizing:border-box;background:url(img/ui/tsuto_fuda.png) center/100% 100% no-repeat;color:#3a1c08;font:900 .95em/1.2 var(--go);filter:drop-shadow(0 .2em .3em rgba(0,0,0,.6))}
+.tsutoshirase .f img,.tsutokaku .f img{width:2.4em;height:2.4em;object-fit:contain;flex-shrink:0}
+.tsutoshirase .f span,.tsutokaku .f span{min-width:0;text-wrap:balance}   /* 右上の「済」の判に字がかからないよう、右を広く空ける */
+.tsutoshirase .f .han,.tsutokaku .f .han{position:absolute;right:-.5em;top:-.3em;width:3.9em;height:3.75em;background:url(img/ui/tsuto_sumi.png) center/contain no-repeat;rotate:-14deg;animation:tsHan .35s .3s cubic-bezier(.3,1.6,.5,1) both}
+.tsutoshirase .uke{margin-top:.2em;font:900 1.05em var(--go);color:#ffe2a0;letter-spacing:.08em;text-align:center;text-shadow:0 .06em 0 #3a1c08,0 0 .4em rgba(255,180,40,.5);animation:tsDeru .3s .55s both}
 .tsutoshirase.kieru{transition:opacity .3s;opacity:0}
+/* 高札の受け取り待ちの札: 光って「受け取る」の印。押すと「済」の判がぽんと押される */
+.tsutoban .r{padding-top:1.4em}   /* 2行の務めの1行目が紐の輪の根元にかからないよう、板の所まで下げる(2026-12-03) */
+.tsutoban .r.machi{cursor:pointer;padding-right:3.6em;animation:tsMachi 1s ease-in-out infinite alternate}   /* 印は札の右端に重ね、字の幅を「済」の札と同じだけ残す(2行に収める) */
+.tsutoban .r .uke{position:absolute;right:-.25em;top:62%;translate:0 -50%;padding:.32em .42em;border-radius:.3em;background:linear-gradient(#e2442e,#a8200f);color:#fff3dc;font:900 .8em/1 var(--go);letter-spacing:.08em;box-shadow:0 .1em .2em rgba(0,0,0,.45)}
+.tsutoban .r .han.pon{animation:tsHan .35s cubic-bezier(.3,1.6,.5,1) both}
+.tsutoban .ho.mae{margin-top:auto;font-size:.8em;color:#7a1a08}
+@keyframes tsMachi{from{filter:drop-shadow(0 0 .1em rgba(255,214,100,.45))}to{filter:drop-shadow(0 0 .75em rgba(255,220,110,1))}}
+.htsuto.machi{animation:tsMachi 1s ease-in-out infinite alternate}
+/* 小判獲得の画面(全画面。閉じるのは「受け取る」だけ)。幸運の画面の部品(後光・紅白の帯)で組む */
+.tsutokaku{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:1.2em 1em 1.7em;box-sizing:border-box;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#3c280c 0%,#0e0a06 60%,#040302 100%)}
+.tsutokaku>*{position:relative;flex-shrink:0}
+.tsutokaku .goko{position:absolute;left:50%;top:47%;width:26em;height:26em;margin:-13em 0 0 -13em;opacity:0;scale:.6;background:url(img/ui/fx_goko.png) center/contain no-repeat;pointer-events:none;animation:koukou 1.2s ease-out forwards,mawaruR 24s linear infinite}   /* 大きさは scale、回るのは rotate。transform は使わない */
+.tsutokaku .mi{padding-left:.3em;font:900 1.5em var(--go);letter-spacing:.3em;color:#ffe2a0;text-shadow:0 .06em 0 #3a1c08,0 0 .5em rgba(255,190,80,.6);animation:lkOri .35s ease-out both}
+.tsutokaku .ko{width:7em;height:5em;object-fit:contain;filter:drop-shadow(0 0 .8em rgba(255,210,100,.8));animation:lkPop .45s .45s cubic-bezier(.3,1.4,.5,1) both}
+.tsutokaku .obi{width:15em;aspect-ratio:900/437;background:url(img/ui/kouun_obi.png) center/100% 100% no-repeat;container-type:inline-size;animation:lkOri .3s .7s ease-out both}
+.tsutokaku .obi b{position:absolute;left:21%;right:20%;top:44.5%;bottom:19.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 1.65em/1.1 var(--go);font-size:11cqw;color:#4a1206;letter-spacing:.03em;white-space:nowrap;text-shadow:0 .05em 0 rgba(255,245,225,.7)}
+.tsutokaku .kura{display:flex;align-items:center;gap:.4em;font:900 1.3em var(--go);color:#ffe2a0;letter-spacing:.08em;text-shadow:0 .06em 0 #3a1c08,0 0 .45em rgba(255,180,40,.6);animation:lkOri .3s .9s ease-out both}
+.tsutokaku .kura img{width:2.2em;height:1.95em;object-fit:contain}
+.tsutokaku button.go{animation:lkOri .3s 1s ease-out both}
 @keyframes tsHan{0%{opacity:0;scale:2.4}100%{opacity:1;scale:1}}
 @keyframes tsHane{0%{transform:translateY(.8em);opacity:0}60%{transform:translateY(-.5em);opacity:1}100%{transform:none;opacity:1}}
 @keyframes tsDeru{from{opacity:0;transform:translateY(-.4em)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.tsutohajime .goko,.tsutoshirase,.tsutoshirase *{animation:none}}
+@media (prefers-reduced-motion:reduce){.tsutohajime .goko,.tsutoshirase,.tsutoshirase *,.tsutokaku *,.tsutoban .r.machi,.tsutoban .r .han.pon,.htsuto.machi{animation:none}.tsutokaku .goko{opacity:.5;scale:1}}
 .buguerabi div.r{box-sizing:border-box}
 .buguerabi .r.sumi{background:rgba(255,213,106,.14)}
 .buguerabi .r.sumi .mk{color:#ffd56a;font-weight:800}
@@ -754,7 +778,7 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .kouun .dai .ji{display:block;width:100%}
 .kouun .dai .kichi{position:absolute;right:-2.3em;top:-1em;width:3.4em;rotate:-12deg;opacity:0;filter:drop-shadow(0 .1em .2em rgba(0,0,0,.6))}
 .kouun .e{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
-.kouun .e .w{position:relative;display:block;height:min(15em,36cqh);opacity:0}
+.kouun .e .w{position:relative;display:block;height:12em;height:min(15em,36cqh);opacity:0}
 .kouun .e .w img.m{display:block;height:100%;width:auto;filter:drop-shadow(0 .4em .6em rgba(0,0,0,.55))}
 .kouun .e .w img.it{position:absolute;left:75%;top:54%;width:24%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 .35em rgba(255,230,150,.95))}   /* 行商人のおまけ: 包みの所に、もらう道具の絵 */
 .kouun .e .w b.mamori{position:absolute;left:46%;top:57%;transform:translate(-50%,-50%);font:900 3.4em/1 var(--min);color:#7a1a10}   /* おまじない: お守りの札に、札の名の1字 */
@@ -779,7 +803,7 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 @keyframes koukouS{to{opacity:.35;scale:1}}
 .kouun.sen .takara{display:none}
 .kouun.sen .dai{margin-top:4.4em}   /* 上の札(第何戦・残りの敵)の下へ */
-.kouun.sen .e .w{height:min(12em,30cqh)}
+.kouun.sen .e .w{height:10em;height:min(12em,30cqh)}
 .kouun.sen.hiraku .go{animation-delay:.4s}
 @media (prefers-reduced-motion:reduce){.kouun .takara img{animation:none}.kouun.hiraku .dai,.kouun.hiraku .dai .kichi,.kouun.hiraku .e .w,.kouun.hiraku .na,.kouun.hiraku .obi,.kouun.hiraku .go{animation:none;opacity:1}.kouun.hiraku .go{pointer-events:auto}}
 @keyframes deru{to{opacity:1}}
@@ -1061,7 +1085,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 /* 40章: 届く画面は縦の並びにして、空きを高さに合わせて配る(背の低い画面で題が「ひらく」に隠れていたのも直る) */
 #ovEmaki.todoku.on{display:flex;flex-direction:column;align-items:center;padding:7% 0 3%;box-sizing:border-box;container-type:size}
 .todoku .kao,.todoku .na,.todoku .emaki-maki,.todoku .mei,.todoku button.hiraku,.todoku button.ato{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex-shrink:0}
-.todoku .kao{width:min(7.5em,19cqh);height:min(7.5em,19cqh);margin:0}
+.todoku .kao{width:6.5em;height:6.5em;width:min(7.5em,19cqh);height:min(7.5em,19cqh);margin:0}
 .todoku .na{margin:.25em 0 0}
 .todoku .emaki-maki{margin:auto 0 0;top:auto}
 .todoku .mei{margin:1.1em 0 0}
@@ -3913,12 +3937,25 @@ function tsutoInit(){var h=buguHi(),T=S.tsuto;if(T&&T.hi===h)return T;
   S.tsuto={hi:h,ids:ids,c:[0,0,0],zen:0};return S.tsuto;}
 function tsutoSumi(T){return T.ids.filter(function(id,i){return T.c[i]>=tsutoDef(id).n;}).length;}
 function tsutoKoban(){return Math.max(2,Math.round((4+Math.min(S.cleared,PLAY_N))/3));}
-/* 戦の終わりに数える。d は {de,uchi,waza,fuda,kachi,sho}。果たした務めがあれば {list,n,kura} */
-function tsutoAdd(d){if(!tsutoOpen())return null;var T=tsutoInit(),hata=[];
-  T.ids.forEach(function(id,i){var q=tsutoDef(id);if(T.c[i]>=q.n)return;T.c[i]=Math.min(q.n,T.c[i]+(d[q.k]||0));if(T.c[i]>=q.n)hata.push(q);});
-  if(!hata.length)return null;var n=hata.length*tsutoKoban(),kura=false;S.koban+=n;
-  if(!T.zen&&tsutoSumi(T)>=3){T.zen=1;if(buguOpen()){var B=buguInit();B.tsuto=(B.tsuto||0)+1;kura=true;}}
-  return {list:hata,n:n,kura:kura};}
+/* 戦の終わりに数える。d は {de,uchi,waza,fuda,kachi,sho}。果たした務めがあれば {list,n,kura}。
+   ユーザーの注文「務めが終了したら自分でタップして、小判獲得の画面を表示させたい」(2026-12-03): 小判はここでは入れず、
+   受け取り待ち(S.tsutoMachi: {id,hi,kb})に積む。高札で札を押すと小判獲得の画面が出て、「受け取る」で入る。
+   受け取り待ちは日付が替わっても消えない(次に高札を開くと、前の日の分を先に受け取る)。
+   3つ果たした日の蔵開きは S.tsutoKura(日付の並び)に積み、その日の受け取り待ちを全部受け取った時に渡す */
+function tsutoMachi(){if(!S.tsutoMachi)S.tsutoMachi=[];return S.tsutoMachi;}
+function tsutoMachiOf(hi,id){var m=tsutoMachi();for(var i=0;i<m.length;i++)if(m[i].hi===hi&&m[i].id===id)return m[i];return null;}
+function tsutoAdd(d){if(!tsutoOpen())return null;var T=tsutoInit(),hata=[],kb=tsutoKoban();
+  T.ids.forEach(function(id,i){var q=tsutoDef(id);if(T.c[i]>=q.n)return;T.c[i]=Math.min(q.n,T.c[i]+(d[q.k]||0));if(T.c[i]>=q.n){hata.push(q);tsutoMachi().push({id:id,hi:T.hi,kb:kb});}});
+  if(!hata.length)return null;var kura=false;
+  if(!T.zen&&tsutoSumi(T)>=3){T.zen=1;if(buguOpen()){if(!S.tsutoKura)S.tsutoKura=[];S.tsutoKura.push(T.hi);kura=true;}}
+  return {list:hata,n:hata.length*kb,kura:kura};}
+/* 受け取り待ちの1つを受け取る。小判を入れ、その日の最後の1つなら蔵開きも渡す。{q,kb,kura} を返す */
+function tsutoUketoru(m){var a=tsutoMachi(),i=a.indexOf(m);if(i<0)return null;a.splice(i,1);S.koban+=m.kb;var kura=false;
+  var ku=S.tsutoKura||[],j=ku.indexOf(m.hi);
+  if(j>=0&&!a.some(function(x){return x.hi===m.hi;})){ku.splice(j,1);var B=buguInit();B.tsuto=(B.tsuto||0)+1;kura=true;}
+  save();return {q:tsutoDef(m.id),kb:m.kb,kura:kura};}
+/* 試走の道具が使う: 受け取り待ちをすべて受け取ったことにする(小判の入りの釣り合いを前と同じに数える) */
+function tsutoUkeAll(){while(tsutoMachi().length)tsutoUketoru(tsutoMachi()[0]);}
 /* 42章: 務めの絵。務めの種類(k)ごとに1枚(戦に出る務めは回数で旗1本・2本)。務めの種類を足したら、絵 img/ui/tsuto_e_<名>.png を足して TSUTO_E に1つ足す */
 var TSUTO_E={de:'de1',uchi:'uchi',waza:'waza',fuda:'fuda',kachi:'kachi',sho:'sho'};
 function tsutoE(q){return 'img/ui/tsuto_e_'+(q.k==='de'&&q.n>1?'de2':(TSUTO_E[q.k]||'koban'))+'.png';}
@@ -3927,30 +3964,62 @@ function tsutoMk(q,c){var m=el('div','mk');m.appendChild(el('span',null,c+'/'+q.
   if(q.n>1&&q.n<=6){var i=el('i');for(var j=0;j<q.n;j++)i.appendChild(el('s',j<c?'on':null));m.appendChild(i);}
   else if(q.n>6){var bo=el('i','bou'),bi=el('s','on');bi.style.width=Math.round(100*c/q.n)+'%';bo.appendChild(bi);m.appendChild(bo);}
   return m;}
-/* 天守の「本日の務め」を押すと出る高札。見るだけで、閉じるのは×だけ */
+/* 天守の「本日の務め」を押すと出る高札。閉じるのは×だけ。
+   果たした札(受け取り待ち)は光って「受け取る」の印が付き、押すと朱の「済」の判が押されて小判獲得の画面へ。
+   前の日の受け取り待ちが残っていれば、先にそれだけを並べる(全部受け取ると今日の務めに替わる) */
 function showTsuto(o,hl){S.tsutoSeen=1;save();if(hl&&hl.classList)hl.classList.remove('new');
-  var T=tsutoInit(),c=el('div','tsutoban'),ks=el('div','ks'),dai=el('img','dai');dai.alt='本日の務め';dai.src='img/ui/daiji_honjitsu.png';ks.appendChild(dai);
-  var nk=el('div','naka');
-  T.ids.forEach(function(id,i){var q=tsutoDef(id),ok=T.c[i]>=q.n,r=el('div','r'+(ok?' hatashi':'')),im=el('img','e');im.alt='';im.src=tsutoE(q);r.appendChild(im);r.appendChild(el('div','na',q.na));
-    if(ok)r.appendChild(el('div','han'));else r.appendChild(tsutoMk(q,T.c[i]));nk.appendChild(r);});
-  var h3=el('div','han3'),sm=tsutoSumi(T);for(var j=0;j<3;j++)h3.appendChild(el('div','ok'+(j<sm?' osu':'')));
-  if(buguOpen()){h3.appendChild(el('span','ya','▶'));var ku=el('img','kura');ku.alt='';ku.src='img/ui/tsuto_kura'+(T.zen?'_hiraku':'')+'.png';h3.appendChild(ku);}   /* 蔵が開く前(第7〜9戦)は、3つそろえても蔵開きは無いので蔵を出さない */
-  nk.appendChild(h3);nk.appendChild(el('div','ho','ひとつ果たせば 小判'+tsutoKoban()+'枚'));
-  ks.appendChild(nk);c.appendChild(ks);c.appendChild(maruShirushi(btn('batsu','×',function(){if(c.parentNode)c.parentNode.removeChild(c);})));o.appendChild(c);}
-/* 務めが開いて初めて天守に来た時に、一度だけ出す説明。閉じるのは「承知」だけ */
+  var c=el('div','tsutoban'),ks=el('div','ks'),isogi=false;c.appendChild(ks);
+  c.appendChild(maruShirushi(btn('batsu','×',function(){if(isogi)return;if(c.parentNode)c.parentNode.removeChild(c);tsutoIriNuri(hl);})));
+  function fuda(q,m,ok,cnt){var r=el('div','r'+(m?' machi':(ok?' hatashi':''))),im=el('img','e');im.alt='';im.src=tsutoE(q);r.appendChild(im);r.appendChild(bunSet(el('div','na'),q.na));
+    if(m){r.appendChild(el('div','uke','受け取る'));r.setAttribute('role','button');r.setAttribute('tabindex','0');
+      r.onclick=function(){if(isogi)return;isogi=true;var u=r.querySelector('.uke');if(u)u.remove();r.classList.remove('machi');r.classList.add('hatashi');r.appendChild(el('div','han pon'));
+        setTimeout(function(){tsutoKakutoku(o,m,function(){isogi=false;nuri();tsutoIriNuri(hl);});},520);};}
+    else if(ok)r.appendChild(el('div','han'));else r.appendChild(tsutoMk(q,cnt));
+    return r;}
+  function nuri(){ks.innerHTML='';var T=tsutoInit(),dai=el('img','dai');dai.alt='本日の務め';dai.src='img/ui/daiji_honjitsu.png';ks.appendChild(dai);
+    var nk=el('div','naka'),mae=tsutoMachi().filter(function(m){return m.hi!==T.hi;});
+    if(mae.length){mae.slice(0,3).forEach(function(m){nk.appendChild(fuda(tsutoDef(m.id),m,true));});   /* 前の日の分(4つ以上たまっていても、3つずつ) */
+      nk.appendChild(bunSet(el('div','ho mae'),'前の日に果たした務め。押して受け取る'));}
+    else{T.ids.forEach(function(id,i){var q=tsutoDef(id),ok=T.c[i]>=q.n;nk.appendChild(fuda(q,ok?tsutoMachiOf(T.hi,id):null,ok,T.c[i]));});
+      var h3=el('div','han3'),sm=tsutoUketa(T);for(var j=0;j<3;j++)h3.appendChild(el('div','ok'+(j<sm?' osu':'')));
+      if(buguOpen()){h3.appendChild(el('span','ya','▶'));var ku=el('img','kura');ku.alt='';ku.src='img/ui/tsuto_kura'+(T.zen?'_hiraku':'')+'.png';h3.appendChild(ku);}   /* 蔵が開く前(第7〜9戦)は、3つそろえても蔵開きは無いので蔵を出さない */
+      nk.appendChild(h3);nk.appendChild(el('div','ho','ひとつ果たせば 小判'+tsutoKoban()+'枚'));}
+    ks.appendChild(nk);}
+  nuri();o.appendChild(c);}
+/* 今日の務めのうち、受け取りまで済んだ数(高札の下の3つの判) */
+function tsutoUketa(T){return T.ids.filter(function(id,i){return T.c[i]>=tsutoDef(id).n&&!tsutoMachiOf(T.hi,id);}).length;}
+/* 天守の入口の絵: 受け取り待ちがあれば光って赤い点、3つとも受け取った日は「済」の判 */
+function tsutoIriNuri(hl){if(!hl||!hl.classList)return;var T=tsutoInit(),sm=tsutoSumi(T),mc=tsutoMachi().length>0;
+  hl.classList.toggle('machi',mc);hl.classList.toggle('hatashi',sm>=3&&!mc);var b=hl.querySelector&&hl.querySelector('b');if(b)b.textContent=sm+'/3';
+  var kn=document.querySelector&&document.querySelector('.hfuda.kane');if(kn&&kn.lastChild)kn.lastChild.textContent=String(S.koban).replace(/\B(?=(\d{3})+$)/g,',');}
+/* 小判獲得の画面(全画面)。後光・果たした札と「済」の判・小判・紅白の帯。その日の最後の1つで蔵開きが付く時は、それも出す。
+   閉じるのは「受け取る」だけ(押すと小判が入って高札に戻る)。Esc や外側の押しでは閉じない */
+function tsutoKakutoku(o,m,done){var q=tsutoDef(m.id),c=el('div','tsutokaku');
+  var kura=(S.tsutoKura||[]).indexOf(m.hi)>=0&&tsutoMachi().filter(function(x){return x.hi===m.hi;}).length===1;
+  c.appendChild(el('div','goko'));c.appendChild(el('div','mi','務めを果たした'));
+  var f=el('div','f'),im=el('img');im.alt='';im.src=tsutoE(q);f.appendChild(im);f.appendChild(bunSet(el('span'),q.na));f.appendChild(el('i','han'));c.appendChild(f);
+  var ko=el('img','ko');ko.alt='';ko.src='img/ui/tsuto_e_koban.png';c.appendChild(ko);
+  var obi=el('div','obi'),b=el('b','','小判 +'+m.kb);obi.appendChild(b);c.appendChild(obi);
+  if(kura){var kr=el('div','kura'),ki=el('img');ki.alt='';ki.src='img/ui/tsuto_kura_hiraku.png';kr.appendChild(ki);kr.appendChild(el('span',null,'蔵開き 1回'));c.appendChild(kr);}
+  var oshi=false;c.appendChild(btn('go','受け取る',function(){if(oshi)return;oshi=true;tsutoUketoru(m);if(c.parentNode)c.parentNode.removeChild(c);done();}));
+  o.appendChild(c);}
+/* 務めが開いて初めて天守に来た時に、一度だけ出す説明。閉じるのは「承知」だけ。
+   ユーザーの注文「説明文が無さすぎてわからない」「絵が左寄り」(2026-12-03): 札に今日の務めをそのまま入れ、文を足し、すべて真ん中にそろえる */
 function showTsutoHajime(o,hl){var c=el('div','tsutohajime');c.appendChild(el('div','goko'));
-  var d=el('img','dai');d.alt='日々の務め';d.src='img/ui/daiji_hibi.png';c.appendChild(d);
-  var T=tsutoInit(),ks=el('div','ks'),nk=el('div','naka');T.ids.forEach(function(id){var r=el('div','r'),im=el('img');im.alt='';im.src=tsutoE(tsutoDef(id));r.appendChild(im);nk.appendChild(r);});ks.appendChild(nk);c.appendChild(ks);
+  var dw=el('div','dai'),d=el('img');d.alt='日々の務め';d.src='img/ui/daiji_hibi.png';dw.appendChild(d);c.appendChild(dw);
+  c.appendChild(bunSet(el('div','setsu'),'日ごとに、三つの務めが出る'));
+  var T=tsutoInit(),nk=el('div','naka');T.ids.forEach(function(id){var q=tsutoDef(id),r=el('div','r'),im=el('img');im.alt='';im.src=tsutoE(q);r.appendChild(im);r.appendChild(bunSet(el('span','na'),q.na));nk.appendChild(r);});c.appendChild(nk);
+  c.appendChild(bunSet(el('div','setsu'),'戦で果たしたら、高札で褒美を受け取る'));
   function gyo(src,a,b){var g=el('div','gyo'),im=el('img');im.alt='';im.src=src;g.appendChild(im);var t=el('div');t.appendChild(el('small',null,a));t.appendChild(el('b',null,b));g.appendChild(t);return g;}
-  c.appendChild(gyo('img/ui/tsuto_e_koban.png','ひとつ果たせば','小判'));
-  if(buguOpen())c.appendChild(gyo('img/ui/tsuto_kura_hiraku.png','三つ果たせば','蔵開き'));
+  var gy=el('div','gyos');gy.appendChild(gyo('img/ui/tsuto_e_koban.png','ひとつ果たせば','小判'));
+  if(buguOpen())gy.appendChild(gyo('img/ui/tsuto_kura_hiraku.png','三つ果たせば','蔵開き'));
+  c.appendChild(gy);c.appendChild(bunSet(el('div','komaka'),'務めは、日が替わると入れ替わる'));
   c.appendChild(btn('go','承知',function(){S.tsutoIntro=1;S.tsutoSeen=1;save();if(hl&&hl.classList)hl.classList.remove('new');if(c.parentNode)c.parentNode.removeChild(c);}));
   o.appendChild(c);}
-/* 戦の終わりに果たした務めを、結果の画面の上に短く知らせる。約2.6秒か、押すと消える */
+/* 戦の終わりに果たした務めを、結果の画面の上に短く知らせる。小判の数は出さず、高札で受け取ることだけ。約2.6秒か、押すと消える */
 function tsutoShirase(r){var o=$('ovEnd'),c=el('div','tsutoshirase');
-  r.list.forEach(function(q){var f=el('div','f'),im=el('img');im.alt='';im.src=tsutoE(q);f.appendChild(im);f.appendChild(el('span',null,q.na));f.appendChild(el('i','han'));c.appendChild(f);});
-  var ho=el('div','ho');for(var i=0;i<3;i++){var k=el('img');k.alt='';k.src='img/ui/koban.png';k.style.animationDelay=(.55+i*.09)+'s';ho.appendChild(k);}ho.appendChild(document.createTextNode('小判 +'+r.n));c.appendChild(ho);
-  if(r.kura)c.appendChild(el('div','kura','蔵開き 1回'));
+  r.list.forEach(function(q){var f=el('div','f'),im=el('img');im.alt='';im.src=tsutoE(q);f.appendChild(im);f.appendChild(bunSet(el('span'),q.na));f.appendChild(el('i','han'));c.appendChild(f);});
+  c.appendChild(bunSet(el('div','uke'),'天守の高札で、褒美を受け取る'));
   var t=null;function kesu(){if(t)clearTimeout(t);t=null;c.classList.add('kieru');setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},300);}
   c.onclick=kesu;t=setTimeout(kesu,2600);o.appendChild(c);}
 function buguErabi(t){
@@ -4058,7 +4127,7 @@ function finish(win){
         var xb=el('div','xb'),xi=el('i');xi.style.width=(up?0:q.x0*100)+'%';xb.appendChild(xi);g.appendChild(xb);gr.appendChild(g);
         setTimeout(function(){xi.style.width=Math.min(100,q.x1*100)+'%';},60);});pn.appendChild(gr);}
     else if(x.kind==='ishi'){var ib=el('div','box');ib.appendChild(el('span','chip midori','石垣'));ib.appendChild(document.createTextNode('城に石垣ができた。柵が破城槌から受ける痛手が半分になる'));pn.appendChild(ib);}
-    else if(x.kind==='tsuto'){var tb=el('div','box');tb.appendChild(el('span','chip midori','務め'));tb.appendChild(document.createTextNode(x.r.list.map(function(q){return '「'+q.na+'」';}).join('')+'を果たした。小判 +'+x.r.n+(x.r.kura?'、蔵開き1回':'')));pn.appendChild(tb);}
+    else if(x.kind==='tsuto'){var tb=el('div','box');tb.appendChild(el('span','chip midori','務め'));tb.appendChild(document.createTextNode(x.r.list.map(function(q){return '「'+q.na+'」';}).join('')+'を果たした。天守の高札で褒美を受け取る'));   /* 小判は高札で受け取る形(2026-12-03) */pn.appendChild(tb);}
     else if(x.kind==='luck'){var lb=el('div','box');lb.appendChild(el('span','chip midori','幸運'));lb.appendChild(document.createTextNode(x.s));pn.appendChild(lb);}
     else pn.appendChild(el('div','box',x));
   });
@@ -4248,7 +4317,7 @@ function showHome(){
   var kn=el('div','hfuda kane');kn.appendChild(el('i'));kn.appendChild(document.createTextNode(String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')));tp.appendChild(kn);
   tp.appendChild(otoBtn());   /* 音のあり・なし(右上) */
   o.appendChild(tp);
-  if(tsutoOpen()){var T0=tsutoInit(),sm0=tsutoSumi(T0),hl=btn('htsuto'+(sm0>=3?' hatashi':''),'',function(){showTsuto(o,hl);});hl.setAttribute('aria-label','本日の務め');hl.appendChild(el('span','na','務め'));hl.appendChild(el('b',null,sm0+'/3'));if(!S.tsutoSeen)hl.classList.add('new');o.appendChild(hl);
+  if(tsutoOpen()){var T0=tsutoInit(),sm0=tsutoSumi(T0),hl=btn('htsuto','',function(){showTsuto(o,hl);});hl.setAttribute('aria-label','本日の務め');hl.appendChild(el('span','na','務め'));hl.appendChild(el('b',null,sm0+'/3'));tsutoIriNuri(hl);if(!S.tsutoSeen)hl.classList.add('new');o.appendChild(hl);   /* 受け取り待ちがあれば光る(tsutoIriNuri) */
     if(!S.tsutoIntro)showTsutoHajime(o,hl);}   /* 42章: 説明は一度だけ。前の高札を見たことがある記録(tsutoSeen)にも、新しい説明を一度出す */
   /* 戦場の天気(雨・雪・霧)と、上の真ん中の敵(武将 → 中ボス → 多い敵3人) */
   if(isAme(st.wx))o.appendChild(el('div','hame'));else if(st.wx==='雪')o.appendChild(el('div','hyuki'));else if(st.wx==='霧')o.appendChild(el('div','hkiri'));
@@ -5231,7 +5300,7 @@ function loop(ts){
   if(G&&G.mode==='play'){update(dt);if(G&&G.mode==='play'&&isFast()&&!G.ougi&&!G.bossIn&&!G.coach)update(dt);}else if(G&&G.mode==='cheer')cheerTick(dt);
   draw();window.requestAnimationFrame(loop);
 }
-window.__T={emaki:emakiOpen,bugu:{init:buguInit,hiku:buguHiku,motsu:buguMotsu,can:buguCan,nokori:buguNokori,of:buguOf},emakiCheck:emakiCheck,emakiThen:emakiThen,buyKerai:buyKerai,KERAI_KAU:KERAI_KAU,kata:function(slot,k,n){var u=G.units[slot];if(!u)return;if(!u.kata)u.kata={};u.kata[k]=n;kimg(k);},unit:function(t,slot){G.units[slot]=makeUnit(t,slot);},pick:openPick,S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,pause:showPause,quit:quitBattle,helpers:showHelpers,reach:function(){var o={d:Math.round(reachD())};G.units.forEach(function(u){if(u)o[u.type]=Math.round(rangeOf(u));});return o;},helperDebut:showHelperDebut,luckOk:function(){var f=luckDone;luckDone=null;$('ovLuck').classList.remove('on');if(f)f();},coach:function(){if(G&&G.coach)coachTap(HELP.x+HELP.w/2,HELP.y+HELP.h/2);},guide:showGuide,debut:showDebut,finish:finish,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
+window.__T={tsutoUkeAll:tsutoUkeAll,emaki:emakiOpen,bugu:{init:buguInit,hiku:buguHiku,motsu:buguMotsu,can:buguCan,nokori:buguNokori,of:buguOf},emakiCheck:emakiCheck,emakiThen:emakiThen,buyKerai:buyKerai,KERAI_KAU:KERAI_KAU,kata:function(slot,k,n){var u=G.units[slot];if(!u)return;if(!u.kata)u.kata={};u.kata[k]=n;kimg(k);},unit:function(t,slot){G.units[slot]=makeUnit(t,slot);},pick:openPick,S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,pause:showPause,quit:quitBattle,helpers:showHelpers,reach:function(){var o={d:Math.round(reachD())};G.units.forEach(function(u){if(u)o[u.type]=Math.round(rangeOf(u));});return o;},helperDebut:showHelperDebut,luckOk:function(){var f=luckDone;luckDone=null;$('ovLuck').classList.remove('on');if(f)f();},coach:function(){if(G&&G.coach)coachTap(HELP.x+HELP.w/2,HELP.y+HELP.h/2);},guide:showGuide,debut:showDebut,finish:finish,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
 showHome();
 window.requestAnimationFrame(loop);
 })();
