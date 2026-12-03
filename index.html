@@ -775,6 +775,9 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .kerai .tsuyosa .bo i{display:block;height:100%;border-radius:.25em}
 .kerai .tsuyosa .su{text-align:right;color:#fff}
 .kerai .tsuyosa .tsugi{color:#8fe07a;font-size:.9em}
+.kerai .tsuyosa .kyo{grid-column:2/5;display:flex;gap:.2em}   /* 近・中・遠の段。強い間合いの段だけ色を付ける */
+.kerai .tsuyosa .kyo i{flex:1;height:1.2em;border-radius:.25em;background:rgba(255,255,255,.08);color:rgba(255,255,255,.35);font:800 .85em/1.2em var(--go);font-style:normal;text-align:center}
+.kerai .tsuyosa .kyo i.on{color:#2a1406}
 /* 成長の道: Lv の節。取った所は金に光り、次は脈打ち、まだの所は錠前 */
 .kerai .midashi{margin:.55em .8em .25em;display:flex;align-items:baseline;gap:.5em;font:800 1.05em/1 var(--go);color:#ffe2a0;letter-spacing:.08em}
 .kerai .midashi small{font:700 .6em var(--go);letter-spacing:0;color:#9d927a}
@@ -1066,13 +1069,13 @@ var S=null,G=null;
 var MID_HP=1.25;
 var FIRST_PICK={k:5,t:8,hp:.6};
 /* 戦ごとの難しさ(第1戦から順)。HARD_HP=敵の体力(武将・中ボスも)、HARD_ATK=敵の攻撃に掛ける。目安は第4〜10戦1.5〜1.8回・第10戦約2.5回、第11〜20戦2.5〜3回・第15・20戦約3.5回。戦が長くなりすぎないよう体力は3倍まで・攻撃は第11戦から1.5倍まで(進行管理の指示 2026-12-01)。詰み0・最初の「どうする？」前の負け0を守る。第17戦はもともと壁なので低め */
-var HARD_HP =[1,1,1.15,1.5,1.6,1.5,1.8,1.75,2.4,2.75, 2.6,2.8,3,3,3,3,2.6,3.4,3.5,3.2];   /* 新しい家来6人を入れて、詰みが出た第12・17戦と、目安より重かった第11戦を下げた。6人を小判で買う形にして(第15戦から)、第6〜14戦は6人なしになったので、詰みの出た第12戦と重かった第13戦をさらに下げた */
+var HARD_HP =[1,1,1.15,1.5,1.6,2.05,2.4,2.4,2.9,3, 2.85,2.75,2.82,2.82,2.95,2.82,2.44,3.2,3.1,2.9];   /* 近・中・遠の型を入れて: 第6〜10戦は易しくなった分を上げ、第11戦からは殿が遠くの敵をまとめて斬れなくなった分を 6% 下げた */   /* 新しい家来6人を入れて、詰みが出た第12・17戦と、目安より重かった第11戦を下げた。6人を小判で買う形にして(第15戦から)、第6〜14戦は6人なしになったので、詰みの出た第12戦と重かった第13戦をさらに下げた */
 var HARD_ATK=[1,1,1,1.15,1.15,1.15,1.27,1.22,1.35,1.3, 2.25,2.15,2.15,2.9,2.3,2.5,2.05,2.4,3.0,2.6];
 var LATE={hp:1.7,atk:1,wave:.22,atkWave:.5,calm:14,boss:.9};
 function lateF(n){if(n<=10)return 0;var f=Math.min(1,.35+.65*(n-11)/9);return STAGES[n-1].boss?f*LATE.boss:f;}
 /* 第21戦から先の難しさは表で持たず、戦の番号から出す(企画書「第21戦から先の計画」)。第16〜20戦の平均(体力3.1・攻撃2.5)から、1戦ごとに体力2.5%・攻撃2%ずつ上げ、武将の戦は体力を1割増し。
    重さの主役は章の仕掛け・兵の数・新しい兵種で、この倍率は脇役。数字は仮で、第21〜30戦を作るときに試走で合わせる */
-var HARD_SAKI={hp:3.1,atk:2.5,hpUp:.025,atkUp:.02,boss:1.1};
+var HARD_SAKI={hp:2.75,   /* 近・中・遠の型を入れて 3.1 から下げた */ atk:2.5,hpUp:.025,atkUp:.02,boss:1.1};
 /* 戦ごとの手直しは、戦の表の hh(体力)・ha(攻撃)に式へ掛ける値で書く */
 function hardHP(n){if(n<=HARD_HP.length)return HARD_HP[n-1]||1;var st=STAGES[n-1]||{};return +(HARD_SAKI.hp*(1+HARD_SAKI.hpUp*(n-HARD_HP.length))*(st.boss?HARD_SAKI.boss:1)*(st.hh||1)).toFixed(3);}
 function hardATK(n){if(n<=HARD_ATK.length)return HARD_ATK[n-1]||1;var st=STAGES[n-1]||{};return +(HARD_SAKI.atk*(1+HARD_SAKI.atkUp*(n-HARD_ATK.length))*(st.ha||1)).toFixed(3);}
@@ -2278,7 +2281,7 @@ function juzuAt(u){var n=kdan(u,'juzu'),rx=n>=3?70:55;return {x:u.x,y:u.y-52,rx:
 /* 騎馬兵の地割れ: 駆けた道(u から far まで) */
 function kataDash(u,far){var n=kdan(u,'jiware');if(!n||!far)return;var wt=n>=2?5:3;zoneAdd({k:'ware',x1:u.x,y1:u.y-20,x2:far.x,y2:far.y,t:wt,m:wt,n:n,u:u,dmg:atkOf(u,far).a*.5});}
 /* 狙撃: 遠い敵ほど痛手が大きい(atkOf から呼ぶ) */
-function sogekiMul(u,e){var n=kdan(u,'sogeki');if(!n||!e)return 1;var dx=e.x-u.x,dy=e.y-u.y,f=Math.min(1,Math.sqrt(dx*dx+dy*dy)/Math.max(1,rangeOf(u)));return 1+(n>=2?.7:.4)*f;}
+function sogekiMul(u,e){var n=kdan(u,'sogeki');if(!n||!e)return 1;var dx=e.x-u.x,dy=e.y-u.y,f=Math.min(1,Math.sqrt(dx*dx+dy*dy)/Math.max(1,rangeOf(u)));return 1+(n>=2?.45:.25)*f;}   /* 遠型の倍率と重なるので、前の .4/.7 から下げた */
 function farthestEnemy(x,y,range){var best=null,bd=-1;for(var i=0;i<G.enemies.length;i++){var e=G.enemies[i];if(e.hp<=0||e.y<0)continue;var d=(e.x-x)*(e.x-x)+(e.y-y)*(e.y-y);if(d<=range*range&&d>bd){bd=d;best=e;}}return best;}
 /* 凍った敵への一撃: 2倍で砕く。三段なら破片が周りも凍らせる(hit から呼ぶ。返りは痛手の倍率) */
 function koriBreak(e){var n=e.koriN||1;e.kori=0;e.stun=Math.min(e.stun,.1);fxAdd({k:'K',x:e.x,y:efootY(e)-12,t:.25,m:.25});
@@ -2482,15 +2485,17 @@ function atkOf(u,e){
 }
 function strike(u,e,mult){
   if(fogMiss(u,e)){txt(e.x,e.y-e.r-6,'外れ','#c9d2da');var om=atkOf(u,e);om.miss=true;return om;}
+  var kb=-1;if(u.futsu&&kyKata(u)){kb=kyBan(u,e);mult*=KYORI.mul[kyKata(u)][kb];}   /* 近・中・遠の型: ふだんの攻撃だけ、段で威力が変わる */
   var o=atkOf(u,e),d=o.a*mult,cr=(u.crit>0&&Math.random()<u.crit)||(e.kage>0&&kdan(u,'kagenui')>=3);
   if(cr)d*=2.5;
   if(u.slow>0&&e.type!=='boss'){e.slowT=2;}
   hit(e,d,u,o.good||cr);
+  if(kb>=0&&!o.good&&!cr)kyKazu(u,e,d,kb);
   if(u.leech>0&&u.hp>0)u.hp=Math.min(u.max,u.hp+d*u.leech);
   return o;
 }
 function cdOf(u){if(u.quick){u.quick=false;return .08;}return u.b.cd/((u.bgs||1)*u.spd*u.wm.spd*(u.buffT>0?3:1)*(nearHime(u)?1+.06*backF():1)*(G.drumT>0?1.5:1)*(u.type==='teppo'&&perk(u,2)?1.25:1));}
-function txt(x,y,s,col,big){G.fx.push({k:'t',x:x,y:y,s:s,col:col||'#fff',t:.9,m:.9,big:big});}
+function txt(x,y,s,col,big,sz){G.fx.push({k:'t',x:x,y:y,s:s,col:col||'#fff',t:sz?.7:.9,m:sz?.7:.9,big:big,sz:sz});}
 function ln(x1,y1,x2,y2,col){G.fx.push({k:'l',x1:x1,y1:y1,x2:x2,y2:y2,col:col,t:.12,m:.12});}
 function ring(x,y,r,col){G.fx.push({k:'r',x:x,y:y,r:r,col:col,t:.45,m:.45});}
 /* 攻撃のエフェクト(図形で描く。絵が届いたら draw の fx の所で差し替える)
@@ -2539,6 +2544,42 @@ function pillar(x,y,col){fxAdd({k:'p',x:x,y:y,col:col,pic:col==='#9ff0ff',t:.6,m
    maxFar=遠くへ飛ばすだけのときに1本で斬れる数、slow=そのときの間の伸び、past=狙った敵の先へ抜ける長さ。
    遠くへ飛ばすだけの侍は、1本で 32×5割×2体÷(0.9秒×1.6)=毎秒22ほど。弓兵(毎秒18ほど、射程1.12)と近いが、届く距離が短く、強化を1つ使う */
 var TOBI={reach:.72,pow:.5,max:3,maxFar:2,slow:1.6,past:60};
+/* 近・中・遠の型(攻撃の間合い)。段は、前の列から奥へ測った深さ(敵が出てくる所までを1)で分ける。b1 より手前が「近」、b2 より奥が「遠」、あいだが「中」。
+   mul=段ごとの威力の倍率[近,中,遠]。far=近型が飛ぶ斬撃で届く深さ(刀の射程とは別。刀の届く所より奥は、弱い飛ぶ斬撃になる)。
+   射程を伸ばすもの(遠眼鏡・射程+・追い風)は、強い間合いの段を広げる。騎馬兵と後ろの列は型の外 */
+var KYORI={b1:.36,b2:.68,far:1.0,tooshi:3,mul:{chika:[1.8,.75,.5],naka:[.95,1.4,.7],too:[.9,1.15,1.3]}};
+var KYORI_KATA={tono:'chika',samurai:'chika',kabuki:'chika',sohei:'chika',ashigaru:'naka',nagae:'naka',kusarigama:'naka',ninja:'naka',yumi:'too',teppo:'too',ozutsu:'too',takajo:'too',horoku:'too'};
+var KYORI_TSUYOI={chika:0,naka:1,too:2};
+function kyKata(u){return KYORI_KATA[u.type]||null;}
+function kySc(u){return (u.rng||1)*(u.bgr||1)*(u.wm?u.wm.range:1);}
+function kySakai(u){var k=kyKata(u),s=kySc(u),b1=KYORI.b1,b2=KYORI.b2;if(k==='chika')b1*=s;else if(k==='naka'){b1/=s;b2*=s;}else if(k==='too')b2/=s;return [b1,b2];}   /* その家来の段の境(深さ) */
+function kyBan(u,e){var d=(UY-e.y)/reachD(),b=kySakai(u);return d<b[0]?0:(d<b[1]?1:2);}
+function kyMul(u,e){var k=kyKata(u);return k?KYORI.mul[k][kyBan(u,e)]:1;}
+function kyFar(u){return KYORI.far*reachD()*kySc(u);}
+/* 安全弁: 柵に取りついた敵と、柵を越えて家来に迫る敵(柵が無い時は、柵の線まで来た敵)。遠型・中型も、まずこれを狙う。
+   柵が丈夫な間だけ見逃す形は、試走で詰みが出たので、柵の傷みによらず先に狙う */
+function kyAbunai(e){return e.y+e.r>=FENCE_Y-4;}
+/* 狙う敵を型で選ぶ。l=inRange の形。近型=いちばん近い敵。中型・遠型=危ない敵→強い間合いの敵(遠型は無ければ中)→いちばん近い敵 */
+function kyNarabe(u,l){var k=kyKata(u);if(!k||k==='chika'||!l.length)return l;
+  var ab=l.filter(function(z){return kyAbunai(z.e);});if(ab.length)return ab;
+  var w=KYORI_TSUYOI[k],c=l.filter(function(z){return kyBan(u,z.e)===w;});if(!c.length&&k==='too')c=l.filter(function(z){return kyBan(u,z.e)===1;});
+  return c.length?c:l;}
+function kyNerai(u,l){l=kyNarabe(u,l);var b=null,bd=1e9;for(var i=0;i<l.length;i++)if(l[i].d<bd){bd=l[i].d;b=l[i].e;}return b;}
+/* 数字: 強い間合いの一撃は大きな金、弱い間合いは小さな灰色。ふつうは出さない。出しすぎないよう家来ごとに間を空ける */
+function kyKazu(u,e,d,kb){var k=kyKata(u),m=KYORI.mul[k][kb];if(G.t<(u.kzT||0))return;
+  if(kb===KYORI_TSUYOI[k]){u.kzT=G.t+.45;txt(e.x+(Math.random()*12-6),e.y-e.r-6,String(Math.round(d)),'#ffd84a',false,k==='chika'?18:15);}
+  else if(m<.75){u.kzT=G.t+.7;txt(e.x+(Math.random()*12-6),e.y-e.r-4,String(Math.round(d)),'rgba(200,200,200,.9)',false,10);}}
+/* 近型の間近の一撃: 大きな斬撃に白い一閃と火花を重ね、一歩踏み込む */
+function kyOokiku(u,e,lc){var ey=e.y-e.r*.3;
+  if(!(u.b.yoko&&u.yoko>0)&&u.type!=='sohei')fxAdd({k:'s',x:e.x,y:ey,col:lc,pic:lc==='#cfe3ff',r:38,ang:Math.random()*6.283,t:.24,m:.24});
+  fxAdd({k:'i',x:e.x,y:ey,t:.18,m:.18});spark(e.x,ey,'#ffffff',u.type==='tono');u.fumiT=.16;u.fumiX=e.x;u.fumiY=e.y;}
+/* 近型の遠くへの剣気は、狙った敵と、その通り道(先へ少し抜けるまで)の敵を KYORI.tooshi 体まで斬る */
+function kyTooshi(u,e){var sx=u.x,sy=u.y-u.b.h*.5,dx=e.x-sx,dy=e.y-sy,d=Math.sqrt(dx*dx+dy*dy)||1,vx=dx/d,vy=dy/d,c=[{e:e,a:d}],i;
+  for(i=0;i<G.enemies.length;i++){var q=G.enemies[i];if(q===e||q.hp<=0||q.y<0)continue;var ax=q.x-sx,ay=q.y-sy,al=ax*vx+ay*vy,pp=Math.abs(ax*vy-ay*vx);if(al>0&&al<=d+40&&pp<=q.r+12)c.push({e:q,a:al});}
+  c.sort(function(p1,p2){return p1.a-p2.a;});var n=0;for(i=0;i<c.length&&n<KYORI.tooshi;i++){strike(u,c[i].e,1);n++;}}
+/* 近型の遠くへの一撃: 家来の所から、細く薄い剣気が敵へ飛ぶ。当たりは小さな火花 */
+function kyTobu(u,e,lc){var sx=u.x,sy=u.y-u.b.h*.5,ey=e.y-e.r*.3,dd=Math.sqrt((e.x-sx)*(e.x-sx)+(ey-sy)*(ey-sy)),sec=.12+dd/1300;
+  fxAdd({k:'f',usu:1,x1:sx,y1:sy,x2:e.x,y2:ey,col:lc,t:sec,m:sec});fxAdd({k:'k',x:e.x,y:ey,col:'#ffffff',gold:false,ang:Math.random()*6.283,t:.1,m:.1,dl:sec*.9,ko:1});}
 function tobiTargets(u,skip){var a=inRange(u.x,u.y,Math.max(rangeOf(u),reachD()*TOBI.reach)),o=[];for(var i=0;i<a.length;i++)if(a[i].e!==skip&&a[i].e.hp>0&&a[i].e.y>=0)o.push(a[i].e);return o;}
 function tobiZan(u,tg,lc,skip,mx,idx){
   var sx=u.x,sy=u.y-u.b.h*.5,dx=tg.x-sx,dy=tg.y-sy,d=Math.sqrt(dx*dx+dy*dy)||1,vx=dx/d,vy=dy/d,len=d+TOBI.past,c=[],i;
@@ -2617,7 +2658,7 @@ function gainXp(u,v){
 }
 function hit(e,v,src,good,quiet){
   if(e.hp<=0)return;
-  if(e.b.take&&src&&TOBI[src.type]){v*=e.b.take;if(!quiet&&!(e.takeT>G.t)){e.takeT=G.t+.8;txt(e.x,e.y-e.r-10,'防','#cfe8a0');}}   /* 竹束: 矢と弾を防ぐ */
+  if(e.b.take&&src&&TAKE_TOBI[src.type]){v*=e.b.take;if(!quiet&&!(e.takeT>G.t)){e.takeT=G.t+.8;txt(e.x,e.y-e.r-10,'防','#cfe8a0');}}   /* 竹束: 矢と弾を防ぐ */
   if(G.rojoT>G.t&&e.type!=='boss')v*=ROJO.mamori;   /* 氏康の籠城: 敵みんなの守りが上がる */
   if(e.rush&&G.tut===2)v*=TUT_RUSH.guard;
   if(e.kori>0&&!quiet&&src&&G.t>e.koriT0)v*=koriBreak(e);
@@ -2630,7 +2671,7 @@ function hit(e,v,src,good,quiet){
   if(e.hp<=0)killed(e,src);
 }
 /* 竹束に防がれる飛び道具の家来(矢・弾・手裏剣・鷹)。大筒の砲弾と焙烙玉は竹束ごと吹き飛ばすので防がれない */
-var TOBI={yumi:1,teppo:1,ninja:1,takajo:1};
+var TAKE_TOBI={yumi:1,teppo:1,ninja:1,takajo:1};   /* 前は TOBI という名で、飛ぶ斬撃の TOBI を上書きしていた(飛ぶ斬撃の威力が数にならなかった) */
 function killed(e,src){
   kataKill(e,src);
   G.kills++;var g0=G.gauge;G.gauge=Math.min(G.gmax,G.gauge+(e.type==='mid'?4:1));
@@ -3078,7 +3119,7 @@ function update(dt){
     }
   }
   for(i=0;i<NSLOT;i++){u=G.units[i];if(!u)continue;
-    if(u.flash>0)u.flash-=dt;if(u.dash>0){u.dash-=dt;if(u.dashHits)for(var dh=0;dh<u.dashHits.length;dh++){var dq=u.dashHits[dh];if(!dq.done&&u.dash<=dq.at){dq.done=1;slash(dq.x,dq.y,'#fff1c0',u.face,true);thrust(dq.x,dq.y-6,-Math.PI/2);spark(dq.x,dq.y-6,'#ffd84a',true);}}}if(u.atkT>0)u.atkT-=dt;if(u.hitT>0)u.hitT-=dt;
+    if(u.flash>0)u.flash-=dt;if(u.dash>0){u.dash-=dt;if(u.dashHits)for(var dh=0;dh<u.dashHits.length;dh++){var dq=u.dashHits[dh];if(!dq.done&&u.dash<=dq.at){dq.done=1;slash(dq.x,dq.y,'#fff1c0',u.face,true);thrust(dq.x,dq.y-6,-Math.PI/2);spark(dq.x,dq.y-6,'#ffd84a',true);}}}if(u.atkT>0)u.atkT-=dt;if(u.hitT>0)u.hitT-=dt;if(u.fumiT>0)u.fumiT-=dt;
     if(u.downT>0){u.downT-=dt;if(u.downT<=0){u.hp=u.max*.5;txt(u.x,u.y-52,'復帰','#bff0a8',true);}continue;}
     u.hp=Math.min(u.max,u.hp+u.max*(u.type==='tono'?.01:.004)*dt);
     if(u.weakT>0){u.weakT-=dt;u.hp=Math.max(1,u.hp-u.max*.02*dt);}
@@ -3112,15 +3153,15 @@ function update(dt){
       var yc=0;for(j=0;j<NSLOT;j++){var yq=G.units[j];if(alive(yq)&&(yq.weakT>0||yq.hakaT>0)){yq.weakT=0;yq.hakaT=0;yc++;ring(yq.x,yq.y-20,30,'#fff1c0');txt(yq.x,yq.y-70,'払った','#fff1c0');if(perk(u,0))healUnit(yq,yq.max*.08,u);}}
       if(yc)u.atkT=.4;if(G.enemies.length)gainXp(u,.0012+yc*.004);u.eng=false;u.t=cdOf(u);
     }else if(u.type==='horoku'){   /* 焙烙組: 敵のいちばん固まった所へ焙烙玉を投げる。連投(Lv7)で2回に1回、別の敵へもう1つ */
-      var hl2=inRange(u.x,u.y,rangeOf(u)).filter(function(q){return q.e.y>=0;});e=densest(hl2);
-      if(e){u.atkT=.3;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;horokuThrow(u,e,1);
+      var hl2=inRange(u.x,u.y,rangeOf(u)).filter(function(q){return q.e.y>=0;});e=densest(kyNarabe(u,hl2));
+      if(e){u.atkT=.3;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;horokuThrow(u,e,kyMul(u,e));
         if(perk(u,2)&&kcnt(u,'rento',2)){var h2=hl2.filter(function(z){return z.e!==e;});if(h2.length)horokuThrow(u,h2[Math.floor(Math.random()*h2.length)].e,.85);}
         u.t=cdOf(u);}
       else{u.t=.1;u.eng=false;}
     }else if(u.type==='ozutsu'){
-      var ol=inRange(u.x,u.y,rangeOf(u)).filter(function(q){return q.e.y>=0;});e=densest(ol);
+      var ol=inRange(u.x,u.y,rangeOf(u)).filter(function(q){return q.e.y>=0;});e=densest(kyNarabe(u,ol));
       if(e){u.atkT=.35;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;muzzle(u.x+(u.face||1)*14,u.y-u.b.h*.45,true,Math.atan2(e.y-(u.y-u.b.h*.45),e.x-(u.x+(u.face||1)*14)));shot(u.x,u.y-u.b.h*.45,e.x,e.y,'#3a2c20',5);boom(e.x,e.y,perk(u,2)?76:58);ring(e.x,e.y,58,'#ffb060');G.shake=Math.max(G.shake,.08);
-        l=inRange(e.x,e.y,perk(u,2)?76:58);for(j=0;j<l.length;j++){o=strike(u,l[j].e,l[j].e===e?1:.7);if(perk(u,0))ignite(l[j].e,u,o.a*.25,3);if(l[j].e===e)onHit(u,e,o);}u.t=cdOf(u);}
+        l=inRange(e.x,e.y,perk(u,2)?76:58);u.futsu=1;for(j=0;j<l.length;j++){o=strike(u,l[j].e,l[j].e===e?1:.7);if(perk(u,0))ignite(l[j].e,u,o.a*.25,3);if(l[j].e===e)onHit(u,e,o);}u.futsu=0;u.t=cdOf(u);}
       else{u.t=.1;u.eng=false;}
     }else if(u.type==='kiba'){
       /* 騎馬兵: 敵へ駆けて行き、進む道の上の敵すべてを通りすがりに突いて、台座に戻る。駆ける先は、射程の中の敵のうち、道の上の敵がいちばん多くなる1体(同じ数なら遠い方)。
@@ -3134,10 +3175,17 @@ function update(dt){
         for(j=0;j<l.length;j++){var ke=l[j].e;u.dashHits.push({x:ke.x,y:ke.y,at:u.dashM*(1-.5*Math.max(0,l[j].a)/fd)});var ko=strike(u,ke,perk(u,2)?1.3:1);if(ke===far)onHit(u,ke,ko);if(perk(u,0)&&ke.type!=='boss')ke.stun=Math.max(ke.stun,.8);}kataDash(u,far);u.t=cdOf(u);}
       else{u.t=.15;u.eng=false;}
     }else{
-      var rg=rangeOf(u),lc=u.type==='tono'?'#ffd84a':'#cfe3ff';
-      e=kdan(u,'sogeki')>=3?farthestEnemy(u.x,u.y,rg):nearestEnemy(u.x,u.y,rg);
-      if(e){
-        u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;atkFx(u,e,lc);o=strike(u,e,1);onHit(u,e,o);rendaGo(u,e,lc);
+      var rg=rangeOf(u),lc=u.type==='tono'?'#ffd84a':'#cfe3ff',kk=kyKata(u);
+      if(kdan(u,'sogeki')>=3)e=farthestEnemy(u.x,u.y,rg);
+      else if(kk)e=kyNerai(u,inRange(u.x,u.y,kk==='chika'?Math.max(rg,kyFar(u)):rg).filter(function(z){return z.e.y>=0;}));   /* 近・中・遠の型で狙う敵を選ぶ */
+      else e=nearestEnemy(u.x,u.y,rg);
+      if(e&&kk==='chika'&&kyBan(u,e)>0){
+        /* 近型の、間近より奥の敵: 弱い飛ぶ斬撃だけ(払い・横薙ぎ・型の効き目は間近の一撃だけ) */
+        u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;u.futsu=1;kyTobu(u,e,lc);kyTooshi(u,e);u.futsu=0;
+        if(u.tobi>0){var tz0=tobiTargets(u,e);for(var tb0=0;tb0<u.tobi;tb0++)tobiZan(u,tz0[tb0]||e,lc,tz0[tb0]?null:e,0,tb0);}
+        u.t=cdOf(u);
+      }else if(e){
+        u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;u.futsu=1;if(kk==='chika')kyOokiku(u,e,lc);else atkFx(u,e,lc);o=strike(u,e,1);onHit(u,e,o);rendaGo(u,e,lc);
         /* Lv5 の力(攻撃の形が変わる)。弓兵=三本の矢、忍者=大手裏剣、鉄砲隊=二つ玉 */
         if(perk(u,1)){
           if(u.type==='yumi'){var y3=inRange(e.x,e.y,80),y3n=0;for(j=0;j<y3.length&&y3n<2;j++){var ye=y3[j].e;if(ye===e||ye.hp<=0||ye.y<0)continue;atkFx(u,ye,lc);var yo=strike(u,ye,.5);onHit(u,ye,yo);y3n++;}}
@@ -3167,6 +3215,7 @@ function update(dt){
         if(u.yoko>0){var yw=34+30*u.yoko,yn=0;
           for(j=0;j<G.enemies.length;j++){q=G.enemies[j];if(q===e||q.hp<=0)continue;if(Math.abs(q.y-e.y)<=18+q.r&&Math.abs(q.x-e.x)<=yw+q.r){strike(u,q,(u.b.yoko&&u.yoko<=1)?.4:.6);yn++;}}   /* ふだんの攻撃としての横薙ぎ(侍)は4割。強化で取ると6割 */
           fxAdd({k:'h',x:e.x,y:e.y-e.r*.3,w:yw,col:lc,pic:lc==='#cfe3ff',dir:Math.random()<.5?-1:1,t:.22,m:.22});}
+        u.futsu=0;   /* ここから先(飛ぶ斬撃・跳弾)は段の倍率を掛けない */
         /* 飛ぶ斬撃: 自分の所から斬撃を飛ばす。刀で斬った敵とは別の、近い敵から順に1本ずつ(いなければ、斬った敵の後ろへ抜ける) */
         if(u.tobi>0){var tz=tobiTargets(u,e);for(var tb=0;tb<u.tobi;tb++)tobiZan(u,tz[tb]||e,lc,tz[tb]?null:e,0,tb);}
         /* 跳弾: 当たった弾が、近くのまだ当たっていない敵へ跳ねる */
@@ -3288,7 +3337,7 @@ function upsFor(u){
   if(sn>=2&&u.tate>0&&u.tate<3&&ty==='ashigaru')a.push({t:n+'の突き通し',d:(u.tate===1?'槍が奥まで届き、威力が4割から6割に上がる':'槍がさらに奥まで届く'),f:function(){u.tate++;}});
   if(sn>=2&&u.yoko<2&&has(['tono','samurai']))a.push({t:n+'の横薙ぎ',d:(u.yoko?(u.b.yoko&&u.yoko===1?'横薙ぎの幅が広がり、威力が4割から6割に上がる':'横薙ぎの幅がさらに広がる'):'狙った敵の左右にいる敵も、まとめて斬る(威力6割)'),f:function(){u.yoko++;}});
   if(sn>=3&&u.hane<2&&has(['yumi']))a.push({t:n+'の跳弾',d:(u.hane?'跳ねる回数がさらに2回増える':'当たった弾が、近くの敵へ2回まで跳ねる(威力6割)'),f:function(){u.hane++;}});
-  if(sn>=4&&u.tobi<2&&has(['tono','samurai']))a.push({t:n+'の飛ぶ斬撃',d:(u.tobi?'飛ぶ斬撃がもう1本増える':'斬撃を飛ばして、遠くの敵も斬る(威力5割)'),f:function(){u.tobi++;}});
+  if(sn>=4&&u.tobi<2&&has(['tono','samurai']))a.push({t:n+'の飛ぶ斬撃',d:'飛ぶ斬撃がもう1本増える',f:function(){u.tobi++;}});
   if(sn>=5&&has(['yumi','ninja','kiba','teppo','ozutsu','gunshi','takajo','horoku','kusarigama']))a.push({t:n+'の射程 +25%',d:(ty==='gunshi'?'足を鈍らせる範囲が広がる':'より遠くの敵に届く'),f:function(){u.rng*=1.25;}});
   if(sn>=6&&has(['tono','samurai','yumi','ninja','kiba','teppo','sohei','takajo','kusarigama','kabuki','nagae'])&&u.crit<.5)a.push({t:n+'の会心',d:(u.crit?'会心の確率がさらに15%上がる':'2割の確率で2.5倍のダメージ'),f:function(){u.crit+=u.crit?.15:.2;}});
   if(sn>=7&&has(['tono']))a.push({t:n+'の吸収',d:'与えたダメージの8%だけ体力が回復する',f:function(){u.leech+=.08;}});
@@ -3351,7 +3400,7 @@ function reroll(){
 }
 function placeAt(i){
   if(G.mode!=='place'||G.units[i]||isBack(G.placeType)!==(i>=5))return false;   /* 後ろの家来は後ろの枠だけ、前の家来は前の枠だけ */
-  G.units[i]=makeUnit(G.placeType,i);
+  G.units[i]=makeUnit(G.placeType,i);G.obiU=G.units[i];G.obiT=G.t+1.6;   /* 置いたあと少しの間、強い間合いの帯を光らせる */
   if(G.tut===1){G.tut=2;G.tutT=G.t;G.banner={s:'家来は自動で戦います',t:3,small:true};}ring(SLOT_X[i],i>=5?BY:UY,40,'#ffe27a');G.placeType=null;G.mode='play';if(G.bonusPick>0){G.bonusPick--;openPick();}return true;
 }
 function openTut(){
@@ -3438,7 +3487,7 @@ function effectsOf(u){
   if(u.multi>0)a.push(['','強化','複数攻撃(手前の敵に加えて、ランダムにもう'+u.multi+'体)']);
   if(u.tate>1)a.push(['','強化','突き通し(槍が奥まで届き、威力も上がる)']);
   if(u.yoko>(b.yoko?1:0))a.push(['','強化',b.yoko?'横薙ぎの幅が広がり、威力も上がる':'横薙ぎ(狙った敵の左右もまとめて斬る)']);
-  if(u.tobi>0)a.push(['','強化','飛ぶ斬撃('+u.tobi+'本。遠くの敵も斬る)']);
+  if(u.tobi>0)a.push(['','強化','飛ぶ斬撃 +'+u.tobi+'本']);
   if(u.hane>0)a.push(['','強化','跳弾(近くの敵へ'+u.hane*2+'回まで跳ねる)']);
   if(u.pierce>(b.pierce||0))a.push(['','強化','貫通(後ろの敵まで突き抜ける)']);
   if(G.charm)a.push(['midori','おまじない',CHARM[G.charm].name+'('+CHARM[G.charm].d+')']);
@@ -3479,10 +3528,10 @@ function quitBattle(){
   S.lastLost=G.st.n;homeSel=0;save();
   showHome();
 }
-function closeUnitInfo(){$('ovTut').classList.remove('on');if(G&&G.mode==='info')G.mode='play';}
+function closeUnitInfo(){$('ovTut').classList.remove('on');if(G&&G.mode==='info'){G.mode='play';G.obiT=G.t+1.6;}}   /* 閉じたあと少しの間、その家来の強い間合いの帯を光らせる(開いている間は窓に隠れるので) */
 function showUnitInfo(u){
   if(!G||!u||(G.mode!=='play'&&G.mode!=='info'))return;
-  G.mode='info';
+  G.mode='info';G.obiU=u;G.obiT=G.t+1.2;
   var o=$('ovTut'),b=u.b,t=u.type,down=u.downT>0,i;o.innerHTML='';
   var pn=panel(o,b.name+' Lv'+u.lvl),tabs=el('div','row utabs');
   G.units.forEach(function(v){if(!v)return;var w=wakuOf('img/ui/icon_'+v.type+'.png',v.b.name,null,'img/'+v.type+'.png',v!==u);
@@ -3514,7 +3563,7 @@ function showUnitInfo(u){
 /* 「どうする？」の絵札(27章)。札の短い説明。強化は題の「〇〇の」より後ろで引く */
 var PICK_D={'攻撃':'','回復':'回復する量が増える','修理':'柵を直すのが速い','采配':'みんなの技がさらに早く溜まる','速さ':'攻撃の間が短くなる','体力':'全回復。倒れていても戻る',
   '複数攻撃':'もう1体にも当たる','貫通':'後ろの敵まで撃ち抜く','突き通し':'槍が奥まで届く','横薙ぎ':'左右の敵もまとめて斬る','跳弾':'当たると近くの敵へ跳ねる',
-  '飛ぶ斬撃':'遠くの敵にも届く','射程':'より遠くまで届く','会心':'時々2.5倍の痛手','吸収':'与えた痛手で回復','足止め':'当てた敵の足が鈍る','気合':'技が3割早く溜まる','法力':'みんなの攻撃がさらに上がる'};
+  '飛ぶ斬撃':'斬撃をもう1本飛ばす','射程':'より遠くまで届く','会心':'時々2.5倍の痛手','吸収':'与えた痛手で回復','足止め':'当てた敵の足が鈍る','気合':'技が3割早く溜まる','法力':'みんなの攻撃がさらに上がる'};
 var SHUTSU_D={ashigaru:'盾役。騎馬に強い',yumi:'遠くまで射る。歩兵に強い',samurai:'一撃が重い。武将に強い',ninja:'手数と毒。忍びに強い',hime:'後ろで味方を回復する',kiba:'駆けて突く。遠距離兵に強い',
   teppo:'後ろまで貫く。重装兵に強い',daiku:'後ろで柵を建てて直す',gunshi:'後ろで敵の足を鈍らせる',ozutsu:'固まりを吹き飛ばす',
   sohei:'周りも払う。騎馬に強い',takajo:'鷹で襲う。遠距離兵に強い',horoku:'固まりを焼く。歩兵に強い',kusarigama:'足を鈍らせる。忍びに強い',kabuki:'見惚れさせて止める',nagae:'上から叩き、押し返す。竹束兵に強い',yamabushi:'後ろで味方の攻撃を上げる'};
@@ -4196,6 +4245,13 @@ function kLvAtk(b,l){return Math.round(b.atk*lvAtkM(l));}
 function kKataImg(t,k){var y=KATA_YOBI[t]&&KATA_YOBI[t][k];return (y&&y.img)||K_KATA_E[k]||KATA_IMG[k]||k;}
 function kTsuyosa(k,col,ratio,su,tsugi){var g=el('div','g');g.innerHTML=K_SHIRUSHI[k];var bo=el('div','bo'),i=el('i');i.style.width=Math.max(4,Math.min(100,ratio*100))+'%';i.style.background=col;bo.appendChild(i);g.appendChild(bo);
   g.appendChild(el('span','su',su));g.appendChild(el('span','tsugi',tsugi||''));return g;}
+/* 近・中・遠の印(コードの図形。良ければあとで絵にする)。近=刀、中=槍、遠=弓 */
+var K_KYORI_SVG={chika:'<svg viewBox="0 0 24 24"><path fill="#ff8a5a" d="M19.5 2.5 21 4 9.6 15.4l1.8 1.8-1.4 1.4-1.8-1.8L5.5 19.5l1 1-1.4 1.4-3-3 1.4-1.4 1 1 2.6-2.7-1.8-1.8 1.4-1.4 1.8 1.8z"/></svg>',
+  naka:'<svg viewBox="0 0 24 24"><path stroke="#ffd66a" stroke-width="2.2" stroke-linecap="round" d="M3.5 20.5 16 8"/><path fill="#ffd66a" d="M14.2 6.4 21.5 2.5 17.6 9.8z"/></svg>',
+  too:'<svg viewBox="0 0 24 24"><g fill="none" stroke="#80c4ff" stroke-width="2" stroke-linecap="round"><path d="M6 3c7 2 11 8 12 15"/><path d="M6 3 18 18"/><path d="M4 20 19 5"/></g><path fill="#80c4ff" d="M19 5l2.5-2.5-.6 3.6z"/></svg>'};
+var K_KYORI_IRO={chika:'#ff8a5a',naka:'#ffd66a',too:'#80c4ff'};
+function kKyori(k){var g=el('div','g kyorig');g.innerHTML=K_KYORI_SVG[k];var r=el('div','kyo');
+  ['近','中','遠'].forEach(function(c,j){var i=el('i',j===KYORI_TSUYOI[k]?'on':null,c);if(j===KYORI_TSUYOI[k])i.style.background=K_KYORI_IRO[k];r.appendChild(i);});g.appendChild(r);return g;}
 function kKaoImg(t){var im=el('img');im.src='img/ui/icon_'+t+'.png';im.alt='';return im;}
 function showKerai(t){
   hideAll();var ov=$('ovShop');ov.innerHTML='';ov.classList.remove('shop');ov.classList.add('keraiov');var o=el('div','kerai');ov.appendChild(o);ov.classList.add('on');
@@ -4217,7 +4273,8 @@ function showKerai(t){
   ts.appendChild(kTsuyosa('hp','linear-gradient(90deg,#c8302a,#ff7a5a)',kLvHp(b,lv)/700,kLvHp(b,lv),has&&lv<lvCap()?'+'+(kLvHp(b,lv+1)-kLvHp(b,lv)):''));
   if(b.atk)ts.appendChild(kTsuyosa('atk','linear-gradient(90deg,#d99a22,#ffe27a)',kLvAtk(b,lv)/110,kLvAtk(b,lv),has&&lv<lvCap()?'+'+(kLvAtk(b,lv+1)-kLvAtk(b,lv)):''));
   ts.appendChild(kTsuyosa('spd','linear-gradient(90deg,#2a8ad8,#8fd8ff)',Math.min(1,.35/b.cd),(1/b.cd).toFixed(1),''));
-  if(b.range)ts.appendChild(kTsuyosa('rng','linear-gradient(90deg,#5a9a2a,#b6e07a)',b.range/1.2,String(Math.round(b.range*100)),''));
+  if(KYORI_KATA[t])ts.appendChild(kKyori(KYORI_KATA[t]));   /* 近・中・遠の型がある家来は、射程の数の代わりに、強い間合いの段を見せる */
+  else if(b.range)ts.appendChild(kTsuyosa('rng','linear-gradient(90deg,#5a9a2a,#b6e07a)',b.range/1.2,String(Math.round(b.range*100)),''));
   mg.appendChild(ts);if(has&&buguOpen())mg.appendChild(buguRan(t));hon.appendChild(mg);o.appendChild(hon);
   /* 成長の道(Lv)。技(殿は目覚め)と PERK の3つ */
   var mh=el('div','midashi','成長の道');mh.appendChild(el('small',null,has?'Lvが上がると身につく':'加わると始まる'));o.appendChild(mh);
@@ -4621,6 +4678,7 @@ function statusFront(st,x,foot,h,w,now,seed,stun){
 /* エフェクトを絵で描く(演出と画面の追加設計.md 1-3)。絵(img/ui/fx_*.png)が無い間は false を返し、図形で描く。
    絵が届いたら、UI部品の読み込みの所に ['fx_zan','fx_happo','fx_kemuri','fx_bakuhatsu','fx_hibana','fx_hibana_kin','fx_waza'] を足す */
 function fxPic(f,a){
+  if(f.k==='f'&&f.usu)return kyKenki(f,a);
   if(f.pic===false)return false;
   var map={s:'fx_zan',h:'fx_yoko',f:f.pic2||'fx_zan',m:'fx_happo',c:'fx_kemuri',x:'fx_bakuhatsu',k:f.gold?'fx_hibana_kin':'fx_hibana',p:'fx_waza',a:f.pic2,r:'fx_wa',u:'fx_tsuki',d:'fx_dageki',i:'fx_iai',q:'fx_kemuridama',v:'fx_kaifuku'};
   var key=map[f.k],im=key&&IMG[key];if(!im||!im.complete||!im.naturalWidth)return false;
@@ -4650,6 +4708,29 @@ function fxPic(f,a){
   ctx.save();ctx.globalAlpha=al;if(add)ctx.globalCompositeOperation='lighter';
   ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx<0)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return true;
 }
+/* 近・中・遠の段。戦の間は境を薄い点線で引き、家来を置く時・押した時(と置いた直後)は、その家来の強い間合いの段を帯で光らせる */
+var KYORI_IRO={chika:'255,128,88',naka:'255,214,106',too:'128,196,255'};
+function drawKyori(now){if(!G||!(G.mode==='play'||G.mode==='place'||G.mode==='info'||G.mode==='pick'))return;var rd=reachD(),j;
+  ctx.save();ctx.setLineDash([6,8]);ctx.lineWidth=1;ctx.strokeStyle='rgba(255,255,255,.13)';
+  [KYORI.b1,KYORI.b2].forEach(function(b){var y=UY-b*rd;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();});ctx.restore();
+  var k=null,sk=[KYORI.b1,KYORI.b2],al=1;
+  if(G.mode==='place'&&G.placeType)k=KYORI_KATA[G.placeType]||null;
+  else if(G.obiU&&(G.mode==='info'||G.t<G.obiT)&&alive(G.obiU)){k=kyKata(G.obiU);if(k)sk=kySakai(G.obiU);if(G.mode!=='info')al=Math.min(1,(G.obiT-G.t)/.5);}
+  if(!k)return;
+  var d0=k==='chika'?0:(k==='naka'?sk[0]:sk[1]),d1=k==='chika'?sk[0]:(k==='naka'?sk[1]:1.05),yt=Math.max(0,UY-d1*rd),yb=Math.min(UY-34,UY-d0*rd),c=KYORI_IRO[k],pu=.75+.25*Math.sin(now/220);
+  if(yb<=yt)return;
+  ctx.save();var g=ctx.createLinearGradient(0,yt,0,yb);g.addColorStop(0,'rgba('+c+','+(.1*al)+')');g.addColorStop(.5,'rgba('+c+','+(.3*al*pu)+')');g.addColorStop(1,'rgba('+c+','+(.1*al)+')');
+  ctx.fillStyle=g;ctx.fillRect(0,yt,W,yb-yt);ctx.strokeStyle='rgba('+c+','+(.7*al)+')';ctx.lineWidth=2;
+  for(j=0;j<2;j++){var yy=j?yb:yt;if(k==='chika'&&j)continue;if(k==='too'&&!j)continue;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke();}
+  ctx.restore();}
+/* 近型の遠くへの剣気。fx_tobizan の絵が届けば絵で、無い間は細い三日月と尾を図形で描く */
+function kyKenki(f,a){var q=1-a,x=f.x1+(f.x2-f.x1)*q,y=f.y1+(f.y2-f.y1)*q,th=Math.atan2(f.y2-f.y1,f.x2-f.x1),im=IMG.fx_tobizan;
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,a*2.4)*.85;ctx.translate(x,y);ctx.rotate(th);
+  if(im&&im.complete&&im.naturalWidth){var w=44,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,-w*.7,-h/2,w,h);}
+  else{var ga=ctx.globalAlpha;ctx.lineCap='round';   /* 細い三日月(ふくらみが進む向き)と、後ろへ流れる残像2つ */
+    for(var kz=2;kz>=0;kz--){ctx.globalAlpha=ga*[1,.4,.18][kz];ctx.strokeStyle=f.col;ctx.lineWidth=kz?1.6:2.4;ctx.beginPath();ctx.arc(-12-kz*9,0,13,-1.05,1.05);ctx.stroke();}
+    ctx.globalAlpha=ga;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(-12,0,13,-.8,.8);ctx.stroke();}
+  ctx.restore();return true;}
 function drawSide(sd,now){
   var b=sd.b,x=sd.x,y=sd.y-(sd.atkT>0?3:0);
   if(sd.ttl>0)bar(sd.x-12,sd.y+7,24,3,sd.ttl/sd.ttl0,'#ffe27a');
@@ -4759,12 +4840,14 @@ function draw(){
   drawKemu(now);
   drawNega(now);
   var uyF=UY;
+  drawKyori(now);
   for(var ui=0;ui<NSLOT;ui++){i=ui<3?5+ui:ui-3;u=G.units[i];if(!u)continue;   /* 後ろの列(5〜7)を先に描く: 前の列の足もとの字が後ろの絵に隠れないように */
     var ub=i>=5;if(ub){UY=u.y+BACK_DY;ctx.save();}
     var down=u.downT>0,rdy=!down&&hasSkill(u)&&u.sk<=0,cx=u.x,cy=u.y-u.b.h/2;
     if(u.weakT>0&&!down){ctx.fillStyle='rgba(176,108,255,'+(.22+.12*Math.sin(now/160))+')';ctx.beginPath();ctx.ellipse(u.x,UY+2,30,12,0,0,6.283);ctx.fill();}
     var dpp=u.dash>0?Math.max(0,Math.sin(Math.PI*(1-u.dash/(u.dashM||.4)))):0,off=0,offx=0,urot=0;
     if(dpp>0){if(u.dashTx!=null){offx=(u.dashTx-u.x)*dpp;off=(u.dashTy+16-UY)*dpp;urot=Math.atan2(u.dashTx-u.x,UY-u.dashTy)*.7;}else off=-dpp*230;}
+    else if(u.fumiT>0&&!ub){var fq=Math.sin(Math.PI*(1-u.fumiT/.16)),fdx=u.fumiX-u.x,fdy=u.fumiY-u.y,fdl=Math.sqrt(fdx*fdx+fdy*fdy)||1;offx=fdx/fdl*12*fq;off=fdy/fdl*12*fq;}   /* 近型の間近の一撃: 一歩踏み込む */
     if(G.mode==='cheer'&&G.win&&!down)off=-Math.abs(Math.sin(now/170+i*1.3))*9;
     var pk=poseKey(u),px=u.x+offx;
     if(!down&&G.mode!=='cheer'){
@@ -4839,7 +4922,7 @@ function draw(){
     else if(f.k==='i'){var il=40+(1-a)*50;ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.lineWidth=4*a+1;ctx.beginPath();ctx.moveTo(f.x-il,f.y);ctx.lineTo(f.x+il,f.y);ctx.stroke();ctx.lineCap='butt';}
     else if(f.k==='q'){ctx.globalAlpha=Math.max(0,a)*.55;ctx.fillStyle='#8a6ad0';ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.5+(1-a)*.8),0,6.283);ctx.fill();}
     else if(f.k==='v'){ctx.globalAlpha=Math.max(0,a)*.7;ctx.fillStyle='#bff0a8';ctx.beginPath();ctx.arc(f.x,f.y-(1-a)*24,9,0,6.283);ctx.fill();}
-    else{ctx.font='bold '+(f.big?15:11)+'px '+GO;var tw=Math.max(56,ctx.measureText(f.s).width/2+4),tx=Math.max(tw,Math.min((f.big&&S.helper&&f.y>HELP.y-10&&f.y<HELP.y+HELP.h+10?HELP.x-2:W)-tw,f.x)),ty=f.y-(1-a)*18;   /* 長い字(「技「矢の雨」習得」など)が、端の枠で画面の外に切れないようにする */ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(f.s,tx,ty);ctx.fillStyle=f.col;ctx.fillText(f.s,tx,ty);}
+    else{ctx.font=(f.sz>=15?'900 ':'bold ')+(f.sz||(f.big?15:11))+'px '+GO;var tw=Math.max(56,ctx.measureText(f.s).width/2+4),tx=Math.max(tw,Math.min((f.big&&S.helper&&f.y>HELP.y-10&&f.y<HELP.y+HELP.h+10?HELP.x-2:W)-tw,f.x)),ty=f.y-(1-a)*18;   /* 長い字(「技「矢の雨」習得」など)が、端の枠で画面の外に切れないようにする */ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(f.s,tx,ty);ctx.fillStyle=f.col;ctx.fillText(f.s,tx,ty);}
   }
   ctx.globalAlpha=1;
   // 天気の演出
