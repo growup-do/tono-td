@@ -1069,9 +1069,9 @@ var S=null,G=null;
 var MID_HP=1.25;
 var FIRST_PICK={k:5,t:8,hp:.6};
 /* 戦ごとの難しさ(第1戦から順)。HARD_HP=敵の体力(武将・中ボスも)、HARD_ATK=敵の攻撃に掛ける。目安は第4〜10戦1.5〜1.8回・第10戦約2.5回、第11〜20戦2.5〜3回・第15・20戦約3.5回。戦が長くなりすぎないよう体力は3倍まで・攻撃は第11戦から1.5倍まで(進行管理の指示 2026-12-01)。詰み0・最初の「どうする？」前の負け0を守る。第17戦はもともと壁なので低め */
-var HARD_HP =[1,1,1.15,1.5,1.6,2.05,2.4,2.4,2.9,3, 2.85,2.95,3.05,3.05,3.0,2.82,2.55,3.2,3.1,2.9];   /* 近・中・遠の型を入れて: 第6〜10戦は易しくなった分を上げ、第11戦からは殿が遠くの敵をまとめて斬れなくなった分を 6% 下げた */   /* 新しい家来6人を入れて、詰みが出た第12・17戦と、目安より重かった第11戦を下げた。6人を小判で買う形にして(第15戦から)、第6〜14戦は6人なしになったので、詰みの出た第12戦と重かった第13戦をさらに下げた */
+var HARD_HP =[1,1,1.15,1.5,1.6,2.05,2.4,2.4,2.9,3, 3.0,3.4,3.5,3.5,3.7,3.27,3.0,3.8,3.8,3.6];   /* 近・中・遠の型を入れて: 第6〜10戦は易しくなった分を上げ、第11戦からは殿が遠くの敵をまとめて斬れなくなった分を 6% 下げた */   /* 新しい家来6人を入れて、詰みが出た第12・17戦と、目安より重かった第11戦を下げた。6人を小判で買う形にして(第15戦から)、第6〜14戦は6人なしになったので、詰みの出た第12戦と重かった第13戦をさらに下げた */
 var HARD_ATK=[1,1,1,1.15,1.15,1.15,1.27,1.22,1.35,1.3, 2.25,2.15,2.15,2.9,2.3,2.5,2.05,2.4,3.0,2.6];
-var LATE={hp:1.7,atk:1,wave:.22,atkWave:.5,calm:14,calm2:20,boss:.9};
+var LATE={hp:1.7,atk:1,wave:.22,atkWave:.5,calm:14,calm2:20,wave2:0.5,boss:.9};
 function lateF(n){if(n<=10)return 0;var f=Math.min(1,.35+.65*(n-11)/9);return STAGES[n-1].boss?f*LATE.boss:f;}
 /* 第21戦から先の難しさは表で持たず、戦の番号から出す(企画書「第21戦から先の計画」)。第16〜20戦の平均(体力3.1・攻撃2.5)から、1戦ごとに体力2.5%・攻撃2%ずつ上げ、武将の戦は体力を1割増し。
    重さの主役は章の仕掛け・兵の数・新しい兵種で、この倍率は脇役。数字は仮で、第21〜30戦を作るときに試走で合わせる */
@@ -2024,7 +2024,7 @@ function startBattle(n){
   hideAll();
 }
 var KAMI2=5;   /* 神頼みが強まる、続けて負けた回数 */
-function waveMul(n,wv){return 1+(.05+(LATE.wave-.05)*lateF(n))*(wv-1);}
+function waveMul(n,wv){return 1+(.05+((n>20?LATE.wave2:LATE.wave)-.05)*lateF(n))*(wv-1);}   /* 第21戦から先は、後ろの波ほど重く(開戦すぐは変えず、押し切られる負けを増やさない) */
 /* 堀の帯(MOAT_Y〜MOAT_Y+MOAT_H)に体がかかる高さなら、堀の手前へずらす */
 /* 加勢の絵(side_<名前>_idle / _atk)は、その加勢が出るときに読む */
 var SIDE_LOADED={};
@@ -3188,7 +3188,7 @@ function update(dt){
         if(u.tobi>0){var tz0=tobiTargets(u,e);for(var tb0=0;tb0<u.tobi;tb0++)tobiZan(u,tz0[tb0]||e,lc,tz0[tb0]?null:e,0,tb0);}
         u.t=cdOf(u);
       }else if(e){
-        u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;u.futsu=1;if(kk==='chika'){if(kyBan(u,e)>0)kyTobu(u,e,lc);else kyOokiku(u,e,lc);}else atkFx(u,e,lc);o=strike(u,e,1);onHit(u,e,o);rendaGo(u,e,lc);
+        u.atkT=.2;u.eng=true;if(Math.abs(e.x-u.x)>14)u.face=e.x<u.x?-1:1;u.futsu=1;if(kk==='chika'&&kyBan(u,e)===0)kyOokiku(u,e,lc);else atkFx(u,e,lc);   /* 刀の届く敵は、どの段でも斬撃の絵(近の段は大きな斬撃、中の段はふつうの斬撃)。剣気の絵は、刀の届かない奥への弱い一撃だけ */o=strike(u,e,1);onHit(u,e,o);rendaGo(u,e,lc);
         /* Lv5 の力(攻撃の形が変わる)。弓兵=三本の矢、忍者=大手裏剣、鉄砲隊=二つ玉 */
         if(perk(u,1)){
           if(u.type==='yumi'){var y3=inRange(e.x,e.y,80),y3n=0;for(j=0;j<y3.length&&y3n<2;j++){var ye=y3[j].e;if(ye===e||ye.hp<=0||ye.y<0)continue;atkFx(u,ye,lc);var yo=strike(u,ye,.5);onHit(u,ye,yo);y3n++;}}
