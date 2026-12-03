@@ -1141,6 +1141,8 @@ function keraiKaeru(){return S.cleared>=KERAI_OPEN;}
 function keraiMe(){return Object.keys(KERAI_KAU).filter(function(t){return S.owned.indexOf(t)<0&&keraiNarabu(t);}).sort(function(a,b){return KERAI_KAU[a]-KERAI_KAU[b];})[0];}
 /* 案内の間だけ、指す家来を雇える小判を補う */
 function keraiOld(){return keraiKaeru()&&!S.keraiSeen&&!S.keraiTut&&!S.navTut&&!!keraiMe();}
+/* 蔵が開く前に第10戦を越えていた記録。天守に来た時に一度だけ、蔵の紹介から始める(ほかの案内が残っている間は待つ) */
+function buguOld(){return buguOpen()&&!S.buguSeen&&!S.navTut&&!keraiOld();}
 function keraiHokyu(){var t=keraiMe();if(t&&S.koban<KERAI_KAU[t])S.koban=KERAI_KAU[t];}
 function buyKerai(t){var c=KERAI_KAU[t];if(!c||!keraiKaeru()||!keraiNarabu(t)||S.owned.indexOf(t)>=0||S.koban<c)return false;S.koban-=c;S.owned.push(t);S.lv[t]={l:joinLv(),x:0};loadUnit(t);
   if(!S.kaiNew)S.kaiNew=[];S.kaiNew.push(t);save();return true;}   /* kaiNew: 買った家来。次の戦の「どうする？」に、その家来の出陣の札を必ず入れる */
@@ -1167,7 +1169,7 @@ var BUGU={
  saihai:{name:'采配',k:'k',v:[.06,.16,.32]},
  hata:{name:'旗指物',k:'t',v:[.10,.24,.48]}
 };
-var BUGU_KAKU=['並','上','極上品'],BUGU_OPEN=10,BUGU_NEDAN=50,BUGU_KOBAN_MAX=3,BUGU_HIRAKU=false;
+var BUGU_KAKU=['並','上','極上品'],BUGU_OPEN=10,BUGU_NEDAN=50,BUGU_KOBAN_MAX=3,BUGU_HIRAKU=true;   /* ユーザーの了承「開けてよい」(2026-12-03、ディレクション経由) */
 if(DEV&&/[?&]bugu=1/.test(window.location?window.location.search:''))BUGU_HIRAKU=true;   /* 開発中は ?bugu=1 で入口を出して試せる */
 var BUGU_KURA=[{id:'ichi',name:'一の蔵',open:BUGU_OPEN,naka:{katana:[6,4,2],gusoku:[6,4,2],kote:[6,4,2],megane:[6,4,2],saihai:[6,4,2],hata:[6,4,2]}}];
 function buguHi(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
@@ -3794,6 +3796,7 @@ var GUIDE={
 };
 function showGuide(k,next){
   if(k==='kerai'){S.keraiSeen=1;keraiHokyu();save();}
+  if(k==='bugu'){S.buguSeen=1;save();}
   var gd=GUIDE[k],o=$('ovTut');hideAll();o.innerHTML='';tutBare('kasei');
   o.appendChild(el('div','hikari'));o.appendChild(el('div','mi','―― 新たに開いた ――'));
   var mr=el('div','maru'),im=el('img');im.onerror=function(){this.onerror=null;this.src=jiIcon(gd.name.charAt(gd.name.length-1));};im.src='img/ui/shirushi_'+gd.icon+'.png';   /* 印の絵がまだ無い時は丸に1字(武具蔵の「蔵」) */im.alt='';mr.appendChild(im);o.appendChild(mr);
@@ -3906,6 +3909,7 @@ function tekiOf(st){var a=armyOf(st.n);
 function showHome(){
   /* 第14戦を越えた古い保存データ(買う形より前)で、まだ家来の案内を見ていなければ、一度だけ封印の場面から始める */
   if(!bootTitle&&keraiOld()){G=null;showGuide('kerai',showHome);return;}
+  if(!bootTitle&&buguOld()){G=null;showGuide('bugu',showHome);return;}
   G=null;hideAll();resetArmed=false;emakiOiTsuki();
   var o=$('ovHome');o.innerHTML='';
   var mx=Math.min(S.cleared+1,PLAY_N);
@@ -3975,12 +3979,13 @@ function showHome(){
     if(hsc<1){tj.style.fontSize=hsc.toFixed(3)+'em';tj.style.top=(4/hsc).toFixed(2)+'em';}}
   /* 題字は、アプリを開いて最初のホームでだけ出す。どこを押しても消える */
   if(bootTitle){bootTitle=false;var kd=el('div','kido'),kdi=el('img');kdi.alt='殿、敵襲でござる！';kdi.src='img/ui/daiji.png';kd.appendChild(kdi);kd.appendChild(el('p',null,'画面を押して始める'));
-    kd.addEventListener('click',function(){kd.classList.add('kieru');setTimeout(function(){if(kd.parentNode)kd.parentNode.removeChild(kd);if(keraiOld())showHome();},400);});o.appendChild(kd);}
+    kd.addEventListener('click',function(){kd.classList.add('kieru');setTimeout(function(){if(kd.parentNode)kd.parentNode.removeChild(kd);if(keraiOld()||buguOld())showHome();},400);});o.appendChild(kd);}
   /* 城に戻ったときの案内(どれも1回だけ)。新しく開いた仕組みが先。お助けの入れ換えは、次に城へ戻ったとき */
   if(S.shopTut&&S.navTut!=='shop')S.shopTut=false;
   if(S.helpers.length>=2&&!S.swapTut)nbO.classList.add('new');
   if(S.navTut==='kenchiku'&&!nbs.kenchiku.disabled){nbs.kenchiku.classList.add('new');coachHome(o,nbs.kenchiku,function(f){f.appendChild(el('span','mi','城の建築が開いた'));var d=el('div');d.innerHTML='まずは<b>柵を1段</b>築いてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.castleTut=true;save();}},showCastle);}
   else if(S.navTut==='kerai'&&!nbs.shop.disabled){nbs.shop.classList.add('new');coachHome(o,nbs.shop,function(f){f.appendChild(el('span','mi','よろず屋に家来が並んだ'));keraiHokyu();var d=el('div');d.innerHTML='<b>'+((UT[keraiMe()]||{}).name||'家来')+'</b>を召し抱えてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.keraiTut=1;save();}},showShop);}
+  else if(S.navTut==='kura'&&nbs.kura&&!nbs.kura.disabled){nbs.kura.classList.add('new');coachHome(o,nbs.kura,function(f){f.appendChild(el('span','mi','武具蔵が開いた'));var d=el('div');d.innerHTML='毎日1回、<b>ただで</b>開ける';f.appendChild(d);},function(){if(S.navTut){S.navTut='';save();}},showKura);}
   else if(S.navTut==='shop'&&!nbs.shop.disabled){nbs.shop.classList.add('new');coachHome(o,nbs.shop,function(f){f.appendChild(el('span','mi','よろず屋が開いた'));var d=el('div');d.innerHTML='まずは<b>薬草</b>を1つ買ってみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.shopTut=true;save();}},showShop);}
   else if(S.helpers.length>=2&&!S.swapTut)coachSwap(o,nbO);
 }
