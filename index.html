@@ -120,21 +120,21 @@ button.oto img{width:1.75em;height:1.75em}
   background:linear-gradient(180deg,#fff3c4 0%,#ffd56a 38%,#d9921e 62%,#ffe7a0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 .06em 0 #3a2208) drop-shadow(0 0 .03em #3a2208) drop-shadow(0 0 .25em rgba(0,0,0,.8))}
 .daiji b em{font-style:normal;font-size:.72em}
-.gun{position:absolute;left:0;right:0;bottom:14.5em;height:9.4em;z-index:2;pointer-events:none}
+.gun{position:absolute;left:0;right:0;bottom:15em;height:9.4em;z-index:2;pointer-events:none}
 .gun img{position:absolute;bottom:0;filter:drop-shadow(0 .38em .25em rgba(0,0,0,.6));animation:fuwa 2.4s ease-in-out infinite}
 .gun img.tono{left:50%;height:9.4em;transform:translateX(-55%);z-index:3}   /* 絵の幅は高さの約0.68倍。幅を決め打ちせず置く。tono_win は左に刀の腕があり、体の軸(顔は幅の約56%、足もとは約53%)が右に寄るので、軸を画面の真ん中に合わせるため絵の幅の55%を左へ引く */
 .gun .kage{position:absolute;bottom:-.5em;left:50%;width:18.75em;height:1.5em;margin-left:-9.4em;
   background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 70%)}
 @keyframes fuwa{0%,100%{translate:0 0}50%{translate:0 -.19em}}
-.hikusa{position:absolute;left:0;right:0;bottom:10.3em;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.06em;z-index:4}   /* 帯の下の行に「戦を選ぶ」。どちらも左右の真ん中 */
-.hikusa .na{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.18em;box-sizing:border-box;height:3.5em;min-width:16em;max-width:calc(100% - 1em);padding:0 .9em .1em;line-height:1.05;
-  border-style:solid;border-width:0 2.13em 0 1.94em;border-image:url(img/ui/shirase_obi.png) 0 172 0 155 fill / 0 2.13em 0 1.94em stretch}
+.hikusa{position:absolute;left:0;right:0;bottom:9.58em;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.06em;z-index:4}   /* 帯の下の行に「戦を選ぶ」。どちらも左右の真ん中 */
+.hikusa .na{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.26em;box-sizing:border-box;min-height:4.2em;min-width:16em;max-width:calc(100% - 1em);padding:.4em 1.1em .42em;line-height:1.05;
+  border-style:solid;border-width:.6em 2.13em .55em 1.94em;border-image:url(img/ui/shirase_obi.png) 21 172 19 155 fill / .6em 2.13em .55em 1.94em stretch}   /* 帯の上下の金の線は太さを決めたまま(絵の上21px・下19px)、中の紺だけを伸ばす。字と線のあいだに上下とも余白を取る(ユーザー「文字がギリギリ」2026-12-03) */
 .hikusa .no{font:700 .63em var(--go);letter-spacing:.3em;color:#ffe2a0}
 .hikusa .mei{display:flex;align-items:center;gap:.2em;white-space:nowrap;line-height:1;font-size:1.19em;font-weight:800;color:#fff6df;text-shadow:0 .1em 0 #0d1530}
 .hikusa .mei img{width:.95em;height:.95em}
 button.erabu{width:auto;margin:0;white-space:nowrap;flex-shrink:0;height:2.1em;padding:0 .1em;font:700 .66em var(--go);line-height:1.1;color:#f3ead8;background:none;
   border-style:solid;border-width:0 .75em 0 .81em;border-image:url(img/ui/btn_sho.png) 0 34 0 37 fill / 0 .75em 0 .81em stretch}
-.hshita{position:absolute;left:0;right:0;bottom:5.25em;display:flex;justify-content:center;align-items:center;gap:.38em;z-index:4}
+.hshita{position:absolute;left:0;right:0;bottom:4.45em;display:flex;justify-content:center;align-items:center;gap:.38em;z-index:4}
 .hshita .ya{width:2.88em;height:3em;margin:0;padding:0 0 .13em;border:0;background:url(img/ui/maru_btn.png) center/contain no-repeat;
   font:800 1.13em var(--go);color:#ffe2a0;border-image:none}
 .hshita .ya:disabled{opacity:.3}
