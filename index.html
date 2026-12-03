@@ -915,8 +915,9 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .ichi .emaki-sumi{grid-column:1/6;margin-top:.4em;text-align:center;font:600 .69em var(--go);color:#8a8070}
 /* 4. 家来ひとりの巻 */
 .hito .ue2{position:relative;height:12.5em;flex-shrink:0}
-.hito .tachi{position:absolute;left:-.38em;top:0;height:12.5em;filter:drop-shadow(0 0 .88em rgba(140,180,255,.35))}
-.hito .mei{position:absolute;left:9.4em;top:1em;right:.75em}
+.hito .tachi{position:absolute;left:-.38em;top:0;width:9.6em;height:12.5em;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 0 .88em rgba(140,180,255,.35))}
+.hito .tachi.hiroi{object-fit:cover;object-position:right bottom}   /* 立ち絵の箱は名の手前まで。横に広い絵は縮めて収め、とても横に広い絵(大筒)は人のいる右を残す */
+.hito .mei{position:absolute;left:9.6em;top:1em;right:.75em}
 .hito .mei .n{font:600 1.75em var(--min);letter-spacing:.2em;color:#fff6df}
 .hito .mei .lv{font:900 1.13em var(--go);color:var(--kin);margin-top:.11em}
 .hito .mei .emaki-hishi{margin-top:.9em;gap:.45em;padding-left:.2em}.hito .mei .emaki-hishi i{width:.75em;height:.75em}   /* 5話すべて開いた時、棒の代わり */
@@ -4355,7 +4356,7 @@ function emakiIchi(){var F=emakiFrame('ichiov','kerai'),g=el('div','ichi');F.nk.
     g.appendChild(f);});
   F.fin();}
 function emakiHito(t){var F=emakiFrame('hito','kerai'),w=EMAKI[t]||[],l=lvOf(t).l,n=emakiN(t);
-  var u2=el('div','ue2'),ta=el('img','tachi');ta.src='img/'+t+'.png';ta.alt='';u2.appendChild(ta);
+  var u2=el('div','ue2'),ta=el('img','tachi');ta.onload=function(){if(this.naturalWidth>this.naturalHeight*1.3)this.classList.add('hiroi');};ta.src='img/'+t+'.png';ta.alt='';u2.appendChild(ta);
   var mei=el('div','mei');mei.appendChild(el('div','n',UT[t].name));mei.appendChild(el('div','lv','Lv '+l));
   if(n>=5)mei.appendChild(emakiHishi(5));   /* 5話すべて開いたら、棒の代わりに金の菱5つ */
   else if(n>=2&&n<w.length){   /* 棒は、次の話が2話目より先の時だけ */var lo=EMAKI_LV[n-1]||0,hi=EMAKI_LV[n],tg=el('div','tsugi'),bar=el('div','bar'),bi=el('i');bi.style.width=Math.max(0,Math.min(100,(l-lo)/(hi-lo)*100))+'%';bar.appendChild(bi);tg.appendChild(bar);
