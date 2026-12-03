@@ -346,6 +346,13 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .kerai .bugu img{width:1.5em;height:1.5em;object-fit:contain;border-radius:50%;background:radial-gradient(circle,rgba(255,232,180,.3) 0 55%,rgba(255,232,180,0) 72%);filter:drop-shadow(0 0 .06em rgba(255,240,205,.95)) drop-shadow(0 0 .06em rgba(255,240,205,.6))}   /* 小さい印(打刀は細い・旗は紺)が濃い地に沈まないよう、明るい地と細いふち */
 .kerai .bugu.nashi{color:#9c917c;border-style:dashed}
 .kerai .bugu small{color:#cdbf9f;font-weight:600}
+.htsuto{position:absolute;left:auto;right:1em;top:5.5em;width:auto;min-width:0;height:auto;z-index:6;margin:0;padding:.15em .1em;background:none;border:none;box-shadow:none;font:700 .72em var(--go);color:#fff6df;text-shadow:0 0 .3em #000,0 0 .3em #000;letter-spacing:.05em;cursor:pointer}   /* 天守の「本日の務め」。枠を作らず、字だけの1行 */
+.htsuto b{margin-left:.25em;color:#ffe2a0}
+.htsuto.new::after{content:'';display:inline-block;width:.55em;height:.55em;margin-left:.3em;border-radius:50%;background:#ff4a3a;box-shadow:0 0 .3em #ff4a3a;vertical-align:.08em}
+.buguerabi div.r{box-sizing:border-box}
+.buguerabi .r.sumi{background:rgba(255,213,106,.14)}
+.buguerabi .r.sumi .mk{color:#ffd56a;font-weight:800}
+.buguerabi .hoshu{margin:.3em 0 0;text-align:center;font:600 .72em var(--go);color:#cdbf9f}
 .buguerabi{position:absolute;left:0;top:0;right:0;bottom:0;z-index:20;background:rgba(5,4,3,.72);display:flex;align-items:center;justify-content:center}
 .buguerabi .bx{position:relative;width:20em;max-height:80%;display:flex;flex-direction:column;padding:1em .8em .8em;border-radius:.6em;background:#1c140c;box-shadow:0 0 0 .12em #b8893a,0 .5em 1.5em rgba(0,0,0,.7)}
 .buguerabi h3{margin:0 0 .5em;text-align:center;font:800 1em var(--go);color:#ffe2a0;letter-spacing:.2em}
@@ -1223,14 +1230,14 @@ function buguOpen(){return BUGU_HIRAKU&&S.cleared>=BUGU_OPEN;}
 function buguNokori(){var B=buguInit(),r=[0,0,0,0];Object.keys(B.kura).forEach(function(kid){var o=B.kura[kid];Object.keys(o).forEach(function(b){for(var g=0;g<3;g++){r[g]+=o[b][g];r[3]+=o[b][g];}});});return r;}
 function buguTadaMax(){return 1+(isPaid()?1:0);}
 /* 今引けるか。'tada'(ただ)・'koban'(小判で)・null(今日はもう引けない、小判が足りない、蔵が空) */
-function buguCan(){var B=buguInit();if(!buguOpen()||!buguNokori()[3])return null;if(B.tada<buguTadaMax())return 'tada';if(B.koban<BUGU_KOBAN_MAX&&S.koban>=BUGU_NEDAN)return 'koban';return null;}
+function buguCan(){var B=buguInit();if(!buguOpen()||!buguNokori()[3])return null;if(B.tada<buguTadaMax())return 'tada';if(B.tsuto>0)return 'tsuto';if(B.koban<BUGU_KOBAN_MAX&&S.koban>=BUGU_NEDAN)return 'koban';return null;}
 /* 1枚引く。残りの札1枚ずつが同じ確からしさ。返すのは {b:'katana',g:2,key:'katana.2'} */
 function buguHiku(){
   var how=buguCan();if(!how)return null;var B=S.bugu,all=[];
   Object.keys(B.kura).forEach(function(kid){var o=B.kura[kid];Object.keys(o).forEach(function(b){for(var g=0;g<3;g++)for(var i=0;i<o[b][g];i++)all.push([kid,b,g]);});});
   var x=all[Math.floor(Math.random()*all.length)];
   B.kura[x[0]][x[1]][x[2]]--;
-  if(how==='tada')B.tada++;else{B.koban++;S.koban-=BUGU_NEDAN;}
+  if(how==='tada')B.tada++;else if(how==='tsuto')B.tsuto--;else{B.koban++;S.koban-=BUGU_NEDAN;}   /* 務めの褒美の1回は、ただ・小判の回数とは別に数える */
   var key=x[1]+'.'+x[2];B.mochi[key]=(B.mochi[key]||0)+1;save();
   return {b:x[1],g:x[2],key:key,how:how};
 }
@@ -1901,7 +1908,7 @@ var TRIAL=false;
 function save(){if(TRIAL)return;try{window.localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 load();
 /* 開発用: アドレスに ?all=1 を付けると、全コマ所持・全ステージ解放で始まる(記録は保存しない) */
-if(DEV&&/[?&]all=1/.test(window.location?window.location.search:'')){TRIAL=true;S=fresh();S.tonoSkill=true;S.cleared=PLAY_N;S.koban=500;if(!/[?&]coach=1/.test(window.location.search)){S.helpTut=2;S.swapTut=true;S.seenSide={hyakusho:true,yagura:true,ronin:true};S.buguSeen=1;}   /* 案内は ?all=1&coach=1 のときだけ出す */
+if(DEV&&/[?&]all=1/.test(window.location?window.location.search:'')){TRIAL=true;S=fresh();S.tonoSkill=true;S.cleared=PLAY_N;S.koban=500;if(!/[?&]coach=1/.test(window.location.search)){S.helpTut=2;S.swapTut=true;S.seenSide={hyakusho:true,yagura:true,ronin:true};S.buguSeen=1;S.tsutoSeen=1;}   /* 案内は ?all=1&coach=1 のときだけ出す */
   
   S.owned=Object.keys(UT).filter(function(k){return k!=='tono';});S.lv.tono={l:10,x:0};S.owned.forEach(function(k){S.lv[k]={l:4,x:0};});S.helpers=['yoshimoto','dosan','nagamasa'];S.helper='yoshimoto';S.helperUsed=true;ITEM_KEYS.forEach(function(k){S.items[k]=3;});}
 
@@ -2656,7 +2663,7 @@ var HELP_MOTO=1.15;
 function skRate(u){return (u.bgk||1)*u.charge*nearGunshi(u)*(S.helper==='motonari'?HELP_MOTO:1);}
 function useSkill(u){
   if(!alive(u)||!hasSkill(u)||u.sk>0||u.hakaT>0)return;
-  u.sk=u.b.scd;u.atkT=.4;G.pickHold=.9;var i,l,o;
+  u.sk=u.b.scd;u.atkT=.4;G.pickHold=.9;G.tWaza=(G.tWaza||0)+1;var i,l,o;
   txt(u.x,u.y-56,u.b.skill+'！','#9ff0ff',true);pillar(u.x,u.y+2,u.type==='tono'?'#ffd84a':'#9ff0ff');
   if(u.type==='tono'){
     var tr=(perk(u,2)?330:270)*(wz(u)>=1?1.15:1),tw=wz(u)>=2?1.3:1;ring(u.x,u.y,tr,'#ffd84a');l=inRange(u.x,u.y,tr);
@@ -3325,7 +3332,7 @@ function genOptions(){
 function rerollCost(){return 10*Math.pow(2,G.rerolls);}
 function openPick(){G.mode='pick';G.opts=genOptions();renderPick();}
 function choosePick(i){
-  var o=G.opts[i];if(!o)return;
+  var o=G.opts[i];if(!o)return;G.tFuda=(G.tFuda||0)+1;
   $('ovPick').classList.remove('on');
   if(o.place&&S.kaiNew&&S.kaiNew.indexOf(o.place)>=0){S.kaiNew.splice(S.kaiNew.indexOf(o.place),1);if(S.keraiTut===2)S.keraiTut=3;save();}
   if(o.place){G.mode='place';G.placeType=o.place;
@@ -3633,8 +3640,8 @@ function showKura(){
   function jotai(){
     var c=buguCan(),B2=S.bugu,tm=buguTadaMax(),n2=buguNokori();go.disabled=!c;
     sub.innerHTML='残り 並<b>'+n2[0]+'</b>・上<b>'+n2[1]+'</b>・極上品<b>'+n2[2]+'</b>(全'+n2[3]+'枚)';
-    go.textContent=c==='tada'?'ただで開く':c==='koban'?'小判'+BUGU_NEDAN+'枚で開く':!buguNokori()[3]?'蔵は空になった':(B2.koban>=BUGU_KOBAN_MAX?'また明日':'小判が足りない');
-    kyo.innerHTML='今日 ただ<b>'+Math.max(0,tm-B2.tada)+'</b>回・小判で<b>'+Math.max(0,BUGU_KOBAN_MAX-B2.koban)+'</b>回 ｜ 小判 <b>'+String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')+'</b>枚';
+    go.textContent=c==='tada'?'ただで開く':c==='tsuto'?'務めの褒美で開く':c==='koban'?'小判'+BUGU_NEDAN+'枚で開く':!buguNokori()[3]?'蔵は空になった':(B2.koban>=BUGU_KOBAN_MAX?'また明日':'小判が足りない');
+    kyo.innerHTML='今日 ただ<b>'+Math.max(0,tm-B2.tada)+'</b>回'+(B2.tsuto>0?'・務め<b>'+B2.tsuto+'</b>回':'')+'・小判で<b>'+Math.max(0,BUGU_KOBAN_MAX-B2.koban)+'</b>回 ｜ 小判 <b>'+String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')+'</b>枚';
   }
   function fuda(key,cls){var b=key.split('.')[0],g=+key.split('.')[1],f=el('div','fuda'+(cls?' '+cls:''));f.appendChild(buguImg(b,'e'));f.appendChild(el('div','kaku',BUGU[b].name));
     if(g>0){var sh=el('div','shuin',g===2?'極':'上');f.appendChild(sh);}return f;}
@@ -3669,6 +3676,37 @@ function buguRan(t){
   else b.appendChild(document.createTextNode('武具 ＋'));
   b.onclick=function(){buguErabi(t);};return b;
 }
+/* 日々の務め(ユーザーの決定 2026-12-03「おすすめで進めて」)。第TSUTOME_OPEN戦に勝つと天守に出る。1日3つ、3つの組から1つずつ(端末の日付で選ぶので、同じ日は同じ顔ぶれ)。
+   続けた日数の褒美は無く、果たせなかった務めは日付が変わると静かに入れ替わるだけ。褒美は1つにつき小判(3つで、いちばん進んだ戦のやり直し1回ぶん)。
+   3つ果たした日は、武具蔵が開いていれば蔵開き1回(S.bugu.tsuto。ただ・小判の回数とは別。使うまで消えない)。蔵が開く前(第7〜9戦)は小判だけで、蔵開きは出さない */
+var TSUTOME_OPEN=7;
+var TSUTOME=[
+  [{id:'de1',na:'戦に1回出る',k:'de',n:1},{id:'de2',na:'戦に2回出る',k:'de',n:2}],
+  [{id:'uchi',na:'敵を80体倒す',k:'uchi',n:80},{id:'waza',na:'技を5回使う',k:'waza',n:5},{id:'fuda',na:'「どうする？」で札を4枚選ぶ',k:'fuda',n:4}],
+  [{id:'kachi',na:'戦に1回勝つ',k:'kachi',n:1},{id:'sho',na:'敵将のいる戦に勝つ',k:'sho',n:1}]];   /* 敵将の務めは、敵将のいる戦に一度でも勝った人にだけ出す */
+function tsutoOpen(){return S.cleared>=TSUTOME_OPEN;}
+function tsutoDef(id){var r=null;TSUTOME.forEach(function(g){g.forEach(function(q){if(q.id===id)r=q;});});return r;}
+function tsutoInit(){var h=buguHi(),T=S.tsuto;if(T&&T.hi===h)return T;
+  var x=7;for(var i=0;i<h.length;i++)x=(x*31+h.charCodeAt(i))>>>0;
+  var sho=STAGES.some(function(q){return (q.boss||q.mid)&&q.n<=S.cleared;});
+  var ids=TSUTOME.map(function(g,gi){var c=g.filter(function(q){return q.id!=='sho'||sho;});return c[Math.floor(x/Math.pow(7,gi))%c.length].id;});
+  S.tsuto={hi:h,ids:ids,c:[0,0,0],zen:0};return S.tsuto;}
+function tsutoSumi(T){return T.ids.filter(function(id,i){return T.c[i]>=tsutoDef(id).n;}).length;}
+function tsutoKoban(){return Math.max(2,Math.round((4+Math.min(S.cleared,PLAY_N))/3));}
+/* 戦の終わりに数える。d は {de,uchi,waza,fuda,kachi,sho}。果たした務めがあれば {list,n,kura} */
+function tsutoAdd(d){if(!tsutoOpen())return null;var T=tsutoInit(),hata=[];
+  T.ids.forEach(function(id,i){var q=tsutoDef(id);if(T.c[i]>=q.n)return;T.c[i]=Math.min(q.n,T.c[i]+(d[q.k]||0));if(T.c[i]>=q.n)hata.push(q);});
+  if(!hata.length)return null;var n=hata.length*tsutoKoban(),kura=false;S.koban+=n;
+  if(!T.zen&&tsutoSumi(T)>=3){T.zen=1;if(buguOpen()){var B=buguInit();B.tsuto=(B.tsuto||0)+1;kura=true;}}
+  return {list:hata,n:n,kura:kura};}
+/* 天守の「本日の務め」を押すと出る札。見るだけで、閉じるのは×だけ */
+function showTsuto(o,hl){S.tsutoSeen=1;save();if(hl&&hl.classList)hl.classList.remove('new');
+  var T=tsutoInit(),c=el('div','buguerabi'),bx=el('div','bx');bx.appendChild(el('h3',null,'本日の務め'));
+  bx.appendChild(btn('batsu','×',function(){if(c.parentNode)c.parentNode.removeChild(c);}));
+  var li=el('div','ichiran');
+  T.ids.forEach(function(id,i){var q=tsutoDef(id),ok=T.c[i]>=q.n,r=el('div','r'+(ok?' sumi':''));r.appendChild(el('span',null,q.na));r.appendChild(el('span','mk',ok?'済':(q.n>1?T.c[i]+'/'+q.n:'')));li.appendChild(r);});
+  bx.appendChild(li);bx.appendChild(el('p','hoshu','1つにつき小判'+tsutoKoban()+'枚'+(buguOpen()?'。3つで蔵開き1回':'')));
+  c.appendChild(bx);o.appendChild(c);}
 function buguErabi(t){
   var B=buguInit(),ov=$('ovShop'),c=el('div','buguerabi'),bx=el('div','bx');
   bx.appendChild(el('h3',null,UT[t].name+'の武具'));
@@ -3732,7 +3770,7 @@ function finish(win){
   G.mode='cheer';G.win=win;G.cheerT=0;G.newUnit=null;G.newHelper=null;G.debuts=[];
   var grow=win?null:loseGrow();
   for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u)S.lv[u.type]={l:u.lvl,x:u.xp};}
-  var st=G.st,first=win&&S.cleared<st.n,lines=[],gain=0;
+  var st=G.st,first=win&&S.cleared<st.n,lines=[],gain=0,tOk=tsutoOpen();   /* 務めは、開いたあとの戦から数える */
   if(win){
     gain=first?(12+st.n*3):(4+st.n);   /* 初めて勝ったとき 12+3n、もう勝った戦いは 4+n */
     var luck=[],luckK=[];
@@ -3760,6 +3798,7 @@ function finish(win){
   }else{gain=loseKoban();S.koban+=gain;if(gain>0)lines.push({kind:'koban',n:gain});if(grow&&grow.length)lines.push({kind:'grow',list:grow});}
   /* 神頼みのための数え: 同じ戦いに続けて負けた回数。勝つと消える */
   if(win)S.ls=null;else if(S.ls&&S.ls.n===st.n)S.ls.c++;else S.ls={n:st.n,c:1};
+  if(tOk){var tr=tsutoAdd({de:1,uchi:G.kills,waza:G.tWaza||0,fuda:G.tFuda||0,kachi:win?1:0,sho:win&&(st.boss||st.mid)?1:0});if(tr)lines.push({kind:'tsuto',r:tr});}
   S.lastLost=win?null:st.n;homeSel=0;
   emakiCheck();   /* 絵巻: Lv の区切りを越えた家来の話を開く(出すのは結果の画面を閉じたあと) */
   save();
@@ -3775,6 +3814,7 @@ function finish(win){
         var xb=el('div','xb'),xi=el('i');xi.style.width=(up?0:q.x0*100)+'%';xb.appendChild(xi);g.appendChild(xb);gr.appendChild(g);
         setTimeout(function(){xi.style.width=Math.min(100,q.x1*100)+'%';},60);});pn.appendChild(gr);}
     else if(x.kind==='ishi'){var ib=el('div','box');ib.appendChild(el('span','chip midori','石垣'));ib.appendChild(document.createTextNode('城に石垣ができた。柵が破城槌から受ける痛手が半分になる'));pn.appendChild(ib);}
+    else if(x.kind==='tsuto'){var tb=el('div','box');tb.appendChild(el('span','chip midori','務め'));tb.appendChild(document.createTextNode(x.r.list.map(function(q){return '「'+q.na+'」';}).join('')+'を果たした。小判 +'+x.r.n+(x.r.kura?'、蔵開き1回':'')));pn.appendChild(tb);}
     else if(x.kind==='luck'){var lb=el('div','box');lb.appendChild(el('span','chip midori','幸運'));lb.appendChild(document.createTextNode(x.s));pn.appendChild(lb);}
     else pn.appendChild(el('div','box',x));
   });
@@ -3964,6 +4004,7 @@ function showHome(){
   var kn=el('div','hfuda kane');kn.appendChild(el('i'));kn.appendChild(document.createTextNode(String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')));tp.appendChild(kn);
   tp.appendChild(otoBtn());   /* 音のあり・なし(右上) */
   o.appendChild(tp);
+  if(tsutoOpen()){var T0=tsutoInit(),sm0=tsutoSumi(T0),hl=btn('htsuto','',function(){showTsuto(o,hl);});hl.appendChild(document.createTextNode('本日の務め'));hl.appendChild(el('b',null,sm0>=3?'済':sm0+'/3'));if(!S.tsutoSeen)hl.classList.add('new');o.appendChild(hl);}
   /* 戦場の天気(雨・雪・霧)と、上の真ん中の敵(武将 → 中ボス → 多い敵3人) */
   if(isAme(st.wx))o.appendChild(el('div','hame'));else if(st.wx==='雪')o.appendChild(el('div','hyuki'));else if(st.wx==='霧')o.appendChild(el('div','hkiri'));
   homeQuiet=false;
@@ -4006,7 +4047,7 @@ function showHome(){
   nb('shop','よろず屋',showShop,S.cleared>=SHOP_OPEN,'第'+SHOP_OPEN+'戦に勝つと開く');
   nb('kenchiku','城',showCastle,S.cleared>=CASTLE_OPEN,'第'+CASTLE_OPEN+'戦に勝つと開く');
   var nbO=nb('otasuke','お助け',showHelpers,S.helpers.length>0,'武将を倒すと開く');
-  if(BUGU_HIRAKU){var nbB=nb('kura','蔵',showKura,buguOpen(),'第'+BUGU_OPEN+'戦に勝つと開く');if(buguOpen()&&buguCan()==='tada')nbB.classList.add('new');}   /* 今日のただの1回が残っていれば赤い点 */
+  if(BUGU_HIRAKU){var nbB=nb('kura','蔵',showKura,buguOpen(),'第'+BUGU_OPEN+'戦に勝つと開く');if(buguOpen()&&(buguCan()==='tada'||buguCan()==='tsuto'))nbB.classList.add('new');}   /* 今日のただの1回が残っていれば赤い点 */
   o.appendChild(nav);
   o.classList.add('on');
   /* 戦の名前が帯からはみ出すときは、帯の幅に合わせて字を縮める */
