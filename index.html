@@ -5845,11 +5845,15 @@ function tachiSrc(t,dan){return dan&&(GOKU_E[t]||0)>=dan?'img/'+t+'_goku'+dan+'.
 var GOKU_JI=['','一','二','三'],keraiDanMae=null;   /* keraiDanMae: 前に家来の画面で見せた {t,dan}。同じ家来で段が変わった時だけ、替わる動きを出す */
 /* 家来の画面の立ち絵。位置の箱(.eb)の高さは、元の絵(<名>.png)を前と同じ枠(幅10.5em・高さ13.3em)に収めた高さ。
    段の絵は同じ高さで、横は箱の真ん中に合わせる(幅は絵ごとに違ってよい。殿の3段のように左右へ広げた絵も、人の中心は動かない) */
+/* 56章: 家来の画面で、3段の立ち絵の箱を右へ寄せる幅(em。家来の画面の字は 16px)。3段の飾り(矢の扇・扇)が左の端で切れ、「絵巻」の札にも隠れるため。天守の広場と戦場は寄せない */
+var KERAI_YOSE={yumi:1,teppo:.3};
 function keraiTachi(hon,t,has){
   var dan=has?gokuDan(t):0,kz=has?gokuKazu(t):0,ari=dan&&(GOKU_E[t]||0)>=dan;
   var mae=keraiDanMae&&keraiDanMae.t===t?keraiDanMae.dan:dan;keraiDanMae={t:t,dan:dan};
   var MW=t==='nagae'?12:10.5,MH=t==='nagae'?17.3:13.3;
   var bx=el('div','eb'+(t==='nagae'?' nagae':'')+(dan?' goku d'+dan+(ari?'':' enashi'):'')),ug=el('div','ug');
+  /* 56章: 3段の飾りが左へ広い家来は、家来の画面でだけ箱ごと右へ寄せる(足もとの輪・気も一緒に動く)。段が変わる時は、前の段の位置から始めて、絵の入れ替わる所で動かす */
+  var yo=function(d){return d>=3&&(GOKU_E[t]||0)>=3&&KERAI_YOSE[t]||0;},y0=yo(mae),y1=yo(dan);if(y0||y1)bx.style.left=y0+'em';
   bx.style.visibility='hidden';
   if(dan>=3||(dan>=2&&!ari))ug.appendChild(el('div','kiai'));   /* 金の気迫: 3段。段の絵の無い家来は2段から */
   var moto=function(im){im.alt='';im.onerror=function(){this.onerror=null;this.src='img/'+t+'.png';};};
@@ -5867,8 +5871,11 @@ function keraiTachi(hon,t,has){
     /* 名前が長い家来(長柄足軽など)で判が名前に掛かる時は、名前の下(Lv の左)へ下げる */
     var sageMiru=function(){var na=hon.querySelector('.na');if(na&&gi.isConnected&&gi.getBoundingClientRect().right>na.getBoundingClientRect().left-4)gi.classList.add('sage');};requestAnimationFrame(sageMiru);setTimeout(sageMiru,300);}   /* 名の字の幅は後で決まることがあるので、少し後にもう一度見る */
   var p=new Image();p.onload=function(){bx.style.height=Math.min(MH,MW*p.naturalHeight/p.naturalWidth).toFixed(3)+'em';bx.style.visibility='';
-    if(dan!==mae){bx.offsetWidth;bx.classList.add(dan>mae?'agaru':'sagaru');}};
-  p.onerror=function(){bx.style.visibility='';};p.src='img/'+t+'.png';
+    if(dan!==mae){bx.offsetWidth;bx.classList.add(dan>mae?'agaru':'sagaru');}
+    if(y0!==y1){var ido=false,ugo=function(){if(ido)return;ido=true;bx.style.left=y1+'em';};
+      /* 上がる時: 前の絵が消え始める所(0.36秒。白い光のいちばん強い所)。下がる時: 入れ替わり(0.3秒)の半ば。合図が来ない時のため 1.2 秒でも動かす */
+      e.addEventListener('animationstart',function(){if(dan>mae)ugo();else setTimeout(ugo,150);});setTimeout(ugo,1200);}};
+  p.onerror=function(){bx.style.visibility='';if(y0!==y1)bx.style.left=y1+'em';};p.src='img/'+t+'.png';
 }
 /* 53章: 戦場の極上品の段。絵は替えず、足もとの輪・立ちのぼる気・縁の光・攻めの跡の金で見せる。
    1段=金の輪、2段=輪と金の気、3段=輪を二重・気を大きく・縁の金の光・ふだんの攻めの跡を金に。
