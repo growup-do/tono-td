@@ -3067,13 +3067,15 @@ function helperHit(hk){
           絵が無い間は、仮の形(家紋は kamon の線の絵、背景は色の光)で出る。届いたら置くだけで替わる。二つ名は絵にせず、明朝の字で出す
    c1/c2= 地の色(暗い/明るい)、hika = 光の色(r,g,b)
    kamon= 家紋の仮の形(KAMON_KARI の名前。無ければ丸)、mau = 舞うもの(kinpun 金の粉 / doku 毒の煙 / hane 羽)
-   futa = 二つ名、waza = 戦い方の印(SHI_WAZA の名前)と短い言葉、hito = 人となりの1行 */
+   futa = 二つ名、waza = 戦い方の印(SHI_WAZA の名前)と短い言葉、hito = 人となりの1行
+   iu = 戦の前に、敵として殿へ言い放つ一言(縦書きの2行。[1行目, 2行目])。書き換えはここだけでよい。
+        画面への組み込みは UI の手順書(46章の見込み)が届いてから。今は持たせるだけで、どこにも出していない */
 var BUTAI={
- yoshimoto:{ie:'imagawa',c1:'#3a1660',c2:'#8a4fd0',hika:'200,150,255',kamon:'hikiryo',mau:'kinpun',futa:'海道一の弓取り',waza:['yobu','兵を次々と呼び寄せる'],hito:'駿河・遠江・三河を治めた大大名'},
- dosan:{ie:'saito',c1:'#0e2a1a',c2:'#3c7a3a',hika:'150,230,110',kamon:'janome',mau:'doku',futa:'美濃の蝮',waza:['doku','毒をまく。姫の祈りで消える'],hito:'油売りから国を奪った、美濃の主'},
- nagamasa:{ie:'azai',c1:'#0b2a3a',c2:'#2f8fa8',hika:'140,230,255',kamon:'kikko',mau:'hane',futa:'近江の若鷹',waza:['hasami','左右の端から挟み撃ち'],hito:'信長の妹お市を娶った、北近江の若き主'},
- ujiyasu:{ie:'hojo',c1:'#3a2606',c2:'#b9862a',hika:'255,214,120',kamon:'uroko',mau:'kinpun',futa:'相模の獅子',waza:['rojo','竹束を並べて籠城する'],hito:'関東に力を広げた、北条家の三代目'},
- motonari:{ie:'mori',c1:'#141c28',c2:'#6f86a0',hika:'200,220,255',kamon:'mitsuboshi',mau:'kinpun',futa:'安芸の謀神',waza:['hakari','謀で家来ひとりを縛る。姫の祈りで解ける'],hito:'安芸から中国地方を治めた、毛利家の当主'}};   /* 二つ名はユーザーの決め(2026-12-02) */   /* 二つ名はユーザーの了承済み(2026-12-02) */
+ yoshimoto:{ie:'imagawa',c1:'#3a1660',c2:'#8a4fd0',hika:'200,150,255',kamon:'hikiryo',mau:'kinpun',futa:'海道一の弓取り',waza:['yobu','兵を次々と呼び寄せる'],hito:'駿河・遠江・三河を治めた大大名',iu:['麿の二万の兵、','数えてみるか']},
+ dosan:{ie:'saito',c1:'#0e2a1a',c2:'#3c7a3a',hika:'150,230,110',kamon:'janome',mau:'doku',futa:'美濃の蝮',waza:['doku','毒をまく。姫の祈りで消える'],hito:'油売りから国を奪った、美濃の主',iu:['蝮の毒は、','じわりと効くぞ']},
+ nagamasa:{ie:'azai',c1:'#0b2a3a',c2:'#2f8fa8',hika:'140,230,255',kamon:'kikko',mau:'hane',futa:'近江の若鷹',waza:['hasami','左右の端から挟み撃ち'],hito:'信長の妹お市を娶った、北近江の若き主',iu:['前と後ろ、','どちらを守る']},
+ ujiyasu:{ie:'hojo',c1:'#3a2606',c2:'#b9862a',hika:'255,214,120',kamon:'uroko',mau:'kinpun',futa:'相模の獅子',waza:['rojo','竹束を並べて籠城する'],hito:'関東に力を広げた、北条家の三代目',iu:['相模の獅子、','牙をむくぞ']},
+ motonari:{ie:'mori',c1:'#141c28',c2:'#6f86a0',hika:'200,220,255',kamon:'mitsuboshi',mau:'kinpun',futa:'安芸の謀神',waza:['hakari','謀で家来ひとりを縛る。姫の祈りで解ける'],hito:'安芸から中国地方を治めた、毛利家の当主',iu:['すべては、','わしの手のひら']}};   /* 二つ名はユーザーの決め(2026-12-02) */   /* 二つ名はユーザーの了承済み(2026-12-02) */
 /* 家紋の仮の形(金の線の絵)。本当の家紋の絵が届くまで使う */
 var KAMON_KARI=(function(){var g='#ffd56a',h='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">',k=[];
   [[50,28],[30,62],[70,62]].forEach(function(p){var x=p[0],y=p[1],pt=[];for(var i=0;i<6;i++){var a=Math.PI/3*i+Math.PI/6;pt.push((x+20*Math.cos(a)).toFixed(1)+','+(y+20*Math.sin(a)).toFixed(1));}
