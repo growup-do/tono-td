@@ -1452,6 +1452,7 @@ var IMG={};
 ].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG['ui_'+k]=im;});
 /* エフェクトの絵(fxPic で使う)と、凍結の氷のかたまり */
 ['fx_zan','fx_yoko','fx_happo','fx_kemuri','fx_bakuhatsu','fx_hibana','fx_hibana_kin','fx_waza','st_kori','fx_wa','fx_ya','fx_hiya','fx_shuriken','fx_tsuki','fx_iai','fx_kaifuku','fx_kizetsu','fx_dageki','fx_kemuridama','fx_goko','fx_hanafubuki','fx_lvup','fx_ishi','fx_zan_momo','fx_zan_kin'].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG[k]=im;});
+['fx_tobizan','fx_tobizan_kin'].forEach(function(k){var im=new Image();im.onerror=function(){IMG[k]=null;};im.src='img/ui/'+k+'.png';IMG[k]=im;});   /* 近型の遠くへの剣気(UIに頼んだ絵)。届くまでは読めず、kyKenki が図形で描く */
 ['w_shori','w_haiboku','w_shutsujin_in','b_imagawa','b_saito','b_azai','b_hojo','b_mori'].forEach(function(k){var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
 var GUIDE_MOJI={'よろず屋':'w_yorozuya','召し抱え':'w_meshikakae','城の建築':'w_kenchiku'};   /* 新たに開いた画面の題字の筆文字の絵(10番) */
 var BUSHO_MOJI={'今川義元':'b_imagawa','斎藤道三':'b_saito','浅井長政':'b_azai','北条氏康':'b_hojo','毛利元就':'b_mori'};   /* 武将の名前の筆文字の絵 */
@@ -2567,7 +2568,7 @@ function kyNarabe(u,l){var k=kyKata(u);if(!k||k==='chika'||!l.length)return l;
 function kyNerai(u,l){l=kyNarabe(u,l);var b=null,bd=1e9;for(var i=0;i<l.length;i++)if(l[i].d<bd){bd=l[i].d;b=l[i].e;}return b;}
 /* 数字: 強い間合いの一撃は大きな金、弱い間合いは小さな灰色。ふつうは出さない。出しすぎないよう家来ごとに間を空ける */
 function kyKazu(u,e,d,kb){var k=kyKata(u),m=KYORI.mul[k][kb];if(G.t<(u.kzT||0))return;
-  if(kb===KYORI_TSUYOI[k]){u.kzT=G.t+.45;txt(e.x+(Math.random()*12-6),e.y-e.r-6,String(Math.round(d)),'#ffd84a',false,k==='chika'?18:15);}
+  if(kb===KYORI_TSUYOI[k]){u.kzT=G.t+.45;txt(e.x+(Math.random()*12-6),e.y-e.r-6,String(Math.round(d)),'#ff9a3c',false,k==='chika'?18:15);}   /* 朱金の大きな字。得意な敵の数字(金の小さな「N!」)と色と大きさで分ける */
   else if(m<.75){u.kzT=G.t+.7;txt(e.x+(Math.random()*12-6),e.y-e.r-4,String(Math.round(d)),'rgba(200,200,200,.9)',false,10);}}
 /* 近型の間近の一撃: 大きな斬撃に白い一閃と火花を重ね、一歩踏み込む */
 function kyOokiku(u,e,lc){var ey=e.y-e.r*.3;
@@ -4690,7 +4691,7 @@ function fxPic(f,a){
   else if(f.k==='m'){w=h=f.r*2.6;rot=f.ang||0;x+=Math.cos(rot)*f.r*.7;y+=Math.sin(rot)*f.r*.7;}
   else if(f.k==='c'){w=h=f.r*2*(.6+q*.9);y-=q*16;al*=.6;add=false;}
   else if(f.k==='x'){w=h=f.r*2*(.5+q*.75);}
-  else if(f.k==='k'){w=h=(f.gold?40:26)*(.7+q*.5);rot=f.ang;}
+  else if(f.k==='k'){w=h=(f.ko?20:(f.gold?40:26))*(.7+q*.5);rot=f.ang;}   /* ko=剣気の当たり(小さな火花) */
   else if(f.k==='p'){w=72*(.6+a*.4);h=120*(1-a*.3);y-=h/2;al*=.85;}
   else if(f.k==='a'){x=f.x1+(f.x2-f.x1)*q;y=f.y1+(f.y2-f.y1)*q;
     if(f.pic2==='fx_shuriken'){w=h=22*f.big;rot=q*18;}   /* 手裏剣は回りながら飛ぶ */
@@ -4724,9 +4725,12 @@ function drawKyori(now){if(!G||!(G.mode==='play'||G.mode==='place'||G.mode==='in
   for(j=0;j<2;j++){var yy=j?yb:yt;if(k==='chika'&&j)continue;if(k==='too'&&!j)continue;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke();}
   ctx.restore();}
 /* 近型の遠くへの剣気。fx_tobizan の絵が届けば絵で、無い間は細い三日月と尾を図形で描く */
-function kyKenki(f,a){var q=1-a,x=f.x1+(f.x2-f.x1)*q,y=f.y1+(f.y2-f.y1)*q,th=Math.atan2(f.y2-f.y1,f.x2-f.x1),im=IMG.fx_tobizan;
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,a*2.4)*.85;ctx.translate(x,y);ctx.rotate(th);
-  if(im&&im.complete&&im.naturalWidth){var w=44,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,-w*.7,-h/2,w,h);}
+function kyKenki(f,a){var q=1-a,x=f.x1+(f.x2-f.x1)*q,y=f.y1+(f.y2-f.y1)*q,th=Math.atan2(f.y2-f.y1,f.x2-f.x1),ik=IMG.fx_tobizan_kin,im=(f.col==='#ffd84a'&&ik&&ik.complete&&ik.naturalWidth)?ik:IMG.fx_tobizan;   /* 殿は金の剣気(無ければ青白の絵、それも無ければ図形) */
+  ctx.save();
+  if(im&&im.complete&&im.naturalWidth){   /* UI 41章: 右向きの絵。三日月の前(左から90%)を今の位置に置く。左へ飛ぶ時は左右を返してから回す(反りを上に保つ)。飛び始め1 → 当たる前に .6 */
+    var w=66,h=w/3;ctx.globalAlpha=Math.min(1,a*3)*(.6+.4*a);ctx.translate(x,y);if(Math.cos(th)<0){ctx.scale(-1,1);ctx.rotate(Math.PI-th);}else ctx.rotate(th);ctx.drawImage(im,-w*.9,-h/2,w,h);ctx.restore();return true;}
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,a*2.4)*.85;ctx.translate(x,y);ctx.rotate(th);
+  if(false){}
   else{var ga=ctx.globalAlpha;ctx.lineCap='round';   /* 細い三日月(ふくらみが進む向き)と、後ろへ流れる残像2つ */
     for(var kz=2;kz>=0;kz--){ctx.globalAlpha=ga*[1,.4,.18][kz];ctx.strokeStyle=f.col;ctx.lineWidth=kz?1.6:2.4;ctx.beginPath();ctx.arc(-12-kz*9,0,13,-1.05,1.05);ctx.stroke();}
     ctx.globalAlpha=ga;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(-12,0,13,-.8,.8);ctx.stroke();}
