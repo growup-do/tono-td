@@ -368,11 +368,15 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .kerai .bugu6{align-self:stretch;margin-top:.12em;display:flex;justify-content:flex-end;gap:.35em}   /* 武具6枠(区切り1の仮の形) */
 .kerai .bugu6 .dan{display:flex;align-items:center;gap:.14em}
 .kerai .bugu6 .rui{margin-right:.08em;font:800 .66em var(--go);color:#cdbf9f}
-.kerai .bugu6 button.waku{flex:0 0 auto;width:1.42em;height:1.42em;margin:0;padding:0;border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,8,6,.55);box-shadow:inset 0 0 0 .08em rgba(255,214,110,.45);color:#cdbf9f;font:700 .8em/1 var(--go);text-shadow:none}
+.kerai .bugu6 button.waku{flex:0 0 auto;position:relative;width:1.42em;height:1.42em;margin:0;padding:0;border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,8,6,.55);box-shadow:inset 0 0 0 .08em rgba(255,214,110,.45);color:#cdbf9f;font:700 .8em/1 var(--go);text-shadow:none}
 .kerai .bugu6 button.waku.kara{box-shadow:inset 0 0 0 .08em rgba(255,214,110,.28)}
 .kerai .bugu6 button.waku img{width:1.18em;height:1.18em;object-fit:contain}
 .kerai .bugu6 button.waku.g1{box-shadow:inset 0 0 0 .1em #8fb6d8}
 .kerai .bugu6 button.waku.g2{box-shadow:inset 0 0 0 .11em #ffd56a,0 0 .3em rgba(255,214,110,.7)}
+.kerai .bugu6 button.waku::after{content:"";position:absolute;left:-.07em;right:-.07em;top:-.95em;bottom:-.6em}   /* 押せる当たりを広げる(見た目は同じ)。縦はおよそ40px、横はとなりの枠との間で分ける */
+.kerai .bugu6 .dan button.waku:first-of-type::after{left:-1.15em}   /* 「武」「防」の印の上も、1枠目の当たりに */
+.kerai .bugu6 .dan button.waku:last-of-type::after{right:-.25em}
+.kerai .bugu6 .dan:last-child button.waku:last-of-type::after{right:-.6em}
 .buguerabi .kei{margin:-.2em 0 .5em;text-align:center;font:600 .66em/1.45 var(--go);color:#ffe2a0}
 /* 42章: 天守の「本日の務め」の入口。小さな高札の絵(img/ui/tsuto_iri)に「務め」と進み(0/3)をゲームの字で重ねる。押せる所は絵そのもの(高さ約50px) */
 .htsuto{position:absolute;left:auto;right:.8em;top:5em;width:4.2em;height:3.66em;min-width:0;z-index:6;margin:0;padding:0;border:none;border-radius:0;background:url(img/ui/tsuto_iri.png) center/100% 100% no-repeat;box-shadow:none;font-size:1em;cursor:pointer;filter:drop-shadow(0 .15em .25em rgba(0,0,0,.6))}
@@ -4123,6 +4127,8 @@ function tsutoShirase(r){var o=$('ovEnd'),c=el('div','tsutoshirase');
   c.appendChild(bunSet(el('div','uke'),'天守の高札で、褒美を受け取る'));
   var t=null;function kesu(){if(t)clearTimeout(t);t=null;c.classList.add('kieru');setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},300);}
   c.onclick=kesu;t=setTimeout(kesu,2600);o.appendChild(c);}
+/* key を持っている家来の名(t 以外。2人以上なら「弓兵ほか」) */
+function buguMochinushi(key,t){var B=S.bugu,n=[];Object.keys(B.eq||{}).forEach(function(x){var e=B.eq[x];if(x!==t&&e&&e.w&&(e.w.indexOf(key)>=0||e.b.indexOf(key)>=0)&&UT[x])n.push(UT[x].name);});return n.length?n[0]+(n.length>1?'ほか':''):'ほかの家来';}
 /* 武具を選ぶ札。家来 t の rui(w=武器 b=防具)の i 枠に持たせる。閉じるのは×と選んだ時だけ */
 function buguErabi(t,rui,i){
   rui=rui||'w';i=i||0;
@@ -4136,7 +4142,7 @@ function buguErabi(t,rui,i){
   if(ima){var hz=btn('r','',function(){buguMotsu(t,'',rui,i);showKerai(t);});hz.appendChild(document.createTextNode('外す'));li.appendChild(hz);}
   keys.forEach(function(k){var nok=B.mochi[k]-buguTsukau(k,t,rui,i),dup=hoka.indexOf(k.split('.')[0])>=0,r=btn('r'+(k===ima?' ima':'')+(+k.split('.')[1]===2?' meibutsu':''),'',function(){if(k===ima||buguMotsu(t,k,rui,i)===true)showKerai(t);});
     r.appendChild(buguImg(k.split('.')[0]));var sp=el('span');sp.appendChild(el('b',null,buguNa(k)));sp.appendChild(el('br'));sp.appendChild(document.createTextNode(buguKiki(k)));r.appendChild(sp);
-    r.appendChild(el('span','mk',k===ima?'持っている':dup?'ほかの枠に同じ種':'残り'+nok));if((nok<=0||dup)&&k!==ima)r.disabled=true;li.appendChild(r);});
+    r.appendChild(el('span','mk',k===ima?'持っている':dup?'ほかの枠に同じ種':nok<=0?buguMochinushi(k,t)+'が持っている':'残り'+nok));   /* 残りが無い時は持ち主を出す(持ち替えは区切り2で) */if((nok<=0||dup)&&k!==ima)r.disabled=true;li.appendChild(r);});
   if(!keys.length)li.appendChild(el('div','r','まだ'+BUGU_RUI[rui]+'が無い。蔵を開くと出る'));
   bx.appendChild(li);c.appendChild(bx);ov.appendChild(c);
 }
