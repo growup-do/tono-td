@@ -1404,6 +1404,70 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
   -webkit-mask:linear-gradient(180deg,#000 72%,transparent 100%),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;
   mask:linear-gradient(180deg,#000 72%,transparent 100%),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect;
   filter:drop-shadow(0 0 .5em rgba(255,236,180,.9)) drop-shadow(0 0 1.4em rgba(255,200,90,.5));animation:agaru .6s ease-out both}
+/* 52章: 家来の画面の立ち絵(極上品の段)。段の絵の無い家来の印は enashi(.kerai .nashi は字を縮める前からの決まりなので避けた)。.eb は位置の箱(左・下・幅・高さ)、.ug は光る動き、img は入れ替わる動き(opacity)だけ */
+.kerai .hon .eb{position:absolute;left:0;bottom:.35em;width:10.5em;height:13.3em}
+.kerai .hon .eb.nagae{left:.6em;width:12em;height:17.3em}
+.kerai .hon .eb .ug{position:absolute;left:0;right:0;top:0;bottom:0}
+.kerai .hon .eb img.e{position:absolute;left:50%;bottom:0;width:auto;height:100%;max-width:none;object-fit:fill;transform:translateX(-50%);filter:drop-shadow(0 .4em .6em rgba(0,0,0,.6))}   /* 高さでそろえ、横は真ん中(幅は絵ごと) */
+.kerai .hon .eb img.e.mada{filter:brightness(0) drop-shadow(0 0 .5em rgba(231,185,85,.5));opacity:.8}
+.kerai .hon .eb.d2:not(.enashi) img.e{filter:drop-shadow(0 0 .2em rgba(255,214,110,.45)) drop-shadow(0 .4em .6em rgba(0,0,0,.6))}
+.kerai .hon .eb.d3 img.e,.kerai .hon .eb.enashi img.e{filter:drop-shadow(0 0 .3em rgba(255,214,110,.75)) drop-shadow(0 .4em .6em rgba(0,0,0,.6))}
+/* 金の気迫(fx_kiai_kin.png 256×256 を横4こま。根もとは下の端)。人の後ろ、足もとから立ちのぼる */
+.kerai .hon .eb .kiai{position:absolute;left:50%;bottom:-.5em;width:11em;height:11em;margin-left:-5.5em;pointer-events:none;opacity:.8;mix-blend-mode:screen;
+  background:url(img/ui/fx_kiai_kin.png) 0 0/400% 100% no-repeat;animation:kiaiKoma .48s steps(4) infinite}
+.kerai .hon .eb.enashi.d2 .kiai{width:9em;height:7.5em;margin-left:-4.5em;opacity:.7}
+@keyframes kiaiKoma{to{background-position:133.333% 0}}
+.kerai .hon .eb .wa{position:absolute;left:50%;bottom:-.35em;width:7em;height:1.3em;margin-left:-3.5em;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 .09em #f5cf6a,0 0 .5em .08em rgba(255,206,90,.7),inset 0 0 .5em rgba(255,206,90,.35);animation:waIki 2.4s ease-in-out infinite}
+.kerai .hon .eb.d3 .wa{box-shadow:0 0 0 .09em #f5cf6a,0 0 .7em .3em rgba(255,206,90,.7),inset 0 0 .5em rgba(255,206,90,.4);outline:.09em solid #f5cf6a;outline-offset:.23em}   /* 3段は輪を二重に。外の輪は outline(影を重ねると間のすき間が下の金で埋まり、太い1本になるため) */
+@keyframes waIki{0%,100%{opacity:.65}50%{opacity:1}}
+/* 段が上がった時: 0.15秒おいて白く光り(0.5秒)、光の一番強い所で前の絵から段の絵へ。足もとから輪が広がり、金の粒が舞い、帯が1.2秒 */
+.kerai .hon .eb.agaru .ug{animation:gokuHikaru .5s .15s ease-in-out both}
+@keyframes gokuHikaru{0%,100%{filter:brightness(1)}45%{filter:brightness(2.5)}}
+.kerai .hon .eb .e2{opacity:0}
+.kerai .hon .eb.agaru .e2{animation:gokuDe .12s .36s linear both}
+.kerai .hon .eb.agaru img.e:not(.e2){animation:gokuKie .12s .36s linear both}
+.kerai .hon .eb.sagaru .e2{animation:gokuDe .3s linear both}
+.kerai .hon .eb.sagaru img.e:not(.e2){animation:gokuKie .3s linear both}
+@keyframes gokuDe{from{opacity:0}to{opacity:1}}
+@keyframes gokuKie{from{opacity:1}to{opacity:0}}
+.kerai .hon .eb .hiro{position:absolute;left:50%;bottom:-.35em;width:7em;height:1.3em;margin-left:-3.5em;pointer-events:none}   /* 位置の箱。広がる動きは中の i */
+.kerai .hon .eb .hiro i{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 .14em #ffe08a,0 0 .8em .2em rgba(255,214,110,.8);opacity:0}
+.kerai .hon .eb.agaru .hiro i{animation:gokuHiro .6s .38s ease-out both}
+@keyframes gokuHiro{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(2.3)}}
+.kerai .hon .eb .kkira{position:absolute;pointer-events:none;opacity:0;background:url(img/ui/kuji_kira.png) center/contain no-repeat}
+.kerai .hon .eb.agaru .kkira{animation:gokuKira .9s ease-out both}
+@keyframes gokuKira{0%{opacity:0;transform:translateY(.6em) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translateY(-1.4em) scale(1)}}
+.kerai .hon .eb .obi3{position:absolute;left:-.4em;right:-1.6em;top:42%;display:flex;flex-direction:column;align-items:center;padding:.3em 0 .35em;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(20,12,4,0),rgba(20,12,4,.86) 18%,rgba(20,12,4,.86) 82%,rgba(20,12,4,0));border-top:1px solid rgba(255,214,110,.7);border-bottom:1px solid rgba(255,214,110,.7);
+  color:#fff6df;text-shadow:0 .08em 0 #000}
+.kerai .hon .eb.agaru .obi3{animation:gokuObi 1.7s .4s ease-out both}   /* 出て、1.2秒とどまり、消える(読むだけの知らせ。押して閉じる物ではない) */
+@keyframes gokuObi{0%{opacity:0}12%{opacity:1}82%{opacity:1}100%{opacity:0}}
+.kerai .hon .eb .obi3 span{font:700 .7em/1.2 var(--go);letter-spacing:.2em;color:#ffe2a0}
+.kerai .hon .eb .obi3 b{font:800 1.45em/1.15 var(--go);letter-spacing:.12em;color:#ffd56a}
+/* 段の印: 朱と金の判「極」と、段の菱。立ち絵の右上、名前の左(立ち絵の左上は絵巻の札が使う) */
+.kerai .hon .gokuin{position:absolute;left:10.55em;top:.5em;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.18em;pointer-events:none}
+.kerai .hon .gokuin.sage{top:3em}
+.kerai .hon .gokuin .in{width:1.9em;height:1.9em;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 1.05em/1 var(--min);color:#fff3d0;
+  background:radial-gradient(circle at 40% 35%,#d8452f,#8f1d12 70%);box-shadow:0 0 0 .1em #f5cf6a,0 0 0 .18em #5a1208,0 .15em .3em rgba(0,0,0,.6)}
+.kerai .hon .gokuin .dhishi{display:flex;gap:.04em;font:900 .72em/1 var(--go)}
+.kerai .hon .gokuin .dhishi i{display:inline-block;font-style:normal;color:rgba(255,226,160,.28)}
+.kerai .hon .gokuin .dhishi i.on{color:#ffd56a;text-shadow:0 0 .3em rgba(255,206,90,.8)}
+.kerai .hon .gokuin .dhishi i.ato{color:#ffd56a;text-shadow:0 0 .25em rgba(255,206,90,.9);animation:atoIki 1.6s ease-in-out infinite}   /* あと1つ: 縁だけ金(中は塗らない ◇) */
+@keyframes atoIki{0%,100%{opacity:.6}50%{opacity:1}}
+.kerai .hon .gokuin.agaru .dhishi i.pon{animation:gokuPon .45s .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes gokuPon{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+/* 武具を選ぶ札: 持たせると段が上がる極上品の行は、縁を金にして右上に「姿が変わる」(残りの数は右下へ) */
+.buguerabi .r.kawaru{position:relative;min-height:3.4em;box-shadow:inset 0 0 0 .1em rgba(255,214,110,.8),0 0 .45em rgba(255,206,90,.3)}
+.buguerabi .r.kawaru .sugata{position:absolute;right:.45em;top:.32em;padding:.1em .5em .12em;border-radius:.6em;font:800 .86em/1.15 var(--go);letter-spacing:.1em;color:#2a1404;text-shadow:none;background:linear-gradient(#ffe7a0,#e8b04a);pointer-events:none}   /* 札の字の影(紺)を消す。影があると金の地で字がにじむ */
+.buguerabi .r.kawaru .mk{align-self:flex-end;margin-bottom:-.05em}
+/* 天守の広場: 3段の家来は足もとの輪を二重に */
+.niwa .ke.goku.d3::after{box-shadow:0 0 0 .08em #f5cf6a,0 0 .45em .08em rgba(255,206,90,.75);outline:.07em solid #f5cf6a;outline-offset:.14em}   /* 外の輪は outline(上と同じわけ) */
+/* 務めの知らせが出ている間は、下の結果の板も暗くする(ディレクション 2026-12-04「知らせの字が板の題に重なる」)。
+   暗い地は ::before で画面の下まで伸ばし、押しは通す(下の「城へ戻る」はこれまで通り押せる)。字の並びは前のまま */
+.tsutoshirase{background:none}
+.tsutoshirase::before{content:"";position:absolute;left:0;right:0;top:0;height:178.6%;z-index:-1;pointer-events:none;
+  background:linear-gradient(rgba(5,4,3,.98),rgba(5,4,3,.98) 60%,rgba(5,4,3,.84))}   /* 178.6% = 画面の高さ(箱は上の 56%) */
 </style>
 </head>
 <body>
@@ -4398,6 +4462,7 @@ function buguErabi(t,rui,i){
   var keys=Object.keys(B.mochi).filter(function(k){var bb=BUGU[k.split('.')[0]];return B.mochi[k]>0&&bb&&bb.r===rui;}).sort(function(a,b){var pa=a.split('.'),pb=b.split('.');return (+pb[1])-(+pa[1])||Object.keys(BUGU).indexOf(pa[0])-Object.keys(BUGU).indexOf(pb[0]);});
   if(ima){var hz=btn('r','',function(){buguMotsu(t,'',rui,i);showKerai(t);});hz.appendChild(document.createTextNode('外す'));li.appendChild(hz);}
   keys.forEach(function(k){var nok=B.mochi[k]-buguTsukau(k,t,rui,i),dup=hoka.indexOf(k.split('.')[0])>=0,r=btn('r'+(k===ima?' ima':'')+(+k.split('.')[1]===2?' meibutsu':''),'',function(){if(k===ima||buguMotsu(t,k,rui,i)===true)showKerai(t);});
+    if(+k.split('.')[1]===2&&k!==ima&&nok>0&&!dup&&gokuDan(t,{r:rui,i:i,k:k})>gokuDan(t)){r.classList.add('kawaru');r.appendChild(el('span','sugata','姿が変わる'));}   /* 52章 */
     r.appendChild(buguImg(k.split('.')[0]));var sp=el('span');sp.appendChild(el('b',null,buguNa(k)));sp.appendChild(el('br'));sp.appendChild(document.createTextNode(buguKiki(k)));r.appendChild(sp);
     r.appendChild(el('span','mk',k===ima?'持っている':dup?'ほかの枠に同じ種':nok<=0?buguMochinushi(k,t)+'が持っている':'残り'+nok));   /* 残りが無い時は持ち主を出す(持ち替えは区切り2で) */if((nok<=0||dup)&&k!==ima)r.disabled=true;li.appendChild(r);});
   if(!keys.length)li.appendChild(el('div','r','まだ'+BUGU_RUI[rui]+'が無い。蔵を開くと出る'));
@@ -4715,9 +4780,9 @@ function tenshuNiwa(){
     var h=Math.min(R.h,slot/100*22.5*1.25/.7);   /* 立ち絵の幅は高さの約0.7倍。隣と少し重なる(1.25倍)まで縮める。画面の幅は 22.5em */
     off.forEach(function(d,qi){
       var t=j===0&&qi===0?'tono':ke[i++];if(!t)return;
-      var tono=t==='tono',dan=tono?0:tenshuDan(t),b=el('div','ke'+(tono?' tono':'')+(dan?' goku':'')),im=el('img');
+      var tono=t==='tono',dan=tenshuDan(t),b=el('div','ke'+(tono?' tono':'')+(dan?' goku d'+dan:'')),im=el('img');   /* 52章: 殿も段の絵に */
       im.alt=tono?'殿':((UT[t]||{}).name||'');im.onerror=function(){var w='img/'+t+'_win.png';if(this.src.indexOf('_goku')>=0){this.src=w;return;}this.onerror=null;this.src='img/'+t+'.png';};   /* 段の絵 → 勝ちの絵 → ふだんの絵 */
-      im.src=tono?'img/tono_win.png':tenshuE(t,dan);
+      im.src=tenshuE(t,dan);
       im.style.animationDelay=(-(i*.37)%2.4).toFixed(2)+'s';
       var hh=tono?h*1.18:h;
       b.style.left=(50+d*slot-slot/2)+'%';b.style.width=slot+'%';
@@ -4952,7 +5017,7 @@ function showKerai(t){
     if(ok)bt.appendChild(el('span','lv','Lv'+lvOf(k).l));else{var j=el('span','jo');j.innerHTML=K_JOU;bt.appendChild(j);}
     bt.setAttribute('aria-label',UT[k].name);bt.onclick=function(){var x=kao.scrollLeft;showKerai(k);var k2=$('ovShop').querySelector('.kao');if(k2)k2.scrollLeft=x;};kao.appendChild(bt);});o.appendChild(kao);
   /* 立ち絵と、名前・Lv・強さ */
-  var hon=el('div','hon');hon.appendChild(el('div','ashi'));var e=el('img','e'+(has?'':' mada'));e.src='img/'+t+'.png';e.alt='';hon.appendChild(e);
+  var hon=el('div','hon');hon.appendChild(el('div','ashi'));keraiTachi(hon,t,has);   /* 52章 */
   if(EMAKI_OPEN&&has&&(t!=='tono'||emakiHas('tono')))hon.appendChild(emakiFuda(t));
   var mg=el('div','migi');mg.appendChild(el('div','na',b.name));
   if(has){var lg=el('div','lvgyo');lg.appendChild(document.createTextNode('Lv'));lg.appendChild(el('b',null,String(lv)));mg.appendChild(lg);
@@ -5733,6 +5798,40 @@ function loop(ts){
   draw();window.requestAnimationFrame(loop);
 }
 window.__T={tsutoUkeAll:tsutoUkeAll,emaki:emakiOpen,bugu:{init:buguInit,hiku:buguHiku,motsu:buguMotsu,can:buguCan,nokori:buguNokori,of:buguOf},emakiCheck:emakiCheck,emakiThen:emakiThen,buyKerai:buyKerai,KERAI_KAU:KERAI_KAU,kata:function(slot,k,n){var u=G.units[slot];if(!u)return;if(!u.kata)u.kata={};u.kata[k]=n;kimg(k);},unit:function(t,slot){G.units[slot]=makeUnit(t,slot);},pick:openPick,S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,pause:showPause,quit:quitBattle,helpers:showHelpers,reach:function(){var o={d:Math.round(reachD())};G.units.forEach(function(u){if(u)o[u.type]=Math.round(rangeOf(u));});return o;},helperDebut:showHelperDebut,luckOk:function(){var f=luckDone;luckDone=null;$('ovLuck').classList.remove('on');if(f)f();},coach:function(){if(G&&G.coach)coachTap(HELP.x+HELP.w/2,HELP.y+HELP.h/2);},guide:showGuide,debut:showDebut,finish:finish,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
+/* 52章: 極上品の段。極上品の数(6枠のうち格2の数)→ 段(1〜2つ=1段、3〜4つ=2段、5〜6つ=3段)。
+   GOKU_E は段の絵がある家来と何段まであるか。絵が増えたら足すだけ(絵は img/<名>_goku<段>.png。元の <名>.png と同じ足の位置) */
+var GOKU_E={tono:3,ashigaru:3,samurai:3,hime:3,ninja:3,sohei:3,yumi:3,teppo:3};
+function gokuKazu(t,kawari){var e=buguEq(t),n=0;['w','b'].forEach(function(r){e[r].forEach(function(k,j){if(kawari&&kawari.r===r&&kawari.i===j)k=kawari.k;if(k&&+String(k).split('.')[1]===2)n++;});});return n;}
+function gokuDan(t,kawari){return Math.ceil(gokuKazu(t,kawari)/2);}
+function tachiSrc(t,dan){return dan&&(GOKU_E[t]||0)>=dan?'img/'+t+'_goku'+dan+'.png':'img/'+t+'.png';}
+var GOKU_JI=['','一','二','三'],keraiDanMae=null;   /* keraiDanMae: 前に家来の画面で見せた {t,dan}。同じ家来で段が変わった時だけ、替わる動きを出す */
+/* 家来の画面の立ち絵。位置の箱(.eb)の高さは、元の絵(<名>.png)を前と同じ枠(幅10.5em・高さ13.3em)に収めた高さ。
+   段の絵は同じ高さで、横は箱の真ん中に合わせる(幅は絵ごとに違ってよい。殿の3段のように左右へ広げた絵も、人の中心は動かない) */
+function keraiTachi(hon,t,has){
+  var dan=has?gokuDan(t):0,kz=has?gokuKazu(t):0,ari=dan&&(GOKU_E[t]||0)>=dan;
+  var mae=keraiDanMae&&keraiDanMae.t===t?keraiDanMae.dan:dan;keraiDanMae={t:t,dan:dan};
+  var MW=t==='nagae'?12:10.5,MH=t==='nagae'?17.3:13.3;
+  var bx=el('div','eb'+(t==='nagae'?' nagae':'')+(dan?' goku d'+dan+(ari?'':' enashi'):'')),ug=el('div','ug');
+  bx.style.visibility='hidden';
+  if(dan>=3||(dan>=2&&!ari))ug.appendChild(el('div','kiai'));   /* 金の気迫: 3段。段の絵の無い家来は2段から */
+  var moto=function(im){im.alt='';im.onerror=function(){this.onerror=null;this.src='img/'+t+'.png';};};
+  var e=el('img','e'+(has?'':' mada'));moto(e);var e2=null;
+  if(dan!==mae){e.src=tachiSrc(t,mae);e2=el('img','e e2');moto(e2);e2.src=tachiSrc(t,dan);}else e.src=tachiSrc(t,dan);
+  ug.appendChild(e);if(e2)ug.appendChild(e2);bx.appendChild(ug);
+  if(dan)bx.appendChild(el('div','wa'));   /* 足もとの金の輪 */
+  if(dan>mae){var hr=el('div','hiro');hr.appendChild(el('i'));bx.appendChild(hr);
+    [[-3.6,6.5,1.1],[3.2,8.6,.8],[-2.4,10.8,.7],[3.9,4.4,.9]].forEach(function(p,j){var k=el('div','kkira');k.style.cssText='left:calc(50% + '+(p[0]-p[2]/2)+'em);bottom:'+p[1]+'em;width:'+p[2]+'em;height:'+p[2]+'em;animation-delay:'+(.4+j*.12).toFixed(2)+'s';bx.appendChild(k);});
+    var ob=el('div','obi3');ob.appendChild(el('span',null,'姿が変わった'));ob.appendChild(el('b',null,'極 '+GOKU_JI[dan]+'段'));bx.appendChild(ob);}
+  hon.appendChild(bx);
+  if(dan){var gi=el('div','gokuin'+(dan>mae?' agaru':'')),hs=el('span','dhishi');gi.appendChild(el('b','in','極'));
+    for(var j=1;j<=3;j++)hs.appendChild(el('i',j<=dan?'on'+(dan>mae&&j===dan?' pon':''):(j===dan+1&&kz%2===0&&kz<6?'ato':null),j<=dan?'◆':'◇'));   /* あと1つで次の段(極上品が2つ・4つ)の時は、次の菱の縁を金に */
+    gi.appendChild(hs);gi.setAttribute('aria-label','極 '+GOKU_JI[dan]+'段'+(kz%2===0&&kz<6?'(あと1つで次の段)':''));hon.appendChild(gi);
+    /* 名前が長い家来(長柄足軽など)で判が名前に掛かる時は、名前の下(Lv の左)へ下げる */
+    var sageMiru=function(){var na=hon.querySelector('.na');if(na&&gi.isConnected&&gi.getBoundingClientRect().right>na.getBoundingClientRect().left-4)gi.classList.add('sage');};requestAnimationFrame(sageMiru);setTimeout(sageMiru,300);}   /* 名の字の幅は後で決まることがあるので、少し後にもう一度見る */
+  var p=new Image();p.onload=function(){bx.style.height=Math.min(MH,MW*p.naturalHeight/p.naturalWidth).toFixed(3)+'em';bx.style.visibility='';
+    if(dan!==mae){bx.offsetWidth;bx.classList.add(dan>mae?'agaru':'sagaru');}};
+  p.onerror=function(){bx.style.visibility='';};p.src='img/'+t+'.png';
+}
 showHome();
 window.requestAnimationFrame(loop);
 })();
