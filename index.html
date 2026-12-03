@@ -343,7 +343,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .kura .shita2 button{width:auto;min-width:7.5em;margin:0}
 /* 家来の画面の武具の欄。押すと持たせる武具を選ぶ札が開く(閉じるのは×と選んだ時だけ) */
 .kerai .bugu{display:flex;align-items:center;gap:.3em;margin-top:.4em;padding:.12em .5em .12em .2em;white-space:nowrap;border:1px solid rgba(255,214,110,.4);border-radius:.4em;background:rgba(255,226,140,.08);color:#ffe2a0;font:800 .66em var(--go);cursor:pointer}
-.kerai .bugu img{width:1.5em;height:1.5em;object-fit:contain}
+.kerai .bugu img{width:1.5em;height:1.5em;object-fit:contain;border-radius:50%;background:radial-gradient(circle,rgba(255,232,180,.3) 0 55%,rgba(255,232,180,0) 72%);filter:drop-shadow(0 0 .06em rgba(255,240,205,.95)) drop-shadow(0 0 .06em rgba(255,240,205,.6))}   /* 小さい印(打刀は細い・旗は紺)が濃い地に沈まないよう、明るい地と細いふち */
 .kerai .bugu.nashi{color:#9c917c;border-style:dashed}
 .kerai .bugu small{color:#cdbf9f;font-weight:600}
 .buguerabi{position:absolute;left:0;top:0;right:0;bottom:0;z-index:20;background:rgba(5,4,3,.72);display:flex;align-items:center;justify-content:center}
@@ -352,7 +352,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .buguerabi .batsu{position:absolute;right:.3em;top:.25em;width:2em;height:2em;margin:0;padding:0;background:none;border:none;color:#ffe2a0;font:800 1.3em/1 var(--go)}
 .buguerabi .ichiran{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .buguerabi .r{display:flex;align-items:center;gap:.5em;width:100%;margin:0 0 .35em;padding:.35em .5em;border:none;border-radius:.4em;background:rgba(255,226,140,.08);color:#f3ead8;text-align:left;font:600 .8em var(--go)}
-.buguerabi .r img{width:2.2em;height:2.2em;object-fit:contain;flex-shrink:0}
+.buguerabi .r img{width:2.2em;height:2.2em;object-fit:contain;flex-shrink:0;border-radius:50%;background:radial-gradient(circle,rgba(255,232,180,.22) 0 55%,rgba(255,232,180,0) 72%);filter:drop-shadow(0 0 .05em rgba(255,240,205,.9))}
 .buguerabi .r b{color:#ffe2a0}
 .buguerabi .r .mk{margin-left:auto;color:#cdbf9f;font-size:.85em;white-space:nowrap}
 .buguerabi .r.ima{box-shadow:inset 0 0 0 .12em #ffd56a}
@@ -3788,7 +3788,7 @@ var GUIDE={
  kerai:{icon:'kerai',name:'召し抱え',small:'浪人が城を訪ねてきた',hito:'小判で、新しい家来を召し抱えられる',ok:'さっそく見に行く',nav:'kerai',
    rows:[['k:sohei,takajo,horoku','','よろず屋に家来が並ぶ'],['k:kusarigama,kabuki,yamabushi','','小判を貯めて1人ずつ']]},
  bugu:{icon:'kura',name:'武具蔵',small:'第十戦に勝った褒美',hito:'蔵を開くと、家来に持たせる武具が出る',ok:'さっそく開きに行く',nav:'kura',
-   rows:[['#e0b04a,#8a5a14|刀','','毎日1回、ただで開ける'],['#c8302a,#6a1010|極','','極上品はよく効く']]},
+   rows:[['b:katana,gusoku,hata','','毎日1回、ただで開ける'],['#c8302a,#6a1010|極','','極上品はよく効く']]},
  castle:{icon:'kenchiku',name:'城の建築',small:'第十三戦に勝った褒美',hito:'小判で、城の守りを固められる',ok:'さっそく築きに行く',nav:'kenchiku',
    rows:[['#d7b37a,#9c7440|柵','','敵は壊すまで先へ進めない'],['#8fb6d8,#4d7699|堀','','通る敵の足が遅くなる']]}
 };
@@ -3803,6 +3803,7 @@ function showGuide(k,next){
   var kk=el('div','kiki narabi');kk.style.top='24.6em';
   gd.rows.forEach(function(x){var g=el('div','gyo');
     if(x[0]==='items'){['herb','bomb','trap'].forEach(function(q,i){var m=el('img');m.src='img/ui/item_'+q+'.png';m.alt='';m.style.cssText='width:2.12em;height:2.12em;flex-shrink:0'+(i?';margin-left:-.9em':'');g.appendChild(m);});}
+    else if(x[0].indexOf('b:')===0){x[0].slice(2).split(',').forEach(function(q,i){var m=buguImg(q);m.style.cssText='width:2.12em;height:2.12em;flex-shrink:0'+(i?';margin-left:-.6em':'');g.appendChild(m);});}   /* 武具の印(bugu_*.png)。絵が無い時は1字の丸 */
     else if(x[0].indexOf('k:')===0){x[0].slice(2).split(',').forEach(function(q,i){var m=el('img');m.src='img/ui/icon_'+q+'.png';m.alt='';m.style.cssText='width:2.12em;height:2.12em;border-radius:50%;flex-shrink:0'+(i?';margin-left:-.7em':'');g.appendChild(m);});}
     else{var pq=x[0].split('|'),ic=el('span','ic',pq[1]);ic.style.background='linear-gradient('+pq[0]+')';g.appendChild(ic);}
     var sp=el('span');sp.innerHTML=(x[1]?'<b>'+x[1]+'</b> ':'')+x[2];g.appendChild(sp);kk.appendChild(g);});
@@ -3905,7 +3906,7 @@ function tekiOf(st){var a=armyOf(st.n);
 function showHome(){
   /* 第14戦を越えた古い保存データ(買う形より前)で、まだ家来の案内を見ていなければ、一度だけ封印の場面から始める */
   if(!bootTitle&&keraiOld()){G=null;showGuide('kerai',showHome);return;}
-  G=null;hideAll();resetArmed=false;
+  G=null;hideAll();resetArmed=false;emakiOiTsuki();
   var o=$('ovHome');o.innerHTML='';
   var mx=Math.min(S.cleared+1,PLAY_N);
   if(!homeSel||homeSel>mx)homeSel=(S.lastLost&&S.lastLost<=mx)?S.lastLost:mx;
@@ -4173,6 +4174,7 @@ if(DEV&&/[?&]emaki=1/.test(window.location?window.location.search:''))EMAKI_OPEN
 /* EMAKI-BEGIN */
 var EMAKI={
  ashigaru:[{"dai":"残った一人","e":"ashigaru_1","p":["敵が来ると聞いて、城の者はみな逃げた。\n残ったのは、門の前で槍を抱えて座りこむ足軽がひとり。","「逃げぬのか」\n「逃げ足は遅うござる。走るより、突くほうがまだ速い」\n足軽は、握り飯を半分に割って差し出した。","「腹が減っては、殿も戦になりませぬ」\n塩の足りない握り飯だった。\n二人で黙って食べていると、遠くで法螺貝が鳴った。","足軽は立ち上がり、穂先をぼろ布でぬぐった。\n「では、ひと働きしてまいります」\n名を聞こうとした時には、もう門の外へ駆けていた。"]},{"dai":"槍の刻み","e":"ashigaru_2","p":["戦のあと、足軽は槍の柄に小刀で刻みを入れていた。\nもう十を超えている。\n「討った敵の数か」\n「いえ、生きて帰った戦の数にござる」","「敵のほうは、多すぎて覚えておりませぬ」\n殿は笑って、ふと思い出した。\n「そういえば、まだ名を聞いておらぬ」","足軽は少し首をかしげた。\n「村では、弥平と。もう誰も呼びませぬが」\nその晩から、殿は時々その名で呼んだ。\n弥平の返事は、いつも一拍遅れた。"]}],
+ hime:[{"dai":"霧の手当て","e":"hime_1","p":["霧が晴れると、野盗の小屋の前に、桃色の着物の娘がいた。\nしばられた野盗の頭の腕に、布を巻いている。","「さらわれた者が、さらった者の手当てか」\n「傷は傷にございます」\n娘は、きゅっと布の端を結んだ。","身代金を待っていたのだと、野盗の頭がこぼした。\n「待っても来ませぬ。わたくしの家は、先の戦で焼けました」\n娘は、静かに笑っていた。","殿の家来たちも、傷だらけだった。\n娘はたすきを掛け、ひとりずつ手当てをして回った。\n「皆の者、わたくしが支えます」"]},{"dai":"迎えの侍女","e":"hime_2","p":["ある朝、城の門に女が三人並んでいた。\n姫の侍女たちだという。\n「姫さま、お迎えにまいりました」","姫は扇を開いて、首を横に振った。\n「わたくしは、ここで支えると決めました」\n侍女たちは顔を見合わせ、城の中を見回した。","床にはほこり、台所には洗っていない鍋。\n侍女頭が、黙ってたすきを掛けた。\n「では、わたくしどもも残ります。この城は放っておけませぬ」","翌朝、城じゅうの床が光っていた。\n握り飯の塩は、ちょうどよかった。\n弥平だけが、少しさびしそうな顔をした。"]}],
  kiba:[{"dai":"止まらぬ馬","e":"kiba_1","p":["土けむりを上げて、馬が村の道を駆けてきた。\n背の男は手綱を放し、首にしがみついて叫んでいる。\n「一番槍、いただく！　どうどう、疾風、止まれ！」","馬は殿の目の前でぴたりと止まり、道ばたの草を食みはじめた。\n男は転げ落ち、起き上がって胸を張った。\n「こやつ、殿を気に入ったようでござる」","「乗っていたのは、そなたであろう」\n「いえ、こやつが行きたい所へ、拙者がついて行くのでござる」\n疾風が、殿の袖を軽くかんだ。"]},{"dai":"雨やどり","e":"kiba_2","p":["雨が三日続いた。\n騎馬兵は厩の軒下で膝を抱え、ずっと空をにらんでいる。\n「雨の日は、こやつが走りたがりませぬ」","疾風の背はぬれて、ふるえていた。\n殿は自分の着物の袖で、その背をふきはじめた。\n騎馬兵があわてて立ち上がる。","「殿に、そのような……」\n言いかけて、騎馬兵は黙った。\n疾風が、目を細めて殿に首をあずけている。","「殿、こやつが礼を言うておりまする」\n「そなたの口から聞いた気がせぬな」\n騎馬兵は頭をかき、自分も袖で反対側をふきはじめた。"]}],
  nagae:[{"dai":"浜の大男","e":"nagae_1","p":["毛利の兵が引いたあと、浜には竹束が山ほど残っていた。\nその山を、長い槍で上から叩き割っている大男がいた。","「薪にするのでござる。冬は長うござるゆえ」\n割れた竹が、ばらりと浜に散った。\n槍は、殿の背丈の倍もあった。","「その槍、突かぬのか」\n「長すぎて、突くと腕が抜けまする。上から叩くほうが、よう効く」","大男は熊次と名乗った。\n毛利の陣で槍を持たされ、そのまま置いていかれたという。\n「薪を割る者も、城にいりましょう」"]},{"dai":"物干し竿","e":"nagae_2","p":["弥平が、熊次の槍の横に自分の槍を立てた。\n半分にも届かない。\n「これは槍というより、物干し竿にござるな」","熊次は怒らず、その竿に殿の着物を干した。\nよく乾いた。","その夜、敵が竹束を並べて門に迫った。\n熊次が槍を振り下ろすと、竹束はまとめて割れた。","「物干し竿も、役に立ちまするな」\n弥平が握り飯を差し出すと、熊次は黙って受け取った。\n翌朝、槍にはまた着物が干してあった。"]}],
  ninja:[{"dai":"天井の客","e":"ninja_1","p":["夜ふけ、殿がひとりで饅頭を食べていると、天井で声がした。\n「影より参上」\n板がずれて、覆面の顔が逆さにのぞいていた。","忍者は、敵の国から城を探りに来たのだという。\n三日、天井裏にいた。\n「して、何が分かった」","「米蔵は空。北の門の閂は腐っておりまする。それと、殿は夜ふけに饅頭を食べる」\n指を折って数える声は、どこか楽しげだった。","「それを国へ伝えるのか」\n「伝えても、誰も攻めに来ませぬ。取る物がないゆえ」\n忍者は天井から音もなく降りてきた。","「されど、守る者も足りておらぬ。拙者がおれば、一人分は増えまする」\n翌朝、北の門の閂は新しくなっていた。"],"y":20},{"dai":"月の影","e":"ninja_2","p":["満月の夜、殿は月見に忍者を誘った。\n返事はない。\n見ると、柱の影の中にだけ、うずくまる形がある。","「明るすぎまする。顔を見られるのは、どうも」\n殿は団子の皿を持って立ち、自分も影の中へ入った。","月は、縁側の半分しか照らしていなかった。\n団子は、影の中で二人で食べた。"]}],
@@ -4190,6 +4192,10 @@ function emakiKazu(t){var w=EMAKI[t];if(!w||!emakiHas(t))return 0;var l=lvOf(t).
    届く場面を出すのは、このあと新しく加わる家来と、このあと Lv の区切りを越えた話だけ。S.emakiInit が立てば2度とはしない */
 function emakiInit(){if(!EMAKI_OPEN||S.emakiInit)return;S.emakiInit=1;if(!S.emaki)S.emaki={};
   K_ORDER.forEach(function(t){var n=emakiKazu(t),h=emakiN(t);for(var i=h;i<n;i++)emakiMada().push(t+':'+(i+1));if(n>h)S.emaki[t]=n;});save();}
+/* あとから台本が載った家来(姫など)。もう加わっていて、Lv も越えている話は、届く場面を出さずに開き、赤い点を付ける。
+   Lv の区切りを越えた話は戦の終わり(emakiCheck)ですぐ開くので、天守に来た時に開いた数が足りないのは、新しく載った話だけ */
+function emakiOiTsuki(){if(!EMAKI_OPEN||!S.emakiInit)return;if(!S.emaki)S.emaki={};var ch=false;
+  K_ORDER.forEach(function(t){var n=emakiKazu(t),h=emakiN(t);for(var i=h;i<n;i++){emakiMada().push(t+':'+(i+1));ch=true;}if(n>h)S.emaki[t]=n;});if(ch)save();}
 function emakiCheck(){if(!EMAKI_OPEN)return;emakiInit();if(!S.emaki)S.emaki={};
   K_ORDER.forEach(function(t){var n=emakiKazu(t),h=emakiN(t);for(var i=h;i<n;i++){emakiQ.push({t:t,i:i});emakiMada().push(t+':'+(i+1));}if(n>h)S.emaki[t]=n;});}
 function emakiYonda(t,i){var m=emakiMada(),k=m.indexOf(t+':'+(i+1));if(k>=0){m.splice(k,1);save();}}
