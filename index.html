@@ -1504,6 +1504,8 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .kerai .kao button .pt{position:absolute;right:.3em;top:.26em;width:.56em;height:.56em;border-radius:50%;background:#e8453c;box-shadow:0 0 0 .12em #fff;z-index:1}
 /* 【3】戦の数を待つ巻は、空の札を出さない */
 .hito .w.mada .lk.kara{display:none}
+/* お助けの赤丸(家来の顔の赤丸にそろえる。札の内側の右上。「選択中」は札の上の真ん中なので重ならない) */
+.mitari .fuda .pt{position:absolute;right:.32em;top:.32em;width:.56em;height:.56em;border-radius:50%;background:#e8453c;box-shadow:0 0 0 .12em #fff;z-index:1}
 </style>
 </head>
 <body>
@@ -4585,7 +4587,7 @@ function finish(win){
         else{G.newUnit=st.reward;S.hatsu=st.reward;S.hatsuN=null;G.debuts.push({k:'unit',t:st.reward});lines.push({kind:'unit',t:st.reward,s:'新たな家来「'+UT[st.reward].name+'」が加わった'});}}
       if(st.n===SHOP_OPEN){G.debuts.push({k:'shop'});}
       /* 武将を倒すと、お助け武将に加わる。初めての1人(今川義元)はそのまま連れて行く。2人目からは、紹介の画面で入れ換えるかを選ぶ */
-      if(st.boss){var hk=st.boss===true?'yoshimoto':st.boss;if(HELPERS[hk]&&S.helpers.indexOf(hk)<0){S.helpers.push(hk);if(!S.helper&&S.helpers.length===1)S.helper=hk;G.newHelper=hk;G.debuts.push({k:'helper',h:hk});}}
+      if(st.boss){var hk=st.boss===true?'yoshimoto':st.boss;if(HELPERS[hk]&&S.helpers.indexOf(hk)<0){S.helpers.push(hk);if(!S.helper&&S.helpers.length===1)S.helper=hk;else if(helperShin().indexOf(hk)<0)helperShin().push(hk);G.newHelper=hk;G.debuts.push({k:'helper',h:hk});}}
       if(st.n===CASTLE_OPEN){G.debuts.push({k:'castle'});}
       if(st.n===BUGU_OPEN&&BUGU_HIRAKU){G.debuts.push({k:'bugu'});}
       if(st.n===KERAI_OPEN){G.debuts.push({k:'kerai'});}
@@ -4762,21 +4764,28 @@ function showHelperPick(k){
   mark();o.classList.add('on');
 }
 /* 城の画面の「お助け」。加わった武将を並べ、連れて行く1人を選ぶ */
+/* お助けの赤丸(2026-12-07)。新しく加わった武将(2人目から)の札に赤丸。その武将を「連れて行く」にした時か、札が画面に見えた後に一覧を閉じた時に消す。
+   前の記録で、2人目が来てまだ一度も替えていない時は、選んでいない武将を新しい武将とみなす */
+function helperShin(){if(!S.helperShin)S.helperShin=(!S.swapTut&&S.helpers.length>=2)?S.helpers.filter(function(k){return k!==S.helper;}):[];return S.helperShin;}
+var helperMita={};
+function helperMiru(){var o=$('ovTut');if(!o)return;[].forEach.call(o.querySelectorAll('.mitari .fuda[data-shin]'),function(b){var p=b.querySelector('.pt'),r=(p||b).getBoundingClientRect();   /* 赤丸そのものが画面に見えたら「見た」 */if(r.width&&r.bottom>0&&r.top<window.innerHeight&&r.right>0&&r.left<window.innerWidth)helperMita[b.getAttribute('data-shin')]=1;});}
+function helperTojiru(){helperMiru();$('ovTut').onscroll=null;var n=helperShin().filter(function(k){return !helperMita[k];});if(n.length!==helperShin().length){S.helperShin=n;save();}helperMita={};}
 function showHelpers(){
   var o=$('ovTut');hideAll();o.innerHTML='';tutBare('erabi3');
   o.appendChild(sakujiNi(el('h2','fude_a','お助け武将'),'daiji_otasuke'));
   var mt=el('div','mitari'+(S.helpers.length>3?' ooi':S.helpers.length===1?' hitori':''));   /* 1人の時は札を大きく真ん中に(すかすかに見せない) */
   S.helpers.forEach(function(k){var h=HELPERS[k];if(!h)return;var on=S.helper===k,b=el('button','fuda'+(on?' on':''));
     if(on)b.appendChild(el('span','tag','選択中'));   /* 選んでいる印は上の札の1か所だけ(下のボタンは出さない) */
+    if(!on&&helperShin().indexOf(k)>=0){b.setAttribute('data-shin',k);b.appendChild(el('span','pt'));}
     b.appendChild(otasukeKao(k));
     b.appendChild(el('div','kt',h.title));b.appendChild(el('div','nm fude_a',h.name));
     var ef=el('div','ef');ef.appendChild(el('em',null,'常時スキル'));ef.appendChild(document.createTextNode(h.alwaysS));ef.appendChild(el('em','kin','奥義「'+h.ougi+'」'));ef.appendChild(document.createTextNode(h.odescS));b.appendChild(ef);
     if(!on)b.appendChild(el('span','tsure','連れて行く'));
-    b.addEventListener('click',function(){if(on)return;S.helper=k;save();layout();showHelpers();});
+    b.addEventListener('click',function(){if(on)return;S.helper=k;var i=helperShin().indexOf(k);if(i>=0)helperShin().splice(i,1);save();layout();showHelpers();});
     mt.appendChild(b);});
-  o.appendChild(mt);
+  o.appendChild(mt);setTimeout(helperMiru,0);mt.addEventListener('scroll',helperMiru);o.onscroll=helperMiru;
   var sh=el('div','shita'),nb=btn('','だれも連れて行かない',function(){S.helper=null;save();layout();showHelpers();});if(!S.helper)nb.disabled=true;
-  sh.appendChild(nb);if(EMAKI_OPEN)sh.appendChild(btn('','武将の巻',function(){emakiOpen('busho',null,showHelpers);}));sh.appendChild(btn('','戻る',showHome));o.appendChild(sh);
+  sh.appendChild(nb);if(EMAKI_OPEN)sh.appendChild(btn('','武将の巻',function(){helperTojiru();emakiOpen('busho',null,showHelpers);}));sh.appendChild(btn('','戻る',function(){helperTojiru();showHome();}));o.appendChild(sh);
   o.classList.add('on');
 }
 var homeQuiet=false;   /* true のときは、題字の出る動きを付けない(◀▶ や小窓で戦いを選び直しただけのとき) */
@@ -4923,7 +4932,7 @@ function showHome(){
   if(bootTitle){bootTitle=false;var kd=el('div','kido'),kdi=el('img');kdi.alt='殿、敵襲でござる！';kdi.src='img/ui/daiji.png';kd.appendChild(kdi);kd.appendChild(el('p',null,'画面を押して始める'));
     kd.addEventListener('click',function(){kd.classList.add('kieru');setTimeout(function(){if(kd.parentNode)kd.parentNode.removeChild(kd);if(keraiOld()||buguOld())showHome();},400);});o.appendChild(kd);}
   if(S.shopTut&&S.navTut!=='shop')S.shopTut=false;
-  if(S.helpers.length>=2&&!S.swapTut)nbO.classList.add('new');
+  if(helperShin().length||(S.helpers.length>=2&&!S.swapTut))nbO.classList.add('new');   /* 新しく加わった武将の札の赤丸が残っている間は付いたまま */
   if(S.navTut==='kenchiku'&&!nbs.kenchiku.disabled){nbs.kenchiku.classList.add('new');coachHome(o,nbs.kenchiku,function(f){f.appendChild(el('span','mi','城の建築が開いた'));var d=el('div');d.innerHTML='まずは<b>柵を1段</b>築いてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.castleTut=true;save();}},showCastle);}
   else if(S.navTut==='kerai'&&!nbs.shop.disabled){nbs.shop.classList.add('new');coachHome(o,nbs.shop,function(f){f.appendChild(el('span','mi','よろず屋に家来が並んだ'));keraiHokyu();var d=el('div');d.innerHTML='<b>'+((UT[keraiMe()]||{}).name||'家来')+'</b>を召し抱えてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.keraiTut=1;save();}},showShop);}
   else if(S.navTut==='kura'&&nbs.kura&&!nbs.kura.disabled){nbs.kura.classList.add('new');coachHome(o,nbs.kura,function(f){f.appendChild(el('span','mi','武具蔵が開いた'));var d=el('div');d.innerHTML='毎日1回、<b>無料で</b>開ける';f.appendChild(d);},function(){if(S.navTut){S.navTut='';save();}},showKura);}
