@@ -5145,7 +5145,6 @@ var EMAKI={
 /* EMAKI-END */
 var EMAKI_LV=[0,5,10,20,30],EMAKI_KAN='壱弐参肆伍';   /* 何話目が開く Lv(0 は加わった時)。企画書「家来の絵巻を出す時期」 */
 var EMAKI_JO='<svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4.5" y="11" width="15" height="11" rx="2" fill="currentColor"/></svg>';
-var emakiQ=[];   /* 戦のあとに出す話 [{t,i}] */
 function emakiMada(){return S.emakiMada||(S.emakiMada=[]);}
 var EMAKI_TONO=6;   /* 殿は最初からいるので、1話目は第EMAKI_TONO戦に勝つと届く。第1〜5戦は新しい家来とその話が毎回届くので、家来の加わらない最初の戦(第6戦)にして重ねない */
 function emakiHas(t){return t==='tono'?S.cleared>=EMAKI_TONO:S.owned.indexOf(t)>=0;}
@@ -5160,18 +5159,24 @@ function emakiInit(){if(!EMAKI_OPEN||S.emakiInit)return;S.emakiInit=1;if(!S.emak
 function emakiOiTsuki(){if(!EMAKI_OPEN||!S.emakiInit)return;if(!S.emaki)S.emaki={};var ch=false;
   K_ORDER.forEach(function(t){var n=emakiKazu(t),h=emakiN(t);for(var i=h;i<n;i++){emakiMada().push(t+':'+(i+1));ch=true;}if(n>h)S.emaki[t]=n;});if(ch)save();}
 function emakiCheck(){if(!EMAKI_OPEN)return;emakiInit();if(!S.emaki)S.emaki={};
-  K_ORDER.forEach(function(t){var n=emakiKazu(t),h=emakiN(t);for(var i=h;i<n;i++){emakiQ.push({t:t,i:i});emakiMada().push(t+':'+(i+1));}if(n>h)S.emaki[t]=n;});}
+  K_ORDER.forEach(function(t){var n=emakiKazu(t),h=emakiN(t);for(var i=h;i<n;i++){emakiOkuri().push(t+':'+(i+1));emakiMada().push(t+':'+(i+1));}if(n>h)S.emaki[t]=n;});}
+/* 戦のあとに自動で見せる話の待ち(保存する)。1回の戦のあとに見せるのは1話だけで、残りは次の戦のあとへ回す(テストプレイの声 2026-12-07)。
+   解けた話は、待ちの間も家来の画面の絵巻から読める。先に読んだ話は待ちから外す */
+function emakiOkuri(){return S.emakiOkuri||(S.emakiOkuri=[]);}
+function emakiJun(x){var t=x.split(':')[0];return (+x.split(':')[1])*100+(t==='tono'?-1:S.owned.indexOf(t));}   /* 若い話(壱の巻)から先に。同じ巻なら 殿 → 早く加わった家来の順(新しく加わった家来の壱の巻が、古い家来の続きの巻の後ろで待たないように) */
 function emakiYonda(t,i){var m=emakiMada(),k=m.indexOf(t+':'+(i+1));if(k>=0){m.splice(k,1);save();}}
 /* 結果の画面のあと。届いた話を1つずつ出し、終わったら next */
-function emakiThen(next){if(!emakiQ.length){next();return;}var q=emakiQ.shift();emakiTodoku(q.t,q.i,next);}
+function emakiThen(next){var m=emakiMada(),ok=emakiOkuri().filter(function(x){var t=x.split(':')[0];return m.indexOf(x)>=0&&EMAKI[t]&&EMAKI[t][+x.split(':')[1]-1];});
+  ok.sort(function(a,b){return emakiJun(a)-emakiJun(b);});S.emakiOkuri=ok.slice(1);save();
+  if(!ok.length){next();return;}var q=ok[0].split(':');emakiTodoku(q[0],+q[1]-1,next);}
 function emakiOv(cls){var o=$('ovEmaki');hideAll();o.className='ov '+cls;o.innerHTML='';o.onpointerdown=o.onpointerup=o.onclick=null;o.classList.add('on');return o;}
 /* 1. 届く。押すまで閉じない(Esc・外側では閉じない) */
 function emakiTodoku(t,i,next){var w=EMAKI[t][i],o=emakiOv('todoku');
   o.appendChild(el('div','sen'));var kao=el('div','kao');kao.appendChild(kKaoImg(t));o.appendChild(kao);
   var na=el('div','na',UT[t].name);if(i>0)na.appendChild(el('b',null,'Lv'+lvOf(t).l));o.appendChild(na);
   o.appendChild(emakiMaki(EMAKI_KAN.charAt(i)+'の巻'));o.appendChild(el('div','mei',w.dai));
-  o.appendChild(btn('hiraku','ひらく',function(){emakiHiraku(o,function(){emakiYomu(t,i,function(){emakiThen(next);});});}));
-  o.appendChild(btn('ato','あとで読む',function(){emakiQ=[];save();next();}));}   /* 残りの話も「まだ読んでいない」のまま */
+  o.appendChild(btn('hiraku','ひらく',function(){emakiHiraku(o,function(){emakiYomu(t,i,next);});}));
+  o.appendChild(btn('ato','あとで読む',function(){next();}));}   /* 「まだ読んでいない」のまま(家来の画面の絵巻に赤い点) */
 function emakiMaki(dai){var m=el('div','emaki-maki');[['hon','maki_hon'],['himo','maki_himo']].forEach(function(a){var im=el('img',a[0]);im.alt='';im.src='img/ui/'+a[1]+'.png';m.appendChild(im);});m.appendChild(el('div','dai',dai));return m;}
 /* 40章: 届く画面の「ひらく」。ひもが落ち、巻物が上下に開いてから done(読む画面)。動きを減らす設定の時はすぐ done */
 function emakiHiraku(o,done){var m=o.querySelector('.emaki-maki');
