@@ -2524,7 +2524,7 @@ function makeUnit(type,slot){
           multi:0,yoko:b.yoko?1:0,tate:b.tate?1:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,rng:ch==='oikaze'?1.15:1,crit:(ch==='buun'?.1:0)+(type==='kabuki'&&p.l>=3?.12:0),leech:0,slow:0,charge:1,t:.3,sk:b.scd*.6,buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
 }
 function startBattle(n){
-  emakiInit();var st=STAGES[n-1];G=null;layout();S.owned.forEach(loadUnit);if(n===1)loadUnit('ashigaru');loadArmy(armyOf(n));loadBg(st);ET.boss=bossOf(st)||BOSS.yoshimoto;if(st.boss)loadBoss(bimg(ET.boss.img));
+  emakiInit();var st=STAGES[n-1];G=null;layout();Object.keys(SIDE).forEach(loadSide);S.owned.forEach(loadUnit);if(n===1)loadUnit('ashigaru');loadArmy(armyOf(n));loadBg(st);ET.boss=bossOf(st)||BOSS.yoshimoto;if(st.boss)loadBoss(bimg(ET.boss.img));
   G={st:st,mode:'play',units:[null,null,null,null,null,null,null,null],enemies:[],fx:[],dead:[],kills:0,nextPick:10,pickGap:14,later:[],ougi:null,gauge:0,gmax:helperNeed(0),helpN:0,
      fence:{hp:S.cleared>=CASTLE_OPEN?fenceHp(S.fence):0,max:S.cleared>=CASTLE_OPEN?fenceHp(S.fence):0},moat:S.cleared>=CASTLE_OPEN?S.moat:0,t:0,spawnT:.3,spawned:0,wave:1,gapT:0,queue:buildQueue(st),
      baseInt:Math.max(.42,.92-st.n*.05),hpMul:(1.75+(st.n-1)*.14)*(1+(LATE.hp-1)*lateF(st.n))*(st.n>=6&&st.n<=10?MID_HP:1),atkMul:(2.5+(st.n-1)*.06)*(st.n>10?LATE.atk:1),
@@ -2555,7 +2555,10 @@ function waveMul(n,wv){return 1+(.05+((n>20?LATE.wave2:LATE.wave)-.05)*lateF(n))
 /* 堀の帯(MOAT_Y〜MOAT_Y+MOAT_H)に体がかかる高さなら、堀の手前へずらす */
 /* 加勢の絵(side_<名前>_idle / _atk)は、その加勢が出るときに読む */
 var SIDE_LOADED={};
-function loadSide(kind){if(SIDE_LOADED[kind])return;SIDE_LOADED[kind]=true;['idle','atk'].forEach(function(q){var k='side_'+kind+'_'+q;if(!POSE[k])return;var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});}
+/* 援軍の絵は、戦の始めにまとめて読む(前は呼ばれた時に読み始め、届くまでの一瞬、昔の仮の図形が出ていた。テストプレイの声 2026-12-07)。
+   届かなかった絵だけ bad を付け、その時だけ仮の図形で描く */
+function loadSide(kind){if(SIDE_LOADED[kind])return;SIDE_LOADED[kind]=true;['idle','atk'].forEach(function(q){var k='side_'+kind+'_'+q;if(!POSE[k])return;var im=new Image();im.onerror=function(){im.bad=true;};im.src='img/'+k+'.png';IMG[k]=im;});}
+function sideMada(kind){var im=IMG['side_'+kind+'_idle'];return !!(im&&!im.bad&&!(im.complete&&im.naturalWidth));}
 function addSides(kind,y,ttl){loadSide(kind);if(y>MOAT_Y-6&&y<MOAT_Y+MOAT_H+24)y=MOAT_Y+MOAT_H+24;for(var k=0;k<2;k++)G.sides.push({kind:kind,b:SIDE[kind],x:k?W-82:78,y:y,t:.6+k*.4,atkT:0,face:k?-1:1,ttl:ttl||0,ttl0:ttl||0,tagT:SIDE_TAG});}
 /* 加勢の知らせ。初めて見る種類は、戦いを止めて説明する(種類ごとに1回。S.seenSide)。2回目からは知らせの帯だけ。道具や技・奥義で呼んだ加勢は説明しない(緑の輪と名札だけ) */
 var SIDE_SETSU={
@@ -5541,6 +5544,7 @@ function kyKenki(f,a){var q=1-a,x=f.x1+(f.x2-f.x1)*q,y=f.y1+(f.y2-f.y1)*q,th=Mat
     ctx.globalAlpha=ga;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(-12,0,13,-.8,.8);ctx.stroke();}
   ctx.restore();return true;}
 function drawSide(sd,now){
+  if(sideMada(sd.kind))return;   /* 絵がまだ届いていない間は、輪も名札も描かない(仮の図形を一瞬見せない) */
   var b=sd.b,x=sd.x,y=sd.y-(sd.atkT>0?3:0);
   if(sd.ttl>0)bar(sd.x-12,sd.y+7,24,3,sd.ttl/sd.ttl0,'#ffe27a');
   /* 味方の印: 足もとの緑の輪(敵には付けない)。出てから3秒は、頭の上に名札 */
