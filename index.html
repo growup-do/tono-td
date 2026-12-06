@@ -2592,12 +2592,12 @@ function startBattle(n){
     if(S.owned.indexOf(hk0)>=0){var hs=isBack(hk0)?BACK_SLOTS:[1,3,0,4];for(var hi=0;hi<hs.length;hi++)if(!G.units[hs[hi]]){G.units[hs[hi]]=makeUnit(hk0,hs[hi]);break;}}}
   if(st.side){addSides(st.side,UY-300);sideNews(st.side,st.sideText);}
   /* おまじない: この戦いで使い切る */
-  if(S.charm&&CHARM[S.charm]){G.charm=S.charm;S.charm=null;save();}
+  if(S.charm&&CHARM[S.charm]){G.charm=S.charm;S.charm=null;save();shirase('omamori',CHARM[G.charm].name,CHARM[G.charm].d);}
   /* 流れ者の助太刀: まれに、この戦いの間だけ左右に立つ(第1戦は除く) */
   if(n>=2&&lucky('nagaremono')){addSides('ronin',UY-240);if(!S.seenSide)S.seenSide={};S.seenSide.ronin=true;   /* 流れ者は幸運の札が説明を兼ねる(初めての加勢の説明は出さない)。札の間は G.mode='luck' で戦いが止まる */
     later(.6,function(){if(G&&G.mode==='play'){G.mode='luck';showLuck([{k:'nagaremono'}],function(){if(G&&G.mode==='luck')G.mode='play';},true);}});}
   /* 神頼み: 同じ戦いに3回続けて負けていたら、この挑戦だけ殿の体力が2割増し。5回続けて負けていたら4割5分増し(後半で何度も崩されて先へ進めなくなるのを防ぐ) */
-  if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kt=tono();if(kt){kt.max*=S.ls.c>=KAMI2?1.45:1.2;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;G.banner={s:'神頼み: 殿の体力が上がった',t:4,small:true};}
+  if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kt=tono();if(kt){kt.max*=S.ls.c>=KAMI2?1.45:1.2;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(S.ls.c>=KAMI2?'4割5分':'2割')+'上がった',kt?[kt]:null,1);}
   if(S.helper&&(S.helpTut||0)<1)later(1,function(){if(G.mode==='play')G.coach={k:'dai1'};});   /* お助けを連れた最初の戦い: 始まって1秒で台の案内 */
   hideAll();
 }
@@ -2620,7 +2620,7 @@ var SIDE_SETSU={
 function sideNews(k,text){
   var ss=SIDE_SETSU[k];if(!ss)return;if(!S.seenSide)S.seenSide={};
   if(!S.seenSide[k])G.coach={k:'side',kind:k,tag:ss.tag,mi:ss.mi,l1:(text||ss.what).replace(/。$/,'')+'。'};
-  else G.banner={s:ss.tag+' '+(text||ss.mi).replace(/。$/,''),t:2.5,small:true};
+  else if(k!=='ronin')shirase(k==='hyakusho'?'chinoriKasei':'chinori','',(text||ss.what).replace(/。$/,''),G.sides.filter(function(q){return q.kind===k;}));
 }
 function sideTag(sd){var str=sd.b.name,y=sd.y-(sd.b.tower?56:52),a=Math.min(1,(sd.tagT||1)/.4);ctx.save();ctx.globalAlpha=a;ctx.font='bold 10px '+GO;
   var w=ctx.measureText(str).width+16,x=Math.max(w/2+54,Math.min(W-w/2-56,sd.x));rr(x-w/2,y-9,w,18,9);   /* 左の道具の列と右のお助けの台に隠れないよう、内へ寄せる */
@@ -2996,7 +2996,7 @@ function useItem(k){
     setTrap(UY-240,25);
   }else if(k==='hyakusho'){
     for(i=0;i<G.sides.length;i++)if(G.sides[i].item){txt(W/2,120,'百姓はもう来ている','#f3ead8',true);return false;}
-    addSides('hyakusho',UY-200);G.sides[G.sides.length-1].item=G.sides[G.sides.length-2].item=true;
+    addSides('hyakusho',UY-200);G.sides[G.sides.length-1].item=G.sides[G.sides.length-2].item=true;shirase('kasei','村の百姓','が左右から石を投げる',G.sides.slice(-2));
   }else if(k==='taiko'){
     G.drumT=15;
   }else if(k==='noroshi'){
@@ -3589,8 +3589,8 @@ function drawCoach(now){
     var oy=(ys[0]?ys[0].y:H/2)+115;
     ctx.save();ctx.translate(W/2,oy);ctx.rotate(-.03);
     if(!nine('obi_busho',-W*.54,-55,W*1.08,110,[27,0,25,0],[9,0,8,0])){ctx.fillStyle='#f1e6cf';ctx.fillRect(-W*.54,-52,W*1.08,104);}
-    ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#7a1a10';ctx.font='bold 11px '+GO;ctx.fillText(c.tag.split('').join(' '),0,-30);
-    ctx.fillStyle='#1a1004';ctx.font='800 30px '+GO;ctx.fillText(c.mi,0,2);
+    ctx.textAlign='center';ctx.textBaseline='alphabetic';if(shiraseMoji(c.kind==='hyakusho'?['daiji_chinori','daiji_kasei']:['daiji_chinori'],0,-12,50,W-40)===false){ctx.fillStyle='#7a1a10';ctx.font='bold 11px '+GO;ctx.fillText(c.tag.split('').join(' '),0,-30);
+    ctx.fillStyle='#1a1004';ctx.font='800 30px '+GO;ctx.fillText(c.mi,0,2);}
     ctx.fillStyle='#3a2a14';ctx.font='12px '+GO;ctx.fillText(c.l1,0,30,W-30);ctx.restore();
     ctx.save();ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(255,226,160,'+(.65+.35*Math.sin(now/260))+')';ctx.font='bold 12px '+GO;ctx.fillText('画面を押して戦いを始める ▶',W/2,oy+85);ctx.restore();
     return;}
@@ -3669,7 +3669,7 @@ function spawn(type,x,y){
   var e={type:type,b:b,age:0,tg:null,x:x!=null?x:sp0.x,y:y!=null?y:sp0.y,hp:b.hp*hm,max:b.hp*hm,
          t:.5,stun:0,slowT:0,flash:0,atkT:0,hitT:0,callT:0,mv:false,flip:G.enemies.length%2===1,r:b.r,poison:0,pdps:0,psrc:null,wm:wmE(type,G.st.tm,G.st.wx),sumT:5};
   G.enemies.push(e);
-  if(type==='mid')G.banner={s:G.st.mid+' 出現',t:2.2};
+  if(type==='mid')shirase('shutsugen',G.st.mid,'が現れた',[e]);
   if(type==='takeba'&&!S.seenTake){S.seenTake=true;save();G.banner={s:'竹束兵は矢と弾を防ぐ。刀や槍で崩せ',t:4.5};}
   if(type==='suigun'&&!S.seenSuigun){S.seenSuigun=true;save();G.banner={s:'水軍兵は焙烙玉を投げる。並んだ家来もまとめて焼かれる',t:4.5};}
   if(type==='boss'){G.banner=null;loadButai(b.img||'yoshimoto');G.bossIn={t:2.4,b:b,e:e,stamp:0};G.bossAlive=true;}   /* 武将は特別な場面で出る(中ボスは知らせの帯のまま) */
@@ -3704,7 +3704,7 @@ function update(dt){
   if(G.coach){tickFx(dt);return;}   /* 案内の間は戦いを止める */
   if(G.bossIn){G.bossIn.t-=dt;if(!G.bossIn.stamp&&G.bossIn.t<=1.5){G.bossIn.stamp=1;G.shake=.3;}tickFx(dt);if(G.shake>0)G.shake-=dt;if(G.bossIn.t<=0)G.bossIn=null;else return;}
   if(G.ougi){G.ougi.t-=dt;if(G.ougi.e&&G.ougiB)G.ougiB.e=.9-G.ougi.t;if(!G.ougi.hit&&G.ougi.t<=(G.ougi.e?0:.3)){G.ougi.hit=1;helperHit(G.ougi.k);}tickFx(dt);if(G.shake>0)G.shake-=dt;if(G.ougi.t<=0)G.ougi=null;else return;}
-  G.t+=dt;if(G.shake>0)G.shake-=dt;if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
+  G.t+=dt;if(G.shake>0)G.shake-=dt;shiraseTick(isFast()?dt/2:dt);if(G.banner&&!G.shirase){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
   if(G.st.wx==='嵐')raiTick(dt);
   if(G.kabe)kabeTick();
   var i,j,u,e,o,l;
@@ -3857,9 +3857,9 @@ function update(dt){
       else if(e.b.sk==='poison'){var pv=[];for(j=0;j<5;j++)if(j!==2&&alive(G.units[j])&&!(G.units[j].weakT>0))pv.push(G.units[j]);shuffle(pv);
         for(j=0;j<pv.length&&j<2;j++){pv[j].weakT=7;ring(pv[j].x,pv[j].y-20,34,'#b06cff');txt(pv[j].x,pv[j].y-70,'毒','#d6a8ff',true);}}
       else if(e.b.sk==='rojo'){G.rojoT=G.t+ROJO.secs;for(j=0;j<ROJO.n;j++)spawn('takeba',Math.max(20,Math.min(W-20,e.x+(j-1)*40)),e.y+34);
-        for(j=0;j<G.enemies.length;j++){var rq=G.enemies[j];if(rq.hp>0&&rq.type!=='boss')ring(rq.x,rq.y,rq.r+8,'#9fc0ff');}G.banner={s:'籠城: 敵の守りが固くなった',t:2.5,small:true};}
+        for(j=0;j<G.enemies.length;j++){var rq=G.enemies[j];if(rq.hp>0&&rq.type!=='boss')ring(rq.x,rq.y,rq.r+8,'#9fc0ff');}shirase('rojo','敵みな','の守りが固くなった');}
       else if(e.b.sk==='hakari'){var hv=[];for(j=0;j<5;j++)if(j!==2&&alive(G.units[j])&&!(G.units[j].hakaT>0))hv.push(G.units[j]);shuffle(hv);
-        if(hv.length){var hu=hv[0];hu.hakaT=HAKARI.secs;hu.atkT=0;ring(hu.x,hu.y-20,34,'#8fa8c8');txt(hu.x,hu.y-70,'謀','#cfe0ff',true);G.banner={s:'謀: '+UT[hu.type].name+'が動けない',t:2,small:true};}}
+        if(hv.length){var hu=hv[0];hu.hakaT=HAKARI.secs;hu.atkT=0;ring(hu.x,hu.y-20,34,'#8fa8c8');txt(hu.x,hu.y-70,'謀','#cfe0ff',true);shirase('hakarigoto',UT[hu.type].name,'が動けない',[hu]);}}
       else if(e.b.sk==='pincer'){for(j=0;j<2;j++){spawn('keiso',14,UY-250-j*30);spawn('keiso',W-14,UY-250-j*30);}ring(14,UY-265,40,'#ff9ad8');ring(W-14,UY-265,40,'#ff9ad8');G.shake=Math.max(G.shake,.12);}
     }}
     e.age+=dt;
@@ -6097,7 +6097,8 @@ function draw(){
     if(cf)otNaka(fo?'×2':'×1',fcx,fcy,'bold 13px '+GO,'#fff');
     else{ctx.fillStyle='rgba(8,12,28,.45)';ctx.beginPath();ctx.arc(fcx,fcy,15,0,6.283);ctx.fill();otNaka('×2',fcx,fcy,'bold 13px '+GO,'#9a8f78');lockMark(FAST.x+31,FAST.y+31);}
   }
-  if(G.banner){var bx=ibd.length?48:0;if(!nine('shirase_obi',bx,150,W-bx,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx,150,W-bx,40);}ctx.fillStyle=G.banner.small?'#9ff0ff':'#ff9ad8';ctx.font='bold '+(G.banner.small?14:18)+'px '+GO;ctx.fillText(G.banner.s,(bx+W)/2,171,W-bx-16);}
+  drawShirase(now);
+  if(G.banner&&!G.shirase){var bx=ibd.length?48:0;if(!nine('shirase_obi',bx,150,W-bx,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx,150,W-bx,40);}ctx.fillStyle=G.banner.small?'#9ff0ff':'#ff9ad8';ctx.font='bold '+(G.banner.small?14:18)+'px '+GO;ctx.fillText(G.banner.s,(bx+W)/2,171,W-bx-16);}
   if(G.mode==='cheer'){
     var ca=Math.min(1,G.cheerT/.6),cy0=H*.36;
     /* 勝利・敗北の帯(obi_shori・obi_haiboku)は、決まった高さの1本の絵。縦にも横にも伸ばさず、絵の比のまま画面の幅に収めて置く
@@ -6322,6 +6323,75 @@ function drawKiita(){if(!G)return;ctx.save();ctx.fillStyle='#c9b38a';
   for(var i=0;i<G.enemies.length;i++){var en=G.enemies[i];if(en.hp<=0||!(en.oshiT>0))continue;var a=en.oshiT/.3;
     for(var j=0;j<3;j++){ctx.globalAlpha=.55*a*(1-j*.25);ctx.beginPath();ctx.ellipse(en.x+(j-1)*9,en.y+en.r+4+j*14,11+j*3,4+j,0,0,6.283);ctx.fill();}}
   ctx.restore();}
+/* 【59章】知らせの帯。戦の中の出来事を、作字で打ち込んで知らせる(戦は止めない)
+   ユーザー「こういうイベントごとのデザインは全て作字して盛り上がるデザインにして」「神頼み:殿の体力が上がったも作字して」
+   - 置き場: 作字の真ん中を画面の上から 20%(高さ 48px)、添える文を その 36px 下。地は横に溶ける暗い霞で、枠も線も引かない
+   - 時: 0〜.3秒で打ち込み(大きさ 1.7→1)、.3秒で小さく揺れて火花が散る、1.5秒から薄れ、1.8秒で消える
+   - 同じ知らせが出ている間にまた起きたら、出し直さず「×2」「×3」と数を足し、留まる時を延ばす
+   - 続けて起きた知らせは、起きた順に並べて1つずつ出す(待ちは3つまで)。知らせの間は、ふつうの帯(G.banner)は待つ
+   - 「誰に」起きたかを、場の上でも結ぶ: mato(家来・殿・敵・加勢の味方)の足もとに、知らせの色の光の輪を出す */
+var SHIRASE={
+  chinori:     {m:['daiji_chinori'],                c:'132,214,104'},   /* 地の利(櫓の援護) */
+  chinoriKasei:{m:['daiji_chinori','daiji_kasei'],  c:'132,214,104'},   /* 地の利・加勢(百姓) */
+  kasei:       {m:['daiji_kasei'],                  c:'132,214,104'},   /* 道具で呼んだ百姓 */
+  kamidanomi:  {m:['daiji_kamidanomi'],             c:'255,222,120',hashira:1},   /* 殿に光の柱 */
+  omamori:     {m:['daiji_omamori'],                c:'255,128,96'},
+  shutsugen:   {m:['daiji_shutsugen'],              c:'255,84,64'},
+  rojo:        {m:['daiji_rojo'],                   c:'140,178,236'},
+  hakarigoto:  {m:['daiji_hakarigoto'],             c:'176,146,255'}
+},SHIRASE_T={iri:.3,owari:1.8,kie:.3,y:.2,h:48};
+['daiji_chinori','daiji_kasei','daiji_kamidanomi','daiji_omamori','daiji_shutsugen','daiji_rojo','daiji_hakarigoto'].forEach(function(k){if(IMG['moji_'+k])return;var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
+/* k=SHIRASE の名、dare=誰に(金の字)、nani=何が起きたか(白の字)、mato=場で光らせる相手の配列、hp=1 なら添える文の頭にハートの印 */
+function shirase(k,dare,nani,mato,hp){if(!G||!SHIRASE[k])return;if(!G.shiraseQ)G.shiraseQ=[];var c=G.shirase,i;
+  if(c&&c.k===k){c.n++;c.dare=dare||'';c.nani=nani||'';c.mato=mato||c.mato;if(c.t>SHIRASE_T.iri)c.t=SHIRASE_T.iri;c.bump=0;return;}
+  for(i=0;i<G.shiraseQ.length;i++)if(G.shiraseQ[i].k===k){G.shiraseQ[i].n++;G.shiraseQ[i].dare=dare||'';G.shiraseQ[i].nani=nani||'';return;}
+  var o={k:k,dare:dare||'',nani:nani||'',mato:mato||null,hp:!!hp,n:1,t:!c&&G.t<.2?-.6:0};   /* 戦の初めの1つ目は、出陣の字が引いてから(.6秒待つ)。待ちに並ぶ物は待たない */
+  if(!c)G.shirase=o;else if(G.shiraseQ.length<3)G.shiraseQ.push(o);}
+/* update の中で、G.t を進めた後に呼ぶ(案内・奥義・武将の登場の間は update が止まるので、知らせも止まる) */
+/* ×2 の時は update が2回呼ばれるので、半分ずつ進めて本物の時で 1.8秒出す。奥義の技の絵(G.ougiB)が残る間は待つ(上に残る技の名と重ねない) */
+function shiraseTick(dt){var c=G.shirase;if(!c||G.ougiB)return;c.t+=dt;if(c.bump!=null)c.bump+=dt;
+  if(!c.don&&c.t>=SHIRASE_T.iri){c.don=1;G.shake=Math.max(G.shake,.1);c.hib=[];for(var i=0;i<16;i++){var a=i/16*6.283+Math.random()*.3;c.hib.push({a:a,v:90+Math.random()*90,z:2+Math.random()*2.5});}}
+  if(c.t>=SHIRASE_T.owari)G.shirase=G.shiraseQ.shift()||null;}
+function shiraseHart(x,y,r,col){ctx.save();ctx.fillStyle=col;ctx.strokeStyle='#1a0a08';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x,y+r*.9);
+  ctx.bezierCurveTo(x-r*1.3,y,x-r*.9,y-r*1.1,x,y-r*.35);ctx.bezierCurveTo(x+r*.9,y-r*1.1,x+r*1.3,y,x,y+r*.9);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();}
+/* 作字を横に並べて描く(帯と、初めての加勢の案内で使う)。絵がまだ無ければ false */
+function shiraseMoji(m,x,y,h,maxW){var ims=m.map(function(k){return IMG['moji_'+k];});if(ims.some(function(im){return !(im&&im.complete&&im.naturalWidth);}))return false;
+  var gap=h*.08,ws=ims.map(function(im){return h*im.naturalWidth/im.naturalHeight;}),sum=ws.reduce(function(a,b){return a+b;},0)+gap*(ims.length-1);
+  if(maxW&&sum>maxW){var r=maxW/sum;h*=r;gap*=r;ws=ws.map(function(w){return w*r;});sum=maxW;}
+  var lx=x-sum/2;ims.forEach(function(im,i){ctx.drawImage(im,lx,y-h/2,ws[i],h);lx+=ws[i]+gap;});return sum;}
+/* draw の中で、ふつうの帯(G.banner)を描く所の前に呼ぶ */
+function drawShirase(now){var c=G&&G.shirase;if(!c||c.t<0||G.ougi||G.ougiB)return;   /* 奥義の間は隠し、終わってから続きを出す */var d=SHIRASE[c.k],T=SHIRASE_T,e=c.t,col=d.c,
+  a=Math.min(1,e/.12)*Math.max(0,Math.min(1,(T.owari-e)/T.kie)),y0=H*T.y,q=Math.min(1,e/T.iri),s=1+.7*Math.pow(1-q,3),hit=e-T.iri;
+  if(c.bump!=null&&c.bump<.25)s*=1+.12*Math.sin(c.bump/.25*Math.PI);
+  ctx.save();ctx.globalAlpha=a;
+  /* 地: 横に長い楕円の霞。真ん中は暗く、まわりは場に溶ける(枠も線も無い) */
+  ctx.save();ctx.translate(W/2,y0+10);ctx.scale(W*.62/60,1);var g=ctx.createRadialGradient(0,0,0,0,0,60);g.addColorStop(0,'rgba(6,8,18,.72)');g.addColorStop(.62,'rgba(6,8,18,.5)');g.addColorStop(1,'rgba(6,8,18,0)');ctx.fillStyle=g;ctx.fillRect(-60,-60,120,120);ctx.restore();
+  /* 後光: 知らせの色の光が、作字の後ろから8本さす。打ち込みの時に強く、留まる間はゆっくり回る */
+  var gl=hit<0?q*.5:Math.max(.35,1-hit/.5);ctx.save();ctx.translate(W/2,y0);ctx.rotate(now/2400);ctx.globalCompositeOperation='lighter';
+  for(var i=0;i<8;i++){ctx.rotate(6.283/8);var lg=ctx.createLinearGradient(0,0,150,0);lg.addColorStop(0,'rgba('+col+','+(.42*gl)+')');lg.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(0,-3);ctx.lineTo(150,-16);ctx.lineTo(150,16);ctx.lineTo(0,3);ctx.closePath();ctx.fill();}
+  var rg=ctx.createRadialGradient(0,0,0,0,0,70);rg.addColorStop(0,'rgba('+col+','+(.55*gl)+')');rg.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,70,0,6.283);ctx.fill();ctx.restore();
+  /* 打ち込みの火花 */
+  if(c.hib&&hit<.6){ctx.save();ctx.globalCompositeOperation='lighter';c.hib.forEach(function(p){var r=p.v*hit*(1-hit*.6);ctx.globalAlpha=a*(1-hit/.6);ctx.fillStyle=p.z>3.5?'#fff6d0':'rgb('+col+')';ctx.beginPath();ctx.arc(W/2+Math.cos(p.a)*r*1.6,y0+Math.sin(p.a)*r*.7,p.z,0,6.283);ctx.fill();});ctx.restore();}
+  /* 作字(絵が無ければ字で) */
+  var mw=shiraseMoji(d.m,W/2,y0,T.h*s,W-48);
+  if(mw===false){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 '+Math.round(34*s)+'px '+GO;ctx.lineJoin='round';ctx.lineWidth=6;ctx.strokeStyle='#120c04';var t0=d.m.map(function(k){return ({daiji_chinori:'地の利',daiji_kasei:'加勢',daiji_kamidanomi:'神頼み',daiji_omamori:'御守',daiji_shutsugen:'出現',daiji_rojo:'籠城',daiji_hakarigoto:'謀'})[k];}).join(' ');
+    ctx.strokeText(t0,W/2,y0);ctx.fillStyle='#ffd84a';ctx.fillText(t0,W/2,y0);mw=ctx.measureText(t0).width;ctx.restore();}
+  /* ×2: 作字の右肩に */
+  if(c.n>1){var bs=c.bump!=null&&c.bump<.25?1+.3*Math.sin(c.bump/.25*Math.PI):1;ctx.save();ctx.translate(W/2+mw/2+16,y0-14);ctx.scale(bs,bs);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 italic 20px '+GO;ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#120c04';ctx.strokeText('×'+c.n,0,0);ctx.fillStyle='rgb('+col+')';ctx.fillText('×'+c.n,0,0);ctx.restore();}
+  /* 添える文: 誰に(知らせの色)+何が(白)。打ち込みの後に下から出る */
+  if(e>.2&&(c.dare||c.nani)){var b=Math.min(1,(e-.2)/.2),ty=y0+36+6*(1-b);ctx.save();ctx.globalAlpha=a*b;ctx.font='bold 14px '+GO;ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='rgba(10,8,4,.95)';
+    var hw=c.hp?18:0,w1=c.dare?ctx.measureText(c.dare).width:0,sp=c.dare&&c.nani&&!/^[がのはを]/.test(c.nani)?6:0,w2=ctx.measureText(c.nani).width,sc=Math.min(1,(W-28)/(hw+w1+sp+w2)),x=W/2-(hw+w1+sp+w2)*sc/2;
+    ctx.translate(x,ty);ctx.scale(sc,sc);if(c.hp)shiraseHart(7,0,7,'#ff5a6a');
+    if(c.dare){ctx.strokeText(c.dare,hw,0);ctx.fillStyle='rgb('+col+')';ctx.fillText(c.dare,hw,0);}
+    ctx.strokeText(c.nani,hw+w1+sp,0);ctx.fillStyle='#fff6e6';ctx.fillText(c.nani,hw+w1+sp,0);ctx.restore();}
+  ctx.restore();
+  /* 誰に: 場の相手の足もとに光の輪(打ち込みから 1.2秒)。神頼みは殿に天から光の柱 */
+  if(c.mato&&hit>0&&hit<1.2){var ma=Math.min(1,hit/.12)*Math.min(1,(1.2-hit)/.3);ctx.save();ctx.globalCompositeOperation='lighter';
+    c.mato.forEach(function(o){if(!o||(o.hp!=null&&o.hp<=0))return;var ox=o.x,oy=o.y,rr0=26+10*Math.min(1,hit/.3);
+      if(d.hashira){var hg=ctx.createLinearGradient(0,0,0,oy);hg.addColorStop(0,'rgba('+col+',0)');hg.addColorStop(1,'rgba('+col+','+(.5*ma)+')');ctx.fillStyle=hg;ctx.fillRect(ox-22,0,44,oy);}
+      ctx.globalAlpha=ma;ctx.strokeStyle='rgb('+col+')';ctx.lineWidth=3;ctx.shadowColor='rgb('+col+')';ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(ox,oy+4,rr0,rr0*.38,0,0,6.283);ctx.stroke();ctx.shadowBlur=0;});
+    ctx.restore();}
+}
 showHome();
 window.requestAnimationFrame(loop);
 })();
