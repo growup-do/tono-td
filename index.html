@@ -1506,6 +1506,19 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .hito .w.mada .lk.kara{display:none}
 /* お助けの赤丸(家来の顔の赤丸にそろえる。札の内側の右上。「選択中」は札の上の真ん中なので重ならない) */
 .mitari .fuda .pt{position:absolute;right:.32em;top:.32em;width:.56em;height:.56em;border-radius:50%;background:#e8453c;box-shadow:0 0 0 .12em #fff;z-index:1}
+/* 57章: 広場で歩く。.ke は位置決めだけ、.aruki は横の動き(transform)、.muki は向き(transform)、img はゆれ(translate・rotate)。押せる所は .atari(44px 以上) */
+.niwa .ke.ugoku::before,.niwa .ke.ugoku::after{display:none}
+.niwa .ke .aruki{position:absolute;left:0;right:0;top:0;bottom:0;will-change:transform}
+.niwa .ke .muki{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;justify-content:center;align-items:flex-end}
+.niwa .ke .aruki::before{content:'';position:absolute;left:50%;bottom:-.12em;width:2.4em;height:.55em;margin-left:-1.2em;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.5),rgba(0,0,0,0) 70%)}
+.niwa .ke.goku .aruki::after{content:'';position:absolute;left:50%;bottom:-.2em;width:2.6em;height:.7em;margin-left:-1.3em;border-radius:50%;box-shadow:0 0 0 .08em #f5cf6a,0 0 .4em .05em rgba(255,206,90,.75);pointer-events:none}
+.niwa .ke.goku.d3 .aruki::after{box-shadow:0 0 0 .08em #f5cf6a,0 0 .45em .08em rgba(255,206,90,.75);outline:.07em solid #f5cf6a;outline-offset:.14em}
+.niwa .ke.aruku img{animation:aruku .5s ease-in-out infinite}   /* 歩く間: 小さく上下し、左右に少し傾く(足のこまが無いので、体のゆれで歩いて見せる) */
+@keyframes aruku{0%,100%{translate:0 0;rotate:-2.5deg}25%{translate:0 -.2em;rotate:0deg}50%{translate:0 0;rotate:2.5deg}75%{translate:0 -.2em;rotate:0deg}}
+.niwa .ke .atari{position:absolute;left:50%;bottom:0;width:100%;height:100%;min-width:44px;min-height:44px;transform:translateX(-50%);margin:0;padding:0;border:none;background:none;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){.niwa .ke img,.niwa .ke.aruku img{animation:none}}
+/* 57章: 天守の案内(指さし)が出ている間は、広場の家来を押せない(案内と取り合わない。押しても案内は壊れないが、別の画面へ逸れないように) */
+#ovHome:has(> .coach) .niwa .atari{pointer-events:none}
 </style>
 </head>
 <body>
@@ -1686,7 +1699,7 @@ var PERK={
 var SKD={tono:'一閃: 周りの敵すべてに大ダメージ',ashigaru:'槍衾: 近くの敵を押し返して動きを止める'};
 /* お助け武将。倒した武将が加わり、1人だけ連れて行ける。always=いつも働く効き目、ougi=奥義の名前、short=右の台に出す字 */
 var HELPERS={
- yoshimoto:{name:'今川義元',title:'海道一の弓取り',pic:'img/yoshimoto.png',line:'「海道一の弓取りが、力を貸してやろう」',always:'家来の体力が15%上がる',ougi:'援軍',short:'援軍',alwaysS:'家来の体力 +15%',odescS:'押し返して2秒止める',odesc:'すべての敵を押し返して2秒のあいだ動きを止め、傷を負わせる'},
+ yoshimoto:{name:'今川義元',title:'海道一の弓取り',pic:'img/yoshimoto.png',line:'「海道一の弓取りが、力を貸してやろう」',always:'殿と家来の体力が25%上がる',ougi:'援軍',short:'援軍',alwaysS:'殿と家来の体力 +25%',odescS:'押し返して3秒止める',odesc:'すべての敵を押し返して3秒のあいだ動きを止め、傷を負わせる'},
  dosan:{name:'斎藤道三',title:'美濃の蝮',pic:'img/dosan.png',line:'「蝮の毒、貸してやろう」',always:'味方の攻撃が10%上がる',ougi:'蝮の毒',short:'蝮の毒',alwaysS:'味方の攻撃 +10%',odescS:'8秒の毒で足を鈍らせる',odesc:'すべての敵に8秒のあいだ毒を浴びせ、足を鈍らせる(武将への毒は半分)'},
  ujiyasu:{name:'北条氏康',title:'相模の獅子',pic:'img/ujiyasu.png',line:'「小田原の守り、貸してやろう」',always:'城の柵の耐久が30%上がる',ougi:'河越夜戦',short:'夜戦',alwaysS:'柵の耐久 +30%',odescS:'闇で4秒止める',odesc:'すべての敵を闇で包み、4秒のあいだ動きを止めて傷を負わせる(武将は2秒)'},
  motonari:{name:'毛利元就',title:'安芸の謀神',pic:'img/motonari.png',line:'「謀は多きが勝つ。力を貸そう」',always:'家来の技が15%早く溜まる',ougi:'三本の矢',short:'三本の矢',alwaysS:'技の溜まり +15%',odescS:'大きな矢で強い敵3人を射る',odesc:'いちばん体力の多い敵3人に大きな矢を射る(体力の4割。武将は6%)。周りの敵にも傷を負わせ、1.5秒止める'},
@@ -1803,6 +1816,8 @@ var SIDE={
  yagura:{name:'砦の弓兵',atk:8.5,cd:.9,range:270,body:'#2f3f6b',hat:'#f3ead8',shot:'#bff0a8',tower:true}
 };
 /* 浅井長政(お助け)の数(2026-12-07、テストプレイの声「長政が弱い」から強めた)。hashi=両端の枠の攻撃の倍率、tome=奥義で止める秒、fuku=奥義の伏兵(軍師の伏兵より強い) */
+/* 今川義元(お助け)の数(2026-12-07、5人の強さをそろえるため強めた。負けのほとんどは殿が倒れる事なので、殿の体力にも効かせる)。tai=殿と家来の体力の倍率、tome=援軍で止める秒、kizu=援軍の痛手 */
+var YOSHI={tai:1.25,tome:3,kizu:120};
 var NAGA={hashi:1.3,tome:3,fuku:Object.assign({},SIDE.fukuhei,{atk:22})};
 /* 武将(ボス)。戦いの中では type は 'boss' のまま、startBattle で ET.boss をその戦いの武将に差し替える */
 var BOSS={yoshimoto:ET.boss,
@@ -2526,7 +2541,7 @@ function makeUnit(type,slot){
   loadUnit(type);
   var ch=G&&G.charm;
   var b=UT[type],p=lvOf(type),hp=b.hp*lvHpM(p.l);
-  if(type!=='tono'&&S.helper==='yoshimoto')hp*=1.15;
+  if(S.helper==='yoshimoto')hp*=YOSHI.tai;
   var bg=buguOf(type),bv=function(k){return bg&&bg[k]?1+bg[k]:1;};hp*=bv('h');   /* 武具(6枠の効き目を足したもの) */
   return {bga:bv('a'),bgs:bv('s'),bgr:bv('r'),bgk:bv('k'),bgt:bv('t'),bgd:bv('d'),bgj:bv('j'),type:type,b:b,slot:slot,x:SLOT_X[slot],y:slot>=5?BY:UY,hp:hp,max:hp,max0:hp,atkMul:lvAtkM(p.l)*(S.helper==='dosan'?1.1:1),pow:1,spd:1,lvl:p.l,xp:p.x,
           multi:0,yoko:b.yoko?1:0,tate:b.tate?1:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,rng:ch==='oikaze'?1.15:1,crit:(ch==='buun'?.1:0)+(type==='kabuki'&&p.l>=3?.12:0),leech:0,slow:0,charge:1,t:.3,sk:b.scd*.6,buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
@@ -3362,10 +3377,10 @@ function helperHit(hk){
     ya.forEach(function(q,n){later(n*.18,function(){if(!G||q.hp<=0)return;shot(q.x,-30,q.x,q.y-q.r,'#ffe2a0',4);boom(q.x,q.y,34);ring(q.x,q.y,60,'#ffe2a0');
       hit(q,q.max*(q.type==='boss'?.06:.4),null,false);var l=inRange(q.x,q.y,60);for(var j=0;j<l.length;j++){var z=l[j].e;if(z===q||z.hp<=0)continue;hit(z,60,null,false);if(z.type!=='boss')z.stun=Math.max(z.stun,1.5);}});});
   }else if(hk==='nagamasa'){   /* 挟み撃ち: 左右に伏兵が20秒、全部の敵を3秒止める(武将も)。長政の伏兵は攻撃 22(軍師の「伏兵」は 13 のまま) */
-    summon('fukuhei',UY-350,20);G.sides.forEach(function(sd){if(sd.kind==='fukuhei')sd.b=NAGA.fuku;});
+    summon('fukuhei',UY-350,20);G.sides.forEach(function(sd){if(sd.kind==='fukuhei')sd.b=NAGA.fuku;});G.hashiT=Date.now();
     for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;e.stun=Math.max(e.stun,NAGA.tome);ring(e.x,e.y,30,'#7fd0c0');}
-  }else{   /* 援軍(今川義元): 押し返して2秒止め、傷を負わせる */
-    for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;e.stun=2;if(e.type!=='boss')e.y=Math.max(10,e.y-120);ring(e.x,e.y,30,'#ffd84a');spark(e.x,e.y-e.r*.4,'#ffd84a',true);hit(e,70,null,false);}
+  }else{   /* 援軍(今川義元): 押し返して YOSHI.tome 秒止め、傷を負わせる */
+    for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;e.stun=Math.max(e.stun,YOSHI.tome);if(e.type!=='boss')e.y=Math.max(10,e.y-120);ring(e.x,e.y,30,'#ffd84a');spark(e.x,e.y-e.r*.4,'#ffd84a',true);hit(e,YOSHI.kizu,null,false);}
   }
 }
 /* 奥義の場面を描く(いちばん上に重ねる)。後光と花吹雪の絵(fx_goko、fx_hanafubuki)は、届いていれば使う */
@@ -4082,7 +4097,7 @@ function effectsOf(u){
   if(w.spd<1)a.push(['shu',st.wx,'寒さで攻撃の間隔が延びる']);
   if(st.wx==='霧'&&b.range>0&&t!=='hime'){var gOn=G.units.some(function(q){return alive(q)&&q.type==='gunshi';});
     if(t==='ninja')a.push(['midori','霧','攻撃が外れない']);else if(gOn)a.push(['midori','軍師','霧でも攻撃が外れない']);else a.push(['shu','霧','遠くへの攻撃が'+Math.round(MISS*100)+'%外れる']);}
-  if(t!=='tono'&&!isBack(t)&&S.helper==='yoshimoto')a.push(['midori','今川義元','体力 +15%']);   /* 後ろの家来は狙われないので、体力の行は出さない */
+  if(!isBack(t)&&S.helper==='yoshimoto')a.push(['midori','今川義元','体力 +'+Math.round((YOSHI.tai-1)*100)+'%']);   /* 後ろの家来は狙われないので、体力の行は出さない */
   if(S.helper==='dosan')a.push(['midori','斎藤道三','攻撃 +10%']);
   if(S.helper==='motonari'&&hasSkill(u))a.push(['midori','毛利元就','技の溜まり +15%']);
   if(S.helper==='nagamasa'&&(u.slot===0||u.slot===4))a.push(['midori','浅井長政','攻撃 +'+Math.round((NAGA.hashi-1)*100)+'%(端の枠)']);
@@ -4828,6 +4843,54 @@ var NIWA={mae:{y:56,w:80,h:4.3},oku:{y:37,w:60,h:3.1},maxR:5,hitoR:7};
 function niwaRetsu(r){var a=[];for(var j=0;j<r;j++){var u=r>1?j/(r-1):0,m=NIWA.mae,k=NIWA.oku;
   if(r===2)u=j*.5;   /* 2列の時は、前と真ん中に */
   a.push({y:m.y+(k.y-m.y)*u,w:m.w+(k.w-m.w)*u,h:m.h+(k.h-m.h)*u});}return a;}
+/* 57章: 天守の広場で、殿と家来が歩いたり立ち止まったりする。押すと、その家来の画面が開く。
+   作り: 位置決めの箱 .ke(今のまま) > 歩く箱 .aruki(transform の translateX だけ。transition で動かす) > 向きの箱 .muki(transform の scaleX だけ) > img(上下のゆれ。translate・rotate の個別の性質だけ)。
+   動きと位置決めを別の要素に分ける(Safari)。毎こまの JS は回さず、1人ずつの setTimeout で次の動きを決め、動きは transition に任せる(40人でも軽い)。
+   動きを減らす設定の時は、歩かせない(ゆれも CSS で止める) */
+var NIWA_UGO={hayasa:16,tachi:[2.6,6.5],aruku:.62,kachi:.14,haba:1.7,habaTono:.7,aida:.45,saisho:.2,kachiT:1.8};   /* hayasa=1秒に進む px、tachi=立ち止まる秒、aruku・kachi=立ち止まった後に歩く・勝ちの姿になる割合、haba=歩ける広さ(席の幅の倍)、aida=となりと空ける間(席の幅の倍)、saisho=一度に歩くいちばん短い道のり(席の幅の倍)。列は席1つぶんで詰まっているので、0.45・0.2 にして歩けるようにした(2026-12-07) */
+function niwaUgokasu(niwa){
+  var kes=[].slice.call(niwa.querySelectorAll('.ke'));
+  kes.forEach(function(b){var im=b.querySelector('img');if(!im)return;
+    var ar=el('div','aruki'),mk=el('div','muki'),at=el('button','atari');
+    at.type='button';at.setAttribute('aria-label',(b.dataset.t==='tono'?'殿':im.alt)+'の画面を開く');
+    at.addEventListener('click',function(ev){ev.stopPropagation();showKerai(b.dataset.t);});
+    b.removeChild(im);mk.appendChild(im);ar.appendChild(mk);ar.appendChild(at);b.appendChild(ar);b.classList.add('ugoku');});
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var W=niwa.getBoundingClientRect().width||niwa.offsetWidth;if(!W){requestAnimationFrame(function(){niwaUgokasu2(niwa,kes);});return;}
+  niwaUgokasu2(niwa,kes);
+}
+function niwaUgokasu2(niwa,kes){
+  var W=niwa.getBoundingClientRect().width,U=NIWA_UGO,rui={};
+  var hito=kes.map(function(b){var sl=parseFloat(b.style.width)/100*W,ho=(parseFloat(b.style.left)/100*W)+sl/2,r=b.style.bottom;
+    var h={b:b,ar:b.querySelector('.aruki'),mk:b.querySelector('.muki'),im:b.querySelector('img'),t:b.dataset.t,sl:sl,ho:ho,x:0,mx:0,muki:1,r:r};
+    (rui[r]=rui[r]||[]).push(h);return h;});
+  /* 列の端: 列のいちばん外の席より外へは出ない(柵や大筒にめり込まない) */
+  Object.keys(rui).forEach(function(r){var L=rui[r],lo=Math.min.apply(null,L.map(function(o){return o.ho;})),hi=Math.max.apply(null,L.map(function(o){return o.ho;}));L.forEach(function(o){o.lo=lo-o.sl*.2;o.hi=hi+o.sl*.2;});});
+  var tsugi=function(h,ms){h.tm=setTimeout(function(){ugoki(h);},ms);};
+  var ugoki=function(h){
+    if(!niwa.isConnected){return;}
+    if(document.hidden){tsugi(h,1500);return;}
+    var p=Math.random();
+    if(p<U.aruku){
+      var R=h.sl*(h.t==='tono'?U.habaTono:U.haba),hoka=rui[h.r].filter(function(o){return o!==h;}),best=null;
+      for(var k=0;k<8&&best===null;k++){var c=(Math.random()*2-1)*R;if(Math.abs(c-h.x)<h.sl*U.saisho)continue;
+        if(h.ho+c<h.lo||h.ho+c>h.hi)continue;
+        var a=h.ho+c,a0=h.ho+Math.min(h.x,c),a1=h.ho+Math.max(h.x,c),ok=hoka.every(function(o){var oa=o.ho+o.mx,ob=o.ho+o.x;   /* 相手の行き先と今の所の両方から、間を空ける。通り道に相手の行き先があれば避ける */
+          var m=Math.min(h.sl,o.sl)*U.aida;return Math.abs(a-oa)>=m&&Math.abs(a-ob)>=m&&!(oa>a0-m*.5&&oa<a1+m*.5);});
+        if(ok)best=c;}
+      if(best!==null){var d=best-h.x,sec=Math.abs(d)/U.hayasa;h.mx=best;
+        h.muki=d<0?-1:1;h.mk.style.transform='scaleX('+h.muki+')';
+        h.b.classList.add('aruku');h.ar.style.transition='transform '+sec.toFixed(2)+'s linear';h.ar.style.transform='translateX('+best.toFixed(1)+'px)';
+        setTimeout(function(){h.x=best;h.b.classList.remove('aruku');},sec*1000);
+        tsugi(h,sec*1000+ra(U.tachi)*1000);return;}
+    }else if(p<U.aruku+U.kachi&&h.b.dataset.kachi){   /* ときどき勝ちの姿(段の絵の家来は、段の絵のまま) */
+      var moto=h.im.src;h.im.src=h.b.dataset.kachi;h.b.classList.add('kachi');
+      setTimeout(function(){if(h.im.src===h.b.dataset.kachi||h.im.src.indexOf(h.b.dataset.kachi)>=0)h.im.src=moto;h.b.classList.remove('kachi');},U.kachiT*1000);
+      tsugi(h,U.kachiT*1000+ra(U.tachi)*1000);return;}
+    tsugi(h,ra(U.tachi)*1000);};
+  var ra=function(a){return a[0]+Math.random()*(a[1]-a[0]);};
+  hito.forEach(function(h,i){tsugi(h,400+i*260+Math.random()*1500);});   /* いっせいに歩き出さないよう、ずらして始める */
+}
 function tenshuNiwa(){
   var niwa=el('div','niwa'),ke=S.owned.slice().sort(function(a,b){return lvOf(b).l-lvOf(a).l;}),n=ke.length+1;   /* +1 は殿 */
   var r=Math.min(NIWA.maxR,Math.max(1,Math.ceil(n/NIWA.hitoR))),k=Math.ceil(n/r),i=0,RS=niwaRetsu(r);
@@ -4843,9 +4906,9 @@ function tenshuNiwa(){
     var h=Math.min(R.h,slot/100*22.5*1.25/.7);   /* 立ち絵の幅は高さの約0.7倍。隣と少し重なる(1.25倍)まで縮める。画面の幅は 22.5em */
     off.forEach(function(d,qi){
       var t=j===0&&qi===0?'tono':ke[i++];if(!t)return;
-      var tono=t==='tono',dan=tenshuDan(t),b=el('div','ke'+(tono?' tono':'')+(dan?' goku d'+dan:'')),im=el('img');   /* 52章: 殿も段の絵に */
+      var tono=t==='tono',dan=tenshuDan(t),b=el('div','ke'+(tono?' tono':'')+(dan?' goku d'+dan:'')),im=el('img');b.dataset.t=t;   /* 57章: 押した時に開く家来 */   /* 52章: 殿も段の絵に */
       im.alt=tono?'殿':((UT[t]||{}).name||'');im.onerror=function(){var w='img/'+t+'_win.png';if(this.src.indexOf('_goku')>=0){this.src=w;return;}this.onerror=null;this.src='img/'+t+'.png';};   /* 段の絵 → 勝ちの絵 → ふだんの絵 */
-      im.src=tenshuE(t,dan);
+      im.src=tenshuE(t,dan);if(!(dan&&(GOKU_E[t]||0)>=dan)){im.src='img/'+t+'.png';b.dataset.kachi='img/'+t+'_win.png';}   /* 57章: ふだんは立ち姿、ときどき勝ちの姿 */
       im.style.animationDelay=(-(i*.37)%2.4).toFixed(2)+'s';
       var hh=tono?h*1.18:h;
       b.style.left=(50+d*slot-slot/2)+'%';b.style.width=slot+'%';
@@ -4898,7 +4961,7 @@ function showHome(){
   homeQuiet=false;
   if(S.charm&&CHARM[S.charm]){var om=el('div','omaji');om.appendChild(el('span','chip midori','おまじない'));om.appendChild(document.createTextNode(CHARM[S.charm].name+'(次の戦いだけ、'+CHARM[S.charm].d+')'));o.appendChild(om);}
   /* 殿と家来: 全員を広場に */
-  o.appendChild(tenshuNiwa());
+  var nw=tenshuNiwa();o.appendChild(nw);niwaUgokasu(nw);   /* 57章 */
   /* ◀ [戦の札] ▶。札の左は戦場の小さな絵(押すと戦を選ぶ)、右は第○戦・名と出陣 */
   var fr=el('div','hfuda2'),ik=el('div','ikf');
   var pv=maruShirushi(btn('ya','◀',function(){homeSel=n-1;homeQuiet=true;showHome();}));if(pv.setAttribute)pv.setAttribute('aria-label','前の戦へ');if(n<=1)pv.disabled=true;
@@ -5576,12 +5639,16 @@ function kyKenki(f,a){var q=1-a,x=f.x1+(f.x2-f.x1)*q,y=f.y1+(f.y2-f.y1)*q,th=Mat
     for(var kz=2;kz>=0;kz--){ctx.globalAlpha=ga*[1,.4,.18][kz];ctx.strokeStyle=f.col;ctx.lineWidth=kz?1.6:2.4;ctx.beginPath();ctx.arc(-12-kz*9,0,13,-1.05,1.05);ctx.stroke();}
     ctx.globalAlpha=ga;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(-12,0,13,-.8,.8);ctx.stroke();}
   ctx.restore();return true;}
-/* 長政の両端の枠の印(2026-12-07): 置き場の丸の外に、浅井の色(青緑)の細い輪を2重に。光は動かさない(技が溜まった時の水色の光は脈打ち、仁王立ち・極上品の輪は金なので、見分けがつく)。
-   左右の外側に、小さな亀甲(浅井の家紋の形)を1つずつ */
-function nagaHashi(x,y){ctx.save();ctx.shadowColor='rgba(127,208,192,.9)';ctx.shadowBlur=6;ctx.strokeStyle='rgba(127,208,192,.85)';ctx.lineWidth=1.6;
-  ctx.beginPath();ctx.ellipse(x,y,35,14,0,0,6.283);ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;ctx.strokeStyle='rgba(127,208,192,.5)';ctx.beginPath();ctx.ellipse(x,y,39,16.5,0,0,6.283);ctx.stroke();
-  ctx.fillStyle='rgba(127,208,192,.9)';[-1,1].forEach(function(sg){var cx=x+sg*39,r=3.4;ctx.beginPath();for(var k=0;k<6;k++){var an=Math.PI/3*k;ctx.lineTo(cx+r*Math.cos(an),y+r*.8*Math.sin(an));}ctx.closePath();ctx.fill();});
-  ctx.restore();}
+/* 長政の両端の枠の印(UI の案 E 仕様 4章・5-1 drawHashi、2026-12-07)。長政を連れている戦の間、両端の枠(slot 0 と 4)の台の外側の横に、
+   淡い白の円(縁と光は青緑)の上に浅井の家紋を 22px。ゆっくり明滅し、奥義が効いた時(G.hashiT)に 1.6倍に膨らんで 0.4秒で戻る。空いている枠にも出す。
+   台のまわりには点線・技の水色・極上品の金・仁王立ちの輪がもうあるので、輪にはせず家紋の形で分ける。台の段で描くので、家来の絵より後ろになる */
+var HASHI_KM=null;
+function drawHashi(i,now){if(S.helper!=='nagamasa'||!G||(i!==0&&i!==4))return;
+  if(!HASHI_KM){HASHI_KM=new Image();HASHI_KM.src='img/ui/kamon_azai.png';}var km=HASHI_KM;if(!(km.complete&&km.naturalWidth))return;
+  var b=G.hashiT?(now-G.hashiT)/1000:-1,f=b>=0&&b<.4?1+.6*Math.sin(b/.4*Math.PI):1,a=.7+.1*Math.sin(now/190);
+  var x=SLOT_X[i]+(i===0?-29:29),y=UY-2,z=22*f;ctx.save();ctx.globalAlpha=f>1?1:a;
+  ctx.fillStyle='rgba(232,250,252,.9)';ctx.strokeStyle='#2f8fa8';ctx.lineWidth=2;ctx.shadowColor='#5fd0e0';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,z*.66,0,6.283);ctx.fill();ctx.shadowBlur=0;ctx.stroke();
+  ctx.drawImage(km,x-z/2,y-z/2,z,z);ctx.restore();}
 function drawSide(sd,now){
   if(sideMada(sd.kind))return;   /* 絵がまだ届いていない間は、輪も名札も描かない(仮の図形を一瞬見せない) */
   var b=sd.b,x=sd.x,y=sd.y-(sd.atkT>0?3:0);
@@ -5642,7 +5709,7 @@ function draw(){
       ctx.strokeStyle=pulse?'rgba(255,226,122,'+(.6+.4*Math.sin(now/120))+')':'rgba(255,255,255,.6)';
       ctx.beginPath();ctx.ellipse(SLOT_X[i],UY+2,28,11,0,0,6.283);ctx.stroke();ctx.setLineDash([]);
       if(srdy){ctx.fillStyle='rgba(159,240,255,'+(.25+.2*Math.sin(now/130))+')';ctx.beginPath();ctx.ellipse(SLOT_X[i],UY+2,32,13,0,0,6.283);ctx.fill();}}
-    if(S.helper==='nagamasa'&&(i===0||i===4)&&!pulse)nagaHashi(SLOT_X[i],UY+2);   /* 長政の常時の力が効く両端の枠の印(置き場の丸だけ。家来の絵には掛けない) */
+    drawHashi(i,now);   /* 長政の両端の枠の印(空いている枠にも。家来の絵より後ろ) */
     if(Math.abs(i-2)===1&&alive(t)&&!su){ctx.fillStyle='rgba(255,216,74,.2)';   /* 殿の隣の印は空の枠だけ(家来の色の土台に重ねると、黄色が混ざって侍が橙、姫が紫に見えた) */
      ctx.beginPath();ctx.ellipse(SLOT_X[i],UY+2,28,11,0,0,6.283);ctx.fill();}
   }
