@@ -561,6 +561,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .kaotachi img{width:1.6em;height:1.6em;border-radius:50%;box-shadow:0 0 0 1.5px #a2261a}
 /* 武将の戦の前の紹介(UI 38章)。#ovIntro に bushoov を付けて、画面いっぱいを武将の舞台にする。色は BUTAI の表から --c1 --c2 --hika で渡す */
 #ovIntro.bushoov{padding:0;overflow:hidden}
+#ovIntro .kofuda{width:auto;height:auto;margin:.7em 1.2em .3em;padding:.35em 0 0;border:0;border-top:.08em dashed rgba(255,226,160,.35);border-image:none;line-height:1.3;text-align:center;font:800 .74em var(--go);color:#cdbf9f;background:none}   /* 58章: 押せない見出しは枠を付けず、点線で区切る */
 /* 戦の前の画面: 中身が長い時(道具が多い・背の低い画面)でも「出陣」と「戻る」が見えるよう、下に貼り付ける。送り切ると元の位置に戻る(2026-12-03) */
 #ovIntro>.shita-hari{position:sticky;bottom:0;z-index:2;flex-shrink:0;display:flex;flex-direction:column;align-items:stretch}
 .bsho{position:relative;width:100%;height:100%;overflow:hidden;font-size:16px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;
@@ -757,6 +758,7 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .mitari .kt{margin-top:.12em;font:700 .56em var(--go);color:#d8b46a;white-space:nowrap}
 .mitari .nm{font-size:1.19em;line-height:1.15;color:#fff6df;white-space:nowrap}
 .mitari .ef{align-self:stretch;margin:.3em .12em .9em;padding-top:.3em;border-top:1px dashed rgba(255,214,110,.35);font-size:.66em;line-height:1.4;text-align:left;color:#f3ead8}
+.mitari .kao2{border:0;box-shadow:none}   /* 58章: 札の中の絵には枠を付けない */
 .mitari .ef em{display:block;font:800 .9em var(--go);font-style:normal;color:#8fd18a}
 .mitari .ef em.kin{color:#ffd56a;margin-top:.2em}
 .mitari .tsure{margin-top:auto;box-sizing:border-box;width:100%;height:1.88em;display:flex;align-items:center;justify-content:center;font:900 .72em var(--go);color:#2a1a05;
@@ -1270,6 +1272,8 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .kura2 .kf b{font:900 1.22em/1 var(--go);letter-spacing:-.02em;color:#2a1608}
 #ovKura.kura2 .kiri{position:absolute;right:0;bottom:100%;display:flex;gap:.15em;margin-bottom:.2em}
 #ovKura.kura2 .kiri button{flex:0 0 auto;width:auto;min-width:2.1em;height:1.9em;margin:0;padding:0 .45em;border:.1em solid #8a6a32;border-image:none;border-radius:.3em;background:rgba(20,14,10,.85);font:700 .62em/1 var(--go);color:#cdbf9f;text-shadow:none}
+#ovKura.kura2 .kiri{bottom:auto;top:100%;margin:.5em 0 0}   /* 58章: 大きくした札が「蔵開き」の板に掛からないよう、数の板の下へ */
+#ovKura.kura2 .kiri button{min-width:44px;min-height:44px;font-size:.74em}   /* 58章: 押せる大きさ */
 #ovKura.kura2 .kiri button.on{background:linear-gradient(#ffe08a,#c9922a);color:#2a1608;border-color:#ffe9b0}
 /* 今日の回数の行 */
 .kura2 .kyo{display:flex;gap:.3em;width:20.6em;margin-top:auto;flex-shrink:0;font:inherit;color:inherit}   /* 外の枠 #ovKura の .kura .kyo(前の形の字の大きさ)を打ち消す */
@@ -1278,6 +1282,8 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .kura2 .kyo .p span{font:700 .7em/1 var(--go)}
 .kura2 .kyo .p b{font:900 1.12em/1 var(--go);color:#2a1608}
 .kura2 .kyo .han{flex-shrink:0;width:1.95em;height:1.9em;margin-left:-.25em;background:url(img/ui/kura_han_muryo.png) center/contain no-repeat}
+.kura2 .kyo .p{background:none;border:0;box-shadow:none;color:#e9dcc0;text-shadow:0 .08em .15em #000,0 0 .3em rgba(0,0,0,.8)}   /* 58章: 押せないので枠を取る */
+.kura2 .kyo .p b{color:#ffe2a0}
 .kura2 .kyo .p.nashi,.kura2 .kyo .p.nashi b{color:#7a6a58}
 .kura2 .kyo .p.nashi .han{filter:grayscale(.85);opacity:.55}
 .kura2 .kyo .tsu{margin-left:.25em;padding:.15em .25em;border-radius:.2em;background:#b8241a;color:#fff3d6}
@@ -1521,6 +1527,9 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 #ovHome:has(> .coach) .niwa .atari{pointer-events:none}
 /* お助けの札の短い文: 1行ずつ、折らない(efGyo・efTsume) */
 .ef .efg{display:block;white-space:nowrap}
+#ovKura.kura2 .fudas:has(.kiri){top:6.6em}   /* 58章の直し: 切り替えの札がある時は、数の板の列を少し下げ、その上に札を置く */
+#ovKura.kura2 .kiri{top:auto;bottom:100%;left:0;right:0;margin:0 0 .2em;display:grid;grid-template-columns:1fr 1fr;gap:.15em}   /* 札は列の幅の中で2つずつ2段に(横に伸びて台に掛からないように) */
+#ovKura.kura2 .kiri button{min-width:0;width:auto;height:44px;padding:0;white-space:nowrap;letter-spacing:-.06em}
 </style>
 </head>
 <body>
@@ -1958,8 +1967,15 @@ function tekiYomi(t){return TEKI_YOMI[t]||t;}
 var THREAT={keiso:.4,juso:1.6,kiba:1.3,enkyori:1.2,shinobi:1.3,siege:6,takeba:1.5,suigun:1.4};
 var KILL_HINT={enkyori:'弓の兵に遠くから削られた。射程の長い家来で先に倒す',shinobi:'忍びに一気に詰められた。足の速い敵は、罠か足軽の技で止める',
  kiba:'騎馬に一気に詰められた。足軽は騎馬に強く、技で押し返せる',suigun:'水軍兵の焙烙玉で、並んだ家来がまとめて削られた。射程の長い家来で先に倒す',takeba:'竹束兵に矢と弾を防がれた。侍や足軽など、前の家来で崩す',juso:'重装兵を削りきれなかった。攻撃の高い家来を殿の隣に置く'};
+/* 出てくる敵の割合(mix と同じ尺)。st.mix のほか、戦の途中の出来事(ev)でだけ出る敵(第26戦の水軍兵など)も入れる。
+   ev の敵は、その波の歩兵と入れ換えて出る(buildQueue)ので、その数だけ歩兵から移す。敵将(mid)は別に出すので入れない */
+function tekiWari(st){var tot=0,k,o={};for(k in st.mix){o[k]=st.mix[k];tot+=st.mix[k];}if(!st.ev)return o;
+  var waves=waveCount(st),Q=Math.round(st.count*(st.n<=5?1.45:2.8)/waves)*waves;
+  st.ev.forEach(function(v){var g=v[1]==='pair'?[['enkyori',Math.ceil(v[2]/2)],['shinobi',Math.floor(v[2]/2)]]:[[v[3],v[2]]];
+    g.forEach(function(x){if(!x[0]||x[0]==='mid'||!x[1])return;var d=x[1]/Q*tot;o[x[0]]=(o[x[0]]||0)+d;if(o.keiso)o.keiso=Math.max(0,o.keiso-d);});});
+  return o;}
 function hintFor(st){
-  var mix=st.mix,tot=0,k,big=!!(st.boss||st.mid),out={army:'',item:'',word:'',armyT:[],itemK:[]};
+  var mix=tekiWari(st),tot=0,k,big=!!(st.boss||st.mid),out={army:'',item:'',word:'',armyT:[],itemK:[]};   /* 出来事でだけ出る敵も数える */
   for(k in mix)tot+=mix[k];
   function part(t){return (mix[t]||0)/tot;}
   /* 構成: 持っているコマの中から、このステージの敵と天気に合う2体。持っていないコマは出さない(先のステージの報酬で、今は手に入らない) */
@@ -3444,7 +3460,7 @@ function showBushoIntro(n){
   var km=el('div','kamon');km.innerHTML=KAMON_KARI[t.kamon]||KAMON_KARI.maru;
   var ki=el('img');ki.alt='';ki.onload=function(){km.innerHTML='';km.appendChild(ki);};ki.src='img/ui/kamon_'+t.ie+'.png';o.appendChild(km);
   o.appendChild(mauEl(t.mau,n));
-  var ue=el('div','ue'),ik=el('div','ikusa');ik.appendChild(document.createTextNode('第'+st.n+'戦'));ik.appendChild(el('b',null,st.name.split(' ')[0]));
+  var ue=el('div','ue'),ik=el('div','ikusa');ik.appendChild(document.createTextNode('第'+kanNum(st.n)+'戦'));ik.appendChild(el('b',null,st.name.split(' ')[0]));
   ue.appendChild(ik);ue.appendChild(shirushiOf(st));o.appendChild(ue);
   var bt=el('div','butai');bt.appendChild(el('div','yuka'));
   var e=el('img','e');e.src=bstand(id);e.alt=bo.name;bt.appendChild(e);
@@ -3456,7 +3472,7 @@ function showBushoIntro(n){
   if(S.ls&&S.ls.n===n&&S.ls.c>=3)kz.push('神頼み 殿の体力+2割');
   if(kz.length)o.appendChild(el('div','kago',kz.join('　')));
   var tr=el('div','teki');
-  Object.keys(st.mix).forEach(function(k){var im=el('img');im.onerror=function(){this.onerror=null;this.src=jiIcon(ET[k].ch);};im.src='img/ui/eicon_'+k+'.png';im.alt=ET[k].name;tr.appendChild(im);});
+  Object.keys(tekiWari(st)).forEach(function(k){var im=el('img');im.onerror=function(){this.onerror=null;this.src=jiIcon(ET[k].ch);};im.src='img/ui/eicon_'+k+'.png';im.alt=ET[k].name;tr.appendChild(im);});
   if(st.mid){var mi=el('img');mi.src='img/ui/eicon_mid.png';mi.alt=st.mid;tr.appendChild(mi);}
   var fb=el('img','bo');fb.src=bface(id);fb.alt=bo.name;tr.appendChild(fb);o.appendChild(tr);
   var sh=el('div','shita');sh.appendChild(btn('sm','戻る',showHome));
@@ -4146,7 +4162,7 @@ function showPause(){
   var o=$('ovTut'),st=G.st;o.innerHTML='';
   var pn=panel(o,'一時停止');pn.classList.add('teishi');sakujiNi(pn.querySelector('h2'),'daiji_ichiji');
   o.appendChild(otoBtn());   /* 板の中ではなく、幕の右上に置く */
-  pn.appendChild(el('p','sub','第'+st.n+'戦 '+st.name));
+  pn.appendChild(el('p','sub','第'+kanNum(st.n)+'戦 '+st.name));
   pn.appendChild(el('div','box','やめても、経験値は残る'));
   o.appendChild(btn('go','戦いに戻る',function(){$('ovTut').classList.remove('on');if(G&&G.mode==='pause')G.mode='play';}));
   var qb=btn('sm','やめる',function(){if(!quitArmed){quitArmed=true;qb.textContent='もう一度押すと、この戦いをやめます';return;}quitBattle();});
@@ -4338,7 +4354,7 @@ function showKura(){
   ku.setAttribute('role','img');ku.setAttribute('aria-label','武具蔵');ba.appendChild(ku);
   var fz=el('div','fudas'),fd=[],ids=BUGU_KURA.map(function(k){return k.id;}).filter(function(id){return B.kura[id];});
   if(ids.length>1){var kiri=el('div','kiri');['all'].concat(ids).forEach(function(id){
-      var b=btn(id===sel?'on':'',id==='all'?'全て':KURA_NA[id],function(){sel=id;Array.prototype.forEach.call(kiri.children,function(x){x.classList.toggle('on',x===b);});nokoriNuri();});
+      var b=btn(id===sel?'on':'',id==='all'?'全て':KURA_NA[id]+'の蔵',function(){sel=id;Array.prototype.forEach.call(kiri.children,function(x){x.classList.toggle('on',x===b);});nokoriNuri();});
       b.setAttribute('aria-label',id==='all'?'全ての蔵の残り':KURA_NA[id]+'の蔵の残り');kiri.appendChild(b);});
     fz.appendChild(kiri);}
   ['ki','gin','kin'].forEach(function(c,g){var f=el('div','kf '+c);f.appendChild(el('span',null,BUGU_KAKU[g]));f.appendChild(el('b'));fd.push(f);fz.appendChild(f);});
@@ -4367,7 +4383,7 @@ function showKura(){
     var p1=el('div','p'+(tada||B2.tsuto>0?'':' nashi'));p1.appendChild(el('i','han'));p1.appendChild(el('span',null,'残り'));p1.appendChild(el('b',null,String(tada)));
     if(B2.tsuto>0){p1.appendChild(el('span','tsu','務め'));p1.appendChild(el('b',null,String(B2.tsuto)));}
     p1.setAttribute('aria-label','今日の無料の残り '+tada+'回'+(B2.tsuto>0?'・務めの褒美 '+B2.tsuto+'回':''));
-    var kr=Math.max(0,BUGU_KOBAN_MAX-B2.koban),p2=el('div','p');p2.appendChild(el('i','kb'));p2.appendChild(el('span',null,'あと'));p2.appendChild(el('b',null,String(kr)));p2.appendChild(el('span',null,'回'));
+    var kr=Math.max(0,BUGU_KOBAN_MAX-B2.koban),p2=el('div','p');p2.appendChild(el('i','kb'));p2.appendChild(el('span',null,'今日あと'));p2.appendChild(el('b',null,String(kr)));p2.appendChild(el('span',null,'回'));
     p2.setAttribute('aria-label','今日 小判で開ける残り '+kr+'回');
     var p3=el('div','p');p3.appendChild(el('i','yama'));p3.appendChild(el('b',null,kanma(S.koban)));p3.setAttribute('aria-label','手持ちの小判 '+kanma(S.koban)+'枚');
     kyo.appendChild(p1);kyo.appendChild(p2);kyo.appendChild(p3);
@@ -4631,7 +4647,7 @@ function finish(win){
   G.cheerMsg=win?(st.boss?ET.boss.name+'、討ち取ったり！':'敵は退いた。勝ち戦じゃ！'):'無念…　殿が倒れた';
   var o=$('ovEnd');o.innerHTML='';
   var ob=el('div','endobi '+(win?'shori':'haiboku'));ob.appendChild(mojiIn('h1',win?'w_shori':'w_munen',win?'勝利':'無念'));o.appendChild(ob);
-  var pn=panel(o,'第'+st.n+'戦 '+st.name),gk=el('div','gekiha','倒した敵');if(win)pn.classList.add('kachi');gk.appendChild(el('b',null,G.kills));pn.appendChild(gk);
+  var pn=panel(o,'第'+kanNum(st.n)+'戦 '+st.name),gk=el('div','gekiha','倒した敵');if(win)pn.classList.add('kachi');gk.appendChild(el('b',null,G.kills));pn.appendChild(gk);
   lines.forEach(function(x){
     if(x.kind==='koban'){var kr=el('div','box kobanrow'),kn=el('b',null,'+'+x.n);kr.appendChild(el('span','koban'));kr.appendChild(kn);kr.appendChild(document.createTextNode('所持 '+S.koban+' 枚'));pn.appendChild(kr);countUp(kn,x.n);}
     else if(x.kind==='unit'){var ub=el('div','box withpic');ub.appendChild(wakuOf('img/ui/icon_'+x.t+'.png',UT[x.t].name,null,'img/'+x.t+'.png'));ub.appendChild(el('div',null,x.s));pn.appendChild(ub);}
@@ -4784,7 +4800,7 @@ function showHelperPick(k){
   var ft=el('div','futari'),fudas={};
   function fuda(id,tag,tcls){var h=HELPERS[id],b=el('button','fuda');b.appendChild(el('span','tag '+tcls,tag));
     b.appendChild(otasukeKao(id));b.appendChild(el('div','kt',h.title));b.appendChild(el('div','nm fude_a',h.name));
-    var ef=el('div','ef');ef.appendChild(el('em',null,'常時スキル'));efGyo(ef,h.alwaysS);ef.appendChild(el('em','kin','奥義「'+h.ougi+'」'));efGyo(ef,h.odescS);b.appendChild(ef);
+    var ef=el('div','ef');ef.appendChild(el('em',null,'常の力'));efGyo(ef,h.alwaysS);ef.appendChild(el('em','kin','奥義「'+h.ougi+'」'));efGyo(ef,h.odescS);b.appendChild(ef);
     b.addEventListener('click',function(){sel=id;mark();});fudas[id]=b;ft.appendChild(b);}
   if(cur)fuda(cur,'今','ima');
   fuda(k,'新しく加勢','shin');
@@ -4811,7 +4827,7 @@ function showHelpers(){
     if(!on&&helperShin().indexOf(k)>=0){b.setAttribute('data-shin',k);b.appendChild(el('span','pt'));}
     b.appendChild(otasukeKao(k));
     b.appendChild(el('div','kt',h.title));b.appendChild(el('div','nm fude_a',h.name));
-    var ef=el('div','ef');ef.appendChild(el('em',null,'常時スキル'));efGyo(ef,h.alwaysS);ef.appendChild(el('em','kin','奥義「'+h.ougi+'」'));efGyo(ef,h.odescS);b.appendChild(ef);
+    var ef=el('div','ef');ef.appendChild(el('em',null,'常の力'));efGyo(ef,h.alwaysS);ef.appendChild(el('em','kin','奥義「'+h.ougi+'」'));efGyo(ef,h.odescS);b.appendChild(ef);
     if(!on)b.appendChild(el('span','tsure','連れて行く'));
     b.addEventListener('click',function(){if(on)return;S.helper=k;var i=helperShin().indexOf(k);if(i>=0)helperShin().splice(i,1);save();layout();showHelpers();});
     mt.appendChild(b);});
@@ -4832,7 +4848,7 @@ function bgFileOf(st){var b=bgOf(st),w=isAme(st.wx)?b+'_ame':(st.wx==='雪'?b+'_
 function tekiOf(st){var a=armyOf(st.n);
   if(st.boss){var k=st.boss===true?'yoshimoto':st.boss;return {sho:'img/'+bimg(k)+'_walk.png',h:9.4,tag:'敵将',name:(BOSS[k]||ET.boss).name,small:butaiOf(k).futa};}
   if(st.mid)return {sho:'img/e_'+a+'mid_walk.png',h:6.5,tag:'敵将',name:st.mid,small:''};
-  var ks=Object.keys(st.mix).filter(function(t){return t!=='siege';}).sort(function(x,y){return st.mix[y]-st.mix[x];}),t1=ks[0],t2=ks[1]||ks[0];
+  var tw=tekiWari(st),ks=Object.keys(tw).filter(function(t){return t!=='siege';}).sort(function(x,y){return tw[y]-tw[x];}),t1=ks[0],t2=ks[1]||ks[0];
   return {zei:[[t2,4.6,-4.1],[t1,5.5,0],[t2,4.6,4.1]].map(function(z){return {src:'img/e_'+a+z[0]+'_walk.png',h:z[1],dx:z[2]};}),tag:'敵勢',
     name:ET[t1].name+(t2!==t1?'・'+ET[t2].name:''),small:String(st.count)};}
 /* 50章: 天守の画面(案オ)。背景は自分の城(柵・水の段が育つ)。殿と家来は広場に3列で全員。戦場の絵と敵は、出陣の札の小さな絵へ */
@@ -5213,7 +5229,7 @@ function showIntro(n){
   if(STAGES[n-1].boss){showBushoIntro(n);return;}   /* 武将の戦は、武将の舞台の紹介(UI 38章) */
   var st=STAGES[n-1];hideAll();loadArmy(armyOf(n));loadBg(st);if(st.boss)loadBoss(bimg(bossOf(st).img));
   var o=$('ovIntro');o.innerHTML='';
-  var p=panel(o,'第'+st.n+'戦 '+st.name),cp=el('div','chips');
+  var p=panel(o,'第'+kanNum(st.n)+'戦 '+st.name),cp=el('div','chips');
   cp.appendChild(shirushiOf(st));p.appendChild(cp);
   if(st.boss&&st.boss!==true){
     var bo=bossOf(st),bi=el('img','tutimg');bi.src='img/'+bimg(bo.img)+'_walk.png';bi.alt=bo.name;bi.style.display='block';bi.style.margin='.2em auto';p.appendChild(bi);
@@ -5231,7 +5247,7 @@ function showIntro(n){
   }
   var tk=tenkiBlock(st.tm,st.wx);if(tk)p.appendChild(tk);   /* 天気の効き目は、敵と味方に分けた丸い絵と短い言葉で見せる */
   var er=el('div','row');
-  Object.keys(st.mix).forEach(function(k){er.appendChild(wakuOf('img/ui/eicon_'+k+'.png',ET[k].name,null,jiIcon(ET[k].ch)));});   /* 印の絵が無い敵(水軍兵)は丸に字 */
+  Object.keys(tekiWari(st)).forEach(function(k){er.appendChild(wakuOf('img/ui/eicon_'+k+'.png',ET[k].name,null,jiIcon(ET[k].ch)));});   /* 印の絵が無い敵(水軍兵)は丸に字 */
   if(st.mid)er.appendChild(wakuOf('img/ui/eicon_mid.png',st.mid));
   if(st.boss&&st.boss!==true){var bo2=bossOf(st);er.appendChild(wakuOf(bface(bo2.img),bo2.name,null,'img/'+bimg(bo2.img)+'_walk.png'));}
   if(st.boss===true)er.appendChild(wakuOf('img/face_yoshimoto.png',ET.boss.name,null,'img/yoshimoto_walk.png'));
@@ -5240,10 +5256,10 @@ function showIntro(n){
   if(S.charm&&CHARM[S.charm]){var cb=el('div','box');cb.appendChild(el('span','chip midori','おまじない'));cb.appendChild(document.createTextNode('「'+CHARM[S.charm].name+'」 この戦いだけ、'+CHARM[S.charm].d));p.appendChild(cb);}
   if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kb2=el('div','box');kb2.appendChild(el('span','chip midori','神頼み'));kb2.appendChild(document.createTextNode('続けて負けたので、この挑戦だけ殿の体力が2割増し'));p.appendChild(kb2);}
   if(S.cleared>=SHOP_OPEN){
-    p.appendChild(el('div','kofuda','道具'));
     var bag=ITEM_KEYS.filter(function(k){return itemCount(k)>0;}),ir=el('div','row');
+    if(bag.length)p.appendChild(el('div','kofuda','道具'));   /* 58章: 道具が無い時は、見出しも「なし」も出さない */
     bag.forEach(function(k){ir.appendChild(wakuOf('img/ui/item_'+k+'.png',ITEMS[k].short,itemCount(k)));});
-    if(bag.length)p.appendChild(ir);else p.appendChild(el('div','sub','なし'));
+    if(bag.length)p.appendChild(ir);
   }
   var gb=btn('go','',function(){startBattle(n);});gb.appendChild(moji('w_shutsujin','出陣'));
   var sh=el('div','shita-hari');sh.appendChild(gb);sh.appendChild(btn('sm','戻る',showHome));o.appendChild(sh);   /* 2つのボタンをまとめて下に貼り付ける */
@@ -5307,7 +5323,7 @@ function showKerai(t){
   if([].some.call(ts.querySelectorAll('.su,.tsugi'),function(e){return e.textContent.length>=4;}))ts.classList.add('naga');   /* 数が4けた(3359 など)・足す数が4字(+143 など)の時は、数と足す数の欄を全部の行で広げる(行ごとに変えると棒の端がそろわない) */
   mg.appendChild(ts);if(has&&buguOpen())mg.appendChild(buguRan(t));hon.appendChild(mg);o.appendChild(hon);buguRanYohaku(hon);   /* 55章 */
   /* 成長の道(Lv)。技(殿は目覚め)と PERK の3つ */
-  var mh=el('div','midashi','成長の道');mh.appendChild(el('small',null,has?'Lvが上がると身につく':'加わると始まる'));o.appendChild(mh);
+  var mh=el('div','midashi','成長の道');if(!has)mh.appendChild(el('small',null,'加わると始まる'));o.appendChild(mh);
   var fs=[{lv:t==='tono'?1:2,na:b.skill,d:(t==='tono'?'技を覚える(戦いの中で目覚めたあと)':'技を覚える'),e:K_WAZA_E[t]}].concat((PERK[t]||[]).map(function(p){return {lv:p.lv,na:p.name,d:p.d};}));
   var mx=fs[fs.length-1].lv,mi=el('div','michi'),sen=el('div','sen'),si=el('i');var pct=function(l){return (l-1)/(mx-1);};
   si.style.width=(has?Math.min(100,Math.max(0,pct(lv))*100):0)+'%';sen.appendChild(si);mi.appendChild(sen);
@@ -5335,11 +5351,11 @@ function showKerai(t){
   if(ks){var go=ks.length>4?' go':'';cz.appendChild(el('div','eda'+go));var kt=el('div','kata'+go);
     ks.forEach(function(k){var ko=!!KATA[k].ko,kk=el('div','k'+(ko?' koyu':'')),m=el('div','maru'),im=el('img');im.src='img/ui/'+kKataImg(t,k)+'.png';im.alt='';m.appendChild(im);kk.appendChild(m);
       var hh=el('span','hishi');for(var j=0;j<3;j++)hh.appendChild(el('i'));kk.appendChild(hh);kk.appendChild(el('div','n',kataNa(t,k)));
-      kk.onclick=function(){kataSetsu(kataNa(t,k),ko?'(この家来だけの型)':'',KATA[k].d);};kt.appendChild(kk);});
+      kk.onclick=function(){kataSetsu(kataNa(t,k),'',KATA[k].d);};kt.appendChild(kk);});
     cz.appendChild(kt);}
   else cz.appendChild(el('div','nashi','後ろで支える家来は、技を磨いて伸ばす'));
   o.appendChild(cz);o.appendChild(st2);
-  if(ks){var k0=ks[0];kataSetsu(kataNa(t,k0),KATA[k0].ko?'(この家来だけの型)':'',KATA[k0].d);}else wazaSetsu();
+  if(ks){var k0=ks[0];kataSetsu(kataNa(t,k0),'',KATA[k0].d);}else wazaSetsu();
   var sh=el('div','shita');sh.appendChild(btn('','戻る',function(){ov.classList.remove('keraiov');showHome();}));o.appendChild(sh);
 }
 /* ================= 絵巻(UI 39章) ================= */
