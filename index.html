@@ -1495,6 +1495,11 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .kerai .hon .eb.enashi.d2 .kiai{width:9em;margin-left:-4.5em}
 /* 56-3: 強さの欄の印(ハート・刀など)に、地の色の細い縁取り。金の飾り(山伏の3段の翼など)の上に重なっても、印の形が見えるように。地の上では見た目は変わらない */
 .kerai .tsuyosa .g>svg:first-child{filter:drop-shadow(0 0 .07em #0b0f26) drop-shadow(0 0 .07em #0b0f26) drop-shadow(0 0 .07em #0b0f26)}
+/* 【1】引き直すを題の真下へ(2026-12-07)。開いて0.5秒は札と引き直すを薄くして、押せないことを見せる */
+#ovPick button.hiki{margin-top:.9em}
+#ovPick .narabi{margin-top:.8em}
+#ovPick.matsu .narabi>*,#ovPick.matsu button.hiki{opacity:.6;transition:none}
+#ovPick .narabi>*,#ovPick button.hiki{transition:opacity .15s}
 </style>
 </head>
 <body>
@@ -4192,12 +4197,16 @@ function renderPick(){
   var o=$('ovPick');o.innerHTML='';
   var ph=mojiIn('h2','w_dousuru','どうする？');ph.className='pmi';o.appendChild(ph);
   if(G.bonusPick>0){var sb=el('p','sub');sb.appendChild(document.createTextNode('のろし: あと'));sb.appendChild(el('b',null,G.bonusPick));sb.appendChild(document.createTextNode('回、続けて選べる'));o.appendChild(sb);}
-  var nr=el('div','narabi');
-  G.opts.forEach(function(op,i){var b=pickCard(op,i);if(S.keraiTut===2&&op.place&&S.kaiNew&&op.place===S.kaiNew[0]){b.classList.add('kai');b.appendChild(el('span','yubi','▼'));}b.addEventListener('click',function(){choosePick(i);});nr.appendChild(b);});
-  o.appendChild(nr);
-  var c=rerollCost(),rb=btn('hiki','',reroll);
+  /* 開いてから0.5秒は、札も引き直すも押せない(戦の中で家来や置き場を押していた指が、急に出たこの画面の札や引き直すに当たっていた。テストプレイの声 2026-12-07)。
+     引き直すは、題の真下(札の上)に置く。前は札の下で、戦の中の前の列の家来・置き場を押す所と同じ高さだった */
+  var t0=Date.now(),hayai=function(){return Date.now()-t0<500;};
+  var c=rerollCost(),rb=btn('hiki','',function(){if(!hayai())reroll();});
   var kb=el('img');kb.src='img/ui/koban.png';kb.alt='';rb.appendChild(kb);rb.appendChild(document.createTextNode(' 引き直す('+c+' 枚・所持 '+S.koban+' 枚)'));
   if(S.koban<c)rb.disabled=true;o.appendChild(rb);
+  var nr=el('div','narabi');
+  G.opts.forEach(function(op,i){var b=pickCard(op,i);if(S.keraiTut===2&&op.place&&S.kaiNew&&op.place===S.kaiNew[0]){b.classList.add('kai');b.appendChild(el('span','yubi','▼'));}b.addEventListener('click',function(){if(!hayai())choosePick(i);});nr.appendChild(b);});
+  o.appendChild(nr);
+  o.classList.add('matsu');setTimeout(function(){o.classList.remove('matsu');},500);
   o.classList.add('on');
 }
 /* ================= ルーレット ================= */
