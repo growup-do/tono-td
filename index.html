@@ -4793,7 +4793,7 @@ function showHelperPick(k){
   var sh=el('div','shita'),go=btn('go','',function(){S.helper=sel;save();layout();nextDebut();});sh.appendChild(go);
   sh.appendChild(btn('sm','あとで城で決める',nextDebut));o.appendChild(sh);
   function mark(){Object.keys(fudas).forEach(function(i){var c=fudas[i].classList;if(i===sel)c.add('sel');else c.remove('sel');});go.textContent=HELPERS[sel].name+'を連れて行く';}
-  mark();o.classList.add('on');efTsume(o);requestAnimationFrame(function(){efTsume(o);});
+  mark();o.classList.add('on');efTsume(o);if(window.requestAnimationFrame)window.requestAnimationFrame(function(){efTsume(o);});
 }
 /* 城の画面の「お助け」。加わった武将を並べ、連れて行く1人を選ぶ */
 /* お助けの赤丸(2026-12-07)。新しく加わった武将(2人目から)の札に赤丸。その武将を「連れて行く」にした時か、札が画面に見えた後に一覧を閉じた時に消す。
@@ -4815,7 +4815,7 @@ function showHelpers(){
     if(!on)b.appendChild(el('span','tsure','連れて行く'));
     b.addEventListener('click',function(){if(on)return;S.helper=k;var i=helperShin().indexOf(k);if(i>=0)helperShin().splice(i,1);save();layout();showHelpers();});
     mt.appendChild(b);});
-  o.appendChild(mt);efTsume(o);requestAnimationFrame(function(){efTsume(o);});setTimeout(helperMiru,0);mt.addEventListener('scroll',helperMiru);o.onscroll=helperMiru;
+  o.appendChild(mt);efTsume(o);if(window.requestAnimationFrame)window.requestAnimationFrame(function(){efTsume(o);});setTimeout(helperMiru,0);mt.addEventListener('scroll',helperMiru);o.onscroll=helperMiru;
   var sh=el('div','shita'),nb=btn('','だれも連れて行かない',function(){S.helper=null;save();layout();showHelpers();});if(!S.helper)nb.disabled=true;
   sh.appendChild(nb);if(EMAKI_OPEN)sh.appendChild(btn('','武将の巻',function(){helperTojiru();emakiOpen('busho',null,showHelpers);}));sh.appendChild(btn('','戻る',function(){helperTojiru();showHome();}));o.appendChild(sh);
   o.classList.add('on');
@@ -4854,15 +4854,40 @@ function tenshuDan(t){if(typeof gokuDan==='function')return gokuDan(t);if(!S.bug
 function tenshuE(t,dan){var G2=typeof GOKU_E!=='undefined'?GOKU_E:{};return dan&&G2[t]>=dan?'img/'+t+'_goku'+dan+'.png':'img/'+t+'_win.png';}
 /* 広場の列。y=足の高さ(絵の高さに対する %)、w=列の幅(画面の幅に対する %)、h=立ち絵の高さ(em)。前の列の真ん中は殿。
    1列7人を目安に列を足す(今の18人までで3列)。将来もっと増えたら5列まで重ね、それでも多ければ列の人数を増やして小さくする */
-var NIWA={mae:{y:56,w:80,h:4.3},oku:{y:37,w:60,h:3.1},maxR:5,hitoR:7};
+var NIWA={mae:{y:52,w:76,h:4.3},oku:{y:37,w:60,h:3.1},maxR:5,hitoR:7};
 function niwaRetsu(r){var a=[];for(var j=0;j<r;j++){var u=r>1?j/(r-1):0,m=NIWA.mae,k=NIWA.oku;
   if(r===2)u=j*.5;   /* 2列の時は、前と真ん中に */
   a.push({y:m.y+(k.y-m.y)*u,w:m.w+(k.w-m.w)*u,h:m.h+(k.h-m.h)*u});}return a;}
-/* 57章: 天守の広場で、殿と家来が歩いたり立ち止まったりする。押すと、その家来の画面が開く。
-   作り: 位置決めの箱 .ke(今のまま) > 歩く箱 .aruki(transform の translateX だけ。transition で動かす) > 向きの箱 .muki(transform の scaleX だけ) > img(上下のゆれ。translate・rotate の個別の性質だけ)。
-   動きと位置決めを別の要素に分ける(Safari)。毎こまの JS は回さず、1人ずつの setTimeout で次の動きを決め、動きは transition に任せる(40人でも軽い)。
-   動きを減らす設定の時は、歩かせない(ゆれも CSS で止める) */
-var NIWA_UGO={hayasa:16,tachi:[2.6,6.5],aruku:.62,kachi:.14,haba:1.7,habaTono:.7,aida:.45,saisho:.2,kachiT:1.8};   /* hayasa=1秒に進む px、tachi=立ち止まる秒、aruku・kachi=立ち止まった後に歩く・勝ちの姿になる割合、haba=歩ける広さ(席の幅の倍)、aida=となりと空ける間(席の幅の倍)、saisho=一度に歩くいちばん短い道のり(席の幅の倍)。列は席1つぶんで詰まっているので、0.45・0.2 にして歩けるようにした(2026-12-07) */
+/* 57章(作り直し2): 天守の広場で、殿と家来が広場を歩き回る。止まる所は、だれの顔もほかの家来の絵に隠れない所。押すと、その家来の画面が開く。
+   作り: 位置決めの箱 .ke(もとの席。z-index だけ JS で替える) > 歩く箱 .aruki(transform の translate だけ。transition で動かす) > 向きの箱 .muki(transform の scaleX だけ) > img(ゆれ。translate・rotate の個別の性質だけ)。
+   毎こまの JS は回さない。行き先を決める時だけ JS(1人ずつの setTimeout)。動きを減らす設定の時は歩かせない */
+var NIWA_UGO={hayasa:.06,tachi:[2.2,5.5],aruku:.7,kachi:.14,kachiT:1.8,doji:[1,5,4],obi:.45,oku:.345,soko:.57,tonoHaba:.08,mijika:.1,naga:.7,kao:.36,tonoKao:.75,kaoW:.5,karada:.66,kakusu:0,kouho:40,
+  karadaK:.3,kasaOmo:3,tate:.45,tonoAki:1.6,suMax:4,suOmo:1,tsuri:.6,haba:.3,hashiOmo:1,chijimi:2,tomaru:1,hajimeK:4,tonoMae:1};
+/* hayasa=1秒に進む長さ(広場の幅の倍。大きな画面でも同じ時間で歩く)。tachi=立ち止まる秒。aruku・kachi=立ち止まった後に歩く・勝ちの姿になる割合。
+   doji=同時に歩く人数(人数÷4。3人からは少なくとも2、多くて5)。
+   obi=列ごとの帯(足もとの高さ)。列の真ん中から上下へ、列と列の間の obi 倍。帯どうしは重ならないので、列ごとの大きさ(奥が小さく、手前が大きい)は崩れない。いちばん奥と手前の列は、土の端まで使う。
+   oku・soko=足もとを置ける、いちばん奥・いちばん手前(背景の絵の高さの割合。広場の土 33〜57% のうち、奥は城の石垣の足もとを避けて 34.5% から)。
+   tonoHaba=殿の歩ける広さ(広場の幅の倍。真ん中から左右へ)。mijika・naga=1回に歩く長さ(広場の幅の倍)。
+   kao・kaoW=顔とみる所(絵の上から kao の高さ、真ん中の kaoW の幅)。karada=体とみる幅(絵の幅の倍)。
+   tonoKao=殿は、顔だけでなく絵の上から 0.75 までを、だれにも隠させない(殿の前に人が立ちはだからない)。
+   kakusu=顔のこれだけの割合が手前の人の絵に掛かる所には止まらない(0=少しも掛けない。殿はいつも 0)。kouho=行き先を選ぶ時に試す所の数。
+   karadaK=奥の人の体(絵の色のある所)が、手前の1人にこれ以上隠れる所には止まらない(人が多くて置けない時だけ緩める)。kasaOmo=体の重なりを嫌う強さ。
+   tate・tonoAki・suMax・suOmo=空きの測り方。いちばん近い人までの間(横は2人の絵の幅の平均、縦は絵の高さの tate 倍を1とする。殿とは tonoAki 倍に離れて見る)を、suMax まで点(suOmo 倍)にする。
+   tsuri=左右の人数の釣り合いの重み。hashiOmo=いちばん左・右の人より外を選ぶ点。tonoMae=殿のすぐ前を空ける幅(2人の絵の幅の平均の倍)。tomaru=歩く時、今の所の点からこれを引いても行き先より良ければ、立ち止まったまま。hajimeK=初めに置く時は kouho のこれだけ倍を試す。chijimi=体が重ならずに置けない時に、みなを 0.9倍に小さくしてよい回数(その後は体の重なりを緩める)。haba=土の端から、絵の幅のこれだけ内側に足もとを置く(体が柵や土の外に掛からない) */
+/* 広場の土の内側(城の背景の絵 shiro_haikei の座標。足もとの高さ[絵の高さの割合]ごとの、左と右の端[絵の幅の割合])。柵の段ごと(0=柵なし・1=kaki_saku1・2=kaki_saku2)。
+   柵なしは土の端(左右の岩・植え込みの手前)まで。柵のある段は柵の内側まで。手前の柵・石垣より手前は、橋の門柱の間(37〜63%)だけ */
+var NIWA_SOTO={0:[[.335,.27,.73],[.35,.19,.8],[.36,.14,.86],[.38,.09,.9],[.42,.05,.95],[.45,.03,.97],[.545,.03,.97],[.55,.37,.63],[.6,.37,.63]],
+  1:[[.335,.26,.74],[.35,.22,.78],[.36,.18,.81],[.38,.15,.85],[.4,.13,.86],[.44,.09,.91],[.48,.055,.945],[.52,.03,.97],[.54,.03,.97],[.545,.37,.63],[.6,.37,.63]],
+  2:[[.335,.27,.73],[.36,.23,.77],[.38,.18,.82],[.4,.155,.845],[.44,.12,.88],[.48,.1,.9],[.5,.09,.91],[.515,.1,.9],[.52,.37,.63],[.6,.37,.63]]};
+function niwaSoto(yf,lv){var T=NIWA_SOTO[lv]||NIWA_SOTO[0],i=0;if(yf<=T[0][0])return [T[0][1],T[0][2]];while(i<T.length-1&&T[i+1][0]<yf)i++;if(i>=T.length-1)return [T[i][1],T[i][2]];
+  var a=T[i],b=T[i+1],u=(yf-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];}
+/* 絵の形(色のある所)を、縦 24 の粗い升目で1回だけ読む。顔が隠れるかを、絵の形で見るため(槍や大筒の筒も入る)。読めない時は null(四角で見る) */
+var NIWA_KATA={};
+function niwaKata(im){var k=im.currentSrc||im.src;if(k in NIWA_KATA)return NIWA_KATA[k];if(!(im.complete&&im.naturalWidth))return null;   /* 読めなかった絵も null と覚える(汚れた canvas で毎回読み直すと、とても重い) */
+  var R=24,C=Math.max(4,Math.round(R*im.naturalWidth/im.naturalHeight)),cv=document.createElement('canvas'),d;cv.width=C;cv.height=R;
+  try{var x=cv.getContext('2d');x.drawImage(im,0,0,C,R);d=x.getImageData(0,0,C,R).data;}catch(e){return NIWA_KATA[k]=null;}
+  var m=new Uint8Array(C*R),top=R,bot=-1;for(var i=0;i<C*R;i++)if(d[i*4+3]>40){m[i]=1;var y=(i/C)|0;if(y<top)top=y;if(y>bot)bot=y;}
+  if(bot<0)return NIWA_KATA[k]=null;return NIWA_KATA[k]={c:C,r:R,m:m,top:top,bot:bot};}
 function niwaUgokasu(niwa){
   var kes=[].slice.call(niwa.querySelectorAll('.ke'));
   kes.forEach(function(b){var im=b.querySelector('img');if(!im)return;
@@ -4871,40 +4896,120 @@ function niwaUgokasu(niwa){
     at.addEventListener('click',function(ev){ev.stopPropagation();showKerai(b.dataset.t);});
     b.removeChild(im);mk.appendChild(im);ar.appendChild(mk);ar.appendChild(at);b.appendChild(ar);b.classList.add('ugoku');});
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var W=niwa.getBoundingClientRect().width||niwa.offsetWidth;if(!W){requestAnimationFrame(function(){niwaUgokasu2(niwa,kes);});return;}
+  if(!niwa.getBoundingClientRect().width){requestAnimationFrame(function(){niwaUgokasu2(niwa,kes);});return;}
   niwaUgokasu2(niwa,kes);
 }
-function niwaUgokasu2(niwa,kes){
-  var W=niwa.getBoundingClientRect().width,U=NIWA_UGO,rui={};
-  var hito=kes.map(function(b){var sl=parseFloat(b.style.width)/100*W,ho=(parseFloat(b.style.left)/100*W)+sl/2,r=b.style.bottom;
-    var h={b:b,ar:b.querySelector('.aruki'),mk:b.querySelector('.muki'),im:b.querySelector('img'),t:b.dataset.t,sl:sl,ho:ho,x:0,mx:0,muki:1,r:r};
-    (rui[r]=rui[r]||[]).push(h);return h;});
-  /* 列の端: 列のいちばん外の席より外へは出ない(柵や大筒にめり込まない) */
-  Object.keys(rui).forEach(function(r){var L=rui[r],lo=Math.min.apply(null,L.map(function(o){return o.ho;})),hi=Math.max.apply(null,L.map(function(o){return o.ho;}));L.forEach(function(o){o.lo=lo-o.sl*.2;o.hi=hi+o.sl*.2;});});
+function niwaUgokasu2(niwa,kes,mata){
+  /* 顔が隠れるかを絵の形で見るので、絵がそろってから置く(2秒まで待つ。そろわなければ、そろっていない絵は四角で見る) */
+  if(!mata){var mi=kes.map(function(b){return b.querySelector('img');}).filter(function(im){return im&&!(im.complete&&im.naturalWidth);});
+    if(mi.length){var nn=mi.length,owa=false,go=function(){if(owa)return;owa=true;niwaUgokasu2(niwa,kes,1);},ichi=function(){if(--nn<=0)go();};
+      mi.forEach(function(im){im.addEventListener('load',ichi);im.addEventListener('error',ichi);});setTimeout(go,2000);return;}}
+  if(!niwa.isConnected)return;
+  var rc=niwa.getBoundingClientRect(),W=rc.width,H=rc.height,U=NIWA_UGO,ra=function(a){return a[0]+Math.random()*(a[1]-a[0]);};
+  if(!W||!H)return;
+  /* 1人ずつ: もとの席の足もと(ho 横・ashi 縦。広場の中の px)。x・y=今のずれ、mx・my=止まる所(歩いている間は行き先)のずれ */
+  var hito=kes.map(function(b){var sl=parseFloat(b.style.width)/100*W,ho=parseFloat(b.style.left)/100*W+sl/2,ashi=H-parseFloat(b.style.bottom)/100*H;
+    return {b:b,ar:b.querySelector('.aruki'),mk:b.querySelector('.muki'),im:b.querySelector('img'),t:b.dataset.t,ho:ho,ashi:ashi,x:0,y:0,mx:0,my:0,aruku:false,oita:false};});
+  var ys=hito.map(function(h){return h.ashi;}).filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(a,b){return a-b;});
+  var kan=ys.length>1?(ys[ys.length-1]-ys[0])/(ys.length-1):H*.1;   /* 列の間(px)。1列だけの時は広場の高さの1割とみる */
+  /* 足もとの高さ y(px)での、歩ける左右の端(px)。背景の絵は高さに合わせて真ん中に置かれる(幅 = 高さ × 720/1280) */
+  var lv=S.cleared>=CASTLE_OPEN?shiroDan(S.fence):0,eW=H*720/1280,hashi=function(y){var t=niwaSoto(y/H,lv);return [Math.max(0,W/2+(t[0]-.5)*eW),Math.min(W,W/2+(t[1]-.5)*eW)];};   /* lv=柵の段(背景と同じ) */
+  var obiOf=function(y){var b=[y===ys[0]?H*U.oku:Math.max(H*U.oku,y-kan*U.obi),y===ys[ys.length-1]?H*U.soko:Math.min(H*U.soko,y+kan*U.obi)];if(b[1]<b[0])b[1]=b[0];return b;};   /* いちばん奥の列は土の奥の端まで、いちばん手前の列は手前の端まで使う */
+  hito.forEach(function(h){h.obi0=h.obi=obiOf(h.ashi);var j=ys.indexOf(h.ashi);h.ura=j>0?obiOf(ys[j-1]):null;h.z=0;okuZ(h);});   /* ura=1つ奥の列の帯(自分の列の帯に空きが無い時だけ使う) */
+  function okuZ(h){var z=Math.round(h.ashi+h.my)+(h.t==='tono'?1:0);if(z!==h.z){h.z=z;h.b.style.zIndex=String(z);}}   /* 重なり順は足もとの高さ(手前の人が前)。押せる所も同じ順で当たる */
+  /* 絵の大きさと形(勝ちの姿に替わると幅が変わるので、そのつど測る)。dx=これから歩く向き(絵を裏返すか) */
+  var oo=function(h,dx){if(!h.sz)h.sz={hh:h.b.offsetHeight||H*.1,w:h.im.offsetWidth};var hh=h.sz.hh,mu=!hajime&&dx<-2?-1:!hajime&&dx>2?1:(h.muki||1),ki=h.kiX;   /* 初めの置き直しは歩かずに置くので、向きは変えない */   /* ki=勝ちの姿に替えてよいかを見る間だけ、勝ちの姿の絵 */
+    if(!ki&&h.futsu&&h.b.classList.contains('kachi')&&h.futsu.naturalWidth)ki=h.futsu;   /* 勝ちの姿の間は、ふだんの姿の形で見る(1.8秒で戻るので) */
+    return ki?{w:hh*ki.naturalWidth/ki.naturalHeight,h:hh,k:niwaKata(ki),f:mu<0}:{w:h.sz.w||hh*.7,h:hh,k:niwaKata(h.im),f:mu<0,tono:h.t==='tono'};};   /* sz=絵の大きさを覚えておく(測るたびに画面の組み直しが起きて重いため)。大きさや絵が替わったら消す */
+  /* a(足もと ax,ay)の顔(絵の色のある所の、上の3分の1)に、手前の b の絵が掛かる割合。zen=1 の時は顔でなく体全部(絵の色のある所すべて)。
+     形が読めない時は、四角(顔は真ん中の kaoW、体は karada の幅)で見る */
+  var kakaru=function(ax,ay,A,bx,by,B,zen){
+    if(Math.abs(ax-bx)>=(A.w+B.w)/2||ay-A.h>=by||by-B.h>=ay)return 0;   /* 絵の箱が重ならない */
+    if(A.k&&B.k){var ka=A.k,kb=B.k,f1=zen?ka.bot+1:ka.top+Math.max(1,Math.round((ka.bot-ka.top+1)*(A.tono?U.tonoKao:1/3))),F=0,C=0;
+      var st=zen?2:1;   /* 体全部の時は、升目を1つおきに見る(軽くするため) */
+      for(var cy=ka.top;cy<f1;cy+=st)for(var cx=0;cx<ka.c;cx+=st){if(!ka.m[cy*ka.c+(A.f?ka.c-1-cx:cx)])continue;F++;
+        var sx=ax-A.w/2+(cx+.5)/ka.c*A.w,sy=ay-A.h+(cy+.5)/ka.r*A.h,u=Math.floor((sx-(bx-B.w/2))/B.w*kb.c),v=Math.floor((sy-(by-B.h))/B.h*kb.r);
+        if(u>=0&&v>=0&&u<kb.c&&v<kb.r&&kb.m[v*kb.c+(B.f?kb.c-1-u:u)])C++;}
+      return F?C/F:0;}
+    var fw=A.w*(zen?U.karada:U.kaoW),f0=ax-fw/2,f1=ax+fw/2,g0=ay-A.h,g1=zen?ay:ay-A.h*(1-U.kao),bw=B.w*U.karada,
+    x0=Math.max(f0,bx-bw/2),x1=Math.min(f1,bx+bw/2),y0=Math.max(g0,by-B.h*.95),y1=Math.min(g1,by);
+    return x1<=x0||y1<=y0?0:(x1-x0)*(y1-y0)/(fw*(g1-g0));};
+  /* h が (X,Y) に止まってよいか。ほかの人の止まる所と、顔を隠し合わない・体を大きく重ねない。よければ、まわりの空き(いちばん近い人までの間。体の重なりの分を引く)を返す */
+  var karaLim=U.karadaK,yurui=false;   /* yurui=人が多くて、体の重なりを緩めて置いた(歩く時も、空きが無ければ緩める) */
+  var kasa=function(ax,ay,A,bx,by,B,zen){return Math.abs(ay-by)<2?Math.max(kakaru(bx,by,B,ax,ay,A,zen),kakaru(ax,ay,A,bx,by,B,zen)):ay>by?kakaru(bx,by,B,ax,ay,A,zen):kakaru(ax,ay,A,bx,by,B,zen);};   /* 手前の人の体が、奥の人(の顔・体)に掛かる割合。同じ高さなら、どちらが前でも */
+  /* o の体が、手前の人たち(ex のほか)に隠れている割合の和 */
+  var uraOf=function(o,ex){var OX=o.ho+o.mx,OY=o.ashi+o.my,B=oo(o),s=0;hito.forEach(function(p){if(p===o||p===ex||!p.oita)return;var PY=p.ashi+p.my;if(PY<OY-2)return;s+=kakaru(OX,OY,B,p.ho+p.mx,PY,oo(p),1);});return s;};
+  var aku=function(h,X,Y,warusa){var A=oo(h,X-h.ho-h.x),su=9,wa=0,ks=0,ura=0;
+    for(var i=0;i<hito.length;i++){var o=hito[i];if(o===h||!o.oita)continue;var OX=o.ho+o.mx,OY=o.ashi+o.my,B=oo(o),tono=h.t==='tono'||o.t==='tono',lim=tono?0:U.kakusu;
+      var k=kasa(X,Y,A,OX,OY,B);
+      if(tono&&Math.abs(X-OX)<(A.w+B.w)/2*U.tonoMae&&(h.t==='tono'?OY>Y+2:Y>OY+2))k=9;   /* 殿のすぐ前(手前で、横に重なる所)には立たない */
+      if(k>lim){if(!warusa)return -1;wa=Math.max(wa,tono?k+1:k);}
+      var kb=kasa(X,Y,A,OX,OY,B,1);if(Y<=OY+2)ura+=kb;   /* ura=h の体が、手前の人たちに隠れる割合の和 */
+      if(kb>0&&Y>=OY-2&&karaLim<9&&uraOf(o,h)+kb>karaLim){if(!warusa)return -1;wa=Math.max(wa,kb*.3);}   /* h が前に立つと、o の体が隠れすぎる */
+      if(kb>karaLim*.7||ura>karaLim){if(!warusa)return -1;wa=Math.max(wa,kb*.3);}ks+=kb;
+      var dx=Math.abs(X-OX)/((A.w+B.w)/2),dy=Math.abs(Y-OY)/(Math.max(A.h,B.h)*U.tate);su=Math.min(su,Math.sqrt(dx*dx+dy*dy)/(tono?U.tonoAki:1));}
+    return warusa?wa:Math.max(0,su-ks*U.kasaOmo);};
+  /* 行き先。chikaku=今の所から歩く長さの中で選ぶ。左右の人数が釣り合う側と、空いた所と、いちばん端の人より外を選ぶ。
+     歩く時は、今の所に居るほうが(tomaru を引いても)良ければ false(立ち止まったまま)。行き先が無ければ null */
+  var erabu=function(h,chikaku,mijika){var best=null,bs=-1e9,A=oo(h,0),cx=h.ho+h.x,L=0,R=0,mn=W,mx=0;
+    hito.forEach(function(o){if(o===h||!o.oita||o.t==='tono')return;var ox=o.ho+o.mx;if(ox<W/2)L++;else R++;mn=Math.min(mn,ox);mx=Math.max(mx,ox);});   /* mn・mx=いちばん左・右の人 */
+    var ten=function(X,su){var bal=h.t==='tono'?0:-Math.abs(X<W/2?L+1-R:L-R-1);return bal*U.tsuri+Math.min(su,U.suMax)*U.suOmo+(h.t!=='tono'&&(X<mn||X>mx)?U.hashiOmo:0)+Math.random()*.3;};   /* いちばん端の人より外なら、点を足す(広場の横幅を使い切る) */
+    var ima=-1e9;if(chikaku&&!mijika){var su0=aku(h,cx,h.ashi+h.y);if(su0>=0)ima=ten(cx,su0)-U.tomaru;}
+    for(var k=0;k<(chikaku?U.kouho:U.kouho*U.hajimeK);k++){var Y=ra(h.obi),sw=hashi(Y),lo=sw[0]+A.w*U.haba,hi=sw[1]-A.w*U.haba,X;
+      if(h.t==='tono'){lo=Math.max(lo,W/2-W*U.tonoHaba);hi=Math.min(hi,W/2+W*U.tonoHaba);}
+      if(hi<lo)continue;
+      if(chikaku){var sp=hi-lo,d=ra([Math.min(W*(mijika||U.mijika),sp*.3),Math.min(W*U.naga,sp*.7)])*(Math.random()<.5?-1:1);X=cx+d;if(X<lo||X>hi)X=cx-d;if(X<lo||X>hi)continue;}
+      else X=ra([lo,hi]);
+      var su=aku(h,X,Y);if(su<0)continue;
+      var sc=ten(X,su);if(sc>bs){bs=sc;best=[X-h.ho,Y-h.ashi];}}
+    return best&&bs<ima?false:best;};
+  /* 人が多くて空きが無い時(初めて開いた時だけ): 隠し合いのいちばん少ない所。今の所(ima)より良ければ */
+  var sukunai=function(h,ima){var best=null,bw=ima,A=oo(h);
+    for(var k=0;k<U.kouho*6;k++){var Y=ra(h.obi),sw=hashi(Y),lo=sw[0]+A.w*U.haba,hi=sw[1]-A.w*U.haba;if(h.t==='tono'||hi<lo)continue;
+      var X=ra([lo,hi]),w=aku(h,X,Y,1);if(w<bw){bw=w;best=[X-h.ho,Y-h.ashi];}}
+    return best;};
+  var oku=function(h,p){h.ar.style.transition='none';h.ar.style.transform='translate('+p[0].toFixed(1)+'px,'+p[1].toFixed(1)+'px)';h.x=h.mx=p[0];h.y=h.my=p[1];okuZ(h);};
+  /* 初めて開いた時: 殿は真ん中の席のまま。ほかは、みな自分の列の帯の中で、空いた所を選んで置く(手前の列から)。
+     置けない人が出たら、横に長い絵(大筒・騎馬など)から先に置き直してみる。それでも置けない時は、みなを 0.9倍に小さくして並べ直す(列ごとの大きさの比は変わらない)。
+     体の重なりで置けない時の小さくするのは chijimi 回まで。その後は体の重なりを緩める(顔はいつも隠さない) */
+  var hajime=true;
+  var hiro=function(h){var A=oo(h);return A.w/A.h;};
+  for(var kai=0;kai<8;kai++){var nokori=0,nagai=kai%2===1;
+    hito.forEach(function(h){h.oita=false;h.obi=h.obi0;h.x=h.y=h.mx=h.my=0;h.ar.style.transition='none';h.ar.style.transform='';okuZ(h);});
+    hito.slice().sort(function(a,b){return (b.t==='tono')-(a.t==='tono')||(nagai?hiro(b)-hiro(a):b.ashi-a.ashi||Math.abs(a.ho-W/2)-Math.abs(b.ho-W/2));}).forEach(function(h){
+      var sw=hashi(h.ashi),A=oo(h),soto=h.t!=='tono'&&(h.ho<sw[0]+A.w*U.haba||h.ho>sw[1]-A.w*U.haba);
+      if(h.t!=='tono'){var p=erabu(h,false);   /* 殿のほかは、みな空いた所を選んで置く(もとの席は列の目安だけ) */if(!p&&h.ura){h.obi=h.ura;p=erabu(h,false);if(!p)h.obi=h.obi0;}   /* 自分の列が詰まっていたら、1つ奥の列の帯へ(大きさはそのまま) */
+        if(!p&&kai>=U.chijimi*2){karaLim=9;p=erabu(h,false);karaLim=U.karadaK;yurui=true;}   /* それでも無ければ、1度小さくした後は、体の重なりを緩める(顔は隠さない) */
+        if(!p){nokori++;p=sukunai(h,soto?9:aku(h,h.ho,h.ashi,1));}if(p)oku(h,p);}
+      h.oita=true;});
+    if(!nokori||kai===7)break;
+    if(nagai)hito.forEach(function(h){h.b.style.height=(parseFloat(h.b.style.height)*.9).toFixed(3)+'em';h.sz=null;});}
+  /* 置き直し: 体の重なりを緩めて置いた人を、みなが置かれた後に、もう一度空いた所へ(5回まで) */
+  for(var nk=0;nk<5;nk++){var nao=0;hito.forEach(function(h){if(h.t==='tono'||aku(h,h.ho+h.mx,h.ashi+h.my)>=0)return;var p=erabu(h,false);if(!p&&h.ura){h.obi=h.ura;p=erabu(h,false);if(!p)h.obi=h.obi0;}if(p){oku(h,p);nao++;}});if(!nao)break;}
+  hajime=false;
+  /* 勝ちの姿の絵を先に読んでおき、替える前に形で確かめる */
+  hito.forEach(function(h){if(h.b.dataset.kachi){h.kachiIm=new Image();h.kachiIm.src=h.b.dataset.kachi;h.futsu=new Image();h.futsu.src=h.im.src;}});
+  var kachiOK=function(h){var ki=h.kachiIm;if(!ki||!(ki.complete&&ki.naturalWidth))return false;h.kiX=ki;var ok=aku(h,h.ho+h.x,h.ashi+h.y)>=0;h.kiX=null;return ok;};
+  var doji=hito.length<3?1:Math.max(2,Math.min(U.doji[1],Math.round(hito.length/U.doji[2])));   /* 3人からは、少なくとも2人が同時に歩ける */
+  var arukuN=function(){return hito.filter(function(o){return o.aruku;}).length;};
   var tsugi=function(h,ms){h.tm=setTimeout(function(){ugoki(h);},ms);};
   var ugoki=function(h){
-    if(!niwa.isConnected){return;}
+    if(!niwa.isConnected)return;
     if(document.hidden){tsugi(h,1500);return;}
     var p=Math.random();
-    if(p<U.aruku){
-      var R=h.sl*(h.t==='tono'?U.habaTono:U.haba),hoka=rui[h.r].filter(function(o){return o!==h;}),best=null;
-      for(var k=0;k<8&&best===null;k++){var c=(Math.random()*2-1)*R;if(Math.abs(c-h.x)<h.sl*U.saisho)continue;
-        if(h.ho+c<h.lo||h.ho+c>h.hi)continue;
-        var a=h.ho+c,a0=h.ho+Math.min(h.x,c),a1=h.ho+Math.max(h.x,c),ok=hoka.every(function(o){var oa=o.ho+o.mx,ob=o.ho+o.x;   /* 相手の行き先と今の所の両方から、間を空ける。通り道に相手の行き先があれば避ける */
-          var m=Math.min(h.sl,o.sl)*U.aida;return Math.abs(a-oa)>=m&&Math.abs(a-ob)>=m&&!(oa>a0-m*.5&&oa<a1+m*.5);});
-        if(ok)best=c;}
-      if(best!==null){var d=best-h.x,sec=Math.abs(d)/U.hayasa;h.mx=best;
-        h.muki=d<0?-1:1;h.mk.style.transform='scaleX('+h.muki+')';
-        h.b.classList.add('aruku');h.ar.style.transition='transform '+sec.toFixed(2)+'s linear';h.ar.style.transform='translateX('+best.toFixed(1)+'px)';
-        setTimeout(function(){h.x=best;h.b.classList.remove('aruku');},sec*1000);
-        tsugi(h,sec*1000+ra(U.tachi)*1000);return;}
-    }else if(p<U.aruku+U.kachi&&h.b.dataset.kachi){   /* ときどき勝ちの姿(段の絵の家来は、段の絵のまま) */
-      var moto=h.im.src;h.im.src=h.b.dataset.kachi;h.b.classList.add('kachi');
-      setTimeout(function(){if(h.im.src===h.b.dataset.kachi||h.im.src.indexOf(h.b.dataset.kachi)>=0)h.im.src=moto;h.b.classList.remove('kachi');},U.kachiT*1000);
+    if(p<U.aruku&&arukuN()<doji){var to=erabu(h,true);if(to===null)to=erabu(h,true,U.mijika/3);if(to===null&&yurui){karaLim=9;to=erabu(h,true);karaLim=U.karadaK;}   /* 混んでいて空きが遠くに無ければ、近くの空きへ短く歩く */
+      if(to){var dx=to[0]-h.x,dy=to[1]-h.y,sec=Math.sqrt(dx*dx+dy*dy)/(U.hayasa*W);h.mx=to[0];h.my=to[1];h.aruku=true;
+        if(Math.abs(dx)>2){h.muki=dx<0?-1:1;h.mk.style.transform='scaleX('+h.muki+')';}
+        if(dy>0)okuZ(h);   /* 手前へ来る時は先に前へ。奥へ行く時は着いてから後ろへ(歩く間に前の人の陰に入らないように) */
+        h.b.classList.add('aruku');h.ar.style.transition='transform '+sec.toFixed(2)+'s linear';h.ar.style.transform='translate('+to[0].toFixed(1)+'px,'+to[1].toFixed(1)+'px)';
+        setTimeout(function(){h.x=to[0];h.y=to[1];h.aruku=false;okuZ(h);h.b.classList.remove('aruku');},sec*1000);
+        tsugi(h,sec*1000+ra(U.tachi)*1000);return;}}
+    if(p>=U.aruku&&p<U.aruku+U.kachi&&h.b.dataset.kachi&&kachiOK(h)){   /* ときどき勝ちの姿(段の絵の家来は、段の絵のまま)。勝ちの姿は形が違うので、まわりと顔を隠し合わない時だけ */
+      var moto=h.im.src;h.im.src=h.b.dataset.kachi;h.b.classList.add('kachi');h.sz=null;
+      setTimeout(function(){if(h.im.src.indexOf(h.b.dataset.kachi)>=0)h.im.src=moto;h.b.classList.remove('kachi');h.sz=null;},U.kachiT*1000);
       tsugi(h,U.kachiT*1000+ra(U.tachi)*1000);return;}
     tsugi(h,ra(U.tachi)*1000);};
-  var ra=function(a){return a[0]+Math.random()*(a[1]-a[0]);};
-  hito.forEach(function(h,i){tsugi(h,400+i*260+Math.random()*1500);});   /* いっせいに歩き出さないよう、ずらして始める */
+  hito.forEach(function(h,i){tsugi(h,500+i*230+Math.random()*1200);});   /* いっせいに歩き出さないよう、ずらして始める */
 }
 function tenshuNiwa(){
   var niwa=el('div','niwa'),ke=S.owned.slice().sort(function(a,b){return lvOf(b).l-lvOf(a).l;}),n=ke.length+1;   /* +1 は殿 */
