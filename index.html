@@ -1690,7 +1690,7 @@ var HELPERS={
  dosan:{name:'斎藤道三',title:'美濃の蝮',pic:'img/dosan.png',line:'「蝮の毒、貸してやろう」',always:'味方の攻撃が10%上がる',ougi:'蝮の毒',short:'蝮の毒',alwaysS:'味方の攻撃 +10%',odescS:'8秒の毒で足を鈍らせる',odesc:'すべての敵に8秒のあいだ毒を浴びせ、足を鈍らせる(武将への毒は半分)'},
  ujiyasu:{name:'北条氏康',title:'相模の獅子',pic:'img/ujiyasu.png',line:'「小田原の守り、貸してやろう」',always:'城の柵の耐久が30%上がる',ougi:'河越夜戦',short:'夜戦',alwaysS:'柵の耐久 +30%',odescS:'闇で4秒止める',odesc:'すべての敵を闇で包み、4秒のあいだ動きを止めて傷を負わせる(武将は2秒)'},
  motonari:{name:'毛利元就',title:'安芸の謀神',pic:'img/motonari.png',line:'「謀は多きが勝つ。力を貸そう」',always:'家来の技が15%早く溜まる',ougi:'三本の矢',short:'三本の矢',alwaysS:'技の溜まり +15%',odescS:'大きな矢で強い敵3人を射る',odesc:'いちばん体力の多い敵3人に大きな矢を射る(体力の4割。武将は6%)。周りの敵にも傷を負わせ、1.5秒止める'},
- nagamasa:{name:'浅井長政',title:'近江の若鷹',pic:'img/nagamasa.png',line:'「義によって、助太刀いたす」',always:'両端の枠の家来の攻撃が20%上がる',ougi:'挟み撃ち',short:'挟撃',alwaysS:'両端の枠の攻撃 +20%',odescS:'伏兵が立ち、2秒止める',odesc:'左右に伏兵が20秒のあいだ立ち、すべての敵の動きを2秒止める'}
+ nagamasa:{name:'浅井長政',title:'近江の若鷹',pic:'img/nagamasa.png',line:'「義によって、助太刀いたす」',always:'両端の枠の家来の攻撃が30%上がる',ougi:'挟み撃ち',short:'挟撃',alwaysS:'両端の枠の攻撃 +30%',odescS:'伏兵が立ち、3秒止める',odesc:'左右に伏兵が20秒のあいだ立ち、すべての敵の動きを3秒止める'}   /* 2026-12-07 強めた(+20%→+30%、伏兵の攻撃 13→22、止める 2→3秒) */
 };
 var ITEM_KEYS=Object.keys(ITEMS),BAG_MAX=3,SHOP_OPEN=5;
 /* 小判で召し抱える家来(ユーザーの注文 2026-12-01)。第KERAI_OPEN戦に勝つと、よろず屋に並ぶ。値段は、その頃の戦1〜2回分(初めて勝つと 12+3n 枚)。最初の僧兵だけ安く(第14戦の初勝利で入る54枚より下)して、案内の場で必ず買えるようにする */
@@ -1802,6 +1802,8 @@ var SIDE={
  fukuhei:{name:'伏兵',atk:13,cd:.7,range:240,body:'#3f5a3a',hat:'#7a9a6a',shot:'#bff0a8'},
  yagura:{name:'砦の弓兵',atk:8.5,cd:.9,range:270,body:'#2f3f6b',hat:'#f3ead8',shot:'#bff0a8',tower:true}
 };
+/* 浅井長政(お助け)の数(2026-12-07、テストプレイの声「長政が弱い」から強めた)。hashi=両端の枠の攻撃の倍率、tome=奥義で止める秒、fuku=奥義の伏兵(軍師の伏兵より強い) */
+var NAGA={hashi:1.3,tome:3,fuku:Object.assign({},SIDE.fukuhei,{atk:22})};
 /* 武将(ボス)。戦いの中では type は 'boss' のまま、startBattle で ET.boss をその戦いの武将に差し替える */
 var BOSS={yoshimoto:ET.boss,
  dosan:{ch:'蝮',name:'斎藤道三',sh:84,hp:2800,atk:15,spd:13,r:28,range:0,cd:1.2},
@@ -3011,7 +3013,7 @@ function isStrong(u,e){var s=u.b.strong;if(!s||!e)return false;if(s==='boss')ret
 function atkOf(u,e){
   var a=u.b.atk*u.atkMul*u.pow*u.wm.atk*(u.bga||1);
   if(nearTono(u))a*=1.25;if(u.weakT>0)a*=.7;
-  if(S.helper==='nagamasa'&&(u.slot===0||u.slot===4))a*=1.2;
+  if(S.helper==='nagamasa'&&(u.slot===0||u.slot===4))a*=NAGA.hashi;
   var good=isStrong(u,e);if(good)a*=1.5*(u.bgt||1);
   if(u.type==='samurai'&&e&&e.hp<e.max*.5&&perk(u,2))a*=1.5;
   if(u.type==='teppo'&&e&&e.type==='siege')a*=1.25;
@@ -3359,9 +3361,9 @@ function helperHit(hk){
     var ya=G.enemies.filter(function(q){return q.hp>0;}).sort(function(a,b){return b.hp-a.hp;}).slice(0,3);
     ya.forEach(function(q,n){later(n*.18,function(){if(!G||q.hp<=0)return;shot(q.x,-30,q.x,q.y-q.r,'#ffe2a0',4);boom(q.x,q.y,34);ring(q.x,q.y,60,'#ffe2a0');
       hit(q,q.max*(q.type==='boss'?.06:.4),null,false);var l=inRange(q.x,q.y,60);for(var j=0;j<l.length;j++){var z=l[j].e;if(z===q||z.hp<=0)continue;hit(z,60,null,false);if(z.type!=='boss')z.stun=Math.max(z.stun,1.5);}});});
-  }else if(hk==='nagamasa'){   /* 挟み撃ち: 左右に伏兵が20秒、全部の敵を2秒止める */
-    summon('fukuhei',UY-350,20);
-    for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;e.stun=Math.max(e.stun,2);ring(e.x,e.y,30,'#7fd0c0');}
+  }else if(hk==='nagamasa'){   /* 挟み撃ち: 左右に伏兵が20秒、全部の敵を3秒止める(武将も)。長政の伏兵は攻撃 22(軍師の「伏兵」は 13 のまま) */
+    summon('fukuhei',UY-350,20);G.sides.forEach(function(sd){if(sd.kind==='fukuhei')sd.b=NAGA.fuku;});
+    for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;e.stun=Math.max(e.stun,NAGA.tome);ring(e.x,e.y,30,'#7fd0c0');}
   }else{   /* 援軍(今川義元): 押し返して2秒止め、傷を負わせる */
     for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;e.stun=2;if(e.type!=='boss')e.y=Math.max(10,e.y-120);ring(e.x,e.y,30,'#ffd84a');spark(e.x,e.y-e.r*.4,'#ffd84a',true);hit(e,70,null,false);}
   }
@@ -4083,7 +4085,7 @@ function effectsOf(u){
   if(t!=='tono'&&!isBack(t)&&S.helper==='yoshimoto')a.push(['midori','今川義元','体力 +15%']);   /* 後ろの家来は狙われないので、体力の行は出さない */
   if(S.helper==='dosan')a.push(['midori','斎藤道三','攻撃 +10%']);
   if(S.helper==='motonari'&&hasSkill(u))a.push(['midori','毛利元就','技の溜まり +15%']);
-  if(S.helper==='nagamasa'&&(u.slot===0||u.slot===4))a.push(['midori','浅井長政','攻撃 +20%(端の枠)']);
+  if(S.helper==='nagamasa'&&(u.slot===0||u.slot===4))a.push(['midori','浅井長政','攻撃 +'+Math.round((NAGA.hashi-1)*100)+'%(端の枠)']);
   if(nearHime(u))a.push(['midori','姫の支え','攻撃の間隔が少し短くなる']);
   if(nearGunshi(u)>1)a.push(['midori','軍師の采配','技が '+pct(nearGunshi(u))+'% 早く溜まる']);
   if(G.drumT>0)a.push(['midori','陣太鼓','攻撃が1.5倍速い(あと'+Math.ceil(G.drumT)+'秒)']);
@@ -5574,6 +5576,12 @@ function kyKenki(f,a){var q=1-a,x=f.x1+(f.x2-f.x1)*q,y=f.y1+(f.y2-f.y1)*q,th=Mat
     for(var kz=2;kz>=0;kz--){ctx.globalAlpha=ga*[1,.4,.18][kz];ctx.strokeStyle=f.col;ctx.lineWidth=kz?1.6:2.4;ctx.beginPath();ctx.arc(-12-kz*9,0,13,-1.05,1.05);ctx.stroke();}
     ctx.globalAlpha=ga;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(-12,0,13,-.8,.8);ctx.stroke();}
   ctx.restore();return true;}
+/* 長政の両端の枠の印(2026-12-07): 置き場の丸の外に、浅井の色(青緑)の細い輪を2重に。光は動かさない(技が溜まった時の水色の光は脈打ち、仁王立ち・極上品の輪は金なので、見分けがつく)。
+   左右の外側に、小さな亀甲(浅井の家紋の形)を1つずつ */
+function nagaHashi(x,y){ctx.save();ctx.shadowColor='rgba(127,208,192,.9)';ctx.shadowBlur=6;ctx.strokeStyle='rgba(127,208,192,.85)';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.ellipse(x,y,35,14,0,0,6.283);ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;ctx.strokeStyle='rgba(127,208,192,.5)';ctx.beginPath();ctx.ellipse(x,y,39,16.5,0,0,6.283);ctx.stroke();
+  ctx.fillStyle='rgba(127,208,192,.9)';[-1,1].forEach(function(sg){var cx=x+sg*39,r=3.4;ctx.beginPath();for(var k=0;k<6;k++){var an=Math.PI/3*k;ctx.lineTo(cx+r*Math.cos(an),y+r*.8*Math.sin(an));}ctx.closePath();ctx.fill();});
+  ctx.restore();}
 function drawSide(sd,now){
   if(sideMada(sd.kind))return;   /* 絵がまだ届いていない間は、輪も名札も描かない(仮の図形を一瞬見せない) */
   var b=sd.b,x=sd.x,y=sd.y-(sd.atkT>0?3:0);
@@ -5634,6 +5642,7 @@ function draw(){
       ctx.strokeStyle=pulse?'rgba(255,226,122,'+(.6+.4*Math.sin(now/120))+')':'rgba(255,255,255,.6)';
       ctx.beginPath();ctx.ellipse(SLOT_X[i],UY+2,28,11,0,0,6.283);ctx.stroke();ctx.setLineDash([]);
       if(srdy){ctx.fillStyle='rgba(159,240,255,'+(.25+.2*Math.sin(now/130))+')';ctx.beginPath();ctx.ellipse(SLOT_X[i],UY+2,32,13,0,0,6.283);ctx.fill();}}
+    if(S.helper==='nagamasa'&&(i===0||i===4)&&!pulse)nagaHashi(SLOT_X[i],UY+2);   /* 長政の常時の力が効く両端の枠の印(置き場の丸だけ。家来の絵には掛けない) */
     if(Math.abs(i-2)===1&&alive(t)&&!su){ctx.fillStyle='rgba(255,216,74,.2)';   /* 殿の隣の印は空の枠だけ(家来の色の土台に重ねると、黄色が混ざって侍が橙、姫が紫に見えた) */
      ctx.beginPath();ctx.ellipse(SLOT_X[i],UY+2,28,11,0,0,6.283);ctx.fill();}
   }
