@@ -2026,6 +2026,8 @@ var IMG={};
 ].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG['ui_'+k]=im;});
 /* エフェクトの絵(fxPic で使う)と、凍結の氷のかたまり */
 ['fx_zan','fx_yoko','fx_happo','fx_kemuri','fx_bakuhatsu','fx_hibana','fx_hibana_kin','fx_waza','st_kori','fx_wa','fx_ya','fx_hiya','fx_shuriken','fx_tsuki','fx_iai','fx_kaifuku','fx_kizetsu','fx_dageki','fx_kemuridama','fx_goko','fx_hanafubuki','fx_lvup','fx_ishi','fx_zan_momo','fx_zan_kin'].forEach(function(k){var im=new Image();im.src='img/ui/'+k+'.png';IMG[k]=im;});
+/* まきびしの粒(384×64 に 64×64 を形違いで6こ)。読めない間は何も描かず、読めなかった時だけ × で描く(makiDraw) */
+(function(){var im=new Image();im.onerror=function(){IMG.makiNG=true;};im.src='img/ui/makibishi_tsubu.png';IMG.maki=im;})();
 ['fx_tobizan','fx_tobizan_kin'].forEach(function(k){var im=new Image();im.onerror=function(){IMG[k]=null;};im.src='img/ui/'+k+'.png';IMG[k]=im;});   /* 近型の遠くへの剣気(UIに頼んだ絵)。届くまでは読めず、kyKenki が図形で描く */
 ['w_shori','w_haiboku','w_shutsujin_in','b_imagawa','b_saito','b_azai','b_hojo','b_mori'].forEach(function(k){var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
 var GUIDE_MOJI={'武具蔵':'daiji_bugugura','よろず屋':'w_yorozuya','召し抱え':'w_meshikakae','城の建築':'w_kenchiku'};   /* 新たに開いた画面の題字の筆文字の絵(10番) */
@@ -5658,6 +5660,19 @@ function dodaiIro(ut){
   }catch(e){cv=null;}
   DODAI_C[ut]=cv;return cv;
 }
+/* まきびしの粒(UI設計/テストプレイの注文_見立て/E_奥義の絵とまきびしの仕様.md 5章)。2列(y±5、±3 ずらす)・20pxおき・13〜15px。
+   並び・形・向きは、まきびしの番号(tr.id)から一度だけ決めて tr.p に覚える(毎こま変わらない)。どれも効く帯(±12)の中。見た目だけで、効き目は変えない */
+function makiTsubu(tr){if(tr.p)return tr.p;var r=tr.id*7919%233280,rnd=function(){r=(r*9301+49297)%233280;return r/233280;},p=[];
+  for(var row=0;row<2;row++)for(var x=24+row*10;x<W-16;x+=20)p.push({x:x+(rnd()-.5)*6,y:(row?5:-5)+(rnd()-.5)*6,s:13+Math.floor(rnd()*3),a:rnd()*6.283,f:Math.floor(rnd()*6),d:x/W*.3});
+  return tr.p=p;}
+/* 出方: まいた時、粒が 26px 上から落ちて止まる(1こ .25秒、左から右へ .3秒ずらす)。下に黒い楕円の影(.28)。終わりの3秒で薄くする */
+function makiDraw(tr){var im=IMG.maki,ok=!!(im&&im.complete&&im.naturalWidth);if(!ok&&!IMG.makiNG)return;   /* 読めていない間は描かない */
+  var ta=Math.min(1,tr.t/3),el=tr.m-tr.t,ps=makiTsubu(tr);
+  for(var mi=0;mi<ps.length;mi++){var q=ps[mi],k=Math.max(0,Math.min(1,(el-q.d)/.25));if(k<=0)continue;var yy=tr.y+q.y-(1-k)*(1-k)*26;
+    ctx.globalAlpha=ta*k*.28;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(q.x,tr.y+q.y+4,6,2,0,0,6.283);ctx.fill();ctx.globalAlpha=ta;
+    if(ok){ctx.save();ctx.translate(q.x,yy);ctx.rotate(q.a);ctx.drawImage(im,q.f*64,0,64,64,-q.s/2,-q.s/2,q.s,q.s);ctx.restore();}
+    else{var hs=q.s*.32;ctx.strokeStyle='#e8e8e8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(q.x-hs,yy-hs);ctx.lineTo(q.x+hs,yy+hs);ctx.moveTo(q.x+hs,yy-hs);ctx.lineTo(q.x-hs,yy+hs);ctx.stroke();}}   /* 読めなかった時だけ × */
+  ctx.globalAlpha=1;}
 function uimg(key,x,y,w,h){var im=IMG['ui_'+key]||IMG[key];if(!im||!im.complete||!im.naturalWidth)return false;ctx.drawImage(im,x,y,w,h);return true;}
 /* 小さな錠前(中心 x,y、大きさ約12)。金の本体に紺の縁。2倍速が使えないときの丸ボタンに重ねる */
 function lockMark(x,y){
@@ -5871,8 +5886,7 @@ function draw(){
      ctx.beginPath();ctx.ellipse(SLOT_X[i],UY+2,28,11,0,0,6.283);ctx.fill();}
   }
   ctx.textAlign='center';ctx.textBaseline='middle';
-  if(G.trap){var ta=Math.min(1,G.trap.t/3);ctx.globalAlpha=ta;ctx.strokeStyle='#e8e8e8';ctx.lineWidth=1.5;
-    for(var tx=44;tx<W-30;tx+=22){var ty=G.trap.y+((tx/22)%2?4:-4);ctx.beginPath();ctx.moveTo(tx-4,ty-4);ctx.lineTo(tx+4,ty+4);ctx.moveTo(tx+4,ty-4);ctx.lineTo(tx-4,ty+4);ctx.stroke();}ctx.globalAlpha=1;}
+  if(G.trap)makiDraw(G.trap);
   for(var si=0;si<G.sides.length;si++)drawSide(G.sides[si],now);
   for(i=G.dead.length-1;i>=0;i--){var dd=G.dead[i],da=(now-dd.t0)/1000,db=dd.type==='boss',dk=db?bimg(ET.boss.img)+'_down':ekind(dd.type)+'_down',dh0=ET[dd.type].sh,dh=dh0*(ET[dd.type].big||1);
     if((!db&&da>.7)||!ready(dk)){G.dead.splice(i,1);continue;}
