@@ -4903,17 +4903,34 @@ function niwaSoto(yf,lv){var T=NIWA_SOTO[lv]||NIWA_SOTO[0],i=0;if(yf<=T[0][0])re
   var a=T[i],b=T[i+1],u=(yf-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];}
 /* 絵の形(色のある所)を、縦 24 の粗い升目で1回だけ読む。顔が隠れるかを、絵の形で見るため(槍や大筒の筒も入る)。読めない時は null(四角で見る) */
 var NIWA_KATA={};
-function niwaKata(im){var k=im.currentSrc||im.src;if(k in NIWA_KATA)return NIWA_KATA[k];if(!(im.complete&&im.naturalWidth))return null;   /* 読めなかった絵も null と覚える(汚れた canvas で毎回読み直すと、とても重い) */
-  var R=24,C=Math.max(4,Math.round(R*im.naturalWidth/im.naturalHeight)),cv=document.createElement('canvas'),d;cv.width=C;cv.height=R;
+function niwaKata(im,RR){var k=(im.currentSrc||im.src)+(RR?'|'+RR:'');if(k in NIWA_KATA)return NIWA_KATA[k];if(!(im.complete&&im.naturalWidth))return null;   /* 読めなかった絵も null と覚える(汚れた canvas で毎回読み直すと、とても重い) */
+  var R=RR||24,C=Math.max(4,Math.round(R*im.naturalWidth/im.naturalHeight)),cv=document.createElement('canvas'),d;cv.width=C;cv.height=R;
   try{var x=cv.getContext('2d');x.drawImage(im,0,0,C,R);d=x.getImageData(0,0,C,R).data;}catch(e){return NIWA_KATA[k]=null;}
   var m=new Uint8Array(C*R),top=R,bot=-1,c0=C,c1=-1;for(var i=0;i<C*R;i++)if(d[i*4+3]>40){m[i]=1;var y=(i/C)|0,xx=i%C;if(y<top)top=y;if(y>bot)bot=y;if(xx<c0)c0=xx;if(xx>c1)c1=xx;}
   if(bot<0)return NIWA_KATA[k]=null;return NIWA_KATA[k]={c:C,r:R,m:m,top:top,bot:bot,c0:c0,c1:c1};}   /* c0・c1=色のある所の左右の端(押せる所を合わせる) */
+/* 押した点(x,y。画面の px)に、いちばん手前に見えている絵の人(.ke)。重なり順(z-index、同じなら後の .ke が前)の前から、絵の色のある所(niwaKata の升目)がその点にあるかを見る。
+   色のある所にだれも無ければ、色のある所の箱まで NIWA_OSU px の内で、いちばん近い人。それも無ければ null(何も起きない)。
+   升目が読めない絵(汚れた canvas)の人は、今の押せる所(.atari)の箱で見る。押した時だけ動く(毎こまの仕事は増やさない) */
+var NIWA_OSU=22,NIWA_OSU_R=96;   /* NIWA_OSU=指先の大きさ 44px の半分。NIWA_OSU_R=押した点を見る升目の段の数(置き方の 24 段より細かく。絵の境目で隣の人に当たらないように) */
+function niwaMieru(niwa,x,y){var kes=[].slice.call(niwa.querySelectorAll('.ke.ugoku')),ji=kes.slice();
+  kes.sort(function(a,b){return (parseInt(b.style.zIndex,10)||0)-(parseInt(a.style.zIndex,10)||0)||ji.indexOf(b)-ji.indexOf(a);});
+  var best=null,bd=NIWA_OSU;
+  for(var i=0;i<kes.length;i++){var b=kes[i],im=b.querySelector('img'),at=b.querySelector('.atari');if(!im||!at)continue;
+    var k=niwaKata(im,NIWA_OSU_R),r,x0,x1,y0,y1;
+    if(k){r=im.getBoundingClientRect();if(!r.width||!r.height)continue;var fl=/-1/.test(b.querySelector('.muki').style.transform||'');
+      if(x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom){var u=Math.floor((x-r.left)/r.width*k.c),v=Math.floor((y-r.top)/r.height*k.r);if(fl)u=k.c-1-u;if(k.m[v*k.c+u])return b;}
+      x0=r.left+(fl?k.c-1-k.c1:k.c0)/k.c*r.width;x1=r.left+((fl?k.c-1-k.c0:k.c1)+1)/k.c*r.width;y0=r.top+k.top/k.r*r.height;y1=r.top+(k.bot+1)/k.r*r.height;}
+    else{r=at.getBoundingClientRect();if(x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom)return b;x0=r.left;x1=r.right;y0=r.top;y1=r.bottom;}
+    var d=Math.hypot(Math.max(x0-x,0,x-x1),Math.max(y0-y,0,y-y1));if(d<bd){bd=d;best=b;}}
+  return best;}
 function niwaUgokasu(niwa){
   var kes=[].slice.call(niwa.querySelectorAll('.ke'));
   kes.forEach(function(b){var im=b.querySelector('img');if(!im)return;
     var ar=el('div','aruki'),mk=el('div','muki'),at=el('button','atari');
     at.type='button';at.setAttribute('aria-label',(b.dataset.t==='tono'?'殿':im.alt)+'の画面を開く');
-    at.addEventListener('click',function(ev){ev.stopPropagation();showKerai(b.dataset.t);});
+    at.addEventListener('click',function(ev){ev.stopPropagation();var t=b.dataset.t;
+      if(ev.detail>0){var mi=niwaMieru(niwa,ev.clientX,ev.clientY);if(!mi)return;t=mi.dataset.t;}   /* detail=0 はキーボード・読み上げで押した時 */
+      showKerai(t);});
     b.removeChild(im);mk.appendChild(im);ar.appendChild(mk);ar.appendChild(at);b.appendChild(ar);b.classList.add('ugoku');});
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(!niwa.getBoundingClientRect().width){requestAnimationFrame(function(){niwaUgokasu2(niwa,kes);});return;}
