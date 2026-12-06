@@ -1519,6 +1519,8 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 @media (prefers-reduced-motion:reduce){.niwa .ke img,.niwa .ke.aruku img{animation:none}}
 /* 57章: 天守の案内(指さし)が出ている間は、広場の家来を押せない(案内と取り合わない。押しても案内は壊れないが、別の画面へ逸れないように) */
 #ovHome:has(> .coach) .niwa .atari{pointer-events:none}
+/* お助けの札の短い文: 1行ずつ、折らない(efGyo・efTsume) */
+.ef .efg{display:block;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1699,11 +1701,11 @@ var PERK={
 var SKD={tono:'一閃: 周りの敵すべてに大ダメージ',ashigaru:'槍衾: 近くの敵を押し返して動きを止める'};
 /* お助け武将。倒した武将が加わり、1人だけ連れて行ける。always=いつも働く効き目、ougi=奥義の名前、short=右の台に出す字 */
 var HELPERS={
- yoshimoto:{name:'今川義元',title:'海道一の弓取り',pic:'img/yoshimoto.png',line:'「海道一の弓取りが、力を貸してやろう」',always:'殿と家来の体力が25%上がる',ougi:'援軍',short:'援軍',alwaysS:'殿と家来の体力 +25%',odescS:'押し返して3秒止める',odesc:'すべての敵を押し返して3秒のあいだ動きを止め、傷を負わせる'},
- dosan:{name:'斎藤道三',title:'美濃の蝮',pic:'img/dosan.png',line:'「蝮の毒、貸してやろう」',always:'味方の攻撃が10%上がる',ougi:'蝮の毒',short:'蝮の毒',alwaysS:'味方の攻撃 +10%',odescS:'8秒の毒で足を鈍らせる',odesc:'すべての敵に8秒のあいだ毒を浴びせ、足を鈍らせる(武将への毒は半分)'},
- ujiyasu:{name:'北条氏康',title:'相模の獅子',pic:'img/ujiyasu.png',line:'「小田原の守り、貸してやろう」',always:'城の柵の耐久が30%上がり、前の列の家来と殿が受ける痛手が20%減る',ougi:'河越夜戦',short:'夜戦',alwaysS:'受ける痛手 -20%、柵 +30%',odescS:'闇で4秒止める',odesc:'すべての敵を闇で包み、4秒のあいだ動きを止めて傷を負わせる(武将は2秒)'},
- motonari:{name:'毛利元就',title:'安芸の謀神',pic:'img/motonari.png',line:'「謀は多きが勝つ。力を貸そう」',always:'家来の技が15%早く溜まる',ougi:'三本の矢',short:'三本の矢',alwaysS:'技の溜まり +15%',odescS:'大きな矢で強い敵3人を射る',odesc:'いちばん体力の多い敵3人に大きな矢を射る(体力の4割。武将は6%)。周りの敵にも傷を負わせ、1.5秒止める'},
- nagamasa:{name:'浅井長政',title:'近江の若鷹',pic:'img/nagamasa.png',line:'「義によって、助太刀いたす」',always:'両端の枠の家来の攻撃が30%上がる',ougi:'挟み撃ち',short:'挟撃',alwaysS:'両端の枠の攻撃 +30%',odescS:'伏兵が立ち、3秒止める',odesc:'左右に伏兵が20秒のあいだ立ち、すべての敵の動きを3秒止める'}   /* 2026-12-07 強めた(+20%→+30%、伏兵の攻撃 13→22、止める 2→3秒) */
+ yoshimoto:{name:'今川義元',title:'海道一の弓取り',pic:'img/yoshimoto.png',line:'「海道一の弓取りが、力を貸してやろう」',always:'殿と家来の体力が25%上がる',ougi:'援軍',short:'援軍',alwaysS:'味方の体力 +25%',odescS:'押し返して/3秒止める',odesc:'すべての敵を押し返して3秒のあいだ動きを止め、傷を負わせる'},
+ dosan:{name:'斎藤道三',title:'美濃の蝮',pic:'img/dosan.png',line:'「蝮の毒、貸してやろう」',always:'味方の攻撃が10%上がる',ougi:'蝮の毒',short:'蝮の毒',alwaysS:'味方の攻撃 +10%',odescS:'8秒の毒で/足を鈍らせる',odesc:'すべての敵に8秒のあいだ毒を浴びせ、足を鈍らせる(武将への毒は半分)'},
+ ujiyasu:{name:'北条氏康',title:'相模の獅子',pic:'img/ujiyasu.png',line:'「小田原の守り、貸してやろう」',always:'城の柵の耐久が30%上がり、前の列の家来と殿が受ける痛手が20%減る',ougi:'河越夜戦',short:'夜戦',alwaysS:'受ける痛手 -20%/柵の耐久 +30%',odescS:'闇で4秒止める',odesc:'すべての敵を闇で包み、4秒のあいだ動きを止めて傷を負わせる(武将は2秒)'},
+ motonari:{name:'毛利元就',title:'安芸の謀神',pic:'img/motonari.png',line:'「謀は多きが勝つ。力を貸そう」',always:'家来の技が15%早く溜まる',ougi:'三本の矢',short:'三本の矢',alwaysS:'技の溜まり +15%',odescS:'大きな矢で/強い敵3人を射る',odesc:'いちばん体力の多い敵3人に大きな矢を射る(体力の4割。武将は6%)。周りの敵にも傷を負わせ、1.5秒止める'},
+ nagamasa:{name:'浅井長政',title:'近江の若鷹',pic:'img/nagamasa.png',line:'「義によって、助太刀いたす」',always:'両端の枠の家来の攻撃が30%上がる',ougi:'挟み撃ち',short:'挟撃',alwaysS:'両端の攻撃 +30%',odescS:'伏兵が立ち、/3秒止める',odesc:'左右に伏兵が20秒のあいだ立ち、すべての敵の動きを3秒止める'}   /* 2026-12-07 強めた(+20%→+30%、伏兵の攻撃 13→22、止める 2→3秒) */
 };
 var ITEM_KEYS=Object.keys(ITEMS),BAG_MAX=3,SHOP_OPEN=5;
 /* 小判で召し抱える家来(ユーザーの注文 2026-12-01)。第KERAI_OPEN戦に勝つと、よろず屋に並ぶ。値段は、その頃の戦1〜2回分(初めて勝つと 12+3n 枚)。最初の僧兵だけ安く(第14戦の初勝利で入る54枚より下)して、案内の場で必ず買えるようにする */
@@ -4770,6 +4772,11 @@ function showHelperDebut(k){
 function otasukeKao(id){var h=HELPERS[id],b=(typeof BUTAI!=='undefined'&&BUTAI[id])||{},k=el('div','kao2');
   k.style.backgroundImage='url(img/ui/otasuke_kao_'+id+'.jpg),url('+h.pic+'),radial-gradient(ellipse at 50% 30%,'+(b.c2||'#3a4a6a')+','+(b.c1||'#141c28')+' 75%)';
   k.setAttribute('role','img');k.setAttribute('aria-label',h.name);return k;}
+/* お助けの札の短い文(alwaysS・odescS)。「/」で行を分け、1行は折らない(数字だけが次の行に落ちないように。ユーザーの指摘 2026-12-07)。
+   札の幅に収まらない行は、字を少し詰め(.78倍まで)、それでも入らなければ折る */
+function efGyo(ef,t){t.split('/').forEach(function(g){var sp=el('span','efg'),n=document.createTextNode(g);if(BS_SUMI)BS_SUMI.add(n);sp.appendChild(n);ef.appendChild(sp);});}   /* 文節の折り所(bunNode)は入れない。行は自分で分けてある */
+function efTsume(o){[].forEach.call(o.querySelectorAll('.ef .efg'),function(g){g.style.fontSize='';g.style.whiteSpace='';var w=g.clientWidth,sw=g.scrollWidth;if(!w||sw<=w)return;
+  var k=w/sw*.98;if(k>=.78)g.style.fontSize=k.toFixed(3)+'em';else{g.style.fontSize='.78em';g.style.whiteSpace='normal';}});}
 function showHelperPick(k){
   var o=$('ovTut'),cur=S.helper&&HELPERS[S.helper]&&S.helper!==k?S.helper:null,sel=k;o.innerHTML='';tutBare('erabi');
   o.appendChild(otasukeKasei('span'));
@@ -4777,7 +4784,7 @@ function showHelperPick(k){
   var ft=el('div','futari'),fudas={};
   function fuda(id,tag,tcls){var h=HELPERS[id],b=el('button','fuda');b.appendChild(el('span','tag '+tcls,tag));
     b.appendChild(otasukeKao(id));b.appendChild(el('div','kt',h.title));b.appendChild(el('div','nm fude_a',h.name));
-    var ef=el('div','ef');ef.appendChild(el('em',null,'常時スキル'));ef.appendChild(document.createTextNode(h.alwaysS));ef.appendChild(el('em','kin','奥義「'+h.ougi+'」'));ef.appendChild(document.createTextNode(h.odescS));b.appendChild(ef);
+    var ef=el('div','ef');ef.appendChild(el('em',null,'常時スキル'));efGyo(ef,h.alwaysS);ef.appendChild(el('em','kin','奥義「'+h.ougi+'」'));efGyo(ef,h.odescS);b.appendChild(ef);
     b.addEventListener('click',function(){sel=id;mark();});fudas[id]=b;ft.appendChild(b);}
   if(cur)fuda(cur,'今','ima');
   fuda(k,'新しく加勢','shin');
@@ -4786,7 +4793,7 @@ function showHelperPick(k){
   var sh=el('div','shita'),go=btn('go','',function(){S.helper=sel;save();layout();nextDebut();});sh.appendChild(go);
   sh.appendChild(btn('sm','あとで城で決める',nextDebut));o.appendChild(sh);
   function mark(){Object.keys(fudas).forEach(function(i){var c=fudas[i].classList;if(i===sel)c.add('sel');else c.remove('sel');});go.textContent=HELPERS[sel].name+'を連れて行く';}
-  mark();o.classList.add('on');
+  mark();o.classList.add('on');efTsume(o);requestAnimationFrame(function(){efTsume(o);});
 }
 /* 城の画面の「お助け」。加わった武将を並べ、連れて行く1人を選ぶ */
 /* お助けの赤丸(2026-12-07)。新しく加わった武将(2人目から)の札に赤丸。その武将を「連れて行く」にした時か、札が画面に見えた後に一覧を閉じた時に消す。
@@ -4804,11 +4811,11 @@ function showHelpers(){
     if(!on&&helperShin().indexOf(k)>=0){b.setAttribute('data-shin',k);b.appendChild(el('span','pt'));}
     b.appendChild(otasukeKao(k));
     b.appendChild(el('div','kt',h.title));b.appendChild(el('div','nm fude_a',h.name));
-    var ef=el('div','ef');ef.appendChild(el('em',null,'常時スキル'));ef.appendChild(document.createTextNode(h.alwaysS));ef.appendChild(el('em','kin','奥義「'+h.ougi+'」'));ef.appendChild(document.createTextNode(h.odescS));b.appendChild(ef);
+    var ef=el('div','ef');ef.appendChild(el('em',null,'常時スキル'));efGyo(ef,h.alwaysS);ef.appendChild(el('em','kin','奥義「'+h.ougi+'」'));efGyo(ef,h.odescS);b.appendChild(ef);
     if(!on)b.appendChild(el('span','tsure','連れて行く'));
     b.addEventListener('click',function(){if(on)return;S.helper=k;var i=helperShin().indexOf(k);if(i>=0)helperShin().splice(i,1);save();layout();showHelpers();});
     mt.appendChild(b);});
-  o.appendChild(mt);setTimeout(helperMiru,0);mt.addEventListener('scroll',helperMiru);o.onscroll=helperMiru;
+  o.appendChild(mt);efTsume(o);requestAnimationFrame(function(){efTsume(o);});setTimeout(helperMiru,0);mt.addEventListener('scroll',helperMiru);o.onscroll=helperMiru;
   var sh=el('div','shita'),nb=btn('','だれも連れて行かない',function(){S.helper=null;save();layout();showHelpers();});if(!S.helper)nb.disabled=true;
   sh.appendChild(nb);if(EMAKI_OPEN)sh.appendChild(btn('','武将の巻',function(){helperTojiru();emakiOpen('busho',null,showHelpers);}));sh.appendChild(btn('','戻る',function(){helperTojiru();showHome();}));o.appendChild(sh);
   o.classList.add('on');
