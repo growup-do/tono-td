@@ -6360,7 +6360,7 @@ function shiraseMoji(m,x,y,h,maxW){var ims=m.map(function(k){return IMG['moji_'+
   if(maxW&&sum>maxW){var r=maxW/sum;h*=r;gap*=r;ws=ws.map(function(w){return w*r;});sum=maxW;}
   var lx=x-sum/2;ims.forEach(function(im,i){ctx.drawImage(im,lx,y-h/2,ws[i],h);lx+=ws[i]+gap;});return sum;}
 /* draw の中で、ふつうの帯(G.banner)を描く所の前に呼ぶ */
-function drawShirase(now){var c=G&&G.shirase;if(!c||c.t<0||G.ougi||G.ougiB)return;   /* 奥義の間は隠し、終わってから続きを出す */var d=SHIRASE[c.k],T=SHIRASE_T,e=c.t,col=d.c,
+function drawShirase(now){var c=G&&G.shirase;if(!c||c.t<0||G.ougi||G.ougiB||G.mode!=='play'||G.coach||G.bossIn)return;   /* 奥義・札(幸運・どうする？など)・一時停止・案内・武将の登場の間は隠し、終わってから続きを出す(時は update が止まるので止まっている) */var d=SHIRASE[c.k],T=SHIRASE_T,e=c.t,col=d.c,
   a=Math.min(1,e/.12)*Math.max(0,Math.min(1,(T.owari-e)/T.kie)),y0=H*T.y,q=Math.min(1,e/T.iri),s=1+.7*Math.pow(1-q,3),hit=e-T.iri;
   if(c.bump!=null&&c.bump<.25)s*=1+.12*Math.sin(c.bump/.25*Math.PI);
   ctx.save();ctx.globalAlpha=a;
