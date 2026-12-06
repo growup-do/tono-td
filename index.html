@@ -1701,7 +1701,7 @@ var SKD={tono:'一閃: 周りの敵すべてに大ダメージ',ashigaru:'槍衾
 var HELPERS={
  yoshimoto:{name:'今川義元',title:'海道一の弓取り',pic:'img/yoshimoto.png',line:'「海道一の弓取りが、力を貸してやろう」',always:'殿と家来の体力が25%上がる',ougi:'援軍',short:'援軍',alwaysS:'殿と家来の体力 +25%',odescS:'押し返して3秒止める',odesc:'すべての敵を押し返して3秒のあいだ動きを止め、傷を負わせる'},
  dosan:{name:'斎藤道三',title:'美濃の蝮',pic:'img/dosan.png',line:'「蝮の毒、貸してやろう」',always:'味方の攻撃が10%上がる',ougi:'蝮の毒',short:'蝮の毒',alwaysS:'味方の攻撃 +10%',odescS:'8秒の毒で足を鈍らせる',odesc:'すべての敵に8秒のあいだ毒を浴びせ、足を鈍らせる(武将への毒は半分)'},
- ujiyasu:{name:'北条氏康',title:'相模の獅子',pic:'img/ujiyasu.png',line:'「小田原の守り、貸してやろう」',always:'城の柵の耐久が30%上がる',ougi:'河越夜戦',short:'夜戦',alwaysS:'柵の耐久 +30%',odescS:'闇で4秒止める',odesc:'すべての敵を闇で包み、4秒のあいだ動きを止めて傷を負わせる(武将は2秒)'},
+ ujiyasu:{name:'北条氏康',title:'相模の獅子',pic:'img/ujiyasu.png',line:'「小田原の守り、貸してやろう」',always:'城の柵の耐久が30%上がり、前の列の家来と殿が受ける痛手が20%減る',ougi:'河越夜戦',short:'夜戦',alwaysS:'受ける痛手 -20%、柵 +30%',odescS:'闇で4秒止める',odesc:'すべての敵を闇で包み、4秒のあいだ動きを止めて傷を負わせる(武将は2秒)'},
  motonari:{name:'毛利元就',title:'安芸の謀神',pic:'img/motonari.png',line:'「謀は多きが勝つ。力を貸そう」',always:'家来の技が15%早く溜まる',ougi:'三本の矢',short:'三本の矢',alwaysS:'技の溜まり +15%',odescS:'大きな矢で強い敵3人を射る',odesc:'いちばん体力の多い敵3人に大きな矢を射る(体力の4割。武将は6%)。周りの敵にも傷を負わせ、1.5秒止める'},
  nagamasa:{name:'浅井長政',title:'近江の若鷹',pic:'img/nagamasa.png',line:'「義によって、助太刀いたす」',always:'両端の枠の家来の攻撃が30%上がる',ougi:'挟み撃ち',short:'挟撃',alwaysS:'両端の枠の攻撃 +30%',odescS:'伏兵が立ち、3秒止める',odesc:'左右に伏兵が20秒のあいだ立ち、すべての敵の動きを3秒止める'}   /* 2026-12-07 強めた(+20%→+30%、伏兵の攻撃 13→22、止める 2→3秒) */
 };
@@ -1817,6 +1817,8 @@ var SIDE={
 };
 /* 浅井長政(お助け)の数(2026-12-07、テストプレイの声「長政が弱い」から強めた)。hashi=両端の枠の攻撃の倍率、tome=奥義で止める秒、fuku=奥義の伏兵(軍師の伏兵より強い) */
 /* 今川義元(お助け)の数(2026-12-07、5人の強さをそろえるため強めた。負けのほとんどは殿が倒れる事なので、殿の体力にも効かせる)。tai=殿と家来の体力の倍率、tome=援軍で止める秒、kizu=援軍の痛手 */
+/* 北条氏康(お助け)の数(2026-12-07、柵のない戦では効かず、連れない時と変わらなかったので足した)。saku=柵の耐久の倍率、mamori=前の列(殿も)が受ける痛手に掛ける、kizu=河越夜戦の痛手 */
+var UJI={saku:1.3,mamori:.8,kizu:120};
 var YOSHI={tai:1.25,tome:3,kizu:120};
 var NAGA={hashi:1.3,tome:3,fuku:Object.assign({},SIDE.fukuhei,{atk:22})};
 /* 武将(ボス)。戦いの中では type は 'boss' のまま、startBattle で ET.boss をその戦いの武将に差し替える */
@@ -1948,6 +1950,9 @@ var HINT={
  29:'雨で敵の足が遅い。竹束兵は前の家来で崩し、水軍兵は弓や鉄砲で落とす',
  30:'元就の謀で家来が止まったら、姫の祈りで解く。嵐の雷は敵にも家来にも落ちる'};
 /* 敵ごとの手ごわさ。歩兵はどのステージにも多いので軽く見て、そのステージならではの敵に合うコマを先に出す */
+/* 敵の読み替え(2026-12-07): 強い家来の決めが無い敵を、仲間の敵とみなす。水軍兵は遠くに立ち止まって投げる敵なので、遠距離兵の仲間(騎馬兵・鷹匠が強い) */
+var TEKI_YOMI={suigun:'enkyori'};
+function tekiYomi(t){return TEKI_YOMI[t]||t;}
 var THREAT={keiso:.4,juso:1.6,kiba:1.3,enkyori:1.2,shinobi:1.3,siege:6,takeba:1.5,suigun:1.4};
 var KILL_HINT={enkyori:'弓の兵に遠くから削られた。射程の長い家来で先に倒す',shinobi:'忍びに一気に詰められた。足の速い敵は、罠か足軽の技で止める',
  kiba:'騎馬に一気に詰められた。足軽は騎馬に強く、技で押し返せる',suigun:'水軍兵の焙烙玉で、並んだ家来がまとめて削られた。射程の長い家来で先に倒す',takeba:'竹束兵に矢と弾を防がれた。侍や足軽など、前の家来で崩す',juso:'重装兵を削りきれなかった。攻撃の高い家来を殿の隣に置く'};
@@ -1960,6 +1965,7 @@ function hintFor(st){
     var b=UT[t],sc=0,why='',wm=wmU(t,st.tm,st.wx);
     if(b.strong==='boss'){if(big){sc+=3;why=(st.boss?'武将':'敵将')+'に強い';}}
     else if(b.strong&&mix[b.strong]){sc+=part(b.strong)*10*(THREAT[b.strong]||1);why=ET[b.strong].name+'に強い';}
+    if(b.strong&&b.strong!=='boss')Object.keys(TEKI_YOMI).forEach(function(k){if(TEKI_YOMI[k]===b.strong&&mix[k]){sc+=part(k)*10*(THREAT[k]||1);if(!why)why=ET[k].name+'に強い';}});   /* 読み替えた敵(水軍兵)の分も足す */
     if(t==='hime'){if(st.boss==='dosan'){sc+=4;why='毒を消す';}else{sc+=1;why='回復役';}}
     if(t==='daiku'){sc+=1.2;why='柵を建てる';}
     if(t==='gunshi'){sc+=1;why='敵の足を鈍らせる';}
@@ -2557,7 +2563,7 @@ function startBattle(n){
     if(qt==='gap'){wv++;continue;}
     qt=qType(qt);th+=ET[qt].hp*(qt==='boss'?ET.boss.hm:(qt==='mid'?(1+(st.n-1)*.12):G.hpMul*waveMul(st.n,wv)));}
   G.hardH=hardHP(st.n);G.hardA=hardATK(st.n);G.totalHP=th*G.hardH;
-  if(S.helper==='ujiyasu'&&G.fence.max>0){G.fence.max*=1.3;G.fence.hp=G.fence.max;}   /* 北条氏康: 柵の耐久 +30% */
+  if(S.helper==='ujiyasu'&&G.fence.max>0){G.fence.max*=UJI.saku;G.fence.hp=G.fence.max;}   /* 北条氏康: 柵の耐久 +30% */
   G.units[2]=makeUnit('tono',2);
   /* 新しく仲間にした家来は、次の戦に初めから置いておく(第4弾の注文7)。前の家来は殿の隣(左が先)、後ろの家来は後ろの左。第1戦で加わる足軽は対象外(S.hatsu を付けない)
      負けてやり直しても、その戦に勝つまでは同じように並べる(テストプレイの声 2026-12-07)。S.hatsuN: 並べる戦の番号(加わった後に最初に始めた戦)。勝った時に finish で消す */
@@ -3024,7 +3030,7 @@ function nearGunshi(u){var g=backU('gunshi');return g&&g!==u?1+.12*g.pow*backF()
 function densest(l){var best=null,bn=0,a,b,n;for(a=0;a<l.length;a++){n=0;for(b=0;b<l.length;b++){var dx=l[a].e.x-l[b].e.x,dy=l[a].e.y-l[b].e.y;if(dx*dx+dy*dy<=3364)n++;}if(n>bn){bn=n;best=l[a].e;}}return best;}
 /* 姫の支え: 後ろに姫がいれば、ほかの味方みんなの攻撃の間隔が少し短くなる(前は隣だけ 1.15倍。みんなに効くので 1.06倍に弱めた) */
 function nearHime(u){var h=backU('hime');return !!h&&h!==u;}
-function isStrong(u,e){var s=u.b.strong;if(!s||!e)return false;if(s==='boss')return e.type==='mid'||e.type==='boss';return s===e.type;}
+function isStrong(u,e){var s=u.b.strong;if(!s||!e)return false;if(s==='boss')return e.type==='mid'||e.type==='boss';return s===tekiYomi(e.type);}
 function atkOf(u,e){
   var a=u.b.atk*u.atkMul*u.pow*u.wm.atk*(u.bga||1);
   if(nearTono(u))a*=1.25;if(u.weakT>0)a*=.7;
@@ -3371,7 +3377,7 @@ function helperHit(hk){
   if(hk==='dosan'){   /* 蝮の毒: 全部の敵に8秒の毒(毎秒、最大体力の3%。武将は半分)と鈍足 */
     for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;var bs=e.type==='boss';e.poison=Math.max(e.poison||0,8);e.pdps=Math.max(e.pdps||0,e.max*(bs?.015:.03));e.psrc=null;if(!bs)e.slowT=Math.max(e.slowT,8);ring(e.x,e.y,30,'#b060ff');}
   }else if(hk==='ujiyasu'){   /* 河越夜戦: すべての敵を闇で包み、4秒止めて傷を負わせる(武将は2秒) */
-    for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;var yb=e.type==='boss';e.stun=Math.max(e.stun,yb?2:4);ring(e.x,e.y,30,'#3a3a7a');ring(e.x,e.y,18,'#8f8fd8');hit(e,60,null,false);}
+    for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;var yb=e.type==='boss';e.stun=Math.max(e.stun,yb?2:4);ring(e.x,e.y,30,'#3a3a7a');ring(e.x,e.y,18,'#8f8fd8');hit(e,UJI.kizu,null,false);}
   }else if(hk==='motonari'){   /* 三本の矢: 体力のいちばん多い敵3人に大きな矢(体力の4割、武将は6%)。落ちた所の周りにも傷と1.5秒の足止め */
     var ya=G.enemies.filter(function(q){return q.hp>0;}).sort(function(a,b){return b.hp-a.hp;}).slice(0,3);
     ya.forEach(function(q,n){later(n*.18,function(){if(!G||q.hp<=0)return;shot(q.x,-30,q.x,q.y-q.r,'#ffe2a0',4);boom(q.x,q.y,34);ring(q.x,q.y,60,'#ffe2a0');
@@ -3656,6 +3662,7 @@ function hurtUnit(u,v){
   if(u.type==='ashigaru')v*=perk(u,2)?.64:(perk(u,0)?.8:1);
   if(u.type==='sohei'){if(perk(u,0))v*=.8;if(u.niouT>0)v*=u.niouW;}
   if(u.bgd>1)v/=u.bgd;   /* 兜: 受ける痛手を減らす */
+  if(S.helper==='ujiyasu'&&u.slot<5)v*=UJI.mamori;   /* 北条氏康: 前の列(殿も)の受ける痛手 -20% */
   gainXp(u,Math.min(v,u.hp)/(u.max*20));
   u.hp-=v;u.flash=.1;u.hitT=.28;
   if(u.hp<=0&&u.guardT>0){u.guardT=0;u.hp=u.max*.15;txt(u.x,u.y-70,'姫の守り','#ffb7d0',true);ring(u.x,u.y,40,'#ffb7d0');return;}   /* 技を磨く(姫)三段: 1回だけ倒れを防ぐ */
@@ -4099,6 +4106,7 @@ function effectsOf(u){
     if(t==='ninja')a.push(['midori','霧','攻撃が外れない']);else if(gOn)a.push(['midori','軍師','霧でも攻撃が外れない']);else a.push(['shu','霧','遠くへの攻撃が'+Math.round(MISS*100)+'%外れる']);}
   if(!isBack(t)&&S.helper==='yoshimoto')a.push(['midori','今川義元','体力 +'+Math.round((YOSHI.tai-1)*100)+'%']);   /* 後ろの家来は狙われないので、体力の行は出さない */
   if(S.helper==='dosan')a.push(['midori','斎藤道三','攻撃 +10%']);
+  if(S.helper==='ujiyasu'&&u.slot<5)a.push(['midori','北条氏康','受ける痛手 -'+Math.round((1-UJI.mamori)*100)+'%']);
   if(S.helper==='motonari'&&hasSkill(u))a.push(['midori','毛利元就','技の溜まり +15%']);
   if(S.helper==='nagamasa'&&(u.slot===0||u.slot===4))a.push(['midori','浅井長政','攻撃 +'+Math.round((NAGA.hashi-1)*100)+'%(端の枠)']);
   if(nearHime(u))a.push(['midori','姫の支え','攻撃の間隔が少し短くなる']);
