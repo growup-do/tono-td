@@ -4974,6 +4974,11 @@ function niwaUgokasu2(niwa,kes,mata){
      体の重なりで置けない時の小さくするのは chijimi 回まで。その後は体の重なりを緩める(顔はいつも隠さない) */
   var hajime=true;
   var hiro=function(h){var A=oo(h);return A.w/A.h;};
+  /* 初めの置き方は、同じ顔ぶれ・同じ柵の段・同じ広場の大きさなら、開くたびに同じにする(小さくする回数も同じ。開くたびに大きさが変わらない)。
+     置く間だけ、決まった種の乱数を使う(歩き始めてからは、ふだんの乱数) */
+  var mr=Math.random,tane=(lv*977+Math.round(W)*31+Math.round(H))>>>0;hito.forEach(function(h){for(var i=0;i<h.t.length;i++)tane=(tane*33+h.t.charCodeAt(i))>>>0;});
+  Math.random=function(){tane=(tane*1664525+1013904223)>>>0;return tane/4294967296;};
+  try{
   for(var kai=0;kai<8;kai++){var nokori=0,nagai=kai%2===1;
     hito.forEach(function(h){h.oita=false;h.obi=h.obi0;h.x=h.y=h.mx=h.my=0;h.ar.style.transition='none';h.ar.style.transform='';okuZ(h);});
     hito.slice().sort(function(a,b){return (b.t==='tono')-(a.t==='tono')||(nagai?hiro(b)-hiro(a):b.ashi-a.ashi||Math.abs(a.ho-W/2)-Math.abs(b.ho-W/2));}).forEach(function(h){
@@ -4986,6 +4991,7 @@ function niwaUgokasu2(niwa,kes,mata){
     if(nagai)hito.forEach(function(h){h.b.style.height=(parseFloat(h.b.style.height)*.9).toFixed(3)+'em';h.sz=null;});}
   /* 置き直し: 体の重なりを緩めて置いた人を、みなが置かれた後に、もう一度空いた所へ(5回まで) */
   for(var nk=0;nk<5;nk++){var nao=0;hito.forEach(function(h){if(h.t==='tono'||aku(h,h.ho+h.mx,h.ashi+h.my)>=0)return;var p=erabu(h,false);if(!p&&h.ura){h.obi=h.ura;p=erabu(h,false);if(!p)h.obi=h.obi0;}if(p){oku(h,p);nao++;}});if(!nao)break;}
+  }finally{Math.random=mr;}
   hajime=false;
   /* 勝ちの姿の絵を先に読んでおき、替える前に形で確かめる */
   hito.forEach(function(h){if(h.b.dataset.kachi){h.kachiIm=new Image();h.kachiIm.src=h.b.dataset.kachi;h.futsu=new Image();h.futsu.src=h.im.src;}});
