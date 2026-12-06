@@ -1502,6 +1502,8 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 #ovPick .narabi>*,#ovPick button.hiki{transition:opacity .15s}
 /* 【6】顔の列の赤丸(顔の丸の内側の右上。丸の外は overflow で切れるので内側に置く) */
 .kerai .kao button .pt{position:absolute;right:.3em;top:.26em;width:.56em;height:.56em;border-radius:50%;background:#e8453c;box-shadow:0 0 0 .12em #fff;z-index:1}
+/* 【3】戦の数を待つ巻は、空の札を出さない */
+.hito .w.mada .lk.kara{display:none}
 </style>
 </head>
 <body>
@@ -4560,6 +4562,7 @@ function loseGrow(){
   return out;
 }
 function finish(win){
+  S.senKazu=(S.senKazu||0)+1;   /* 【3】終えた戦の数(絵巻の話の解け方に使う。途中で退いた戦は quitBattle なので数えない) */
   G.mode='cheer';G.win=win;G.cheerT=0;G.newUnit=null;G.newHelper=null;G.debuts=[];
   var grow=win?null:loseGrow();
   for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u)S.lv[u.type]={l:u.lvl,x:u.xp};}
@@ -5156,7 +5159,11 @@ function emakiMada(){return S.emakiMada||(S.emakiMada=[]);}
 var EMAKI_TONO=6;   /* 殿は最初からいるので、1話目は第EMAKI_TONO戦に勝つと届く。第1〜5戦は新しい家来とその話が毎回届くので、家来の加わらない最初の戦(第6戦)にして重ねない */
 function emakiHas(t){return t==='tono'?S.cleared>=EMAKI_TONO:S.owned.indexOf(t)>=0;}
 function emakiN(t){return (S.emaki&&S.emaki[t])||0;}   /* 開いた話の数 */
-function emakiKazu(t){var w=EMAKI[t];if(!w||!emakiHas(t))return 0;var l=lvOf(t).l,n=0;for(var i=0;i<w.length&&i<5;i++)if(l>=EMAKI_LV[i])n=i+1;return n;}
+/* 【3】解ける話の数 =「Lv で解ける数」と「1 + 加わってから終えた戦の数」の少ない方(2026-12-07、案A)。買った家来も、加わった時は壱の巻だけで、戦を1つ終えるごとに1話ずつ。
+   終えた戦(S.senKazu)は、勝ち負けを問わず finish で数える(途中で退いた戦は数えない)。加わった時の数(S.emakiMoto)が無い家来(前の記録・今加わった家来)は、
+   今開いている話の数から逆算して、ちょうど今の数になるように置く(もう開いた話は減らない) */
+function emakiMoto(t){var M=S.emakiMoto||(S.emakiMoto={});if(M[t]==null)M[t]=(S.senKazu||0)-Math.max(0,emakiN(t)-1);return M[t];}
+function emakiKazu(t){var w=EMAKI[t];if(!w||!emakiHas(t))return 0;var l=lvOf(t).l,n=0;for(var i=0;i<w.length&&i<5;i++)if(l>=EMAKI_LV[i])n=i+1;return Math.max(emakiN(t),Math.min(n,1+(S.senKazu||0)-emakiMoto(t)));}
 /* 絵巻が出る前からの保存データ: その時もう加わっている家来の話(1話目と、もう越えた Lv の話)は、届く場面を出さずに開き、赤い点を付ける。
    届く場面を出すのは、このあと新しく加わる家来と、このあと Lv の区切りを越えた話だけ。S.emakiInit が立てば2度とはしない */
 function emakiInit(){if(!EMAKI_OPEN||S.emakiInit)return;S.emakiInit=1;if(!S.emaki)S.emaki={};
@@ -5240,7 +5247,7 @@ function emakiHito(t){var F=emakiFrame('hito','kerai'),w=EMAKI[t]||[],l=lvOf(t).
   var mei=el('div','mei');mei.appendChild(el('div','n',UT[t].name));mei.appendChild(el('div','lv','Lv '+l));
   var su=emakiMakiSu(t);
   if(n>=su)mei.appendChild(emakiHishi(su,su));   /* 話のある巻をすべて開いたら、棒の代わりに金の菱(話の数だけ) */
-  else if(n>=2&&n<w.length){   /* 棒は、次の話が2話目より先の時だけ */var lo=EMAKI_LV[n-1]||0,hi=EMAKI_LV[n],tg=el('div','tsugi'),bar=el('div','bar'),bi=el('i');bi.style.width=Math.max(0,Math.min(100,(l-lo)/(hi-lo)*100))+'%';bar.appendChild(bi);tg.appendChild(bar);
+  else if(n>=2&&n<w.length&&l<EMAKI_LV[n]){   /* 棒は、次の話が2話目より先の時だけ */var lo=EMAKI_LV[n-1]||0,hi=EMAKI_LV[n],tg=el('div','tsugi'),bar=el('div','bar'),bi=el('i');bi.style.width=Math.max(0,Math.min(100,(l-lo)/(hi-lo)*100))+'%';bar.appendChild(bi);tg.appendChild(bar);
     var sp=el('span',null,EMAKI_KAN.charAt(n)+'の巻まで');sp.appendChild(el('b',null,'Lv'+Math.max(1,hi-l)));tg.appendChild(sp);mei.appendChild(tg);}
   u2.appendChild(mei);F.o.insertBefore(u2,F.nk);
   var g=el('div','maki5'+(su<=2?' futa':''));F.nk.appendChild(g);   /* 2巻までは1列に大きく並べる */
@@ -5248,7 +5255,7 @@ function emakiHito(t){var F=emakiFrame('hito','kerai'),w=EMAKI[t]||[],l=lvOf(t).
     if(i<n){b=btn('w'+wide,'',function(){emakiYomu(t,i,function(){emakiHito(t);});});var ph=el('div','ph');emakiE(t,i,ph);ph.classList.remove('kari');var zu=ph.querySelector('img.zu');if(zu&&w[i].y!=null)zu.style.objectPosition='50% '+w[i].y+'%';   /* 帯の切り取り位置(台本の「- 帯の位置:」) */b.appendChild(ph);
       var d=el('div','dai');d.appendChild(el('b',null,EMAKI_KAN.charAt(i)));d.appendChild(document.createTextNode(w[i].dai));b.appendChild(d);
       if(emakiMada().indexOf(t+':'+(i+1))>=0){var pt=el('span','pt');pt.style.cssText='position:absolute;right:.1em;top:-.2em;width:.75em;height:.75em;border-radius:50%;background:#ff4a3a;box-shadow:0 0 0 .14em #fff6df,0 0 .5em #ff4a3a';b.appendChild(pt);}}
-    else{b=el('div','w mada'+wide+(i===n&&i<w.length?' tsugi':''));var lk=el('div','lk'),j=el('span');j.innerHTML=EMAKI_JO;lk.appendChild(j);if(i>0)lk.appendChild(document.createTextNode('Lv'+EMAKI_LV[i]));   /* 1話目は加わった時に開く。台本がまだ無い時だけ、錠前の枠を数字なしで出す */b.appendChild(lk);}
+    else{b=el('div','w mada'+wide+(i===n&&i<w.length?' tsugi':''));var lk=el('div','lk'),j=el('span');j.innerHTML=EMAKI_JO;lk.appendChild(j);if(i>0&&l<EMAKI_LV[i])lk.appendChild(document.createTextNode('Lv'+EMAKI_LV[i]));else if(i>0)lk.classList.add('kara');   /* Lv が届いて戦の数を待つ話は、Lv の札を出さない(先の予告はしない)。灰色の巻だけ */   /* 1話目は加わった時に開く。台本がまだ無い時だけ、錠前の枠を数字なしで出す */b.appendChild(lk);}
     g.appendChild(b);})(i);
   F.fin();}
 /* 5. 武将の巻。今遊べる戦に出る武将を並べ、倒した武将だけ読める。出すのは「人」と「話」(戦い方は出さない) */
