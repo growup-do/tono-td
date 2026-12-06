@@ -1500,6 +1500,8 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 #ovPick .narabi{margin-top:.8em}
 #ovPick.matsu .narabi>*,#ovPick.matsu button.hiki{opacity:.6;transition:none}
 #ovPick .narabi>*,#ovPick button.hiki{transition:opacity .15s}
+/* 【6】顔の列の赤丸(顔の丸の内側の右上。丸の外は overflow で切れるので内側に置く) */
+.kerai .kao button .pt{position:absolute;right:.3em;top:.26em;width:.56em;height:.56em;border-radius:50%;background:#e8453c;box-shadow:0 0 0 .12em #fff;z-index:1}
 </style>
 </head>
 <body>
@@ -4902,7 +4904,7 @@ function showHome(){
   /* いちばん下の入口の札 — 今のまま */
   var nav=el('div','hnav');
   var nb=function(key,text,fn,open,lock){var b=btn('',null,fn);b.appendChild(shiImg(key));b.appendChild(document.createTextNode(text));if(!open){b.disabled=true;b.title=lock;}nav.appendChild(b);nbs[key]=b;return b;},nbs={};
-  var nbK=nb('kerai','家来',function(){showKerai('tono');},S.owned.length>0,'第1戦に勝つと開く');emakiInit();if(EMAKI_OPEN&&emakiMada().length)nbK.classList.add('new');
+  var nbK=nb('kerai','家来',function(){showKerai(keraiPtSaki());},S.owned.length>0,'第1戦に勝つと開く');emakiInit();if(EMAKI_OPEN&&emakiMada().length)nbK.classList.add('new');
   nb('shop','よろず屋',showShop,S.cleared>=SHOP_OPEN,'第'+SHOP_OPEN+'戦に勝つと開く');
   nb('kenchiku','城',showCastle,S.cleared>=CASTLE_OPEN,'第'+CASTLE_OPEN+'戦に勝つと開く');
   var nbO=nb('otasuke','お助け',showHelpers,S.helpers.length>0,'武将を倒すと開く');
@@ -5057,13 +5059,18 @@ var K_KYORI_IRO={chika:'#ff8a5a',naka:'#ffd66a',too:'#80c4ff'};
 function kKyori(k){var g=el('div','g kyorig');g.innerHTML=K_KYORI_SVG[k];var r=el('div','kyo');
   ['近','中','遠'].forEach(function(c,j){var i=el('i',j===KYORI_TSUYOI[k]?'on':null,c);if(j===KYORI_TSUYOI[k])i.style.background=K_KYORI_IRO[k];r.appendChild(i);});g.appendChild(r);return g;}
 function kKaoImg(t){var im=el('img');im.src='img/ui/icon_'+t+'.png';im.alt='';return im;}
+/* 【6】赤丸の持ち主(2026-12-07)。家来の赤丸は、読んでいない絵巻の話があること。天守の「家来」から開く時は、赤丸の付いた最初の家来(顔の列の順)を開く */
+function keraiPtAru(k){return EMAKI_OPEN&&(k!=='tono'||emakiHas('tono'))&&emakiPt(k);}
+function keraiPtSaki(){emakiInit();for(var i=0;i<K_ORDER.length;i++){var k=K_ORDER[i];if((k==='tono'||S.owned.indexOf(k)>=0)&&keraiPtAru(k))return k;}return 'tono';}
 function showKerai(t){
   hideAll();var ov=$('ovShop');ov.innerHTML='';ov.classList.remove('shop');ov.classList.add('keraiov');var o=el('div','kerai');ov.appendChild(o);ov.classList.add('on');
   var b=UT[t],has=t==='tono'||S.owned.indexOf(t)>=0,lv=has?lvOf(t).l:1,xp=has?lvOf(t).x:0;
   /* 顔の列(今の家来は金の輪、まだの家来は暗い顔に錠前) */
   var kao=el('div','kao');K_ORDER.forEach(function(k){var ok=k==='tono'||S.owned.indexOf(k)>=0,bt=el('button',(k===t?'ima ':'')+(ok?'':'mada'));bt.appendChild(kKaoImg(k));
     if(ok)bt.appendChild(el('span','lv','Lv'+lvOf(k).l));else{var j=el('span','jo');j.innerHTML=K_JOU;bt.appendChild(j);}
+    if(ok&&keraiPtAru(k))bt.appendChild(el('span','pt'));   /* 天守の「家来」の赤丸の持ち主(読んでいない絵巻の話がある家来) */
     bt.setAttribute('aria-label',UT[k].name);bt.onclick=function(){var x=kao.scrollLeft;showKerai(k);var k2=$('ovShop').querySelector('.kao');if(k2)k2.scrollLeft=x;};kao.appendChild(bt);});o.appendChild(kao);
+  setTimeout(function(){var im=kao.querySelector('button.ima');if(im&&(im.offsetLeft<kao.scrollLeft||im.offsetLeft+im.offsetWidth>kao.scrollLeft+kao.clientWidth))kao.scrollLeft=im.offsetLeft-(kao.clientWidth-im.offsetWidth)/2;},0);   /* 開いた家来の顔が列の外なら、真ん中へ寄せる(顔を押して替えた時は、押した所の位置を後から戻す) */
   /* 立ち絵と、名前・Lv・強さ */
   var hon=el('div','hon');hon.appendChild(el('div','ashi'));keraiTachi(hon,t,has);   /* 52章 */
   if(EMAKI_OPEN&&has&&(t!=='tono'||emakiHas('tono')))hon.appendChild(emakiFuda(t));
