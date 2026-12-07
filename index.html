@@ -3396,16 +3396,16 @@ function useHelper(){
 function helperHit(hk){
   var i,e;G.shake=.45;
   if(hk==='dosan'){   /* 蝮の毒: 全部の敵に8秒の毒(毎秒、最大体力の3%。武将は半分)と鈍足 */
-    for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;var bs=e.type==='boss';e.poison=Math.max(e.poison||0,8);e.pdps=Math.max(e.pdps||0,e.max*(bs?.015:.03));e.psrc=null;if(!bs)e.slowT=Math.max(e.slowT,8);ring(e.x,e.y,30,'#b060ff');}
+    for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;var bs=e.type==='boss';e.poison=Math.max(e.poison||0,8);e.pdps=Math.max(e.pdps||0,e.max*(bs?.015:.03));e.psrc=null;e.dosanG=1;if(!bs)e.slowT=Math.max(e.slowT,8);ring(e.x,e.y,30,'#b060ff');}
   }else if(hk==='ujiyasu'){   /* 河越夜戦: すべての敵を闇で包み、4秒止めて傷を負わせる(武将は2秒) */
-    for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;var yb=e.type==='boss';e.stun=Math.max(e.stun,yb?2:4);ring(e.x,e.y,30,'#3a3a7a');ring(e.x,e.y,18,'#8f8fd8');hit(e,UJI.kizu,null,false);}
+    for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;var yb=e.type==='boss';e.stun=Math.max(e.stun,yb?2:4);e.yamiT=G.t;ring(e.x,e.y,30,'#3a3a7a');ring(e.x,e.y,18,'#8f8fd8');hit(e,UJI.kizu,null,false);}
   }else if(hk==='motonari'){   /* 三本の矢: 体力のいちばん多い敵3人に大きな矢(体力の4割、武将は6%)。落ちた所の周りにも傷と1.5秒の足止め */
-    var ya=G.enemies.filter(function(q){return q.hp>0;}).sort(function(a,b){return b.hp-a.hp;}).slice(0,3);
-    ya.forEach(function(q,n){later(n*.18,function(){if(!G||q.hp<=0)return;shot(q.x,-30,q.x,q.y-q.r,'#ffe2a0',4);boom(q.x,q.y,34);ring(q.x,q.y,60,'#ffe2a0');
+    var ya=G.enemies.filter(function(q){return q.hp>0;}).sort(function(a,b){return b.hp-a.hp;}).slice(0,3);G.ougiYa=ya;
+    ya.forEach(function(q,n){later(n*.18,function(){if(!G||q.hp<=0)return;if(G.ougiB&&G.ougiB.k==='motonari'&&ougiImg('img/ui/ougi/b_motonari.png'))q.yaT=G.t;else shot(q.x,-30,q.x,q.y-q.r,'#ffe2a0',4);boom(q.x,q.y,34);ring(q.x,q.y,60,'#ffe2a0');
       hit(q,q.max*(q.type==='boss'?.06:.4),null,false);var l=inRange(q.x,q.y,60);for(var j=0;j<l.length;j++){var z=l[j].e;if(z===q||z.hp<=0)continue;hit(z,60,null,false);if(z.type!=='boss')z.stun=Math.max(z.stun,1.5);}});});
   }else if(hk==='nagamasa'){   /* 挟み撃ち: 左右に伏兵が20秒、全部の敵を3秒止める(武将も)。長政の伏兵は攻撃 22(軍師の「伏兵」は 13 のまま) */
     summon('fukuhei',UY-350,20);G.sides.forEach(function(sd){if(sd.kind==='fukuhei')sd.b=NAGA.fuku;});G.hashiT=Date.now();
-    for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;e.stun=Math.max(e.stun,NAGA.tome);ring(e.x,e.y,30,'#7fd0c0');}
+    for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;e.stun=Math.max(e.stun,NAGA.tome);e.nagaT=G.t;ring(e.x,e.y,30,'#7fd0c0');}
   }else{   /* 援軍(今川義元): 押し返して YOSHI.tome 秒止め、傷を負わせる */
     for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;e.stun=Math.max(e.stun,YOSHI.tome);if(e.type!=='boss'){e.oshiV=-Math.min(120,e.y-10)/.3;e.oshiT=.3;}ring(e.x,e.y,30,'#ffd84a');spark(e.x,e.y-e.r*.4,'#ffd84a',true);hit(e,YOSHI.kizu,null,false);}
   }
@@ -3845,7 +3845,7 @@ function update(dt){
   var slow=moatSlow();
   for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;
     if(e.flash>0)e.flash-=dt;if(e.atkT>0)e.atkT-=dt;if(e.hitT>0)e.hitT-=dt;if(e.callT>0)e.callT-=dt;e.mv=false;
-    if(e.poison>0){e.poison-=dt;hit(e,e.pdps*dt,alive(e.psrc)?e.psrc:null,false,true);if(e.hp<=0)continue;if(e.poison<=0)e.pdps=0;}
+    if(e.poison>0){e.poison-=dt;hit(e,e.pdps*dt,alive(e.psrc)?e.psrc:null,false,true);if(e.hp<=0)continue;if(e.poison<=0){e.pdps=0;e.dosanG=0;}}
     if(e.thaw>0)e.thaw-=dt;if(e.frozen>0)e.frozen-=dt;if(e.kori>0)e.kori-=dt;if(e.kage>0)e.kage-=dt;if(e.dokuW>0)e.dokuW-=dt;if(e.mihoT>0)e.mihoT-=dt;if(e.dokuN>0)e.dokuN=Math.max(0,e.dokuN-dt*.3);
     if(e.burn>0){e.burn-=dt;hit(e,e.bdps*dt,alive(e.bsrc)?e.bsrc:null,false,true);if(e.hp<=0)continue;
       if(e.bspread>0){e.bspread-=dt;if(e.bspread<=0){var fl=inRange(e.x,e.y,34),fc=0;for(j=0;j<fl.length&&fc<2;j++){var fq=fl[j].e;if(fq===e||fq.burn>0)continue;ignite(fq,e.bsrc,e.bdps*.7,2.5);fq.bspread=0;fc++;}}}
@@ -5732,14 +5732,14 @@ function sprite(key,x,footY,h,alpha,flip,rot,sy,tint){
   ctx.globalAlpha=1;return true;
 }
 /* ===== 状態の見た目(燃える・毒・鈍足・凍結・気絶)。体の色づけ、体の後ろと前の効果で、印を見なくても分かるようにする ===== */
-var STC={ice:{col:'#bfeaff',a:.62},fire:{col:'#ff5a10',a:.42},poison:{col:'#8f3fe0',a:.42},cold:{col:'#7fd0ff',a:.3}};
-function stOf(e){return e.frozen>0?'ice':(e.burn>0?'fire':(e.poison>0?'poison':(e.slowT>0?'cold':'')));}
+var STC={ice:{col:'#bfeaff',a:.62},fire:{col:'#ff5a10',a:.42},poison:{col:'#8f3fe0',a:.42},poisonG:{col:'#3fae2a',a:.4},cold:{col:'#7fd0ff',a:.3}};
+function stOf(e){return e.frozen>0?'ice':(e.burn>0?'fire':(e.poison>0?(e.dosanG?'poisonG':'poison'):(e.slowT>0?'cold':'')));}
 function flame(x,by,w,h,ph){var sw=Math.sin(ph)*w*.3;ctx.beginPath();ctx.moveTo(x-w/2,by);ctx.quadraticCurveTo(x-w*.65,by-h*.5,x+sw,by-h);ctx.quadraticCurveTo(x+w*.65,by-h*.5,x+w/2,by);ctx.closePath();ctx.fill();}
 /* 下から上へのぼる粒。kind: 0=火の粉、1=毒の泡 */
 function rise(x,foot,h,w,now,seed,kind,n){
   for(var k=0;k<n;k++){var q=(now/(kind?1300:800)+k/n+seed)%1,px=x+Math.sin(q*7+k*2.1+seed*9)*w*.5,py=foot-h*.15-q*h*(kind?.95:1.15),a=q<.15?q/.15:1-(q-.15)/.85;
     ctx.globalAlpha=Math.max(0,a);
-    if(kind){var br=2+((k*37+Math.floor(seed*10))%3);ctx.fillStyle='rgba(176,96,255,.55)';ctx.beginPath();ctx.arc(px,py,br,0,6.283);ctx.fill();ctx.strokeStyle='#e6c8ff';ctx.lineWidth=1;ctx.stroke();}
+    if(kind){var br=2+((k*37+Math.floor(seed*10))%3);ctx.fillStyle=kind===2?'rgba(96,210,70,.6)':'rgba(176,96,255,.55)';ctx.beginPath();ctx.arc(px,py,br,0,6.283);ctx.fill();ctx.strokeStyle=kind===2?'#d6ffc0':'#e6c8ff';ctx.lineWidth=1;ctx.stroke();}
     else{ctx.fillStyle=k%2?'#ffe27a':'#ff9a30';ctx.fillRect(px-1.2,py-1.2,2.4,2.4);}}
   ctx.globalAlpha=1;
 }
@@ -5748,7 +5748,7 @@ function statusBack(st,x,foot,h,w,now,seed){
   if(st==='fire'){var t=now/85+seed*20;
     ctx.globalAlpha=.85;ctx.fillStyle='#ff6a18';flame(x-w*.85,foot,w*.9,h*(.82+.1*Math.sin(t*1.3)),t);flame(x+w*.85,foot,w*.9,h*(.76+.1*Math.sin(t*1.7+2)),t+2);flame(x,foot,w*1.5,h*(1.22+.1*Math.sin(t)),t+4);
     ctx.fillStyle='#ffd24a';flame(x,foot,w*1,h*(1.02+.08*Math.sin(t*1.5)),t+1);ctx.globalAlpha=1;}
-  else if(st==='poison'){ctx.fillStyle='rgba(143,63,224,'+(.3+.12*Math.sin(now/200+seed*9))+')';ctx.beginPath();ctx.ellipse(x,foot,w*1.25,w*.45,0,0,6.283);ctx.fill();}
+  else if(st==='poison'||st==='poisonG'){ctx.fillStyle=(st==='poisonG'?'rgba(90,200,60,':'rgba(143,63,224,')+(.3+.12*Math.sin(now/200+seed*9))+')';ctx.beginPath();ctx.ellipse(x,foot,w*1.25,w*.45,0,0,6.283);ctx.fill();}
   else if(st==='cold'||st==='ice'){ctx.fillStyle='rgba(190,235,255,.5)';ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,foot,w*1.3,w*.45,0,0,6.283);ctx.fill();ctx.stroke();}
 }
 /* 体の前に描くもの */
@@ -5756,7 +5756,7 @@ function statusFront(st,x,foot,h,w,now,seed,stun){
   var k,t;
   if(st==='fire'){t=now/85+seed*20;ctx.globalAlpha=.9;ctx.fillStyle='#ff8a20';flame(x-w*.6,foot+2,w*.7,h*(.4+.06*Math.sin(t*1.9)),t+3);flame(x+w*.6,foot+2,w*.7,h*(.35+.06*Math.sin(t*1.4+1)),t+5);
     ctx.fillStyle='#ffe27a';flame(x-w*.6,foot+2,w*.38,h*.22,t+3);flame(x+w*.6,foot+2,w*.38,h*.19,t+5);ctx.globalAlpha=1;rise(x,foot,h,w*1.6,now,seed,0,5);}
-  else if(st==='poison')rise(x,foot,h,w*1.5,now,seed,1,4);
+  else if(st==='poison'||st==='poisonG')rise(x,foot,h,w*1.5,now,seed,st==='poisonG'?2:1,4);
   else if(st==='cold'){ctx.strokeStyle='#fff';ctx.lineWidth=1.2;for(k=0;k<3;k++){var q=(now/1100+k/3+seed)%1,sx=x+Math.sin(k*2.4+seed*7)*w*.9+Math.sin(q*6)*2,sy=foot-h+q*h;ctx.globalAlpha=q<.8?1:(1-q)/.2;
       ctx.beginPath();ctx.moveTo(sx-2.5,sy);ctx.lineTo(sx+2.5,sy);ctx.moveTo(sx,sy-2.5);ctx.lineTo(sx,sy+2.5);ctx.moveTo(sx-1.8,sy-1.8);ctx.lineTo(sx+1.8,sy+1.8);ctx.moveTo(sx+1.8,sy-1.8);ctx.lineTo(sx-1.8,sy+1.8);ctx.stroke();}ctx.globalAlpha=1;}
   else if(st==='ice'&&ready('st_kori')){var kw=w*2.5,kh=h+12;ctx.save();ctx.globalAlpha=.72;ctx.drawImage(IMG.st_kori,x-kw/2,foot+4-kh,kw,kh);ctx.restore();}
@@ -5926,7 +5926,7 @@ function draw(){
       ctx.globalAlpha=ea*(.28-(wm?wst*.1:0));ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(e.x,efy-1,e.r*(ebig>1?ebig*.8:1)*(1.15-(wm?wst*.2:0)),e.r*(ebig>1?ebig*.8:1)*.34,0,0,6.283);ctx.fill();ctx.globalAlpha=1;
       if(stt)statusBack(stt,e.x,efoot,sh,sh*.36,now,esd);
       drawn=sprite(ek,e.x+(e.hitT>0?Math.sin(e.hitT*70)*1.5:0),efy-bob+lunge,sh,ea,e.flip&&e.type!=='boss',wm?Math.cos(wph)*wk.rot:0,wm?1+Math.cos(wph*2)*wk.sq:0,
-        stt?{col:STC[stt].col,a:STC[stt].a*(stt==='fire'?.8+.2*Math.sin(now/90+esd*9):1)}:null);
+        stt?{col:STC[stt].col,a:STC[stt].a*(stt==='fire'?.8+.2*Math.sin(now/90+esd*9):1)}:(ougiYami(e)?{col:'#141838',a:.55}:null));
       if(drawn){ecy=efoot-sh/2;etop=efoot-sh;if(e.type==='takeba'&&eKari('takeba')!=='takeba')takeKari(e.x,efy-bob+lunge,sh,ea);}
     }
     if(!drawn){
@@ -5943,7 +5943,7 @@ function draw(){
       if(mk[mi]===0){ctx.fillStyle='#b06cff';ctx.beginPath();ctx.moveTo(mx,my-5);ctx.quadraticCurveTo(mx+5,my+1,mx,my+4);ctx.quadraticCurveTo(mx-5,my+1,mx,my-5);ctx.fill();ctx.stroke();}
       else if(mk[mi]===1){ctx.fillStyle='#ff7a20';ctx.beginPath();ctx.moveTo(mx-4,my+4);ctx.quadraticCurveTo(mx-5,my-2,mx-1,my-5);ctx.quadraticCurveTo(mx,my-1,mx+2,my-3);ctx.quadraticCurveTo(mx+5,my,mx+4,my+4);ctx.closePath();ctx.fill();ctx.stroke();}
       else{ctx.strokeStyle='#15110d';ctx.lineWidth=3;for(var pass=0;pass<2;pass++){ctx.beginPath();for(var sa=0;sa<3;sa++){var an=sa*1.047;ctx.moveTo(mx-Math.cos(an)*4.5,my-Math.sin(an)*4.5);ctx.lineTo(mx+Math.cos(an)*4.5,my+Math.sin(an)*4.5);}ctx.stroke();ctx.strokeStyle='#bfeaff';ctx.lineWidth=1.4;}}}
-    drawEnemyMarks(e);
+    drawEnemyMarks(e);ougiShirushi(e,etop,ecy,now);
     if(e.stun>0&&!ready('fx_kizetsu')){ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,ecy,e.r+4,0,6.283);ctx.stroke();}
     if(e.hp<e.max)bar(e.x-e.r,etop-6,e.r*2,3,e.hp/e.max,'#e0584a');
   }
@@ -6291,9 +6291,9 @@ function ougiKao(k){if(k in OUGI_KAO)return OUGI_KAO[k];OUGI_KAO[k]=null;var im=
     x.globalCompositeOperation='destination-in';var g=x.createLinearGradient(0,0,0,568);g.addColorStop(.78,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,660,568);OUGI_KAO[k]=c;};
   im.src='img/ui/oki_'+k+'.png';return null;}
 /* 戦の初めに、連れている武将の絵だけ読む */
-function ougiYomu(k){if(!k||!OUGI_IE[k])return;ougiKao(k);['haikei_','tobi_','waza_','b_'].forEach(function(p){ougiImg('img/ui/ougi/'+p+k+'.png');});ougiImg('img/moji/b_'+OUGI_IE[k]+'.png');}
+function ougiYomu(k){if(!k||!OUGI_IE[k])return;ougiKao(k);['haikei_','tobi_','waza_','b_'].forEach(function(p){ougiImg('img/ui/ougi/'+p+k+'.png');});ougiImg('img/moji/b_'+OUGI_IE[k]+'.png');if(k==='ujiyasu')ougiImg('img/ui/ougi/shirushi_ujiyasu.png');}
 /* 奥義の始まり。背景と顔の絵がそろっていれば新しい流れ(.9秒止め)、無ければ今の流れ(1.4秒) */
-function ougiHajime(k){var e=!!(ougiImg('img/ui/ougi/haikei_'+k+'.png')&&OUGI_KAO[k]);G.ougiB=e?{k:k,e:0}:null;return {t:e?.9:1.4,k:k,e:e};}
+function ougiHajime(k){var e=!!(ougiImg('img/ui/ougi/haikei_'+k+'.png')&&OUGI_KAO[k]);G.ougiB=e?{k:k,e:0}:null;G.ougiYa=null;return {t:e?.9:1.4,k:k,e:e};}
 function ougiHika(k){var b=BUTAI[k];return b?'rgb('+b.hika+')':'#ffe6a0';}
 /* A: 切り込み(0〜.55秒)。新しい流れでなければ false を返し、今の描き方に任せる */
 function drawOugiE(now,o){if(!o.e||!G.ougiB)return false;var k=o.k,e=G.ougiB.e,v=Math.min(1,e/.12)*(e<.4?1:Math.max(0,1-(e-.4)/.15));if(v<=0)return true;
@@ -6310,13 +6310,42 @@ function drawOugiE(now,o){if(!o.e||!G.ougiB)return false;var k=o.k,e=G.ougiB.e,v
   ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,60*v);ctx.fillRect(0,H-60*v,W,60*v);ctx.restore();return true;}
 /* B: 技の絵(.45〜1.65秒)・効き目の光(.9〜1.2秒)・上に残る技の名。止めが解けた後も動く */
 function drawOugiB(now){var b=G&&G.ougiB;if(!b)return;var e=b.e;if(e>1.65||G.mode==='cheer'||G.mode==='end'){G.ougiB=null;return;}
-  var k=b.k,im=ougiImg('img/ui/ougi/b_'+k+'.png'),wz=ougiImg('img/ui/ougi/waza_'+k+'.png');ctx.save();
+  var k=b.k,im=ougiImg('img/ui/ougi/b_'+k+'.png'),wz=ougiImg('img/ui/ougi/waza_'+k+'.png'),q,qi,ao=Math.max(0,Math.min(1,(1.5-e)/.55));ctx.save();
+  /* B は上の段と、上に残る技の名(y=52〜102)に掛けない */
+  ctx.save();ctx.beginPath();ctx.rect(0,OUGI_UE,W,H-OUGI_UE);ctx.clip();
   /* 義元: 騎馬の後ろ姿が柵の上から駆け上がる。組み試しの直し(12-07): 不透明さ .7、敵の列を越える .95秒から早めに薄く、上り着く所は H×.16(上の段に掛けない) */
-  if(k==='yoshimoto'&&im&&e>.45){var q=(e-.45)/1.2,y0=FENCE_Y-40,y1=H*.16;ctx.globalAlpha=.7*Math.min(1,(e-.45)/.15)*Math.max(0,Math.min(1,(1.5-e)/.55));ctx.drawImage(im,-20,y0+(y1-y0)*q-170,400,200);}
-  /* ほかの4人の B は、絵が届いてから 3 の表のとおり足す */
+  if(k==='yoshimoto'&&im&&e>.45){q=(e-.45)/1.2;var y0=FENCE_Y-40,y1=H*.16;ctx.globalAlpha=.7*Math.min(1,(e-.45)/.15)*ao;ctx.drawImage(im,-20,y0+(y1-y0)*q-170,400,200);}
+  /* 道三: 大蛇が道の真ん中で、柵の上から 60px 伸び上がる(大きさ .9→1.05)。.9秒(毒が効く時)に伸び切る。高さは技の名の下まで */
+  if(k==='dosan'&&im&&e>.45){q=Math.min(1,(e-.45)/.45);qi=1-Math.pow(1-q,3);var hh=Math.min(400,FENCE_Y+10-OUGI_UE-8)*(.9+.15*qi),ww=hh*.75,by=FENCE_Y+10+60*(1-qi);
+    ctx.globalAlpha=.58*Math.min(1,(e-.45)/.12)*ao;ctx.drawImage(im,W/2-ww/2,by-hh,ww,hh);}
+  /* 長政: 槍を左右の外から真ん中へ差し入れ、道の中ほど(柵の高さ×.55)で .9秒に交わる。左は裏返して穂先を右へ */
+  if(k==='nagamasa'&&im&&e>.45){q=Math.min(1,(e-.45)/.45);qi=1-Math.pow(1-q,3);var yc=FENCE_Y*.55;ctx.globalAlpha=.88*Math.min(1,(e-.45)/.1)*ao;
+    [-1,1].forEach(function(s){var tx=W/2+s*(W/2+270)*(1-qi)-s*28;ctx.save();ctx.translate(tx,yc);ctx.rotate(s*.16);if(s<0)ctx.scale(-1,1);ctx.drawImage(im,0,-32.5,260,65);ctx.restore();});}
+  /* 氏康: 道(上の段の下〜柵)を暗い藍で 1.2秒覆い、獅子の目を道の上から3分の1の所で2回またたかせる(.9秒に見開く) */
+  if(k==='ujiyasu'&&e>.45){var ya=Math.min(1,(e-.45)/.15)*Math.max(0,Math.min(1,(1.65-e)/.3));ctx.globalAlpha=.5*ya;ctx.fillStyle='#0e1230';ctx.fillRect(0,OUGI_UE,W,FENCE_Y-OUGI_UE);
+    if(im){var op=e<.6?(e-.45)/.15:(Math.abs(e-.74)<.06?Math.abs(e-.74)/.06:(Math.abs(e-1.12)<.06?Math.abs(e-1.12)/.06:1)),ey=OUGI_UE+(FENCE_Y-OUGI_UE)/3,ez=e>.9&&e<1.05?1+.12*Math.sin((e-.9)/.15*Math.PI):1;
+      ctx.globalAlpha=.92*ya;ctx.save();ctx.translate(W/2,ey);ctx.scale(ez,Math.max(.06,op)*ez);ctx.drawImage(im,-120,-60,240,120);ctx.restore();}}
+  /* 元就: 矢を3本、上から 0.25秒で的へ落とす(1本目は .9秒に刺さる。2本目・3本目は .18秒ずつ後。効き目と同じ時) */
+  if(k==='motonari'&&im&&e>.6&&e<1.6){var ts=G.ougiYa||ougiMato3();ts.forEach(function(t,n){var t1=.9+n*.18,p=(e-(t1-.25))/.25;if(p<0||!t)return;var tip=t.y-t.r*.2,fa=p<1?Math.min(1,p*2.5):Math.max(0,1-(e-t1)/.2);if(fa<=0)return;
+      var L=Math.max(64,Math.min(160,tip-OUGI_UE-24)),d=Math.max(36,Math.min(170,tip-OUGI_UE-L+10));   /* 上の方の的は、矢を短く、落ちる道も短く(上の段の下に隠れないように) */
+      ctx.globalAlpha=fa;ctx.drawImage(im,t.x-L/8,tip-L-d*(1-Math.min(1,p)),L/4,L);});}
+  ctx.restore();
   if(e>.9&&e<1.2){ctx.globalAlpha=(1-(e-.9)/.3)*.3;ctx.fillStyle=ougiHika(k);ctx.fillRect(0,0,W,H);}
   if(wz&&e>.5){ctx.globalAlpha=Math.min(1,(e-.5)/.1)*Math.max(0,Math.min(1,(1.65-e)/.3));ctx.drawImage(wz,W/2-75,52,150,50);}
   ctx.restore();}
+var OUGI_UE=106;   /* B を描く上の端(上の段と、上に残る技の名の下) */
+/* 元就の矢の的: 効き目(helperHit)と同じ選び方(体力のいちばん多い敵3人)。止めの間は敵が動かないので、効き目の前に選んでも同じ */
+function ougiMato3(){return G.enemies.filter(function(q){return q.hp>0;}).sort(function(a,b){return b.hp-a.hp;}).slice(0,3);}
+/* 効いた敵の印(頭の上): 長政=交わった槍(止まる3秒)、氏康=金の三日月(闇の4秒。武将は2秒)、元就=体に刺さった矢(3秒)。敵を描く所で呼ぶ */
+function ougiShirushi(e,etop,ecy,now){if(!G)return;var t=G.t,im,my=etop-27;
+  if(e.nagaT!=null&&e.stun>0&&t-e.nagaT<NAGA.tome){ctx.save();ctx.globalAlpha=Math.min(1,(NAGA.tome-(t-e.nagaT))/.4);ctx.translate(e.x,my);ctx.lineCap='round';   /* 槍の絵は縮めると柄が細すぎるので、線で描く */
+    [-1,1].forEach(function(s){ctx.save();ctx.rotate(s*.72);ctx.strokeStyle='#10262c';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(-11,0);ctx.lineTo(9,0);ctx.stroke();ctx.strokeStyle='#36b4c4';ctx.lineWidth=2.4;ctx.stroke();
+      ctx.fillStyle='#eef4f8';ctx.strokeStyle='#10262c';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(8,-3.2);ctx.lineTo(8,3.2);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();});ctx.restore();}
+  var yl=e.type==='boss'?2:4;
+  if(e.yamiT!=null&&e.stun>0&&t-e.yamiT<yl&&(im=ougiImg('img/ui/ougi/shirushi_ujiyasu.png'))){ctx.save();ctx.globalAlpha=Math.min(1,(yl-(t-e.yamiT))/.4);ctx.drawImage(im,e.x-9,my-9+Math.sin(now/300)*1.5,18,18);ctx.restore();}
+  if(e.yaT!=null&&t-e.yaT<3&&(im=ougiImg('img/ui/ougi/b_motonari.png'))){ctx.save();ctx.globalAlpha=Math.min(1,(3-(t-e.yaT))/.4);ctx.translate(e.x+3,ecy+4);ctx.rotate(.42);ctx.drawImage(im,-6,-44,12,48);ctx.restore();}}
+/* 闇に包まれた敵(氏康)は、体を暗い藍に寄せる */
+function ougiYami(e){return e.yamiT!=null&&e.stun>0&&G.t-e.yamiT<(e.type==='boss'?2:4);}
 /* 止めが解けた後の B の時を進める(一時停止の間は止める) */
 function ougiSusumu(dt){if(G&&G.ougiB&&!G.ougi&&G.mode!=='pause')G.ougiB.e+=dt;}
 /* 効いた敵の印(義元: 押し返された敵の足もとの土煙)。敵を描いた後に呼ぶ */
