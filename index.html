@@ -2622,7 +2622,8 @@ function sideNews(k,text){
   if(!S.seenSide[k])G.coach={k:'side',kind:k,tag:ss.tag,mi:ss.mi,l1:(text||ss.what).replace(/。$/,'')+'。'};
   else if(k!=='ronin')shirase(k==='hyakusho'?'chinoriKasei':'chinori','',(text||ss.what).replace(/。$/,''),G.sides.filter(function(q){return q.kind===k;}));
 }
-function sideTag(sd){var str=sd.b.name,y=sd.y-(sd.b.tower?56:52),a=Math.min(1,(sd.tagT||1)/.4);ctx.save();ctx.globalAlpha=a;ctx.font='bold 10px '+GO;
+function sideTag(sd){var str=sd.b.name,y=sd.y-(sd.b.tower?56:52),a=Math.min(1,(sd.tagT||1)/.4);var sc0=G.shirase;if(sc0&&sc0.t>0&&sc0.mato&&sc0.mato.indexOf(sd)<0)a*=.25;   /* 知らせの相手でない加勢の名札は、帯の間だけ薄く */
+  ctx.save();ctx.globalAlpha=a;ctx.font='bold 10px '+GO;
   var w=ctx.measureText(str).width+16,x=Math.max(w/2+54,Math.min(W-w/2-56,sd.x));rr(x-w/2,y-9,w,18,9);   /* 左の道具の列と右のお助けの台に隠れないよう、内へ寄せる */
   ctx.fillStyle='rgba(20,50,20,.85)';ctx.fill();ctx.strokeStyle='rgba(140,230,120,.9)';ctx.lineWidth=1;ctx.stroke();
   var tx=Math.max(x-w/2+8,Math.min(x+w/2-8,sd.x));ctx.beginPath();ctx.moveTo(tx-4,y+9);ctx.lineTo(sd.x,y+14);ctx.lineTo(tx+4,y+9);ctx.fillStyle='rgba(20,50,20,.85)';ctx.fill();
@@ -6359,9 +6360,15 @@ function shiraseMoji(m,x,y,h,maxW){var ims=m.map(function(k){return IMG['moji_'+
   var gap=h*.08,ws=ims.map(function(im){return h*im.naturalWidth/im.naturalHeight;}),sum=ws.reduce(function(a,b){return a+b;},0)+gap*(ims.length-1);
   if(maxW&&sum>maxW){var r=maxW/sum;h*=r;gap*=r;ws=ws.map(function(w){return w*r;});sum=maxW;}
   var lx=x-sum/2;ims.forEach(function(im,i){ctx.drawImage(im,lx,y-h/2,ws[i],h);lx+=ws[i]+gap;});return sum;}
+/* 帯の高さ(作字の真ん中)。「誰に」が加勢の味方で、帯(作字の上 30px 〜 添える文の下 46px)がその体や名札に掛かる時は、
+   上の段の下(56px)から上に入れば体の上へ、入らなければ体の下へずらす(第14戦の櫓の援護など)。1つの知らせの間は動かさない */
+function shiraseY(c){if(c.y0!=null)return c.y0;var y0=H*SHIRASE_T.y,top=1e9,bot=-1e9;
+  (c.mato||[]).forEach(function(o){if(o&&o.b&&SIDE[o.kind]){top=Math.min(top,o.y-(o.b.tower?66:62));bot=Math.max(bot,o.y+(o.b.tower?24:8));}});   /* 名札の上の端 〜 足もと */
+  if(top<1e9&&top<y0+46&&bot>y0-30)y0=top-50>=86?top-50:bot+34;
+  return c.y0=y0;}
 /* draw の中で、ふつうの帯(G.banner)を描く所の前に呼ぶ */
 function drawShirase(now){var c=G&&G.shirase;if(!c||c.t<0||G.ougi||G.ougiB||G.mode!=='play'||G.coach||G.bossIn)return;   /* 奥義・札(幸運・どうする？など)・一時停止・案内・武将の登場の間は隠し、終わってから続きを出す(時は update が止まるので止まっている) */var d=SHIRASE[c.k],T=SHIRASE_T,e=c.t,col=d.c,
-  a=Math.min(1,e/.12)*Math.max(0,Math.min(1,(T.owari-e)/T.kie)),y0=H*T.y,q=Math.min(1,e/T.iri),s=1+.7*Math.pow(1-q,3),hit=e-T.iri;
+  a=Math.min(1,e/.12)*Math.max(0,Math.min(1,(T.owari-e)/T.kie)),y0=shiraseY(c),q=Math.min(1,e/T.iri),s=1+.7*Math.pow(1-q,3),hit=e-T.iri;
   if(c.bump!=null&&c.bump<.25)s*=1+.12*Math.sin(c.bump/.25*Math.PI);
   ctx.save();ctx.globalAlpha=a;
   /* 地: 横に長い楕円の霞。真ん中は暗く、まわりは場に溶ける(枠も線も無い) */
@@ -6389,7 +6396,8 @@ function drawShirase(now){var c=G&&G.shirase;if(!c||c.t<0||G.ougi||G.ougiB||G.mo
   if(c.mato&&hit>0&&hit<1.2){var ma=Math.min(1,hit/.12)*Math.min(1,(1.2-hit)/.3);ctx.save();ctx.globalCompositeOperation='lighter';
     c.mato.forEach(function(o){if(!o||(o.hp!=null&&o.hp<=0))return;var ox=o.x,oy=o.y,rr0=26+10*Math.min(1,hit/.3);
       if(d.hashira){var hg=ctx.createLinearGradient(0,0,0,oy);hg.addColorStop(0,'rgba('+col+',0)');hg.addColorStop(1,'rgba('+col+','+(.5*ma)+')');ctx.fillStyle=hg;ctx.fillRect(ox-22,0,44,oy);}
-      ctx.globalAlpha=ma;ctx.strokeStyle='rgb('+col+')';ctx.lineWidth=3;ctx.shadowColor='rgb('+col+')';ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(ox,oy+4,rr0,rr0*.38,0,0,6.283);ctx.stroke();ctx.shadowBlur=0;});
+      ctx.globalAlpha=ma;ctx.strokeStyle='rgb('+col+')';ctx.lineWidth=3;ctx.shadowColor='rgb('+col+')';ctx.shadowBlur=12;ctx.beginPath();if(o.b&&SIDE[o.kind]){var rx=(o.b.tower?26:18)+4*Math.min(1,hit/.3);ctx.ellipse(ox,oy+(o.b.tower?-14:-20),rx,rx*(o.b.tower?1.25:1.4),0,0,6.283);}   /* 加勢の味方: 体を囲む立った輪 */
+      else ctx.ellipse(ox,oy+4,rr0,rr0*.38,0,0,6.283);ctx.stroke();ctx.shadowBlur=0;});
     ctx.restore();}
 }
 showHome();
