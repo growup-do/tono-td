@@ -1678,6 +1678,11 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .kerai .fudanaka.p1 .bkiki{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.75em;row-gap:.1em;margin-top:.35em}
 .kerai .fudanaka.p1 .bkiki b{margin-right:0}
 .kerai .fudanaka.p1 .bkiki span{white-space:nowrap}
+/* 62章: 家来の画面(61章)の後の直し。61章の CSS の後に足す */
+/* 武具で上がっている数は金の字(強さの札の「武具で」と同じ色)。上がっていない数は今のまま白 */
+.kerai .tsuyosa .su.bg{color:#ffd56a}
+/* まだ加わっていない家来の成長の札: 箱の頭に、小さく「加わると始まる」(枠は付けない) */
+.kerai .fudanaka.p2 .kuwa{margin:0 0 .3em;text-align:right;font:700 .78em var(--go);letter-spacing:.08em;color:#9aa7c0}
 </style>
 </head>
 <body>
@@ -5487,7 +5492,7 @@ function showKerai(t){
   var ts=el('div','tsuyosa');
   ts.appendChild(kTsuyosa('hp','linear-gradient(90deg,#c8302a,#ff7a5a)',kLvHp(b,lv)/700,kLvHp(b,lv),has&&lv<lvCap()?'+'+(kLvHp(b,lv+1)-kLvHp(b,lv)):''));
   if(b.atk)ts.appendChild(kTsuyosa('atk','linear-gradient(90deg,#d99a22,#ffe27a)',kLvAtk(b,lv)/110,kLvAtk(b,lv),has&&lv<lvCap()?'+'+(kLvAtk(b,lv+1)-kLvAtk(b,lv)):''));
-  ts.appendChild(kTsuyosa('spd','linear-gradient(90deg,#2a8ad8,#8fd8ff)',Math.min(1,.35/b.cd),(1/b.cd).toFixed(1),''));
+  ts.appendChild(kTsuyosa('spd','linear-gradient(90deg,#2a8ad8,#8fd8ff)',Math.min(1,.35*kBugu(b,'s')/b.cd),(kBugu(b,'s')/b.cd).toFixed(1),''));
   var ts2=el('div','tsuyosa');p1.appendChild(ts2);if(KYORI_KATA[t])ts2.appendChild(kKyori(KYORI_KATA[t]));   /* 近・中・遠の型がある家来は、射程の数の代わりに、強い間合いの段を見せる */
   else if(b.range)ts2.appendChild(kTsuyosa('rng','linear-gradient(90deg,#5a9a2a,#b6e07a)',b.range/1.2,String(Math.round(b.range*100)),''));
   if([].some.call(ts.querySelectorAll('.su,.tsugi'),function(e){return e.textContent.length>=4;}))ts.classList.add('naga');   /* 数が4けた(3359 など)・足す数が4字(+143 など)の時は、数と足す数の欄を全部の行で広げる(行ごとに変えると棒の端がそろわない) */
@@ -5500,7 +5505,7 @@ function showKerai(t){
     fg.appendChild(bt);f[2].classList.toggle('on',f[0]===KERAI_FUDA);});
   o.appendChild(fg);o.appendChild(p1);o.appendChild(p2);o.appendChild(p3);   /* 55章 */
   /* 成長の道(Lv)。技(殿は目覚め)と PERK の3つ */
-  o=p2;   /* 61章: ここから成長の札の中 */
+  o=p2;if(!has)o.appendChild(el('div','kuwa','加わると始まる'));   /* 61章: ここから成長の札の中。62章: まだ加わっていない家来は、頭に小さな注 */
   var fs=[{lv:t==='tono'?1:2,na:b.skill,d:(t==='tono'?'技を覚える(戦いの中で目覚めたあと)':'技を覚える'),e:K_WAZA_E[t]}].concat((PERK[t]||[]).map(function(p){return {lv:p.lv,na:p.name,d:p.d};}));
   var mx=fs[fs.length-1].lv,mi=el('div','michi'),sen=el('div','sen'),si=el('i');var pct=function(l){return (l-1)/(mx-1);};
   si.style.width=(has?Math.min(100,Math.max(0,pct(lv))*100):0)+'%';sen.appendChild(si);mi.appendChild(sen);
@@ -6669,6 +6674,24 @@ showKerai=function(t){var r=showKerai61b.apply(this,arguments);var k=document.qu
 /* 強さの札の頭の1行: 何をする家来か。説明の終わりの「〇〇に強い」は、すぐ下の得意な敵の行と重なるので外す。殿は説明が空なので、ここで書く */
 var KERAI_YAKU={tono:'近くの敵を刀で斬る。殿が倒れると戦は負け'};
 function keraiYaku(t){var d=KERAI_YAKU[t]||UT[t].desc||'';return d.replace(/。[^。]*に強い$/,'');}
+
+/* ===== 62章: 家来の画面(61章)の後の直し ===== */
+/* 立ち絵の横の数(体力・攻撃・速さ)に、武具の分を入れる。戦に出た時の初めの強さ(makeUnit)と同じ掛け方:
+   体力 = もとの体力 × Lv の倍 × 武具の体力、攻撃 = もとの攻撃 × Lv の倍 × 武具の攻撃、速さ = 武具の速さ ÷ 間合い(cd)。
+   助っ人(義元・道三)・天気と刻・戦の中の強め(太鼓など)は、戦ごとに違うので入れない(前と同じ)。
+   緑の「+38」などは「次の Lv で上がる分」のまま。これも武具の分を掛けた数になる */
+function kBugu(b,k){var t=b.__t;if(!t){for(var x in UT)if(UT[x]===b){t=x;break;}b.__t=t;}var o=t&&typeof buguOf==='function'?buguOf(t):null;return o&&o[k]?1+o[k]:1;}
+kLvHp=function(b,l){return Math.round(b.hp*lvHpM(l)*kBugu(b,'h'));};
+kLvAtk=function(b,l){return Math.round(b.atk*lvAtkM(l)*kBugu(b,'a'));};
+/* 武具で上がっている数を金の字に。顔を押して家来を替えた時も見直す */
+var showKerai62=showKerai;
+showKerai=function(t){var r=showKerai62.apply(this,arguments);var b=UT[t];
+  var su=document.querySelectorAll('.kerai .hon .migi .tsuyosa .su'),ks=['h'].concat(b.atk?['a']:[]).concat(['s']);
+  ks.forEach(function(k,i){if(su[i])su[i].classList.toggle('bg',kBugu(b,k)>1);});
+  return r;};
+/* 下へ送れる印(▼)を、窓の大きさが変わった時(回転など)と、絵が読み終わった時にも見直す */
+window.addEventListener('resize',function(){setTimeout(keraiOkuri,0);});
+document.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IMG'&&e.target.closest&&e.target.closest('.kerai'))keraiOkuri();},true);
 
 showHome();
 window.requestAnimationFrame(loop);
