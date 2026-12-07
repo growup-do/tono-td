@@ -1575,6 +1575,109 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .aratate.hiraku .go{animation:deru .3s .9s ease-out forwards;pointer-events:auto}
 /* 横に広い窓(686×1000 など)は、敵の絵の上を少し空ける */
 @container (min-aspect-ratio:2/3){.aratate .e{top:13cqh;height:39cqh}}
+/* 61章: 家来の画面を案1の並びに(立ち絵を大きく・武具と絵巻は立ち絵の下の段・強さ/成長/技の3つの札)。前の .kerai の決まりの後に足す */
+/* 立ち絵を 1.18 倍に。.eb の中は em で組んであるので、.eb の字の大きさを上げると、足もとの輪・気・寄せ(56章)も一緒に大きくなる */
+.kerai .hon{height:16.2em}
+.kerai .hon .eb{font-size:1.18em;bottom:.3em}
+.kerai .hon .eb.nagae{font-size:1.04em}   /* 長柄足軽は槍の分だけ高い。体がほかの家来と同じくらいになる大きさ(槍の先は顔の列の後ろへ) */
+.kerai .hon .ashi{left:1em;width:10.6em;bottom:-.1em}
+.kerai .hon .migi{top:.5em;width:10.4em}
+.kerai .hon .na{white-space:nowrap}   /* 長柄足軽(4字)も1行に */
+.kerai .hon .gokuin{left:12.1em}
+/* 立ち絵の下の段: 絵巻の札・武器3つ・防具3つ(押せる物なので枠はそのまま) */
+.kerai .bugugyo{display:flex;align-items:flex-end;justify-content:center;gap:.75em;margin:.15em .6em 0}
+.kerai .bugugyo .emakifuda{position:relative;flex-shrink:0;width:auto;height:auto;margin:0 .1em .05em 0;padding:.25em .44em .3em;border:0;border-radius:.4em;background:rgba(20,12,8,.72);box-shadow:0 0 0 .09em rgba(255,213,106,.7);display:flex;flex-direction:column;align-items:center;gap:.06em;color:#ffe2a0;font:700 .69em var(--min);letter-spacing:.2em;text-shadow:none}
+.kerai .bugugyo .emakifuda img{width:2.2em;height:2.2em}
+.kerai .bugugyo .emakifuda .pt{position:absolute;right:-.3em;top:-.3em;width:.8em;height:.8em;border-radius:50%;background:#e8453c;box-shadow:0 0 0 .15em #fff}
+.kerai .bugugyo .emakifuda .emaki-hishi i{width:.5em;height:.5em}
+.kerai .bugugyo .bugu6{flex-direction:row;align-self:auto;align-items:flex-end;margin:0;gap:.75em}
+.kerai .bugugyo .bugu6 .dan{display:grid;grid-template-columns:repeat(3,auto);column-gap:.46em;row-gap:.28em;justify-items:center}
+.kerai .bugugyo .bugu6 .rui{grid-column:1/4;margin:0;font-size:.7em}
+/* 3つの札(押せる物)。開いた札は金 */
+.kerai .fudagyo{display:flex;gap:.45em;margin:.75em .8em 0}
+.kerai .fudagyo button{position:relative;flex:1;height:2.4em;margin:0;padding:0;border:0;border-radius:.45em;background:#141c3c;box-shadow:0 0 0 .1em rgba(231,185,85,.45);font:800 1em/1 var(--go);letter-spacing:.3em;color:#d8cba9;text-shadow:none}
+.kerai .fudagyo button.on{background:linear-gradient(#ffe7a0,#e0a944);box-shadow:0 0 0 .1em #fff1c0,0 0 .6em rgba(255,200,80,.5);color:#2a1404}
+.kerai .fudagyo button.on:after{content:'';position:absolute;left:50%;bottom:-.5em;margin-left:-.5em;border:.5em solid transparent;border-bottom:0;border-top-color:#e0a944}   /* 開いた札から中身の箱を指す */
+/* 札の中身は、金の細い縁の箱に入れる(見本の形) */
+.kerai .fudanaka{display:none;margin:.75em .8em 0;padding:.75em .9em .8em;border-radius:.7em;background:rgba(10,16,40,.82);box-shadow:inset 0 0 0 .09em rgba(231,185,85,.42),0 .2em .6em rgba(0,0,0,.35)}
+.kerai .fudanaka.on{display:block}
+/* 強さの札: 間合いと得意な敵(体力・攻撃・速さは立ち絵の横にいつも) */
+.kerai .fudanaka.p1{padding:.85em 1.1em .9em}
+.kerai .fudanaka.p1 .tsuyosa{margin:.45em 0 0}
+.kerai .fudanaka.p1>:first-child{margin-top:0}
+.kerai .fudanaka.p1 .tsuyosa .g{font-size:1em}
+.kerai .fudanaka.p1 .tokui{margin:0;gap:.55em;font-size:1.05em;color:#f3ead8}
+.kerai .fudanaka.p1 .tokui img{width:2.9em;height:2.9em}
+.kerai .fudanaka.p1 .setsu{margin:0;font-size:1em;line-height:1.5}
+.kerai .fudanaka.p2 .michi{margin-top:.2em}
+/* 画面に合わせて大きく: 前は家来の画面だけ 16px に決まっていて、686×1000 などでは小さく、下が大きく空いた。
+   幅 22.5em・高さ 40em(375×667 で 16px)を、画面の幅と高さの小さい方に合わせる。cq の単位が効かない古い Safari は 16px のまま */
+#ovShop.keraiov{container-type:size}
+.kerai{font-size:16px;font-size:min(4.444cqw,2.5cqh)}
+/* 下の帯: 見本の青海波と金の雲(新手の画面の地の絵の下を切り出した物。img/ui/ji_nami.png、上は透けて地になじむ)。戻るの後ろに敷く */
+.kerai .shita{padding-top:3.2em;background:url(img/ui/ji_nami.png) center bottom/100% auto no-repeat}
+/* ---- 直し(ディレクションの見立て2): 顔の列の Lv・成長の札・技の札・極の判 ---- */
+/* 顔の列: Lv は顔に重ねず、顔の下に出す(選んでいる家来は金) */
+.kerai .kao{padding-bottom:1.2em}
+.kerai .kao button{overflow:visible}
+.kerai .kao button img{border-radius:50%}
+.kerai .kao button img.tachi{clip-path:inset(0 20.6% round 50%)}
+.kerai .kao button .lv{bottom:-1.3em;font:900 .64em/1 var(--go);color:#e6dcc4;text-shadow:0 .08em 0 #000}
+.kerai .kao button.ima .lv{color:#ffd56a}
+/* 成長の札: Lv の字を丸から離し、読める大きさに。力の説明の字も大きく */
+.kerai .fudanaka.p2 .michi{height:4.5em}
+.kerai .fudanaka.p2 .fushi .l{margin-top:.6em;font:900 .8em/1 var(--go)}
+.kerai .fudanaka .setsu{font-size:.86em}
+/* 技の札: 名を大きく。丸と間を詰めて、縦を短く */
+.kerai .fudanaka.p3{padding:.6em .8em .65em}
+.kerai .fudanaka.p3 .chizu{margin:0}
+.kerai .fudanaka.p3 .waza .maru{width:2.5em;height:2.5em}
+.kerai .fudanaka.p3 .waza .maru img{width:2em;height:2em}
+.kerai .fudanaka.p3 .eda{height:.5em;margin-top:.25em}
+.kerai .fudanaka.p3 .kata .k{gap:.12em}
+.kerai .fudanaka.p3 .kata .maru{width:2.6em;height:2.6em}
+.kerai .fudanaka.p3 .kata .maru img{width:2.15em;height:2.15em}
+.kerai .fudanaka.p3 .kata .n{font-size:.84em}
+.kerai .fudanaka.p3 .setsu2{margin:.35em 0 0;min-height:0}
+.kerai .fudanaka.p3 .setsu2 .dan{margin-top:.15em;gap:.05em}
+/* 下の帯は、戻るの後ろだけに。帯の上は暗くぼかし、下へ送る中身(長い技の札)が「切れた」ではなく「下へ続く」と見えるように */
+.kerai .shita{padding-top:1.3em;background:url(img/ui/ji_nami.png) center bottom/100% auto no-repeat,linear-gradient(rgba(7,11,28,0) 25%,rgba(7,11,28,.92) 75%) center bottom/100% 100% no-repeat}
+/* 極の判と◆: 立ち絵と体力の棒の間ではなく、Lv の左に並べる(込み合いをほどく) */
+.kerai .hon .migi .gokuin{position:static;align-self:center;margin-right:.4em}
+/* 鉄砲隊は筒先が体力の棒に届くので、少し小さく */
+.kerai .hon .eb.k_teppo{font-size:1em}
+/* ---- 直し(ディレクションの見立て3): 大きい窓で札の中身が切れすぎないように・下へ送れる印 ---- */
+/* 技の札(いちばん長い)の中身だけは、窓に合わせた拡大を 18px までに抑える。686×1000 などで技の名が1つも見えなくなるのを防ぐ。
+   375×667 でも技の名が見えるように、どの窓でも 0.9 倍にする。成長・強さの札は拡大のまま(686×1000 で切れるのは説明の1行ほど) */
+.kerai .fudanaka.p3{font-size:min(.9em,18px)}
+/* 下へ送れる時だけ、戻るの上に小さな▼を出して揺らす(字や枠は増やさない)。動かすのは transform だけ */
+.kerai .shita:before{content:'';position:absolute;left:50%;top:.05em;width:0;height:0;margin-left:-.5em;border:.5em solid transparent;border-bottom:0;border-top-color:#ffd56a;filter:drop-shadow(0 0 .3em rgba(255,200,80,.85));opacity:0;transition:opacity .2s;pointer-events:none}
+.kerai.okuri .shita:before{opacity:1;animation:okuriYure 1.1s ease-in-out infinite}
+@keyframes okuriYure{0%,100%{transform:translateY(0)}50%{transform:translateY(.32em)}}
+/* ---- 直し(ディレクションの見立て4): 375×667 で、技の札の枝の技の名まで、送らずにぼかしより上に収める ---- */
+.kerai .fudagyo{margin-top:.55em}
+.kerai .fudanaka.p3{margin-top:.5em;padding-top:.35em}
+.kerai .fudanaka.p3 .waza .maru{width:2.2em;height:2.2em}
+.kerai .fudanaka.p3 .waza .maru img{width:1.8em;height:1.8em}
+.kerai .fudanaka.p3 .eda{margin-top:.1em}
+/* ◇◇◇は丸の下の端に重ねる(丸と名の間の段をなくす) */
+.kerai .fudanaka.p3 .kata .hishi{position:relative;z-index:1;margin-top:-.62em}
+.kerai .shita{padding-top:.8em}
+/* ---- 仕上げ(ユーザーの返事「札3つ」): 強さの札の中身。何をする家来か・得意な敵(顔を大きく)と間合いを1行に・武具で上がっている分。枠は増やさない ---- */
+.kerai .fudanaka.p1{padding:.7em 1em .75em}
+.kerai .fudanaka.p1.on{display:flex;flex-wrap:wrap;align-items:center;column-gap:1em}
+.kerai .fudanaka.p1 .setsu{flex:0 0 100%;margin:0 0 .45em;font:700 .92em/1.5 var(--go);color:#f3ead8}
+.kerai .fudanaka.p1 .tokui{flex:0 0 auto;margin:0;gap:.5em;font:800 1em var(--go);color:#ffe2a0}
+.kerai .fudanaka.p1 .tokui img{width:2.5em;height:2.5em}
+.kerai .fudanaka.p1 .tsuyosa{flex:1 1 8em;width:auto;margin:0}
+.kerai .fudanaka.p1 .bkiki{flex:0 0 100%;margin-top:.45em;font:700 .84em/1.45 var(--go);color:#cdbf9f}
+.kerai .fudanaka.p1 .bkiki b{margin-right:.6em;color:#ffd56a}
+/* 武具で上がっている分は、1つずつ折らずに並べる(長い時も2行で収まる)。説明と得意な敵の間も少し詰める */
+.kerai .fudanaka.p1 .setsu{min-height:0;margin-bottom:.35em}   /* 前の決まりの min-height(2行ぶん)を外す */
+.kerai .fudanaka.p1 .tokui img{width:2.3em;height:2.3em}
+.kerai .fudanaka.p1 .bkiki{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.75em;row-gap:.1em;margin-top:.35em}
+.kerai .fudanaka.p1 .bkiki b{margin-right:0}
+.kerai .fudanaka.p1 .bkiki span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -5373,23 +5476,31 @@ function showKerai(t){
   setTimeout(function(){var im=kao.querySelector('button.ima');if(im&&(im.offsetLeft<kao.scrollLeft||im.offsetLeft+im.offsetWidth>kao.scrollLeft+kao.clientWidth))kao.scrollLeft=im.offsetLeft-(kao.clientWidth-im.offsetWidth)/2;},0);   /* 開いた家来の顔が列の外なら、真ん中へ寄せる(顔を押して替えた時は、押した所の位置を後から戻す) */
   /* 立ち絵と、名前・Lv・強さ */
   var hon=el('div','hon');hon.appendChild(el('div','ashi'));keraiTachi(hon,t,has);   /* 52章 */
-  if(EMAKI_OPEN&&has&&(t!=='tono'||emakiHas('tono')))hon.appendChild(emakiFuda(t));
+  var ef=null,o0=o,p1=el('div','fudanaka p1'),p2=el('div','fudanaka p2'),p3=el('div','fudanaka p3');   /* 61章: 強さ・成長・技の札の中身 */
+  if(EMAKI_OPEN&&has&&(t!=='tono'||emakiHas('tono')))ef=emakiFuda(t);
   var mg=el('div','migi');mg.appendChild(el('div','na',b.name));
   if(has){var lg=el('div','lvgyo');lg.appendChild(document.createTextNode('Lv'));lg.appendChild(el('b',null,String(lv)));mg.appendChild(lg);
     var cap=lv>=lvCap(),xb=el('div','xp'),xi=el('i');xi.style.width=(cap?100:Math.round(Math.min(1,xp/need(lv))*100))+'%';xb.appendChild(xi);mg.appendChild(xb);
     if(cap)lg.appendChild(el('small','jogen','上限'));}
   else mg.appendChild(el('div','kuwawaru',KERAI_KAU[t]?(keraiNarabu(t)?'城で求める・'+KERAI_KAU[t]+'枚':'第'+((KERAI_AKU[t]||KERAI_OPEN)+1)+'戦から城で求められる'):kJoinSt(t)?'第'+kJoinSt(t)+'戦で加わる':'まだ加わっていない'));
-  if(b.strong){var tk=el('div','tokui'),ti=el('img');ti.onerror=function(){this.onerror=null;this.src=jiIcon(ET[b.strong]?ET[b.strong].ch:'?');};ti.src='img/ui/eicon_'+K_TEKI[b.strong]+'.png';ti.alt='';tk.appendChild(document.createTextNode(K_TEKI_NA[b.strong]+'に強い'));tk.appendChild(ti);mg.appendChild(tk);}
+  if(b.strong){var tk=el('div','tokui'),ti=el('img');ti.onerror=function(){this.onerror=null;this.src=jiIcon(ET[b.strong]?ET[b.strong].ch:'?');};ti.src='img/ui/eicon_'+K_TEKI[b.strong]+'.png';ti.alt='';tk.appendChild(document.createTextNode(K_TEKI_NA[b.strong]+'に強い'));tk.appendChild(ti);p1.appendChild(tk);}
   var ts=el('div','tsuyosa');
   ts.appendChild(kTsuyosa('hp','linear-gradient(90deg,#c8302a,#ff7a5a)',kLvHp(b,lv)/700,kLvHp(b,lv),has&&lv<lvCap()?'+'+(kLvHp(b,lv+1)-kLvHp(b,lv)):''));
   if(b.atk)ts.appendChild(kTsuyosa('atk','linear-gradient(90deg,#d99a22,#ffe27a)',kLvAtk(b,lv)/110,kLvAtk(b,lv),has&&lv<lvCap()?'+'+(kLvAtk(b,lv+1)-kLvAtk(b,lv)):''));
   ts.appendChild(kTsuyosa('spd','linear-gradient(90deg,#2a8ad8,#8fd8ff)',Math.min(1,.35/b.cd),(1/b.cd).toFixed(1),''));
-  if(KYORI_KATA[t])ts.appendChild(kKyori(KYORI_KATA[t]));   /* 近・中・遠の型がある家来は、射程の数の代わりに、強い間合いの段を見せる */
-  else if(b.range)ts.appendChild(kTsuyosa('rng','linear-gradient(90deg,#5a9a2a,#b6e07a)',b.range/1.2,String(Math.round(b.range*100)),''));
+  var ts2=el('div','tsuyosa');p1.appendChild(ts2);if(KYORI_KATA[t])ts2.appendChild(kKyori(KYORI_KATA[t]));   /* 近・中・遠の型がある家来は、射程の数の代わりに、強い間合いの段を見せる */
+  else if(b.range)ts2.appendChild(kTsuyosa('rng','linear-gradient(90deg,#5a9a2a,#b6e07a)',b.range/1.2,String(Math.round(b.range*100)),''));
   if([].some.call(ts.querySelectorAll('.su,.tsugi'),function(e){return e.textContent.length>=4;}))ts.classList.add('naga');   /* 数が4けた(3359 など)・足す数が4字(+143 など)の時は、数と足す数の欄を全部の行で広げる(行ごとに変えると棒の端がそろわない) */
-  mg.appendChild(ts);if(has&&buguOpen())mg.appendChild(buguRan(t));hon.appendChild(mg);o.appendChild(hon);buguRanYohaku(hon);   /* 55章 */
+  mg.appendChild(ts);hon.appendChild(mg);o.appendChild(hon);
+  var bg=el('div','bugugyo');if(ef)bg.appendChild(ef);if(has&&buguOpen())bg.appendChild(buguRan(t));if(bg.firstChild)o.appendChild(bg);   /* 61章: 絵巻の札・武器・防具 */
+  p1.insertBefore(el('div','setsu',keraiYaku(t)),p1.firstChild);   /* 強さの札の頭に、何をする家来かを1行(全員) */
+  var bk=has&&buguOpen()?buguKei(t):'';if(bk){var bl=el('div','bkiki');bl.appendChild(el('b',null,'武具で'));bk.split('・').forEach(function(x){bl.appendChild(el('span',null,x));});p1.appendChild(bl);}   /* 武具で上がっている分 */
+  var fg=el('div','fudagyo');[['p1','強さ',p1],['p2','成長',p2],['p3','技',p3]].forEach(function(f){
+    var bt=btn(f[0]===KERAI_FUDA?'on':'',f[1],function(){KERAI_FUDA=f[0];[].forEach.call(fg.children,function(x){x.classList.toggle('on',x===bt);});[p1,p2,p3].forEach(function(p){p.classList.toggle('on',p===f[2]);});});
+    fg.appendChild(bt);f[2].classList.toggle('on',f[0]===KERAI_FUDA);});
+  o.appendChild(fg);o.appendChild(p1);o.appendChild(p2);o.appendChild(p3);   /* 55章 */
   /* 成長の道(Lv)。技(殿は目覚め)と PERK の3つ */
-  var mh=el('div','midashi','成長の道');if(!has)mh.appendChild(el('small',null,'加わると始まる'));o.appendChild(mh);
+  o=p2;   /* 61章: ここから成長の札の中 */
   var fs=[{lv:t==='tono'?1:2,na:b.skill,d:(t==='tono'?'技を覚える(戦いの中で目覚めたあと)':'技を覚える'),e:K_WAZA_E[t]}].concat((PERK[t]||[]).map(function(p){return {lv:p.lv,na:p.name,d:p.d};}));
   var mx=fs[fs.length-1].lv,mi=el('div','michi'),sen=el('div','sen'),si=el('i');var pct=function(l){return (l-1)/(mx-1);};
   si.style.width=(has?Math.min(100,Math.max(0,pct(lv))*100):0)+'%';sen.appendChild(si);mi.appendChild(sen);
@@ -5406,7 +5517,7 @@ function showKerai(t){
     [].forEach.call(mi.querySelectorAll('.fushi'),function(x,i){x.classList.toggle('erabi',fs[i]===f);});}
   michiSetsu(erabi);
   /* 戦で磨く(技と型)。段の中身は本体の WAZA_D と KATA[k].d */
-  var mh2=el('div','midashi','戦で磨く');mh2.appendChild(el('small',null,'札で取る・戦が終わると戻る'));o.appendChild(mh2);
+  o=p3;   /* 61章: ここから技の札の中 */
   var cz=el('div','chizu'),wz=el('div','waza'),wm=el('div','maru'),wi=el('img');wi.src='img/ui/'+K_WAZA_E[t]+'.png';wi.alt='';wm.appendChild(wi);wz.appendChild(wm);
   wz.appendChild(el('span','na2',b.skill));var hs=el('span','hishi');for(var i=0;i<3;i++)hs.appendChild(el('i'));wz.appendChild(hs);cz.appendChild(wz);
   var st2=el('div','setsu setsu2');function kataSetsu(na,d,dan){st2.innerHTML='';st2.appendChild(el('b',null,na));st2.appendChild(document.createTextNode(d));
@@ -5422,7 +5533,7 @@ function showKerai(t){
   else cz.appendChild(el('div','nashi','後ろで支える家来は、技を磨いて伸ばす'));
   o.appendChild(cz);o.appendChild(st2);
   if(ks){var k0=ks[0];kataSetsu(kataNa(t,k0),'',KATA[k0].d);}else wazaSetsu();
-  var sh=el('div','shita');sh.appendChild(btn('','戻る',function(){ov.classList.remove('keraiov');showHome();}));o.appendChild(sh);
+  o=o0;var sh=el('div','shita');sh.appendChild(btn('','戻る',function(){ov.classList.remove('keraiov');showHome();}));o.appendChild(sh);
 }
 /* ================= 絵巻(UI 39章) ================= */
 /* 公開の切り替え。false にすると入口も届くのも出さない(?all=1&emaki=1 で試せる) */
@@ -6537,6 +6648,27 @@ function showAratate(type){var d=ARATATE[type];if(!d||!G)return;holdEnd(false);G
   ov.classList.add('on');if(tk.scrollWidth>tk.clientWidth+1)tk.style.fontSize=Math.max(.7,tk.clientWidth/tk.scrollWidth).toFixed(3)+'em';   /* 特徴が横に入らない時は、縮めて1行に収める */
   void ov.offsetWidth;ov.classList.add('hiraku');}
 function closeAratate(type){var o=$('ovAratate');o.classList.remove('on','hiraku');aratateSeen()[type]=1;save();if(G&&G.mode==='aratate')G.mode='play';}
+
+/* ===== 61章: 家来の画面(案1の並び) ===== */
+/* 開いている札(強さ=p1・成長=p2・技=p3)。顔を押して家来を替えても、同じ札のまま */
+var KERAI_FUDA='p1';
+/* 55章の武具の案内: 武具の欄が立ち絵の下の段(横一列)に移ったので、吹き出しは行の左ではなく、指す空の枠の上に出す(尾は下向き) */
+annaiYoko=function(ov,row,html){var wk=row.querySelector('button.waku.annai')||row;return annaiFuki(ov,wk,html);};
+/* 家来の画面を作った後の手直し: 極の判を Lv の左へ移す。立ち絵の箱に家来の印(k_種類)を付ける */
+var showKerai61=showKerai;
+showKerai=function(t){var r=showKerai61.apply(this,arguments);
+  var h=document.querySelector('.kerai .hon');if(h){var eb=h.querySelector('.eb');if(eb)eb.classList.add('k_'+t);
+    var g=h.querySelector(':scope>.gokuin'),lv=h.querySelector('.migi .lvgyo');if(g&&lv)lv.insertBefore(g,lv.firstChild);}
+  return r;};
+/* 下へ送れる時だけ .kerai に okuri を付ける(戻るの上の▼)。開いた時・札を替えた時・送った時に見直す */
+function keraiOkuri(){var k=document.querySelector('.kerai');if(!k)return;k.classList.toggle('okuri',k.scrollHeight-k.clientHeight-k.scrollTop>8);}
+var showKerai61b=showKerai;
+showKerai=function(t){var r=showKerai61b.apply(this,arguments);var k=document.querySelector('.kerai');
+  if(k&&!k.__okuri){k.__okuri=1;k.addEventListener('scroll',keraiOkuri,{passive:true});k.addEventListener('click',function(){setTimeout(keraiOkuri,0);});}
+  setTimeout(keraiOkuri,0);return r;};
+/* 強さの札の頭の1行: 何をする家来か。説明の終わりの「〇〇に強い」は、すぐ下の得意な敵の行と重なるので外す。殿は説明が空なので、ここで書く */
+var KERAI_YAKU={tono:'近くの敵を刀で斬る。殿が倒れると戦は負け'};
+function keraiYaku(t){var d=KERAI_YAKU[t]||UT[t].desc||'';return d.replace(/。[^。]*に強い$/,'');}
 
 showHome();
 window.requestAnimationFrame(loop);
