@@ -1530,6 +1530,51 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 #ovKura.kura2 .fudas:has(.kiri){top:6.6em}   /* 58章の直し: 切り替えの札がある時は、数の板の列を少し下げ、その上に札を置く */
 #ovKura.kura2 .kiri{top:auto;bottom:100%;left:0;right:0;margin:0 0 .2em;display:grid;grid-template-columns:1fr 1fr;gap:.15em}   /* 札は列の幅の中で2つずつ2段に(横に伸びて台に掛からないように) */
 #ovKura.kura2 .kiri button{min-width:0;width:auto;height:44px;padding:0;white-space:nowrap;letter-spacing:-.06em}
+/* 60章: 新手の画面(初めて見る敵が画面に入った時に、戦を止めて見せる)。閉じるのは「戦に戻る」だけ */
+/* 地は見本の1案から起こした絵(紺の青海波・金の雲・後光。img/ui/aratate_ji.jpg)。透けない。後光の中心は絵の上から約31%で、敵の絵の中心をそこへ合わせる */
+/* 位置決めの要素と、動かす要素を分ける。動かす要素には transform だけを使う(Safari の決まり) */
+#ovAratate.aratate{padding:0;overflow:hidden;container-type:size;background:#101a3c url(img/ui/aratate_ji.jpg) center top/cover no-repeat}
+/* 中の字の大きさを窓に合わせる(375×667 で 16px、686×1000 で 24px)。cq が効かない古い Safari(15 まで)は 16px。
+   位置と高さも、cq の前に % の代わりの値を置く(.ara は幕いっぱいなので、% の高さは cqh と同じ)。無いと古い Safari で敵の絵が作字の下に隠れる */
+.aratate .ara{position:absolute;left:0;top:0;right:0;bottom:0;font-size:16px;font-size:min(4.267cqw,2.4cqh)}
+.aratate .dai{position:absolute;left:0;right:0;top:1.2%;top:1.2cqh;z-index:2;width:12.5em;max-width:66%;margin:0 auto;opacity:0}
+.aratate .dai img{display:block;width:100%;height:auto;filter:drop-shadow(0 .15em .25em rgba(0,0,0,.55))}
+.aratate .dai b{display:block;text-align:center;font:900 4.2em/1.2 var(--go);color:#ffd54a;-webkit-text-stroke:.06em #2a1404}
+/* 敵の絵: 画面の高さの40%。後光の中心(上から約32%)に絵の中心を合わせる */
+.aratate .e{position:absolute;left:0;right:0;top:12%;height:40%;top:12cqh;height:40cqh;display:flex;align-items:center;justify-content:center}
+.aratate .e .w{position:relative;display:block;height:100%;opacity:0}
+.aratate .e .w img{display:block;height:100%;width:auto;filter:drop-shadow(0 .5em .7em rgba(0,0,0,.55))}
+/* 下の段: 名・特徴・家来・戦に戻る を、縦に均して配る */
+.aratate .shimo{position:absolute;left:0;right:0;top:52.5%;top:52.5cqh;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:0 .8em .6em;padding:0 .8em 1.6cqh;box-sizing:border-box}
+/* 名の板(枠はこの1つだけ) */
+.aratate .na{position:relative;flex-shrink:0;padding:.22em 1.9em .26em 2.05em;font:900 1.6em/1.2 var(--go);letter-spacing:.15em;color:#fff1c8;background:linear-gradient(#1d2a58,#0f1734);border-radius:.3em;box-shadow:0 0 0 .07em #0a0f22,0 0 0 .15em #d9a640,0 .25em .6em rgba(0,0,0,.6);text-shadow:0 .06em 0 #000;opacity:0}
+/* 特徴: 印と字だけ(札の枠は付けない)。どの特徴にも右下に小さな印: ! はこの敵の技・気をつける所、◎ は効く・攻めどころ、✕ は効かない */
+.aratate .toku{position:relative;flex-shrink:0;display:flex;justify-content:center;gap:1em;width:100%;opacity:0}
+.aratate .toku div{flex-shrink:0;display:flex;align-items:center;gap:.45em}
+.aratate .toku .in{position:relative;flex-shrink:0;width:2.9em;height:2.9em;border-radius:50%;background:radial-gradient(circle at 50% 40%,#26346a,#0e1530);box-shadow:0 0 0 .1em #d9a640,0 .15em .4em rgba(0,0,0,.5)}
+.aratate .toku .in img{position:absolute;left:12%;top:12%;width:76%;height:76%;object-fit:contain}
+.aratate .toku .in svg{position:absolute;right:-.3em;bottom:-.25em;width:1.45em;height:1.45em}
+.aratate .toku b{font:800 1.22em/1.22 var(--go);color:#fff6df;white-space:nowrap;text-align:left;text-shadow:0 .06em 0 #000,0 0 .3em rgba(0,0,0,.6)}
+/* 強い家来(手もとに居る家来だけ。今の並びに居る家来は光る) */
+.aratate .ie{position:relative;flex-shrink:0;display:flex;flex-direction:column;align-items:center;width:100%}
+.aratate .mi{position:relative;display:flex;align-items:center;gap:.6em;width:100%;max-width:21em;font:800 1em var(--go);letter-spacing:.14em;color:#ffe2a0;white-space:nowrap;text-shadow:0 .06em 0 #000;opacity:0}
+.aratate .mi:before,.aratate .mi:after{content:'';flex:1;height:.1em;background:linear-gradient(90deg,rgba(217,166,64,0),#d9a640)}
+.aratate .mi:after{background:linear-gradient(90deg,#d9a640,rgba(217,166,64,0))}
+.aratate .kao{position:relative;display:flex;justify-content:center;gap:1.4em;margin:.5em 0 0;opacity:0}
+.aratate .kao div{display:flex;flex-direction:column;align-items:center;gap:.25em}
+.aratate .kao span{display:block;width:4.3em;height:4.3em;border-radius:50%;overflow:hidden;background:#1a2346;box-shadow:0 0 0 .12em rgba(231,185,85,.7),0 .2em .5em rgba(0,0,0,.5)}
+.aratate .kao span img{display:block;width:100%;height:100%;object-fit:cover}
+.aratate .kao .ima span{box-shadow:0 0 0 .16em #ffd56a,0 0 .9em rgba(255,214,106,.85)}
+.aratate .kao b{font:800 1.08em var(--go);color:#fff3d6;white-space:nowrap;text-shadow:0 .06em 0 #000}
+.aratate .go{position:relative;flex-shrink:0;box-sizing:border-box;width:10.6em;height:2.2em;margin:0;padding:0 0 0 .3em;background:none;font:900 1.45em var(--go);letter-spacing:.3em;color:#3a1d0a;opacity:0;pointer-events:none;
+  text-shadow:0 .04em 0 rgba(255,240,205,.55);border-style:solid;border-width:0 15px 0 16px;border-image:url(img/ui/btn_kettei.png) 0 61 0 66 fill / 0 15px 0 16px stretch;filter:drop-shadow(0 0 .5em rgba(255,200,90,.45))}
+.aratate.hiraku .dai{animation:lkOri .35s ease-out forwards}
+.aratate.hiraku .e .w{animation:lkPop .45s .12s cubic-bezier(.3,1.4,.5,1) forwards}
+.aratate.hiraku .na,.aratate.hiraku .toku{animation:deru .3s .45s ease-out forwards}
+.aratate.hiraku .mi,.aratate.hiraku .kao{animation:deru .3s .65s ease-out forwards}
+.aratate.hiraku .go{animation:deru .3s .9s ease-out forwards;pointer-events:auto}
+/* 横に広い窓(686×1000 など)は、敵の絵の上を少し空ける */
+@container (min-aspect-ratio:2/3){.aratate .e{top:13cqh;height:39cqh}}
 </style>
 </head>
 <body>
@@ -1563,6 +1608,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
   <button class="go" id="btnLuck">ありがたい</button>
 </div>
 <div class="ov mid" id="ovEnd"></div>
+<div class="ov aratate" id="ovAratate"></div>
 <div class="ov" id="ovEmaki"></div>
 </div></div>
 
@@ -3671,8 +3717,6 @@ function spawn(type,x,y){
          t:.5,stun:0,slowT:0,flash:0,atkT:0,hitT:0,callT:0,mv:false,flip:G.enemies.length%2===1,r:b.r,poison:0,pdps:0,psrc:null,wm:wmE(type,G.st.tm,G.st.wx),sumT:5};
   G.enemies.push(e);
   if(type==='mid')shirase('shutsugen',G.st.mid,'が現れた',[e]);
-  if(type==='takeba'&&!S.seenTake){S.seenTake=true;save();G.banner={s:'竹束兵は矢と弾を防ぐ。刀や槍で崩せ',t:4.5};}
-  if(type==='suigun'&&!S.seenSuigun){S.seenSuigun=true;save();G.banner={s:'水軍兵は焙烙玉を投げる。並んだ家来もまとめて焼かれる',t:4.5};}
   if(type==='boss'){G.banner=null;loadButai(b.img||'yoshimoto');G.bossIn={t:2.4,b:b,e:e,stamp:0};G.bossAlive=true;}   /* 武将は特別な場面で出る(中ボスは知らせの帯のまま) */
 }
 function nearestUnit(x,y){
@@ -3705,7 +3749,7 @@ function update(dt){
   if(G.coach){tickFx(dt);return;}   /* 案内の間は戦いを止める */
   if(G.bossIn){G.bossIn.t-=dt;if(!G.bossIn.stamp&&G.bossIn.t<=1.5){G.bossIn.stamp=1;G.shake=.3;}tickFx(dt);if(G.shake>0)G.shake-=dt;if(G.bossIn.t<=0)G.bossIn=null;else return;}
   if(G.ougi){G.ougi.t-=dt;if(G.ougi.e&&G.ougiB)G.ougiB.e=.9-G.ougi.t;if(!G.ougi.hit&&G.ougi.t<=(G.ougi.e?0:.3)){G.ougi.hit=1;helperHit(G.ougi.k);}tickFx(dt);if(G.shake>0)G.shake-=dt;if(G.ougi.t<=0)G.ougi=null;else return;}
-  G.t+=dt;if(G.shake>0)G.shake-=dt;shiraseTick(isFast()?dt/2:dt);if(G.banner&&!G.shirase){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
+  G.t+=dt;if(G.shake>0)G.shake-=dt;shiraseTick(isFast()?dt/2:dt);aratateTick();if(G.banner&&!G.shirase){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
   if(G.st.wx==='嵐')raiTick(dt);
   if(G.kabe)kabeTick();
   var i,j,u,e,o,l;
@@ -4755,7 +4799,7 @@ function showDebut(t){
 /* 戦の名前の字体: 武将の戦(城と武将の名前)は楷書、ほかは行書 */
 function ikusaFont(st){return st.boss?'fude_a':'fude_b';}
 
-function hideAll(){$('ovIntro').classList.remove('bushoov');$('ovShop').classList.remove('keraiov');['ovHome','ovIntro','ovCastle','ovShop','ovPick','ovTut','ovRoul','ovKura','ovLuck','ovEnd','ovEmaki'].forEach(function(id){$(id).classList.remove('on');});tutPlain();}
+function hideAll(){$('ovIntro').classList.remove('bushoov');$('ovShop').classList.remove('keraiov');['ovHome','ovIntro','ovCastle','ovShop','ovPick','ovTut','ovRoul','ovKura','ovLuck','ovEnd','ovEmaki','ovAratate'].forEach(function(id){$(id).classList.remove('on');});tutPlain();}
 /* 加勢の型の後ろの光の筋。大きな絵が送れる範囲を広げないよう、画面の大きさの箱(.haikei)で切り取る */
 /* 51章: 加勢の紹介を、戦の前の画面(46章)と同じ武将の大きな絵でそろえる。絵が読めた時だけ大きな絵に替える(無い武将は前の立ち絵 h.pic のまま) */
 function kaseiOki(be,im,k){
@@ -6149,7 +6193,7 @@ function loop(ts){
   if(G&&G.mode==='play'){update(dt);if(G&&G.mode==='play'&&isFast()&&!G.ougi&&!G.bossIn&&!G.coach)update(dt);}else if(G&&G.mode==='cheer')cheerTick(dt);
   draw();window.requestAnimationFrame(loop);
 }
-window.__T={tsutoUkeAll:tsutoUkeAll,emaki:emakiOpen,bugu:{init:buguInit,hiku:buguHiku,motsu:buguMotsu,can:buguCan,nokori:buguNokori,of:buguOf},emakiCheck:emakiCheck,emakiThen:emakiThen,buyKerai:buyKerai,KERAI_KAU:KERAI_KAU,kata:function(slot,k,n){var u=G.units[slot];if(!u)return;if(!u.kata)u.kata={};u.kata[k]=n;kimg(k);},unit:function(t,slot){G.units[slot]=makeUnit(t,slot);},pick:openPick,S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,pause:showPause,quit:quitBattle,helpers:showHelpers,reach:function(){var o={d:Math.round(reachD())};G.units.forEach(function(u){if(u)o[u.type]=Math.round(rangeOf(u));});return o;},helperDebut:showHelperDebut,luckOk:function(){var f=luckDone;luckDone=null;$('ovLuck').classList.remove('on');if(f)f();},coach:function(){if(G&&G.coach)coachTap(HELP.x+HELP.w/2,HELP.y+HELP.h/2);},guide:showGuide,debut:showDebut,finish:finish,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
+window.__T={aratateOk:function(){if(G&&G.mode==='aratate')closeAratate(G.araNow);},tsutoUkeAll:tsutoUkeAll,emaki:emakiOpen,bugu:{init:buguInit,hiku:buguHiku,motsu:buguMotsu,can:buguCan,nokori:buguNokori,of:buguOf},emakiCheck:emakiCheck,emakiThen:emakiThen,buyKerai:buyKerai,KERAI_KAU:KERAI_KAU,kata:function(slot,k,n){var u=G.units[slot];if(!u)return;if(!u.kata)u.kata={};u.kata[k]=n;kimg(k);},unit:function(t,slot){G.units[slot]=makeUnit(t,slot);},pick:openPick,S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,pause:showPause,quit:quitBattle,helpers:showHelpers,reach:function(){var o={d:Math.round(reachD())};G.units.forEach(function(u){if(u)o[u.type]=Math.round(rangeOf(u));});return o;},helperDebut:showHelperDebut,luckOk:function(){var f=luckDone;luckDone=null;$('ovLuck').classList.remove('on');if(f)f();},coach:function(){if(G&&G.coach)coachTap(HELP.x+HELP.w/2,HELP.y+HELP.h/2);},guide:showGuide,debut:showDebut,finish:finish,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
 /* 52章: 極上品の段。極上品の数(6枠のうち格2の数)→ 段(1〜2つ=1段、3〜4つ=2段、5〜6つ=3段)。
    GOKU_E は段の絵がある家来と何段まであるか。絵が増えたら足すだけ(絵は img/<名>_goku<段>.png。元の <名>.png と同じ足の位置) */
 var GOKU_E={tono:3,ashigaru:3,samurai:3,hime:3,ninja:3,sohei:3,yumi:3,teppo:3,kabuki:3,daiku:3,yamabushi:3,kiba:3,horoku:3,ozutsu:3,gunshi:3,kusarigama:3,nagae:3,takajo:3};   /* 18人そろった(2026-12-04)。武者の絵=kiba(騎馬兵) */
@@ -6442,6 +6486,58 @@ function drawShirase(now){var c=G&&G.shirase;if(!c||c.t<0||G.ougi||G.ougiB||G.mo
       else ctx.ellipse(ox,oy+4,rr0,rr0*.38,0,0,6.283);ctx.stroke();ctx.shadowBlur=0;});
     ctx.restore();}
 }
+/* ===== 60章: 新手の画面 =====
+   初めて見る敵(下の7種類)が戦場に出た時に、戦を止めて、敵の絵・特徴の印2つ・手もとの家来の顔を見せる。
+   閉じるのは「戦に戻る」だけ(Esc・外側・画面の押しでは閉じない)。敵ごとに一度だけ(S.seenTeki)。
+   絵は、どれもゲームの本来の絵: 敵は戦場と同じ絵(ekind)、家来は顔の丸(img/ui/icon_*.png)、印は img/ui/ の絵。
+   地は見本の1案から起こした絵(img/ui/aratate_ji.jpg)。
+   特徴の字の | は、そこで2行に折る所。印の3つ目: '!' はこの敵の技・気をつける所、'o' は効く・攻めどころ、'x' は効かない */
+var ARATATE={
+ kiba:{t:[['fx_kaze','足が速い','!'],['fx_tsuki','槍が効く','o']],sub:['nagae','samurai','tono']},
+ enkyori:{t:[['fx_ya','遠くから|射る','!'],['fx_kudake','体は弱い','o']],sub:['yumi','teppo','ninja','tono']},
+ shinobi:{t:[['fx_kaze','とても速い','!'],['fx_kudake','体は弱い','o']],sub:['samurai','yumi','tono']},
+ juso:{t:[['bugu_gusoku','鎧が固い','!'],['fx_bakuhatsu','重い一撃が|効く','o']],sub:['samurai','kiba','tono']},
+ siege:{t:[['bugu_gusoku','とても固い','!'],['fx_bakuhatsu','重い一撃が|効く','o']],sub:['teppo','samurai','kiba']},
+ takeba:{t:[['fx_ya','矢と弾を|防ぐ','x'],['bugu_katana','刀や槍は|通る','o']],sub:['samurai','ashigaru','kiba','sohei','kabuki','tono']},
+ suigun:{t:[['horoku_dama','焙烙玉を|投げる','!'],['fx_bakuhatsu','家来を|まとめて焼く','!']],sub:['yumi','teppo','ninja']}
+};
+/* 見たことのある敵。前から遊んでいる人は、勝った戦より前に出た敵と、前の説明の帯を見た敵を、見たことにする */
+function aratateSeen(){if(S.seenTeki)return S.seenTeki;var o={};
+  STAGES.forEach(function(st){if(st.n<=S.cleared)Object.keys(tekiWari(st)).forEach(function(k){o[k]=1;});});
+  if(S.seenTake)o.takeba=1;if(S.seenSuigun)o.suigun=1;S.seenTeki=o;return o;}
+/* update の中で呼ぶ。初めての敵が出たら待ちの列(G.araQ)に入れ、ほかの場面(知らせの帯・奥義・武将の登場・案内)が無い時に1つずつ開く。
+   待つ間にその敵が倒されても、画面は出す(すぐ倒れる弱い敵でも、一度は見せる) */
+function aratateTick(){var sk=aratateSeen(),q=G.araQ||(G.araQ=[]);
+  for(var i=0;i<G.enemies.length;i++){var t=G.enemies[i].type;if(ARATATE[t]&&!sk[t]&&q.indexOf(t)<0)q.push(t);}
+  if(!q.length||G.mode!=='play'||G.shirase||G.ougi||G.bossIn||G.coach||G.win)return;showAratate(q.shift());}
+/* 顔を出す家来: この敵に強い家来(家来の画面の得意の印と同じ当て方)のうち手もとに居る者。居なければ、特徴に合う手もとの家来 */
+function aratateKao(type){var mo=function(t){return t==='tono'||S.owned.indexOf(t)>=0;},ima={};
+  G.units.forEach(function(u){if(u)ima[u.type]=1;});
+  var tsuyo=K_ORDER.filter(function(t){return UT[t]&&UT[t].strong&&UT[t].strong===tekiYomi(type)&&mo(t);}),l=tsuyo,mi='この敵に強い家来';
+  if(!l.length){l=ARATATE[type].sub.filter(mo);mi='手もとの家来なら';}
+  l=l.filter(function(t){return ima[t];}).concat(l.filter(function(t){return !ima[t];})).slice(0,3);   /* 今の並びに居る家来を先に */
+  return {mi:mi,l:l,ima:ima};}
+var ARATATE_MARU='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#0e1530" stroke="#ffd56a" stroke-width="1.6"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="#ffd56a" stroke-width="2.6"/></svg>',
+    ARATATE_CHUI='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#ff9a2e" stroke="#2a1404" stroke-width="1.4"/><path d="M10 4.6V11.4" stroke="#2a1404" stroke-width="2.9" stroke-linecap="round"/><circle cx="10" cy="14.9" r="1.65" fill="#2a1404"/></svg>',
+    ARATATE_BATSU='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#0e1530" stroke="#e0483a" stroke-width="1.6"/><path d="M6 6L14 14M14 6L6 14" stroke="#ff5a46" stroke-width="2.8" stroke-linecap="round"/></svg>';
+function showAratate(type){var d=ARATATE[type];if(!d||!G)return;holdEnd(false);G.mode='aratate';G.araNow=type;
+  var ov=$('ovAratate');ov.innerHTML='';ov.className='ov aratate';
+  var o=el('div','ara');ov.appendChild(o);   /* 中の字の大きさを窓に合わせる箱(幕が container) */
+  var dai=el('div','dai'),di=el('img');di.alt='新手';di.onerror=function(){this.onerror=null;dai.textContent='';dai.appendChild(el('b',null,'新手'));};di.src='img/moji/daiji_aratate.png';dai.appendChild(di);o.appendChild(dai);
+  var eb=el('div','e'),w=el('span','w'),im=el('img'),ea=armyOf(G.st.n),et=eKari(type),k=(ea&&IMG['e_'+ea+et+'_walk']?'e_'+ea+et:ekind(type))+'_walk';   /* 軍の絵がまだ読み終わっていなくても、その軍の絵を読む */im.alt='';im.src=IMG[k]?IMG[k].src:'img/'+k+'.png';w.appendChild(im);eb.appendChild(w);o.appendChild(eb);
+  var sm=el('div','shimo');o.appendChild(sm);o=sm;   /* 下の段: 名・特徴・家来・戦に戻る を縦に均して配る */
+  o.appendChild(el('div','na',ET[type].name));
+  var tk=el('div','toku');d.t.forEach(function(q){var r=el('div'),c=el('span','in'),ci=el('img');ci.alt='';ci.src='img/ui/'+q[0]+'.png';c.appendChild(ci);
+    c.insertAdjacentHTML('beforeend',q[2]==='o'?ARATATE_MARU:q[2]==='x'?ARATATE_BATSU:ARATATE_CHUI);r.appendChild(c);
+    var b=el('b');q[1].split('|').forEach(function(x,j){if(j)b.appendChild(el('br'));b.appendChild(document.createTextNode(x));});r.appendChild(b);tk.appendChild(r);});o.appendChild(tk);
+  var kk=aratateKao(type);
+  if(kk.l.length){var ie=el('div','ie');ie.appendChild(el('div','mi',kk.mi));var kr=el('div','kao');
+    kk.l.forEach(function(t){var c=el('div',kk.ima[t]?'ima':null),s=el('span');s.appendChild(kKaoImg(t));c.appendChild(s);c.appendChild(el('b',null,UT[t].name));kr.appendChild(c);});ie.appendChild(kr);o.appendChild(ie);}
+  o.appendChild(btn('go','戦に戻る',function(){closeAratate(type);}));
+  ov.classList.add('on');if(tk.scrollWidth>tk.clientWidth+1)tk.style.fontSize=Math.max(.7,tk.clientWidth/tk.scrollWidth).toFixed(3)+'em';   /* 特徴が横に入らない時は、縮めて1行に収める */
+  void ov.offsetWidth;ov.classList.add('hiraku');}
+function closeAratate(type){var o=$('ovAratate');o.classList.remove('on','hiraku');aratateSeen()[type]=1;save();if(G&&G.mode==='aratate')G.mode='play';}
+
 showHome();
 window.requestAnimationFrame(loop);
 })();
