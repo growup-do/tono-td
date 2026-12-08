@@ -1831,7 +1831,7 @@ var ET={
  siege:{ch:'槌',name:'破城槌',sh:66,hp:420,atk:14,spd:11,r:16,range:0,cd:1.6},
  takeba:{ch:'竹',name:'竹束兵',sh:56,hp:150,atk:8,spd:16,r:13,range:0,cd:1.1,take:.25},   /* 竹束で矢と弾を防ぐ(take=弓・鉄砲・手裏剣・鷹から受ける痛手の割合)。前の家来の刀や槍はそのまま通る。第21戦から */
  ichiryo:{ch:'具',name:'一領具足',sh:48,hp:58,atk:8,spd:24,r:11,range:0,cd:1,oki:.4},   /* 倒れて OKI.sec 秒後に一度だけ起き上がる(体力 oki 割)。火か毒が回っている間に倒すと起きない。第31戦から */
- hata:{ch:'旗',name:'旗持ち',sh:52,hp:46,atk:5,spd:17,r:11,range:0,cd:1.2,hata:1},   /* 旗の周り(HATA.r)の敵は攻撃と足が上がる。自分は弱く遅い。第36戦から */
+ hata:{ch:'旗',name:'旗持ち',sh:60,hp:46,atk:5,spd:17,r:11,range:0,cd:1.2,hata:1},   /* 旗の周り(HATA.r)の敵は攻撃と足が上がる。自分は弱く遅い。第36戦から */
  suigun:{ch:'水',name:'水軍兵',sh:46,hp:44,atk:8,spd:21,r:11,range:150,cd:3,horo:1},   /* 焙烙玉を投げる(horo)。落ちた所の周りの家来にも痛手(HORO)。第26戦から */
  mid:{ch:'将',name:'中ボス',sh:76,hp:750,atk:20,spd:18,r:18,range:0,cd:1.1},
  boss:{ch:'義',name:'今川義元',sh:84,hp:2800,atk:13,spd:13,r:28,range:0,cd:1.2}
@@ -1877,7 +1877,7 @@ var HELPERS={
  nagamasa:{name:'浅井長政',title:'近江の若鷹',pic:'img/nagamasa.png',line:'「義によって、助太刀いたす」',always:'両端の枠の家来の攻撃が30%上がる',ougi:'挟み撃ち',short:'挟撃',alwaysS:'両端の攻撃 +30%',odescS:'伏兵が立ち、/3秒止める',odesc:'左右に伏兵が20秒のあいだ立ち、すべての敵の動きを3秒止める'},   /* 2026-12-07 強めた(+20%→+30%、伏兵の攻撃 13→22、止める 2→3秒) */
  /* 第35・40戦の武将(仮組み。数字は試走で合わせる。絵が届くまで pic は侍大将の絵) */
  motochika:{name:'長宗我部元親',title:'土佐の鬼若子',pic:'img/motochika.png',line:'「土佐の兵は、倒れても立つ。力を貸そう」',always:'倒れた家来が、1戦に1回だけすぐ起き上がる(体力3割)',ougi:'一領具足',short:'具足',alwaysS:'倒れた家来が/1度起き上がる',odescS:'半農の兵が/敵を食い止める',odesc:'道の手前に半農の兵の列が立ち、12秒のあいだ敵を食い止めて傷を負わせる(武将は通る)'},
- katsuie:{name:'柴田勝家',title:'鬼柴田',pic:'img/e_mid_walk.png',line:'「かかれ柴田の槍、貸してやろう」',always:'殿の体力が半分を切ると、殿と家来の攻撃が30%上がる',ougi:'瓶割り',short:'瓶割り',alwaysS:'殿が手負いで/攻撃 +30%',odescS:'技がすべて溜まり/殿の体力が戻る',odesc:'家来の技がすべて今すぐ溜まり、殿の体力が2割戻る'}
+ katsuie:{name:'柴田勝家',title:'鬼柴田',pic:'img/katsuie.png',line:'「かかれ柴田の槍、貸してやろう」',always:'殿の体力が半分を切ると、殿と家来の攻撃が30%上がる',ougi:'瓶割り',short:'瓶割り',alwaysS:'殿が手負いで/攻撃 +30%',odescS:'技がすべて溜まり/殿の体力が戻る',odesc:'家来の技がすべて今すぐ溜まり、殿の体力が2割戻る'}
 };
 var ITEM_KEYS=Object.keys(ITEMS),BAG_MAX=3,SHOP_OPEN=5;
 /* 小判で召し抱える家来(ユーザーの注文 2026-12-01)。第KERAI_OPEN戦に勝つと、よろず屋に並ぶ。値段は、その頃の戦1〜2回分(初めて勝つと 12+3n 枚)。最初の僧兵だけ安く(第14戦の初勝利で入る54枚より下)して、案内の場で必ず買えるようにする */
@@ -2043,7 +2043,7 @@ var BOSS={yoshimoto:ET.boss,
  /* 武将の絵は、ふつうの敵よりずっと大きく見せる(big=絵の倍率)。足元の位置と当たり判定は変えない */
  for(var k2 in BOSS)BOSS[k2].big=2;})();
 /* 武将の絵が届くまでの代わりの絵(その軍の侍大将)。絵が届いたら、ここから外し、お助けの pic を img/<武将>.png に戻す */
-var BIMG_KARI={katsuie:'e_mid'};   /* 第40戦の武将は絵が届くまで侍大将の絵(PLAY_N より先なので、遊ぶ人には見せない) */
+var BIMG_KARI={};   /* 絵が届くまでの武将の代わりの絵(例 {katsuie:'e_mid'})。今は無し */
 function bimg(id){return BIMG_KARI[id]||id;}
 function bface(id){return bimg(id)===id?'img/face_'+id+'.png':'img/'+bimg(id)+'_walk.png';}   /* 顔の絵(代わりのときは歩きの絵) */
 function bstand(id){return bimg(id)===id?'img/'+id+'.png':'img/'+bimg(id)+'_walk.png';}   /* 立ち絵 */
@@ -2624,6 +2624,25 @@ var POSE={
  e_ichiryogashira_walk:{ax:0.554,h:1.012},
  e_ichiryogashira_walk2:{ax:0.562,h:1.033},
  e_ichiryogashira_walkm:{ax:0.558,h:0.988},
+ katsuie_atk:{ax:0.446,h:0.988},
+ katsuie_call:{ax:0.527,h:1.23},
+ katsuie_down:{ax:0.506,h:0.982},
+ katsuie_hit:{ax:0.472,h:1.02},
+ katsuie_walk:{ax:0.472,h:1.012},
+ katsuie_walk2:{ax:0.471,h:1.004},
+ katsuie_walkm:{ax:0.477,h:0.986},
+ e_genba_atk:{ax:0.487,h:1.008},
+ e_genba_down:{ax:0.474,h:0.992},
+ e_genba_hit:{ax:0.469,h:0.992},
+ e_genba_walk:{ax:0.534,h:1.017},
+ e_genba_walk2:{ax:0.538,h:1.008},
+ e_genba_walkm:{ax:0.528,h:1.008},
+ e_shibata_hata_atk:{ax:0.479,h:1.017},
+ e_shibata_hata_down:{ax:0.491,h:0.821},
+ e_shibata_hata_hit:{ax:0.531,h:0.983},
+ e_shibata_hata_walk:{ax:0.503,h:1.033},
+ e_shibata_hata_walk2:{ax:0.511,h:1.025},
+ e_shibata_hata_walkm:{ax:0.507,h:1.017},
 /*POSE-END*/
 };
 /* 武将のポーズ絵は1枚が大きいので、最初には読まない。その武将と戦う戦いの開戦前の画面を開いたときに読む(loadBoss) */
@@ -2646,7 +2665,7 @@ function loadArmy(a){if(!a||ARMY_LOADED[a])return;ARMY_LOADED[a]=true;
   Object.keys(POSE).forEach(function(k){if(k.indexOf('e_'+a)===0&&!IMG[k]){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;}});
   ['keiso','juso','enkyori','shinobi','kiba','mid'].concat(POSE.e_siege_walk?['siege']:[]).forEach(function(t){['walk','atk','hit','down'].concat(POSE['e_'+t+'_walk2']?['walk2']:[]).concat(POSE['e_'+t+'_walkm']?['walkm']:[]).forEach(function(q){var k='e_'+a+t+'_'+q,im=new Image();im.src='img/'+k+'.png';IMG[k]=im;});});}
 /* 絵がまだ無い兵の代わりの絵(届いたら POSE に e_<兵>_walk が入り、自分の絵になる) */
-var E_KARI={takeba:'juso',suigun:'enkyori',ichiryo:'keiso',hata:'keiso'},E_IE={ichiryo:'chosokabe_'};   /* E_IE: その兵の絵がある軍。軍の章がまだ仮でも、ほかの軍の戦でも、その絵で出す */   /* 一領具足・旗持ちは、絵が届くまで歩兵の絵(旗持ちは図形の旗を描き足す) */   /* 水軍兵は、毛利の色の絵が届くまで弓の兵の絵 */
+var E_KARI={takeba:'juso',suigun:'enkyori',ichiryo:'keiso',hata:'keiso'},E_IE={ichiryo:'chosokabe_',hata:'shibata_'};   /* E_IE: その兵の絵がある軍。軍の章がまだ仮でも、ほかの軍の戦でも、その絵で出す */   /* 一領具足・旗持ちは、絵が届くまで歩兵の絵(旗持ちは図形の旗を描き足す) */   /* 水軍兵は、毛利の色の絵が届くまで弓の兵の絵 */
 function eKari(type){if(!E_KARI[type])return type;var a=G&&G.st?armyOf(G.st.n):'';return (POSE['e_'+a+type+'_walk']||(E_IE[type]&&POSE['e_'+E_IE[type]+type+'_walk']))?type:E_KARI[type];}
 function eIe(t){return E_IE[t]&&IMG['e_'+E_IE[t]+t+'_walk']?'e_'+E_IE[t]+t:'';}
 function ieYomu(){Object.keys(E_IE).forEach(function(t){Object.keys(POSE).forEach(function(k){if(k.indexOf('e_'+E_IE[t]+t+'_')===0&&!IMG[k]){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;}});});}   /* 軍の戦では、その軍の色の絵(e_hojo_takeba_*)が届くまで仮の絵 */
@@ -2841,7 +2860,7 @@ function startBattle(n){
   if(S.hatsu&&S.hatsuN===n){var hk0=S.hatsu;
     if(S.owned.indexOf(hk0)>=0){var hs=isBack(hk0)?BACK_SLOTS:[1,3,0,4];for(var hi=0;hi<hs.length;hi++)if(!G.units[hs[hi]]){G.units[hs[hi]]=makeUnit(hk0,hs[hi]);break;}}}
   if(st.side){addSides(st.side,UY-300);sideNews(st.side,st.sideText);}
-  if(nukaOn(st))shirase('chinori','ぬかるみの田','で敵の足が鈍る');
+  if(nukaOn(st)&&!S.nukaMita){S.nukaMita=1;save();shirase('chinori','ぬかるみの田','で敵の足が鈍る');}   /* 田の戦に初めて入った時だけ(泥は絵で見えるので、2戦目とやり直しでは出さない) */
   /* おまじない: この戦いで使い切る */
   if(S.charm&&CHARM[S.charm]){G.charm=S.charm;S.charm=null;save();shirase('omamori',CHARM[G.charm].name,CHARM[G.charm].d);}
   /* 流れ者の助太刀: まれに、この戦いの間だけ左右に立つ(第1戦は除く) */
@@ -3542,7 +3561,7 @@ function saikiDo(b){var L=(G.taore||[]).filter(function(d){return !d.kesu&&!d.ok
   if(n)shirase('saiki','倒れた兵',n+'人が起き上がった',mato);}
 /* 勝家のかかれ柴田: 体力が KAKARE.dan を切るたびに1段上がる。上がった時に雄叫びで、周りの兵が勢いづく */
 function kakareTick(b){var kr=b.hp/b.max,kn=KAKARE.dan.filter(function(v){return kr<v;}).length;if(kn<=(b.kak||0))return;b.kak=kn;b.callT=.8;
-  txt(b.x,b.y-44,b.b.cry,'#ff9ad8',true);G.shake=Math.max(G.shake||0,.18);ring(b.x,b.y,KAKARE.r,'#ff6040');var mato=[b];
+  G.shake=Math.max(G.shake||0,.18);ring(b.x,b.y,KAKARE.r,'#ff6040');var mato=[b];   /* 叫びの字は出さない(知らせの帯「かかれ柴田」と重なるため) */
   for(var j=0;j<G.enemies.length;j++){var q=G.enemies[j];if(q===b||q.hp<=0)continue;var dx=q.x-b.x,dy=q.y-b.y;if(dx*dx+dy*dy<KAKARE.r*KAKARE.r){q.ikioT=G.t+KAKARE.secs;ring(q.x,q.y,q.r+6,'#ff8060');mato.push(q);}}
   shirase('kakare','勝家',['が奮い立った','がさらに猛る','が暴れ出した'][kn-1]||'が猛る',mato);}
 /* 旗持ちの旗の届く所にいるか(旗持ち自身は除く) */
@@ -3701,7 +3720,8 @@ function helperHit(hk){
     G.gusokuT=G.t+CHIKA.secs;G.shake=.3;for(i=0;i<7;i++)ring(CHIKA.x0+i*(W-CHIKA.x0*2)/6,(FENCE_Y-CHIKA.mae),22,'#ffb070');
   }else if(hk==='katsuie'){   /* 瓶割り: 家来の技がすべて溜まり、殿の体力が戻る */
     for(i=0;i<NSLOT;i++){var ku=G.units[i];if(!alive(ku))continue;if(hasSkill(ku))ku.sk=0;ring(ku.x,ku.y-20,34,'#ffb060');}
-    var kt=G.units[2];if(alive(kt)){kt.hp=Math.min(kt.max,kt.hp+kt.max*KATSU.kaifuku);txt(kt.x,kt.y-80,'瓶割り','#ffd08a',true);}
+    var kt=G.units[2];if(alive(kt)){kt.hp=Math.min(kt.max,kt.hp+kt.max*KATSU.kaifuku);txt(W/2,UY-180,'殿の体力 +'+Math.round(KATSU.kaifuku*100)+'%','#9fe89a',true);}
+    txt(W/2,UY-232,'瓶割り','#ffd08a',true);txt(W/2,UY-206,'家来の技がすべて溜まった','#ffd08a',true);   /* 字は水瓶(殿の上 100)より上にまとめる */G.kameT=G.t;   /* 殿の上で水瓶が弾ける(drawKame) */
   }else if(hk==='nagamasa'){   /* 挟み撃ち: 左右に伏兵が20秒、全部の敵を3秒止める(武将も)。長政の伏兵は攻撃 22(軍師の「伏兵」は 13 のまま) */
     summon('fukuhei',UY-350,20);G.sides.forEach(function(sd){if(sd.kind==='fukuhei')sd.b=NAGA.fuku;});G.hashiT=Date.now();
     for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;e.stun=Math.max(e.stun,NAGA.tome);e.nagaT=G.t;ring(e.x,e.y,30,'#7fd0c0');}
@@ -6463,7 +6483,7 @@ function draw(){
     ctx.fillStyle='#ffe27a';ctx.font='bold 13px '+GO;ctx.fillText('「'+UT[G.placeType].name+'」を出す枠をタップ(殿の隣は攻撃+25%)',W/2,FENCE_Y-27);
   }
   drawBossIn(now);
-  drawKiita();drawOugiB(now);drawOugi(now);
+  drawKiita();drawKame();drawOugiB(now);drawOugi(now);
   drawCoach(now);
 }
 var last=0;
@@ -6669,6 +6689,10 @@ function drawOugiB(now){var b=G&&G.ougiB;if(!b)return;var e=b.e;if(e>1.65||G.mod
   if(e>.9&&e<1.2){ctx.globalAlpha=(1-(e-.9)/.3)*.3;ctx.fillStyle=ougiHika(k);ctx.fillRect(0,0,W,H);}
   if(wz&&e>.5){ctx.globalAlpha=Math.min(1,(e-.5)/.1)*Math.max(0,Math.min(1,(1.65-e)/.3));ctx.drawImage(wz,W/2-75,52,150,50);}
   ctx.restore();}
+/* 勝家の瓶割り: 殿の上で、割れる水瓶としぶき(b_katsuie 512×512)を幅120ほどで一瞬弾けさせる(.6秒)。今の輪に重ねる */
+function drawKame(){if(!G||G.kameT==null)return;var q=(G.t-G.kameT)/.6;if(q<0||q>1){if(q>1)G.kameT=null;return;}
+  var im=ougiImg('img/ui/ougi/b_katsuie.png'),kt=G.units[2];if(!im||!kt)return;var sz=120*(.75+.35*(1-Math.pow(1-q,3))),y=Math.max(OUGI_UE+sz/2,kt.y-100);
+  ctx.save();ctx.globalAlpha=q<.15?q/.15:Math.max(0,1-(q-.45)/.55);ctx.drawImage(im,kt.x-sz/2,y-sz/2,sz,sz);ctx.restore();}
 var OUGI_UE=106;   /* B を描く上の端(上の段と、上に残る技の名の下) */
 /* 元就の矢の的: 効き目(helperHit)と同じ選び方(体力のいちばん多い敵3人)。止めの間は敵が動かないので、効き目の前に選んでも同じ */
 function ougiMato3(){return G.enemies.filter(function(q){return q.hp>0;}).sort(function(a,b){return b.hp-a.hp;}).slice(0,3);}
