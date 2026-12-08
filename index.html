@@ -5052,8 +5052,8 @@ var GUIDE={
    rows:[['b:katana,gusoku,hata','','毎日1回、無料で開ける']]},
  castle:{icon:'kenchiku',name:'城の建築',small:'第十三戦に勝った褒美',hito:'小判で、城の守りを固められる',ok:'さっそく築きに行く',nav:'kenchiku',
    rows:[['#d7b37a,#9c7440|柵','','敵は壊すまで先へ進めない'],['#8fb6d8,#4d7699|堀','','通る敵の足が遅くなる']]},
- /* 第三十一戦の後に1回だけ。印は新しい絵を使わず、1字の丸(ji)。城に戻っても指す札は無い(nav 空) */
- kiwa:{ji:'極',name:'型の極み',small:'第三十一戦に勝った褒美',hito:'家来の技の型を、もう一段まで磨ける',ok:'承知した',nav:'',
+ /* 第三十一戦の後に1回だけ。印は shirushi_kiwa(刀と金の炎)。城に戻っても指す札は無い(nav 空) */
+ kiwa:{icon:'kiwa',name:'型の極み',small:'第三十一戦に勝った褒美',hito:'家来の技の型を、もう一段まで磨ける',ok:'承知した',nav:'',
    rows:[['k:samurai,yumi,teppo','4段目','技の型が、もう一段選べる'],['#ffe28a,#c9922e|倍','','技の痛手と範囲が大きく伸びる'],['#fff2b0,#d9a23a|気','','極めた家来の足もとに金の気迫']]}
 };
 function showGuide(k,next){
@@ -6753,9 +6753,9 @@ var SHIRASE={
   hakarigoto:  {m:['daiji_hakarigoto'],             c:'176,146,255'},
   saiki:       {m:['daiji_saiki'],                  c:'255,170,90'},   /* 元親の再起 */
   kakare:      {m:['daiji_kakare'],                 c:'255,96,64'},    /* 勝家のかかれ柴田 */
-  kiwami:      {m:['daiji_kiwami'],                 c:'255,214,90'}    /* 型の極み(作字が届くまで字で) */
+  kiwami:      {m:['daiji_kiwami'],                 c:'255,214,90'}    /* 型の極み */
 },SHIRASE_T={iri:.3,owari:1.8,kie:.3,y:.2,h:48};
-['daiji_chinori','daiji_kasei','daiji_kamidanomi','daiji_omamori','daiji_shutsugen','daiji_rojo','daiji_hakarigoto','daiji_saiki','daiji_kakare'].forEach(function(k){if(IMG['moji_'+k])return;var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
+['daiji_chinori','daiji_kasei','daiji_kamidanomi','daiji_omamori','daiji_shutsugen','daiji_rojo','daiji_hakarigoto','daiji_saiki','daiji_kakare','daiji_kiwami'].forEach(function(k){if(IMG['moji_'+k])return;var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
 /* k=SHIRASE の名、dare=誰に(金の字)、nani=何が起きたか(白の字)、mato=場で光らせる相手の配列、hp=1 なら添える文の頭にハートの印 */
 function shirase(k,dare,nani,mato,hp){if(!G||!SHIRASE[k])return;if(!G.shiraseQ)G.shiraseQ=[];var c=G.shirase,i;
   if(c&&c.k===k){c.n++;c.dare=dare||'';c.nani=nani||'';c.mato=mato||c.mato;if(c.t>SHIRASE_T.iri)c.t=SHIRASE_T.iri;c.bump=0;return;}
