@@ -1854,7 +1854,7 @@ var PERK={
  samurai:[{lv:3,name:'燕返し',d:'3回に1回、同じ敵をもう一度斬る'},{lv:5,name:'剣気',d:'居合で斬った敵の周りにも衝撃が走る(爆発)'},{lv:7,name:'一刀両断',d:'体力が半分以下の敵へのダメージが1.5倍'}],
  ninja:[{lv:3,name:'氷遁',d:'攻撃が敵を凍えさせて足を鈍らせる。3回当てると凍りつく'},{lv:5,name:'大手裏剣',d:'3回に1回、大きな手裏剣を投げて、狙った敵の後ろまで抜ける(威力1.5倍)。影分身を使うと、道に罠もまく'},{lv:7,name:'猛毒',d:'毒のダメージが2倍になる'}],
  hime:[{lv:3,name:'雪花の扇',d:'回復するたび、近くの敵を凍えさせる'},{lv:5,name:'侍女の加勢',d:'祈りを使うと、侍女が左右に20秒立って戦う'},{lv:7,name:'慈愛',d:'回復の量が1.5倍になる'}],
- kiba:[{lv:3,name:'蹴散らし',d:'突撃を受けた敵がひるんで止まる'},{lv:5,name:'地響き',d:'大突撃のあと、敵すべての足が4秒鈍る'},{lv:7,name:'一番槍',d:'突撃の威力が3割上がる'}],
+ kiba:[{lv:3,name:'蹴散らし',d:'突撃を受けた敵がひるんで止まる'},{lv:5,name:'地響き',d:'大突撃のあと、敵すべての足が4秒鈍る'},{lv:7,name:'一番槍',d:'ふだんの突撃の威力が3割上がる'}],
  teppo:[{lv:3,name:'炸裂弾',d:'弾が当たった所で爆発し、周りの敵も巻き込む'},{lv:5,name:'二つ玉',d:'2回に1回、2発を続けて撃つ(2発目は威力7割)'},{lv:7,name:'早合',d:'弾込めが早くなり、攻撃の間隔が2割縮む。三段撃ちでは火もつく'}],
  daiku:[{lv:3,name:'逆茂木',d:'柵を叩いた敵が傷を負う'},{lv:5,name:'櫓',d:'突貫工事を使うと、櫓の弓兵が左右に30秒立って戦う'},{lv:7,name:'石垣',d:'柵の耐久が1.5倍になる'}],
  gunshi:[{lv:3,name:'毒煙',d:'足を遅くした敵に、毒も回る'},{lv:5,name:'伏兵',d:'計略を使うと、伏兵が左右に20秒立って戦う'},{lv:7,name:'火計',d:'計略を使うと、敵すべてに火がつく'}],
@@ -3032,7 +3032,7 @@ var KATA={
  kori:{na:'凍りつき',d:['時々凍らせ、次の一撃で砕く','凍らせる回数が増える','砕けた破片が周りも凍らせる']},
  baku:{na:'爆発',d:['当てた所が小さく爆ぜる','爆発が広がる','もう1回爆ぜる']},
  bakudan:{na:'追加の爆弾',d:['時々、爆弾が1つ飛ぶ','飛ぶ爆弾が2つに','飛ぶ爆弾が3つ、範囲も広く']},
- bunretsu:{na:'分裂',d:['当たると4つに分かれて貫く','分かれたものが、さらに分かれる','分かれたものが太くなる']},
+ bunretsu:{na:'分裂',d:['当たると4つに分かれて貫く','分かれたものが、さらに分かれる','分かれたものの威力が上がる']},
  inazuma:{na:'稲妻',d:['近くの敵2体へ稲妻が走る','稲妻が3体へ','4体へ走り、しびれさせる']},
  fuki:{na:'吹き飛ばし',d:['当てた敵を奥へ飛ばす','周りの敵も遠くへ飛ばす','飛ばした敵が後ろの敵にぶつかる']},
  oiuchi:{na:'追い討ち',d:['弱った敵への痛手 +50%','弱った敵への痛手 +80%','追い討ちで倒すと、すぐ次を撃つ']},
@@ -3103,7 +3103,7 @@ var WAZA_D={tono:['一閃の範囲 +15%','一閃の痛手 +30%、金の斬撃','
  ninja:['分身が15秒に','分身も攻撃する','終わりに煙玉で敵を2秒止める'],kiba:['押し戻しが60に','痛手 +30%','往復で2回突く'],
  teppo:['撃つ帯が広くなる','痛手 +30%','四段撃ちになる'],ozutsu:['爆発の範囲 +15%','気絶が1秒長く','弾が1発増える'],
  hime:['回復が75%に','8秒の間、じわじわ体力が戻る','10秒の間、1回だけ倒れを防ぐ'],gunshi:['敵を止める時間が4秒に','味方の技の溜まりを4割進める','止めた敵への痛手 +25%'],
- daiku:['柵の固さ +300','堀が2段深くなる','6秒の間、柵の受ける痛手が半分'],
+ daiku:['柵の固さが +200 から +300 に','堀が2段深くなる','6秒の間、柵の受ける痛手が半分'],
  nagae:['壁が12秒立つ','壁の痛手 +30%','壁が消える時、前の敵を押し返す'],
  sohei:['仁王立ちが13秒に','痛手は3割に、押し返しも広く','終わりに周りの敵へ大きな一撃'],takajo:['鷹が8体を襲う','痛手 +30%、迷いが3秒に','少しあとに、もう一度襲う'],
  horoku:['焙烙玉が4か所に','爆発が広く、痛手 +30%','焼けた跡に火の床が残る'],kusarigama:['縛る範囲が広くなる','縛りが4秒に、痛手 +30%','縛った敵への痛手 +30%'],
@@ -3377,7 +3377,7 @@ function drawKataFx(f,a){var q=1-a,im;
   if(f.k==='C'){var p1=f.p1,p2=f.p2;if((p1.hp!=null&&p1.hp<=0)||(p2.hp!=null&&p2.hp<=0))return true;
     var cx1=p1.x,cy1=p1.y-(p1.r?p1.r*.3:0),cx2=p2.x,cy2=p2.y-(p2.r?p2.r*.3:0),cdx=cx2-cx1,cdy=cy2-cy1,cL=Math.sqrt(cdx*cdx+cdy*cdy)||1;im=kimg('kusari');
     ctx.save();ctx.globalAlpha=Math.min(1,a*3);ctx.translate(cx1,cy1);ctx.rotate(Math.atan2(cdy,cdx));
-    if(im){var ch=kih(im,48);for(var cs=0;cs<cL;cs+=48){var cw=Math.min(48,cL-cs);ctx.drawImage(im,0,0,im.naturalWidth*cw/48,im.naturalHeight,cs,-ch/2,cw,ch);}}
+    if(im){var ch=kih(im,72);for(var cs=0;cs<cL;cs+=72){var cw=Math.min(72,cL-cs);ctx.drawImage(im,0,0,im.naturalWidth*cw/72,im.naturalHeight,cs,-ch/2,cw,ch);}}
     else{ctx.strokeStyle='#2a2a34';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(cL,0);ctx.stroke();ctx.strokeStyle='#c8ccd8';ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.stroke();ctx.setLineDash([]);}
     ctx.restore();return true;}
   return false;
@@ -3659,6 +3659,7 @@ function gainXp(u,v){
     lvUp(u);
     if(u.lvl===2&&u.type!=='tono'){txtLate(u.x,u.y-134,'技「'+u.b.skill+'」習得','#9ff0ff');u.sk=0;}
     var pk=PERK[u.type]||[];for(var pi=0;pi<pk.length;pi++)if(pk[pi].lv===u.lvl)txtLate(u.x,u.y-134,'「'+pk[pi].name+'」習得','#9ff0ff');
+    if(u.type==='kabuki'&&pk[0]&&u.lvl===pk[0].lv)u.crit+=.12;   /* 派手好み: 戦の途中で身につけた時も、その場で会心 +12%(戦の初めから持っている時は makeUnit で足す) */
   }
   if(u.lvl>=lvCap())u.xp=0;
 }
