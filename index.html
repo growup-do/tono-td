@@ -2860,6 +2860,7 @@ function startBattle(n){
   if(S.hatsu&&S.hatsuN===n){var hk0=S.hatsu;
     if(S.owned.indexOf(hk0)>=0){var hs=isBack(hk0)?BACK_SLOTS:[1,3,0,4];for(var hi=0;hi<hs.length;hi++)if(!G.units[hs[hi]]){G.units[hs[hi]]=makeUnit(hk0,hs[hi]);break;}}}
   if(st.side){addSides(st.side,UY-300);sideNews(st.side,st.sideText);}
+  if(S.helper==='nagamasa'&&!S.hashiMita){S.hashiMita=1;save();G.hashiS=0;}   /* 長政の両端の印の説明は、長政を連れた最初の戦で1回だけ(前から連れている記録でも、次の1回は出る) */
   if(nukaOn(st)&&!S.nukaMita){S.nukaMita=1;save();shirase('chinori','ぬかるみの田','で敵の足が鈍る');}   /* 田の戦に初めて入った時だけ(泥は絵で見えるので、2戦目とやり直しでは出さない) */
   /* おまじない: この戦いで使い切る */
   if(S.charm&&CHARM[S.charm]){G.charm=S.charm;S.charm=null;save();shirase('omamori',CHARM[G.charm].name,CHARM[G.charm].d);}
@@ -4031,7 +4032,7 @@ function update(dt){
   if(G.coach){tickFx(dt);return;}   /* 案内の間は戦いを止める */
   if(G.bossIn){G.bossIn.t-=dt;if(!G.bossIn.stamp&&G.bossIn.t<=1.5){G.bossIn.stamp=1;G.shake=.3;}tickFx(dt);if(G.shake>0)G.shake-=dt;if(G.bossIn.t<=0)G.bossIn=null;else return;}
   if(G.ougi){G.ougi.t-=dt;if(G.ougi.e&&G.ougiB)G.ougiB.e=.9-G.ougi.t;if(!G.ougi.hit&&G.ougi.t<=(G.ougi.e?0:.3)){G.ougi.hit=1;helperHit(G.ougi.k);}tickFx(dt);if(G.shake>0)G.shake-=dt;if(G.ougi.t<=0)G.ougi=null;else return;}
-  G.t+=dt;if(G.shake>0)G.shake-=dt;shiraseTick(isFast()?dt/2:dt);aratateTick();if(G.banner&&!G.shirase){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
+  G.t+=dt;if(G.shake>0)G.shake-=dt;shiraseTick(isFast()?dt/2:dt);hashiSTick(dt);aratateTick();if(G.banner&&!G.shirase){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
   if(G.st.wx==='嵐')raiTick(dt);
   if(G.kabe)kabeTick();
   var i,j,u,e,o,l;
@@ -6186,6 +6187,20 @@ function drawHashi(i,now){if(S.helper!=='nagamasa'||!G||(i!==0&&i!==4))return;
   var x=SLOT_X[i]+(i===0?-29:29),y=UY-2,z=22*f;ctx.save();ctx.globalAlpha=f>1?1:a;
   ctx.fillStyle='rgba(232,250,252,.9)';ctx.strokeStyle='#2f8fa8';ctx.lineWidth=2;ctx.shadowColor='#5fd0e0';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,z*.66,0,6.283);ctx.fill();ctx.shadowBlur=0;ctx.stroke();
   ctx.drawImage(km,x-z/2,y-z/2,z,z);ctx.restore();}
+/* 両端の印の説明(長政を連れた最初の戦で1回だけ。S.hashiMita)。印の下、Lv の字と後ろの列の間に、名札と同じ丸い札を左右に出す。
+   時(G.hashiS)は隠れていない間だけ進む(奥義・札・案内・武将の登場の間は止めて隠す。今の知らせと同じ決まり) */
+var HASHI_S={de:.6,owari:5.6};
+function hashiKakure(){return G.ougi||G.ougiB||G.mode!=='play'||G.coach||G.bossIn;}
+function hashiSTick(dt){if(G.hashiS==null||hashiKakure())return;G.hashiS+=dt;if(G.hashiS>HASHI_S.owari)G.hashiS=null;}
+function drawHashiS(){var e=G&&G.hashiS;if(e==null||e<HASHI_S.de||hashiKakure()||S.helper!=='nagamasa')return;
+  var a=Math.min(1,(e-HASHI_S.de)/.3,(HASHI_S.owari-e)/.5);if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';
+  var t1='長政の力',t2='両端+'+Math.round((NAGA.hashi-1)*100)+'%';ctx.font='bold 10px '+GO;var w=Math.ceil(Math.max(ctx.measureText(t2).width,ctx.measureText(t1).width*.9))+8,h=28;   /* 字の幅に合わせる(後ろの列の家来の頭に掛からない幅) */
+  [0,4].forEach(function(i){var mx=SLOT_X[i]+(i===0?-29:29),y=UY+36,x=i===0?Math.max(2,mx-14):Math.min(W-2-w,mx+14-w);
+    ctx.beginPath();ctx.moveTo(mx-5,y+1);ctx.lineTo(mx,y-7);ctx.lineTo(mx+5,y+1);ctx.fillStyle='rgba(12,48,58,.9)';ctx.fill();   /* 印を指す小さな角 */
+    rr(x,y,w,h,9);ctx.fillStyle='rgba(12,48,58,.9)';ctx.fill();ctx.strokeStyle='rgba(95,208,224,.95)';ctx.lineWidth=1;ctx.stroke();
+    ctx.font='bold 9px '+GO;ctx.fillStyle='#bfeef5';ctx.fillText(t1,x+w/2,y+8.5);
+    ctx.font='bold 10px '+GO;ctx.fillStyle='#fff';ctx.fillText(t2,x+w/2,y+19.5);});
+  ctx.restore();}
 function drawSide(sd,now){
   if(sideMada(sd.kind))return;   /* 絵がまだ届いていない間は、輪も名札も描かない(仮の図形を一瞬見せない) */
   var b=sd.b,x=sd.x,y=sd.y-(sd.atkT>0?3:0);
@@ -6445,7 +6460,7 @@ function draw(){
     if(cf)otNaka(fo?'×2':'×1',fcx,fcy,'bold 13px '+GO,'#fff');
     else{ctx.fillStyle='rgba(8,12,28,.45)';ctx.beginPath();ctx.arc(fcx,fcy,15,0,6.283);ctx.fill();otNaka('×2',fcx,fcy,'bold 13px '+GO,'#9a8f78');lockMark(FAST.x+31,FAST.y+31);}
   }
-  drawShirase(now);
+  drawShirase(now);drawHashiS();
   if(G.banner&&!G.shirase){var bx=ibd.length?48:0;if(!nine('shirase_obi',bx,150,W-bx,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx,150,W-bx,40);}ctx.fillStyle=G.banner.small?'#9ff0ff':'#ff9ad8';ctx.font='bold '+(G.banner.small?14:18)+'px '+GO;ctx.fillText(G.banner.s,(bx+W)/2,171,W-bx-16);}
   if(G.mode==='cheer'){
     var ca=Math.min(1,G.cheerT/.6),cy0=H*.36;
