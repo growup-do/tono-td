@@ -4963,7 +4963,7 @@ function showHelperPick(k){
   fuda(k,'新しく加勢','shin');
   if(cur)ft.appendChild(el('div','tai fude_a','対'));
   o.appendChild(ft);
-  var sh=el('div','shita'),go=btn('go','',function(){S.helper=sel;save();layout();nextDebut();});sh.appendChild(go);
+  var sh=el('div','shita'),go=btn('go','',function(){S.helper=sel;var i=helperShin().indexOf(k);if(i>=0)helperShin().splice(i,1);S.swapTut=true;save();layout();nextDebut();});   /* 63章 */sh.appendChild(go);
   sh.appendChild(btn('sm','あとで城で決める',nextDebut));o.appendChild(sh);
   function mark(){Object.keys(fudas).forEach(function(i){var c=fudas[i].classList;if(i===sel)c.add('sel');else c.remove('sel');});go.textContent=HELPERS[sel].name+'を連れて行く';}
   mark();o.classList.add('on');efTsume(o);if(window.requestAnimationFrame)window.requestAnimationFrame(function(){efTsume(o);});
@@ -5312,7 +5312,7 @@ function showHome(){
   /* いちばん下の入口の札 — 今のまま */
   var nav=el('div','hnav');
   var nb=function(key,text,fn,open,lock){var b=btn('',null,fn);b.appendChild(shiImg(key));b.appendChild(document.createTextNode(text));if(!open){b.disabled=true;b.title=lock;}nav.appendChild(b);nbs[key]=b;return b;},nbs={};
-  var nbK=nb('kerai','家来',function(){showKerai(keraiPtSaki());},S.owned.length>0,'第1戦に勝つと開く');emakiInit();if(EMAKI_OPEN&&emakiMada().length)nbK.classList.add('new');
+  var nbK=nb('kerai','家来',function(){showKerai(keraiPtSaki());},S.owned.length>0,'第1戦に勝つと開く');emakiInit();if(EMAKI_OPEN&&emakiMieru().length)nbK.classList.add('new');
   nb('shop','よろず屋',showShop,S.cleared>=SHOP_OPEN,'第'+SHOP_OPEN+'戦に勝つと開く');
   nb('kenchiku','城',showCastle,S.cleared>=CASTLE_OPEN,'第'+CASTLE_OPEN+'戦に勝つと開く');
   var nbO=nb('otasuke','お助け',showHelpers,S.helpers.length>0,'武将を倒すと開く');
@@ -5638,24 +5638,24 @@ function emakiYomu(t,i,done){var w=EMAKI[t][i],o=emakiOv('yomu');emakiYonda(t,i)
 var emakiBack=null;
 function emakiOpen(tab,t,back){emakiInit();if(back)emakiBack=back;if(tab==='busho')emakiBusho(t);else if(t)emakiHito(t);else emakiIchi();}
 function emakiFrame(cls,tab){var o=emakiOv('maki3 '+cls),ue=el('div','ue');ue.appendChild(sakujiNi(el('h1',null,'絵巻'),'daiji_emaki'));
-  var tot=0,got=0;K_ORDER.forEach(function(t){if(emakiHas(t)){tot+=Math.min(5,(EMAKI[t]||[]).length);got+=emakiN(t);}});   /* 分母は台本がある話の数(話が足されると増える) */
+  var tot=0,got=0;K_ORDER.forEach(function(t){if(emakiHas(t)){tot+=Math.min(5,(EMAKI[t]||[]).length);got+=emakiTsuita(t);}});   /* 分母は台本がある話の数(話が足されると増える) */
   var kz=el('div','kazu');kz.appendChild(el('span','mk'));kz.appendChild(document.createTextNode(String(got)));kz.appendChild(el('small',null,'/ '+tot));ue.appendChild(kz);
   var tb=el('div','tabs'),b1=btn(tab==='kerai'?'on':'','家来の巻',function(){emakiIchi();}),b2=btn(tab==='busho'?'on':'','武将の巻',function(){emakiBusho();});
-  if(emakiMada().length)b1.appendChild(el('span','pt'));tb.appendChild(b1);tb.appendChild(b2);ue.appendChild(tb);o.appendChild(ue);
+  if(emakiMieru().length)b1.appendChild(el('span','pt'));tb.appendChild(b1);tb.appendChild(b2);ue.appendChild(tb);o.appendChild(ue);
   var nk=el('div','naka');o.appendChild(nk);var sh=el('div','shita');sh.appendChild(btn('modoru','戻る',function(){var f=emakiBack||showHome;emakiBack=null;f();}));
   return {o:o,nk:nk,sh:sh,fin:function(){o.appendChild(sh);}};}
 function emakiMakiSu(t){return Math.min(5,(EMAKI[t]||[]).length);}   /* 台本のある話の数。巻の棚・菱はこの数だけ出す(話の無い巻は出さない。台本が足されると増える) */
 function emakiHishi(n,m){var h=el('div','emaki-hishi');for(var i=0;i<(m==null?5:m);i++)h.appendChild(el('i',i<n?'on':null));return h;}
-function emakiPt(t){return emakiMada().some(function(x){return x.indexOf(t+':')===0;});}
+function emakiPt(t){return emakiMieru().some(function(x){return x.indexOf(t+':')===0;});}
 function emakiIchi(){var F=emakiFrame('ichiov','kerai'),g=el('div','ichi');F.nk.appendChild(g);
   K_ORDER.forEach(function(t){var ok=emakiHas(t),aru=!!EMAKI[t],f=el('button','f'+(ok?(aru?'':' nashi'):' mada')),k=el('div','k');k.appendChild(kKaoImg(t));
     if(!ok){var j=el('span','jo');j.innerHTML=EMAKI_JO;j.style.color='#a89878';k.appendChild(j);}
-    f.appendChild(k);f.appendChild(el('div','n',ok?UT[t].name:'？'));if(aru)f.appendChild(emakiHishi(ok?emakiN(t):0,emakiMakiSu(t)));   /* 支度中の家来は菱を出さない。菱は話のある数だけ */
+    f.appendChild(k);f.appendChild(el('div','n',ok?UT[t].name:'？'));if(aru)f.appendChild(emakiHishi(ok?emakiTsuita(t):0,emakiMakiSu(t)));   /* 支度中の家来は菱を出さない。菱は話のある数だけ */
     if(ok&&emakiPt(t))f.appendChild(el('span','pt'));
     if(ok&&aru)f.onclick=function(){emakiHito(t);};else f.disabled=true;   /* 話がまだ無い家来は、巻が開かない */
     g.appendChild(f);});
   F.fin();}
-function emakiHito(t){var F=emakiFrame('hito','kerai'),w=EMAKI[t]||[],l=lvOf(t).l,n=emakiN(t);
+function emakiHito(t){var F=emakiFrame('hito','kerai'),w=EMAKI[t]||[],l=lvOf(t).l,n=emakiTsuita(t);   /* 63章: 届くのを待つ話は開かない */
   var u2=el('div','ue2'),ta=el('img','tachi');ta.onload=function(){if(this.naturalWidth>this.naturalHeight*1.3)this.classList.add('hiroi');};ta.src='img/'+t+'.png';ta.alt='';u2.appendChild(ta);
   var mei=el('div','mei');mei.appendChild(el('div','n',UT[t].name));mei.appendChild(el('div','lv','Lv '+l));
   var su=emakiMakiSu(t);
@@ -5688,7 +5688,7 @@ function emakiBusho(k){var L=emakiBushoList();if(!k)k=L.filter(emakiTaoshita)[0]
   F.o.appendChild(yo);F.fin();}
 /* 家来の画面の入口の札。押すとその家来の巻 */
 function emakiFuda(t){var aru=!!EMAKI[t],b=btn('emakifuda','',function(){if(aru)emakiOpen('kerai',t,function(){showKerai(t);});else emakiOpen('kerai',null,function(){showKerai(t);});});
-  var im=el('img');im.alt='';im.src='img/ui/shirushi_emaki.png';b.appendChild(im);b.appendChild(el('span',null,'絵巻'));b.appendChild(emakiHishi(emakiN(t),aru?emakiMakiSu(t):5));
+  var im=el('img');im.alt='';im.src='img/ui/shirushi_emaki.png';b.appendChild(im);b.appendChild(el('span',null,'絵巻'));b.appendChild(emakiHishi(emakiTsuita(t),aru?emakiMakiSu(t):5));
   if(emakiPt(t))b.appendChild(el('span','pt'));b.setAttribute('aria-label',UT[t].name+'の絵巻');return b;}
 function buyItem(k){var it=ITEMS[k];if(!it||S.koban<it.cost)return false;S.koban-=it.cost;S.items[k]=itemCount(k)+1;S.shopTut=false;save();return true;}
 var shopNaka=null;   /* ショップの、縦に送る所。買ったあとに作り直しても、送った位置を戻すために覚えておく */
@@ -6692,6 +6692,14 @@ showKerai=function(t){var r=showKerai62.apply(this,arguments);var b=UT[t];
 /* 下へ送れる印(▼)を、窓の大きさが変わった時(回転など)と、絵が読み終わった時にも見直す */
 window.addEventListener('resize',function(){setTimeout(keraiOkuri,0);});
 document.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IMG'&&e.target.closest&&e.target.closest('.kerai'))keraiOkuri();},true);
+
+/* ===== 63章: 届いた物の知らせの直し。絵巻の話は、戦のあとに自動で届いてから読める(ユーザーの声 2026-12-08「ストーリーが自動で展開されるまで、ここから勝手に読めるようにしないで」) ===== */
+/* 届くのを待っている話(戦のあとに1話ずつ自動で見せる待ち S.emakiOkuri に入り、まだ読んでいない話)は、家来の画面の絵巻・巻の棚から読めない。
+   棚では灰色の巻(Lv の札なし)にして、菱・数・赤い点にも数えない。届いた時に初めて開く */
+function emakiMachi(x){var t=x.split(':')[0];return emakiOkuri().indexOf(x)>=0&&emakiMada().indexOf(x)>=0&&!!(EMAKI[t]&&EMAKI[t][+x.split(':')[1]-1]);}
+function emakiMachiSu(t){return emakiOkuri().filter(function(x){return x.indexOf(t+':')===0&&emakiMachi(x);}).length;}
+function emakiTsuita(t){return Math.max(0,emakiN(t)-emakiMachiSu(t));}   /* 届いた話の数(待ちの話は、いつも開いた話のいちばん後ろ) */
+function emakiMieru(){return emakiMada().filter(function(x){return !emakiMachi(x);});}   /* 赤い点を付ける、届いてまだ読んでいない話 */
 
 showHome();
 window.requestAnimationFrame(loop);
