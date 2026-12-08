@@ -5880,11 +5880,21 @@ function emakiJun(x){var t=x.split(':')[0];return (+x.split(':')[1])*100+(t==='t
 function emakiYonda(t,i){var m=emakiMada(),k=m.indexOf(t+':'+(i+1));if(k>=0){m.splice(k,1);save();}}
 /* 結果の画面のあと。届いた話を1つずつ出し、終わったら next */
 function emakiThen(next){var m=emakiMada(),ok=emakiOkuri().filter(function(x){var t=x.split(':')[0];return m.indexOf(x)>=0&&EMAKI[t]&&EMAKI[t][+x.split(':')[1]-1];});
-  ok.sort(function(a,b){return emakiJun(a)-emakiJun(b);});S.emakiOkuri=ok.slice(1);save();
-  if(!ok.length){next();return;}var q=ok[0].split(':');emakiTodoku(q[0],+q[1]-1,next);}
-function emakiOv(cls){var o=$('ovEmaki');hideAll();o.className='ov '+cls;o.innerHTML='';o.onpointerdown=o.onpointerup=o.onclick=null;o.classList.add('on');return o;}
+  ok.sort(function(a,b){return emakiJun(a)-emakiJun(b);});
+  if(!ok.length){S.emakiOkuri=ok;save();next();return;}var q=ok[0].split(':'),wk=emakiWakai(q[0],+q[1]);
+  if(wk){S.emakiOkuri=ok;save();emakiTodoku(q[0],wk-1,next);return;}   /* 同じ家来に、届ける場面を一度も出していない若い話があれば、そちらを先に(待ちの話は次の戦のあとへ) */
+  S.emakiOkuri=ok.slice(1);save();emakiTodoku(q[0],+q[1]-1,next);}
+/* 雇った家来の話は必ず壱の巻から(ユーザーの声 2026-12-09)。届く場面を出した話の印 S.emakiTodoita。印の無い前の記録でも、待ちの話より若い未読の話は一度だけ先に届ける */
+function emakiTodoita(){return S.emakiTodoita||(S.emakiTodoita=[]);}
+function emakiWakai(t,k){var m=emakiMada(),td=emakiTodoita(),w=0;for(var j=1;j<k;j++){var x=t+':'+j;if(m.indexOf(x)>=0&&td.indexOf(x)<0&&EMAKI[t]&&EMAKI[t][j-1]&&emakiOkuri().indexOf(x)<0){w=j;break;}}return w;}
+/* よろず屋で雇った時: その場で壱の巻を届ける(待ちに入れず、ほかの家来の話より先)。あとで読むを押せば、棚で読める未読になる */
+function emakiKaiTodoke(t,next){if(!EMAKI_OPEN||!EMAKI[t]||!EMAKI[t][0]){next();return;}emakiInit();if(!S.emaki)S.emaki={};emakiMoto(t);
+  if(emakiN(t)<1){S.emaki[t]=1;if(emakiMada().indexOf(t+':1')<0)emakiMada().push(t+':1');}
+  else if(emakiMada().indexOf(t+':1')<0||emakiTodoita().indexOf(t+':1')>=0){next();return;}
+  save();emakiTodoku(t,0,next);}
+function emakiOv(cls){var o=$('ovEmaki');hideAll();o.className='ov '+cls;o.innerHTML='';o.scrollTop=0;o.onpointerdown=o.onpointerup=o.onclick=null;o.classList.add('on');return o;}
 /* 1. 届く。押すまで閉じない(Esc・外側では閉じない) */
-function emakiTodoku(t,i,next){var w=EMAKI[t][i],o=emakiOv('todoku');
+function emakiTodoku(t,i,next){var w=EMAKI[t][i],o=emakiOv('todoku'),tk=t+':'+(i+1);if(emakiTodoita().indexOf(tk)<0){emakiTodoita().push(tk);save();}
   o.appendChild(el('div','sen'));var kao=el('div','kao');kao.appendChild(kKaoImg(t));o.appendChild(kao);
   var na=el('div','na',UT[t].name);if(i>0)na.appendChild(el('b',null,'Lv'+lvOf(t).l));o.appendChild(na);
   o.appendChild(emakiMaki(EMAKI_KAN.charAt(i)+'の巻'));o.appendChild(el('div','mei',w.dai));
@@ -5989,7 +5999,7 @@ function showShop(){
   if(keraiKaeru()&&kk.length){nk.appendChild(el('div','shmi','家来を召し抱える'));var kg=el('div','sgrid kerai-kau');
     kk.forEach(function(t){var b0=UT[t],c=el('div','it'),pc=el('div','pic'),im=el('img');im.alt='';im.src='img/ui/icon_'+t+'.png';pc.appendChild(im);c.appendChild(pc);
       c.appendChild(el('div','na',b0.name));c.appendChild(el('div','desc',b0.desc.split('。')[0]));
-      var b=btn('kau','',function(){if(buyKerai(t)){var tut=S.keraiTut===1;if(tut){S.keraiTut=2;save();}showShop();if(tut)kaiTutBox(t);}});b.appendChild(el('i'));b.appendChild(document.createTextNode(KERAI_KAU[t]+' で雇う'));
+      var b=btn('kau','',function(){if(buyKerai(t)){var tut=S.keraiTut===1;if(tut){S.keraiTut=2;save();}showShop();var tdk=function(){emakiKaiTodoke(t,showShop);};if(tut)kaiTutBox(t,tdk);else tdk();}});b.appendChild(el('i'));b.appendChild(document.createTextNode(KERAI_KAU[t]+' で雇う'));
       if(S.koban<KERAI_KAU[t])b.disabled=true;
       if(S.keraiTut===1&&t===keraiMe()){b.classList.add('hikaru');c.appendChild(el('span','yubi','▶'));}
       c.appendChild(b);kg.appendChild(c);});
@@ -6005,9 +6015,9 @@ function showShop(){
   o.classList.add('on');shopNaka=nk;nk.scrollTop=st0;
 }
 /* 初めて家来を買ったときの案内。次の戦の出陣の札に出ることを、札の形で見せる。閉じるのは「わかった」だけ */
-function kaiTutBox(t){var o=$('ovShop'),c=el('div','kaitut'),bx=el('div','bx');   /* 説明と「出陣」の囲みはやめ、絵と名前だけ(ユーザーの注文) */
+function kaiTutBox(t,then){var o=$('ovShop'),c=el('div','kaitut'),bx=el('div','bx');   /* 説明と「出陣」の囲みはやめ、絵と名前だけ(ユーザーの注文) */
   var f=el('div','kao'),im=el('img');im.alt='';im.src='img/ui/icon_'+t+'.png';f.appendChild(im);f.appendChild(el('b',null,UT[t].name+'を召し抱えた'));bx.appendChild(f);
-  bx.appendChild(btn('go','わかった',function(){if(c.parentNode)c.parentNode.removeChild(c);}));c.appendChild(bx);o.appendChild(c);}
+  bx.appendChild(btn('go','わかった',function(){if(c.parentNode)c.parentNode.removeChild(c);if(then)then();}));c.appendChild(bx);o.appendChild(c);}
 /* 柵と堀は、コマと同じく段(レベル)に上限が無い。値段は1段ごとに1.6倍(5枚きざみ)。柵 100→160→255→410…、堀 120→190→305→490… */
 function fenceCost(lv){return Math.round(100*Math.pow(1.6,lv)/5)*5;}
 function moatCost(lv){return Math.round(120*Math.pow(1.6,lv)/5)*5;}
