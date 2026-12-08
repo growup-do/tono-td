@@ -643,7 +643,7 @@ button.kau.hikaru{box-shadow:0 0 0 2px rgba(255,214,110,.9),0 0 1em .3em rgba(25
 /* 筆文字。A(楷書)=名前と題、B(行書)=勢いの言葉(出陣・戦の名前・勝ち負け・台詞)。使う字だけを抜き出した字体なので、字を足したら UI に作り直してもらう。太字にしない(にじむ) */
 /* 筆文字の絵(ChatGPT で作字。字体と筆文字/ の手順)。高さを決め、幅は成り行き */
 img.moji{display:inline-block;width:auto;vertical-align:middle;pointer-events:none}
-#ovPick .pmi img.moji{display:block;height:1.35em;margin:0 auto;filter:drop-shadow(0 .05em .2em rgba(0,0,0,.6))}
+#ovPick .pmi img.moji{display:block;height:auto;max-height:1.35em;max-width:88vw;margin:0 auto;filter:drop-shadow(0 .05em .2em rgba(0,0,0,.6))}
 .endobi h1 img.moji{height:1.7em}
 button.shutsujin b img.moji{height:1.2em;display:block}
 button.shutsujin b:has(img.moji){letter-spacing:0;margin-right:0;line-height:0}   /* 筆文字の絵のときは字間を付けず、枠の上下・左右の真ん中に置く */
