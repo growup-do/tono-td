@@ -3008,7 +3008,7 @@ function onHit(u,e,o){
   if(t==='yumi'&&perk(u,0))ignite(e,u,burnOf(u,o),3);
   else if(t==='ninja'&&perk(u,0))chill(e,1.5);
   else if(t==='teppo'&&perk(u,0))blast(u,e,o.a*.5,40);
-  else if(t==='samurai'&&perk(u,0)){u.cnt=(u.cnt||0)+1;if(u.cnt%3===0&&e.hp>0){ln(u.x+6,u.y-20,e.x+6,e.y,'#ffffff');strike(u,e,1);}}
+  else if(t==='samurai'&&perk(u,0)){u.cnt=(u.cnt||0)+1;if(u.cnt%3===0&&e.hp>0){slash(e.x,e.y-e.r*.3,'#cfe3ff',u.face||1,true,.08);strike(u,e,1);}}   /* 燕返し: 少し遅れて、返しの大きな斬撃(線は出さない) */
   else if(t==='sohei'){var sr=perk(u,2)?44:34,sl=inRange(e.x,e.y,sr);for(var si=0;si<sl.length;si++)if(sl[si].e!==e)strike(u,sl[si].e,perk(u,2)?.6:.4);
     fxAdd({k:'h',x:e.x,y:e.y-e.r*.3,w:sr,col:'#e8e2d0',pic:true,dir:u.face||1,t:.2,m:.2});}   /* 薙刀の払い: 狙った敵の周りも払う */
   else if(t==='nagae'){   /* 長柄の叩き: 叩いた敵を押し返す。叩き伏せ(Lv5)で3回に1回止め、二段叩き(Lv7)ですぐ後ろの敵も叩く */
@@ -3368,6 +3368,12 @@ function drawKataFx(f,a){var q=1-a,im;
       ctx.fillStyle=wf%2?'#f2e2c0':'#b07c40';ctx.strokeStyle='#3a2410';ctx.beginPath();ctx.moveTo(0,-8);ctx.quadraticCurveTo(3.2,-2,0,7);ctx.quadraticCurveTo(-3.2,-2,0,-8);ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(0,9);ctx.stroke();ctx.restore();}
     ctx.restore();return true;}
+  if(f.k==='Q'){var qe=q<.42?q/.42:(q<.55?1:1-(q-.55)/.45),qdx=(f.x2-f.x1)*qe,qdy=(f.y2-f.y1)*qe,qL=Math.sqrt(qdx*qdx+qdy*qdy);im=kimg('kusari');   /* 鎖鎌のふだんの攻撃: 鎖が伸びて戻る。先に分銅 */
+    ctx.save();ctx.globalAlpha=1;ctx.translate(f.x1,f.y1);ctx.rotate(Math.atan2(f.y2-f.y1,f.x2-f.x1));
+    if(im&&qL>1){var qh=kih(im,72);for(var qs=0;qs<qL;qs+=72){var qw=Math.min(72,qL-qs);ctx.drawImage(im,0,0,im.naturalWidth*qw/72,im.naturalHeight,qs,-qh/2,qw,qh);}}
+    else{ctx.strokeStyle='#2a2a34';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(qL,0);ctx.stroke();ctx.strokeStyle='#c8ccd8';ctx.lineWidth=1.8;ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([]);}
+    ctx.fillStyle='#3a3a44';ctx.strokeStyle='#0e0e14';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(qL,0,6,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(220,225,240,.85)';ctx.beginPath();ctx.arc(qL-2,-2,1.8,0,6.283);ctx.fill();
+    ctx.restore();return true;}
   if(f.k==='C'){var p1=f.p1,p2=f.p2;if((p1.hp!=null&&p1.hp<=0)||(p2.hp!=null&&p2.hp<=0))return true;
     var cx1=p1.x,cy1=p1.y-(p1.r?p1.r*.3:0),cx2=p2.x,cy2=p2.y-(p2.r?p2.r*.3:0),cdx=cx2-cx1,cdy=cy2-cy1,cL=Math.sqrt(cdx*cdx+cdy*cdy)||1;im=kimg('kusari');
     ctx.save();ctx.globalAlpha=Math.min(1,a*3);ctx.translate(cx1,cy1);ctx.rotate(Math.atan2(cdy,cdx));
@@ -3595,10 +3601,10 @@ function atkFx(u,e,col){
   /* 遠くから撃つコマは、Lv で見た目が派手になる: 弓は Lv3(火矢)で火矢、忍者は Lv5 で手裏剣が大きく、鉄砲隊は Lv5 で銃口の火が大きく弾の筋が金に */
   if(t==='yumi')fly(u.x,y,e.x,ey,perk(u,0)?'fx_hiya':'fx_ya',.16,1);
   else if(t==='ninja')fly(u.x,y,e.x,ey,'fx_shuriken',.18,up?1.4:1);
-  else if(t==='teppo'){muzzle(u.x+d*8,y-4,up,Math.atan2(e.y-(y-4),e.x-(u.x+d*8)));ln(u.x+d*8,y-4,e.x,e.y,up?'#ffd84a':'#ffe9a8');}
+  else if(t==='teppo'){muzzle(u.x+d*8,y-4,up,Math.atan2(e.y-(y-4),e.x-(u.x+d*8)));ln(u.x+d*8,y-4,e.x,e.y,up?'#ffd84a':'#ffe9a8');spark(e.x,ey,up?'#ffd84a':'#ffe9a8',true);}   /* 当たった所に火花 */
   else if(t==='kiba')thrust(e.x,ey,Math.atan2(e.y-u.y,e.x-u.x));
   else if(t==='takajo')takaTobu(u,e,ey);   /* 鷹が腕から飛び立ち、弧を描いて敵へ襲いかかる。着いた所で爪の跡と羽の散り(線だけに見えると言われた 2026-12-09) */
-  else if(t==='kusarigama'){ln(u.x+d*8,y,e.x,ey,'#c8ccd8');thud(e.x,ey);}   /* 分銅の鎖 */
+  else if(t==='kusarigama'){fxAdd({k:'Q',x1:u.x+d*8,y1:y,x2:e.x,y2:ey,t:.26,m:.26});thud(e.x,ey,.1);}   /* 分銅の鎖: 鎖(fx_kusari)が伸びて分銅が当たり、手元へ戻る。打撃は届いた時に出す */
   else if(t==='gunshi'||t==='daiku')thud(e.x,e.y-e.r*.4);
   else if(u.b.tate){if(!(u.tate>0))thrust(e.x,ey,-Math.PI/2);}   /* 足軽のふだんの攻撃は突き通し(エフェクトは突き通しの所で出す) */
   else if(u.b.yoko){if(!(u.yoko>0))slash(e.x,e.y-e.r*.3,col,d,t==='samurai');}   /* 侍のふだんの攻撃は横薙ぎ(エフェクトは横薙ぎの所で出す) */
@@ -4251,6 +4257,8 @@ function update(dt){
               var nvx=e.x-u.x,nvy=e.y-u.y,nl=Math.sqrt(nvx*nvx+nvy*nvy)||1;nvx/=nl;nvy/=nl;
               for(j=0;j<G.enemies.length;j++){var nq=G.enemies[j];if(nq===e||nq.hp<=0)continue;var nax=nq.x-e.x,nay=nq.y-e.y,nal=nax*nvx+nay*nvy,npp=Math.abs(nax*nvy-nay*nvx);if(nal>0&&nal<=120&&npp<=nq.r+12)strike(u,nq,1.5);}
               fly(e.x,e.y,e.x+nvx*120,e.y+nvy*120,'fx_shuriken',.12,2);}}
+          else if(u.type==='takajo'){var tk2=inRange(e.x,e.y,90),tb2=null,td2=1e9;for(j=0;j<tk2.length;j++){var tq2=tk2[j].e;if(tq2===e||tq2.hp<=0||tq2.y<0)continue;if(tk2[j].d<td2){td2=tk2[j].d;tb2=tq2;}}   /* 二羽目: 狙った敵のいちばん近く(90 の内)の別の敵へ、もう1羽(威力6割)。見た目は takaTobu の2羽目(弧の向きが逆) */
+            if(tb2){atkFx(u,tb2,lc);var to2=strike(u,tb2,.6);onHit(u,tb2,to2);}}
           else if(u.type==='teppo'){u.c2=(u.c2||0)+1;if(u.c2%2===0){(function(u2,e2){later(.14,function(){if(!alive(u2))return;var t2=e2.hp>0?e2:nearestEnemy(u2.x,u2.y,rangeOf(u2));if(!t2)return;atkFx(u2,t2,'#cfe3ff');var o2=strike(u2,t2,.7);onHit(u2,t2,o2);});})(u,e);}}
         }
         if(u.type==='tono'){l=inRange(e.x,e.y,perk(u,0)?62:42);for(j=0;j<l.length;j++)if(l[j].e!==e)hit(l[j].e,o.a*(perk(u,0)?.8:.6),u,false);}
@@ -4262,7 +4270,7 @@ function update(dt){
           var px=e.x-u.x,py=e.y-u.y,pl=Math.sqrt(px*px+py*py)||1,pc=0;px/=pl;py/=pl;
           for(j=0;j<G.enemies.length&&pc<u.pierce*2;j++){var q=G.enemies[j];if(q===e||q.hp<=0)continue;
             var qx=q.x-e.x,qy=q.y-e.y,along=qx*px+qy*py,perp=Math.abs(qx*py-qy*px);
-            if(along>0&&along<=110&&perp<=q.r+10){strike(u,q,.6);pc++;}}
+            if(along>0&&along<=110&&perp<=q.r+10){strike(u,q,.6);pc++;spark(q.x,q.y-q.r*.3,'#ffe9a8',true);}}   /* 突き抜けた敵にも火花 */
           if(pc)ln(e.x,e.y,e.x+px*110,e.y+py*110,lc);
         }
         /* 突き通し(足軽): 狙った敵の真後ろ(奥)へ、槍が縦一列を貫く。ふだんは4割、強化で長さが伸びて6割 */
