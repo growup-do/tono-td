@@ -2239,9 +2239,9 @@ var IMG={};
 /* まきびしの粒(384×64 に 64×64 を形違いで6こ)。読めない間は何も描かず、読めなかった時だけ × で描く(makiDraw) */
 (function(){var im=new Image();im.onerror=function(){IMG.makiNG=true;};im.src='img/ui/makibishi_tsubu.png';IMG.maki=im;})();
 ['fx_tobizan','fx_tobizan_kin'].forEach(function(k){var im=new Image();im.onerror=function(){IMG[k]=null;};im.src='img/ui/'+k+'.png';IMG[k]=im;});   /* 近型の遠くへの剣気(UIに頼んだ絵)。届くまでは読めず、kyKenki が図形で描く */
-['w_shori','w_haiboku','w_shutsujin_in','b_imagawa','b_saito','b_azai','b_hojo','b_mori'].forEach(function(k){var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
+['w_shori','w_haiboku','w_shutsujin_in','b_imagawa','b_saito','b_azai','b_hojo','b_mori','b_chosokabe','b_shibata'].forEach(function(k){var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
 var GUIDE_MOJI={'武具蔵':'daiji_bugugura','よろず屋':'w_yorozuya','召し抱え':'w_meshikakae','城の建築':'w_kenchiku'};   /* 新たに開いた画面の題字の筆文字の絵(10番) */
-var BUSHO_MOJI={'今川義元':'b_imagawa','斎藤道三':'b_saito','浅井長政':'b_azai','北条氏康':'b_hojo','毛利元就':'b_mori'};   /* 武将の名前の筆文字の絵 */
+var BUSHO_MOJI={'今川義元':'b_imagawa','斎藤道三':'b_saito','浅井長政':'b_azai','北条氏康':'b_hojo','毛利元就':'b_mori','長宗我部元親':'b_chosokabe','柴田勝家':'b_shibata'};   /* 武将の名前の筆文字の絵 */
 /* 筆文字の絵を canvas に描く。left で左寄せ、maxW を超えるときは縮める。絵がまだ読めていなければ false(呼んだ側が字で描く) */
 function mojiDraw(k,x,y,h,left,maxW){var im=IMG['moji_'+k];if(!(im&&im.complete&&im.naturalWidth))return false;var w=h*im.naturalWidth/im.naturalHeight;if(maxW&&w>maxW){h*=maxW/w;w=maxW;}ctx.drawImage(im,left?x:x-w/2,y-h/2,w,h);return true;}
 ['yoshimoto','dosan','nagamasa','ujiyasu','motonari','motochika','katsuie'].forEach(function(k){var im=new Image();im.src=bface(k);IMG['face_'+k]=im;});
@@ -6729,11 +6729,11 @@ var SHIRASE={
   shutsugen:   {m:['daiji_shutsugen'],              c:'255,84,64'},
   rojo:        {m:['daiji_rojo'],                   c:'140,178,236'},
   hakarigoto:  {m:['daiji_hakarigoto'],             c:'176,146,255'},
-  saiki:       {m:['daiji_saiki'],                  c:'255,170,90'},   /* 元親の再起(作字が届くまで字で) */
+  saiki:       {m:['daiji_saiki'],                  c:'255,170,90'},   /* 元親の再起 */
   kakare:      {m:['daiji_kakare'],                 c:'255,96,64'},    /* 勝家のかかれ柴田 */
   kiwami:      {m:['daiji_kiwami'],                 c:'255,214,90'}    /* 型の極み(作字が届くまで字で) */
 },SHIRASE_T={iri:.3,owari:1.8,kie:.3,y:.2,h:48};
-['daiji_chinori','daiji_kasei','daiji_kamidanomi','daiji_omamori','daiji_shutsugen','daiji_rojo','daiji_hakarigoto'].forEach(function(k){if(IMG['moji_'+k])return;var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
+['daiji_chinori','daiji_kasei','daiji_kamidanomi','daiji_omamori','daiji_shutsugen','daiji_rojo','daiji_hakarigoto','daiji_saiki','daiji_kakare'].forEach(function(k){if(IMG['moji_'+k])return;var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
 /* k=SHIRASE の名、dare=誰に(金の字)、nani=何が起きたか(白の字)、mato=場で光らせる相手の配列、hp=1 なら添える文の頭にハートの印 */
 function shirase(k,dare,nani,mato,hp){if(!G||!SHIRASE[k])return;if(!G.shiraseQ)G.shiraseQ=[];var c=G.shirase,i;
   if(c&&c.k===k){c.n++;c.dare=dare||'';c.nani=nani||'';c.mato=mato||c.mato;if(c.t>SHIRASE_T.iri)c.t=SHIRASE_T.iri;c.bump=0;return;}
