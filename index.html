@@ -1844,7 +1844,7 @@ var ITEMS={
  revive:{name:'復活薬',short:'復活薬',cost:160,auto:true,desc:'持つだけで働く。殿が倒れても、その戦いで1回だけ体力半分で立ち上がる。道具3つの枠に数えない',sdesc:'持つだけで働く。殿が倒れても1回だけ立ち上がる'},
  hyakusho:{name:'百姓の加勢',short:'百姓',cost:100,desc:'この戦いのあいだ、左右に百姓が1人ずつ立ち、石を投げて戦う'},
  taiko:{name:'陣太鼓',short:'太鼓',cost:80,desc:'15秒のあいだ、全員の攻撃が1.5倍速くなる'},
- noroshi:{name:'のろし',short:'のろし',cost:220,desc:'今すぐ「どうする？」を3回続けて選べる'}
+ noroshi:{name:'のろし',short:'のろし',cost:220,desc:'今すぐ「次の一手」を3回続けて選べる'}
 };
 /* 特性: レベルが上がると順に身につく。0番=ふだんの攻撃に乗る力、1番=技に加わる効果、2番=さらなる強化 */
 var PERK={
@@ -2239,7 +2239,7 @@ var IMG={};
 /* まきびしの粒(384×64 に 64×64 を形違いで6こ)。読めない間は何も描かず、読めなかった時だけ × で描く(makiDraw) */
 (function(){var im=new Image();im.onerror=function(){IMG.makiNG=true;};im.src='img/ui/makibishi_tsubu.png';IMG.maki=im;})();
 ['fx_tobizan','fx_tobizan_kin'].forEach(function(k){var im=new Image();im.onerror=function(){IMG[k]=null;};im.src='img/ui/'+k+'.png';IMG[k]=im;});   /* 近型の遠くへの剣気(UIに頼んだ絵)。届くまでは読めず、kyKenki が図形で描く */
-['w_shori','w_haiboku','w_shutsujin_in','b_imagawa','b_saito','b_azai','b_hojo','b_mori','b_chosokabe','b_shibata'].forEach(function(k){var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
+['w_shori','w_haiboku','w_shutsujin_in','w_tsuginoitte','b_imagawa','b_saito','b_azai','b_hojo','b_mori','b_chosokabe','b_shibata'].forEach(function(k){var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
 var GUIDE_MOJI={'武具蔵':'daiji_bugugura','よろず屋':'w_yorozuya','召し抱え':'w_meshikakae','城の建築':'w_kenchiku'};   /* 新たに開いた画面の題字の筆文字の絵(10番) */
 var BUSHO_MOJI={'今川義元':'b_imagawa','斎藤道三':'b_saito','浅井長政':'b_azai','北条氏康':'b_hojo','毛利元就':'b_mori','長宗我部元親':'b_chosokabe','柴田勝家':'b_shibata'};   /* 武将の名前の筆文字の絵 */
 /* 筆文字の絵を canvas に描く。left で左寄せ、maxW を超えるときは縮める。絵がまだ読めていなければ false(呼んだ側が字で描く) */
@@ -4716,7 +4716,7 @@ function pickCard(op,i){
 }
 function renderPick(){
   var o=$('ovPick');o.innerHTML='';
-  var ph=mojiIn('h2','w_dousuru','どうする？');ph.className='pmi';o.appendChild(ph);
+  var ph=mojiIn('h2','w_tsuginoitte','次の一手');ph.className='pmi';o.appendChild(ph);
   if(G.bonusPick>0){var sb=el('p','sub');sb.appendChild(document.createTextNode('のろし: あと'));sb.appendChild(el('b',null,G.bonusPick));sb.appendChild(document.createTextNode('回、続けて選べる'));o.appendChild(sb);}
   /* 開いてから0.5秒は、札も引き直すも押せない(戦の中で家来や置き場を押していた指が、急に出たこの画面の札や引き直すに当たっていた。テストプレイの声 2026-12-07)。
      引き直すは、題の真下(札の上)に置く。前は札の下で、戦の中の前の列の家来・置き場を押す所と同じ高さだった */
@@ -4911,7 +4911,7 @@ function buguRanYohaku(hon){var b6=hon.querySelector('.bugu6');if(!b6)return;var
 var TSUTOME_OPEN=7;
 var TSUTOME=[
   [{id:'de1',na:'戦に1回出る',k:'de',n:1},{id:'de2',na:'戦に2回出る',k:'de',n:2}],
-  [{id:'uchi',na:'敵を80体倒す',k:'uchi',n:80},{id:'waza',na:'技を5回使う',k:'waza',n:5},{id:'fuda',na:'「どうする？」で札を4枚選ぶ',k:'fuda',n:4}],
+  [{id:'uchi',na:'敵を80体倒す',k:'uchi',n:80},{id:'waza',na:'技を5回使う',k:'waza',n:5},{id:'fuda',na:'「次の一手」で札を4枚選ぶ',k:'fuda',n:4}],
   [{id:'kachi',na:'戦に1回勝つ',k:'kachi',n:1},{id:'sho',na:'敵将のいる戦に勝つ',k:'sho',n:1}]];   /* 敵将の務めは、敵将のいる戦に一度でも勝った人にだけ出す */
 function tsutoOpen(){return S.cleared>=TSUTOME_OPEN;}
 function tsutoDef(id){var r=null;TSUTOME.forEach(function(g){g.forEach(function(q){if(q.id===id)r=q;});});return r;}
