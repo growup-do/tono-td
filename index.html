@@ -4972,6 +4972,7 @@ function finish(win){
       if(st.n===CASTLE_OPEN){G.debuts.push({k:'castle'});}
       if(st.n===BUGU_OPEN&&BUGU_HIRAKU){G.debuts.push({k:'bugu'});}
       if(st.n===KERAI_OPEN){G.debuts.push({k:'kerai'});}
+      if(st.n===KIWA.open){G.debuts.push({k:'kiwa'});}   /* 型の極みが開く(戦を止めて、新たに開いた画面で1回だけ) */
       if(st.n===ISHIGAKI_OPEN)lines.push({kind:'ishi'});   /* 第24戦に初めて勝つと、城に石垣ができる */
     }
     if(luckK.length)G.debuts.unshift({k:'luck',list:luckK});   /* 幸運の札は、紹介より先に出す */
@@ -5049,14 +5050,17 @@ var GUIDE={
  bugu:{icon:'kura',name:'武具蔵',small:'第十戦に勝った褒美',hito:'蔵を開くと、家来に持たせる武具が出る',ok:'さっそく開きに行く',nav:'kura',
    rows:[['b:katana,gusoku,hata','','毎日1回、無料で開ける']]},
  castle:{icon:'kenchiku',name:'城の建築',small:'第十三戦に勝った褒美',hito:'小判で、城の守りを固められる',ok:'さっそく築きに行く',nav:'kenchiku',
-   rows:[['#d7b37a,#9c7440|柵','','敵は壊すまで先へ進めない'],['#8fb6d8,#4d7699|堀','','通る敵の足が遅くなる']]}
+   rows:[['#d7b37a,#9c7440|柵','','敵は壊すまで先へ進めない'],['#8fb6d8,#4d7699|堀','','通る敵の足が遅くなる']]},
+ /* 第三十一戦の後に1回だけ。印は新しい絵を使わず、1字の丸(ji)。城に戻っても指す札は無い(nav 空) */
+ kiwa:{ji:'極',name:'型の極み',small:'第三十一戦に勝った褒美',hito:'家来の技の型を、もう一段まで磨ける',ok:'承知した',nav:'',
+   rows:[['k:samurai,yumi,teppo','4段目','技の型が、もう一段選べる'],['#ffe28a,#c9922e|倍','','技の痛手と範囲が大きく伸びる'],['#fff2b0,#d9a23a|気','','極めた家来の足もとに金の気迫']]}
 };
 function showGuide(k,next){
   if(k==='kerai'){S.keraiSeen=1;keraiHokyu();save();}
   if(k==='bugu'){S.buguSeen=1;save();}
   var gd=GUIDE[k],o=$('ovTut');hideAll();o.innerHTML='';tutBare('kasei');
   o.appendChild(kaseiHikari());o.appendChild(sakujiNi(el('div','mi','新たに開いた'),'daiji_aratani'));
-  var mon=el('div','mon'),mr=el('div','maru'),im=el('img');im.onerror=function(){this.onerror=null;this.src=jiIcon(gd.name.charAt(gd.name.length-1));};im.src='img/ui/shirushi_'+gd.icon+'.png';   /* 印の絵がまだ無い時は丸に1字(武具蔵の「蔵」) */im.alt='';mr.appendChild(im);mon.appendChild(mr);
+  var mon=el('div','mon'),mr=el('div','maru'),im=el('img');im.onerror=function(){this.onerror=null;this.src=jiIcon(gd.name.charAt(gd.name.length-1));};im.src=gd.ji?jiIcon(gd.ji):'img/ui/shirushi_'+gd.icon+'.png';   /* 印の絵がまだ無い時は丸に1字(武具蔵の「蔵」) */im.alt='';mr.appendChild(im);mon.appendChild(mr);
   mon.appendChild(el('div','fu l fude_a','封印'));mon.appendChild(el('div','fu r fude_a','封印'));o.appendChild(mon);   /* 同じ札を2枚重ね、左半分と右半分に切って見せる。0.5秒で左右に破れて落ちる */
   var ob=el('div','obi');ob.appendChild(el('small',null,gd.small));ob.appendChild(GUIDE_MOJI[gd.name]?(function(){var b=mojiIn('b',GUIDE_MOJI[gd.name],gd.name);b.className='gmoji';return b;})():el('b','fude_c',gd.name));o.appendChild(ob);
   o.appendChild(el('div','hito',gd.hito));
@@ -6629,8 +6633,11 @@ function buguAnnaiShiro(o,nbs){if(!buguAnnaiNow()||S.navTut||!nbs.kerai||nbs.ker
 var OUGI_IE={yoshimoto:'imagawa',dosan:'saito',nagamasa:'azai',ujiyasu:'hojo',motonari:'mori',motochika:'chosokabe',katsuie:'shibata'},OUGI_IMG={},OUGI_KAO={};
 function ougiImg(src){var im=OUGI_IMG[src];if(!im){im=OUGI_IMG[src]=new Image();im.src=src;}return im.complete&&im.naturalWidth?im:null;}
 /* 46章の大きな絵の胸から上(720×620)を、下 22% を溶かして1回だけ作る */
+/* 切り出す所は、絵の幅に対する割合(x・y は左上、w は幅)。高さは幅の 620/720。絵の大きさが違っても同じ見え方になる。
+   元親・勝家は槍を持つ構図なので、少し寄せて顔を大きくする */
+var OUGI_KIRI={motochika:{x:.07,y:.06,w:.88},katsuie:{x:.06,y:.12,w:.88}},OUGI_KIRI0={x:0,y:.025,w:1};
 function ougiKao(k){if(k in OUGI_KAO)return OUGI_KAO[k];OUGI_KAO[k]=null;var im=new Image();
-  im.onload=function(){var c=document.createElement('canvas');c.width=660;c.height=568;var x=c.getContext('2d');x.drawImage(im,0,18,720,620,0,0,660,568);
+  im.onload=function(){var c=document.createElement('canvas');c.width=660;c.height=568;var x=c.getContext('2d'),f=OUGI_KIRI[k]||OUGI_KIRI0,iw=im.naturalWidth,sw=iw*f.w;x.drawImage(im,iw*f.x,iw*f.y,sw,sw*620/720,0,0,660,568);
     x.globalCompositeOperation='destination-in';var g=x.createLinearGradient(0,0,0,568);g.addColorStop(.78,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,660,568);OUGI_KAO[k]=c;};
   im.src='img/ui/oki_'+k+'.png';return null;}
 /* 戦の初めに、連れている武将の絵だけ読む */
