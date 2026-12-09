@@ -333,6 +333,34 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 #ovKura .kakunin .m{display:block;text-align:center;font-size:.8em;line-height:1.5;color:#cdbf9f}
 #ovKura .kakunin .bs{display:flex;gap:.5em;margin-top:1em}
 #ovKura .kakunin .bs button{flex:1 1 0;width:auto;min-width:0;margin:0}
+#ovKura .kakunin button.nakamib{width:auto;height:auto;margin:.5em auto 0;padding:.3em .4em;border:0;background:none;box-shadow:none;font:800 .78em/1.2 var(--go);color:#ffe2a0;text-decoration:underline;text-underline-offset:.2em}
+/* 蔵の中身の一覧(2026-12-09)。枠は外の1つだけ。武具の絵を大きく、数と割合は格の色で */
+#ovKura .nakami{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78);container-type:size}
+#ovKura .nakami .ban{font-size:min(1em,2.35cqh,4.4cqw);width:21em;max-width:96%;box-sizing:border-box;padding:1em .9em .9em;color:#f3ead8;background:linear-gradient(#2c2116,#140f0a);border:.13em solid #c9a24a;border-radius:.6em;box-shadow:0 .4em 1.2em rgba(0,0,0,.6);text-align:center}
+#ovKura .nakami .t{font:900 1.3em var(--go);letter-spacing:.14em;text-indent:.14em;color:#ffe2a0}
+#ovKura .nakami .m{margin:.35em 0 .1em;font:600 .78em/1.45 var(--go);color:#cdbf9f}
+#ovKura .nakami .m.sm{font-size:.7em;margin-top:.5em}
+#ovKura .nakami .kaku{display:flex;justify-content:center;gap:1em;margin:.45em 0 .5em}
+#ovKura .nakami .kaku .g{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+#ovKura .nakami .kaku span{font:800 .72em var(--min)}
+#ovKura .nakami .kaku b{font:900 1.15em var(--go)}
+#ovKura .nakami .kaku em{font:700 .78em var(--go);font-style:normal;color:#e9dcc0}
+#ovKura .nakami .g0{color:#d9a46a}
+#ovKura .nakami .g1{color:#b9d4ec}
+#ovKura .nakami .g2{color:#ffd45a}
+#ovKura .nakami .hyo{display:flex;flex-direction:column}
+#ovKura .nakami .hyo .r{display:flex;align-items:center;min-height:2.55em;border-top:.06em solid rgba(201,162,74,.3)}
+#ovKura .nakami .hyo .r.hd{min-height:1.5em;border-top:0}
+#ovKura .nakami .hyo .na{flex:1 1 auto;display:flex;align-items:center;gap:.4em;text-align:left;font:800 .9em var(--go);color:#f3ead8}
+#ovKura .nakami .hyo .na img.e{width:2.45em;height:2.45em;object-fit:contain;flex-shrink:0}
+#ovKura .nakami .hyo .c{flex:0 0 3.5em;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+#ovKura .nakami .hyo .hd .c{font:800 .72em var(--min);flex-basis:calc(3.5em/.72)}
+#ovKura .nakami .hyo .c b{font:900 1.05em var(--go)}
+#ovKura .nakami .hyo .c small{font:600 .66em var(--go);color:#bfb196}
+#ovKura .nakami .hyo .c.kara{opacity:.4}
+#ovKura .nakami .bs{display:flex;margin-top:.7em}
+#ovKura .nakami .bs button{flex:1 1 0;width:auto;margin:0}
+.kura2 .fudas button.nakamib{width:auto;height:auto;min-height:2.2em;margin:.1em 0 0;padding:.3em .2em;border:0;background:none;box-shadow:none;font:800 .62em/1.2 var(--go);color:#ffe2a0;text-decoration:underline;text-underline-offset:.2em;text-shadow:0 .08em .2em #000}
 @media (prefers-reduced-motion:reduce){#ovKura button.go.kane.kawari{animation:none}}
 /* 背の低い画面(高さ600相当より低い)では絵馬を小さくする。3つ当たりでも「続ける」が収まる */
 @media (min-aspect-ratio:360/600){
@@ -4834,7 +4862,8 @@ function showKura(){
       var b=btn(id===sel?'on':'',id==='all'?'全て':KURA_NA[id]+'の蔵',function(){sel=id;Array.prototype.forEach.call(kiri.children,function(x){x.classList.toggle('on',x===b);});nokoriNuri();});
       b.setAttribute('aria-label',id==='all'?'全ての蔵の残り':KURA_NA[id]+'の蔵の残り');kiri.appendChild(b);});
     fz.appendChild(kiri);}
-  ['ki','gin','kin'].forEach(function(c,g){var f=el('div','kf '+c);f.appendChild(el('span',null,BUGU_KAKU[g]));f.appendChild(el('b'));fd.push(f);fz.appendChild(f);});
+  ['ki','gin','kin'].forEach(function(c,g){var f=el('div','kf '+c);f.appendChild(el('span',null,BUGU_KAKU[g]));f.appendChild(el('b'));f.setAttribute('role','button');f.setAttribute('tabindex','0');f.onclick=function(){if(!kuraStop)kuraNakami(o);};fd.push(f);fz.appendChild(f);});
+  var nkb=btn('nakamib','中身と割合',function(){if(!kuraStop)kuraNakami(o);});nkb.setAttribute('aria-label','蔵の中身と、次の1枚で出る割合を見る');fz.appendChild(nkb);
   ba.appendChild(fz);nk.appendChild(ba);
   var kyo=el('div','kyo');nk.appendChild(kyo);
   var gw=el('div','gow');gw.appendChild(el('div','kofuda','ここからは小判'));
@@ -4894,9 +4923,24 @@ function showKura(){
     for(var q=0,f=1;q<5&&over();q++){f=Math.max(.7,f*nk.clientHeight/nk.scrollHeight-.01);nk.style.fontSize=f.toFixed(3)+'em';}}
 }
 /* 小判で開く最初の1回(その日)の確かめ。閉じるのは「開く」「やめる」だけ(Esc・外側の押しでは閉じない) */
+/* 蔵の中身の一覧(ユーザーの決定 2026-12-09「買った小判でも蔵開きはできる」に伴い、ストアの決まりに合わせて引く前に見せる)。
+   引くのは開いている蔵すべての札からなので、一覧も全部を合わせて出す。種ごとに大きな絵、格ごとの残りの枚数と、次の1枚でそれが出る割合。
+   見るだけの札だが、閉じるのは「閉じる」だけ */
+function kuraNakami(o){var B=buguInit(),ids=BUGU_KURA.filter(function(k){return B.kura[k.id];}),n=buguNokori(),zen=n[3];
+  var pct=function(x){return zen?(Math.round(x*1000/zen)/10).toFixed(1)+'%':'—';};
+  var w=el('div','nakami'),p=el('div','ban');p.appendChild(el('div','t','蔵の中身'));
+  p.appendChild(bunSet(el('div','m'),ids.map(function(k){return k.name;}).join('・')+'の札 残り'+zen+'枚から、1枚を引く。どの札も出る見込みは同じ'));
+  var kk=el('div','kaku');[0,1,2].forEach(function(g){var c=el('div','g g'+g);c.appendChild(el('span',null,BUGU_KAKU[g]));c.appendChild(el('b',null,n[g]+'枚'));c.appendChild(el('em',null,pct(n[g])));kk.appendChild(c);});p.appendChild(kk);
+  var hy=el('div','hyo'),hd=el('div','r hd');hd.appendChild(el('span','na',''));[0,1,2].forEach(function(g){hd.appendChild(el('span','c g'+g,BUGU_KAKU[g]));});hy.appendChild(hd);
+  Object.keys(BUGU).forEach(function(b){var a=[0,0,0],ari=false;ids.forEach(function(k){var x=B.kura[k.id][b];if(x){ari=true;for(var g=0;g<3;g++)a[g]+=x[g];}});if(!ari)return;
+    var r=el('div','r'),nm=el('span','na');nm.appendChild(buguImg(b,'e'));nm.appendChild(el('b',null,BUGU[b].name));r.appendChild(nm);
+    [0,1,2].forEach(function(g){var c=el('span','c g'+g+(a[g]?'':' kara'));c.appendChild(el('b',null,String(a[g])));c.appendChild(el('small',null,pct(a[g])));r.appendChild(c);});
+    r.setAttribute('aria-label',BUGU[b].name+' '+[0,1,2].map(function(g){return BUGU_KAKU[g]+'残り'+a[g]+'枚 '+pct(a[g]);}).join('、'));hy.appendChild(r);});
+  p.appendChild(hy);p.appendChild(bunSet(el('div','m sm'),'引いた札は蔵から減るので、割合は1枚ごとに変わる'));
+  var bs=el('div','bs');bs.appendChild(btn('','閉じる',function(){if(w.parentNode)w.parentNode.removeChild(w);}));p.appendChild(bs);w.appendChild(p);o.appendChild(w);}
 function kuraKakunin(o,ok){var w=el('div','kakunin'),p=el('div','ban');p.appendChild(el('div','t','小判を使って開く'));
   var r=el('div','ne');r.appendChild(el('i','kb'));r.appendChild(el('b',null,String(BUGU_NEDAN)));r.appendChild(el('span',null,'枚'));p.appendChild(r);
-  p.appendChild(el('div','m','今日の無料の回は使い切った。ここからは、小判で開く'));p.appendChild(el('div','m sm','手持ち 小判 '+String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')+'枚'));
+  p.appendChild(el('div','m','今日の無料の回は使い切った。ここからは、小判で開く'));p.appendChild(el('div','m sm','手持ち 小判 '+String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')+'枚'));var nkb=btn('nakamib','中身と割合を見る',function(){kuraNakami(o);});p.appendChild(nkb);
   var bs=el('div','bs');bs.appendChild(btn('','やめる',function(){if(w.parentNode)w.parentNode.removeChild(w);}));bs.appendChild(btn('kettei','開く',function(){if(w.parentNode)w.parentNode.removeChild(w);ok();}));p.appendChild(bs);w.appendChild(p);o.appendChild(w);}
 /* 家来 t の武具の効き目の合計を、短い字で */
 function buguKei(t){var o=buguOf(t);if(!o)return '';return Object.keys(BUGU_KIKI).filter(function(k){return o[k];}).map(function(k){return k==='d'?'痛手 −'+Math.round((1-1/(1+o[k]))*100)+'%':BUGU_KIKI[k].replace('得意な敵への攻撃','得意な敵').replace('攻撃の速さ','速さ').replace('起き上がる速さ','起き上がり')+' +'+Math.round(o[k]*100)+'%';}).join('・');}
