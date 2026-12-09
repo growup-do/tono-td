@@ -3128,11 +3128,11 @@ function makeUnit(type,slot){
           multi:0,yoko:b.yoko?1:0,tate:b.tate?1:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,rng:ch==='oikaze'?1.15:1,crit:(ch==='buun'?.1:0)+(type==='kabuki'&&p.l>=3?.12:0),leech:0,slow:0,charge:1,t:.3,sk:b.scd*.6,buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
 }
 /* 修羅の戦(ハードモード。ディレクション経由の注文 2026-12-09「形は任せる」)。新しい絵は使わない。
-   第SHURA_OPEN戦に勝つと開き、もう勝った戦だけを、出陣の前の画面で「修羅」に切り替えて遊べる(選んだ方を S.shuraSel に覚える)。
+   勝った戦から開く(ユーザーの決定 2026-12-09。第1戦に勝てば第1戦の修羅が遊べる)。もう勝った戦だけを、ホームの出陣の札か出陣の前の画面で「修羅」に切り替えて遊べる(選んだ方を S.shuraSel に覚える)。
    変わるのは敵の体力 SHURA.hp 倍・攻撃 SHURA.atk 倍だけ。神頼み(続けて負けた時の殿の体力増し)は付かず、負けても神頼みの数えに入れない。
    褒美: 勝つと小判がふつうの勝ち直しの SHURA.kb 倍。その戦で初めて修羅に勝つと、さらに初勝利の小判の半分(S.shuraKachi に戦の番号)。
-   無料の範囲(第10戦まで)の戦の修羅も、第10戦に勝てば遊べる */
-var SHURA_OPEN=10,SHURA={hp:1.5,atk:1.25,kb:1.5};
+   体験版(第10戦まで)でも、勝った戦の修羅は遊べる。初めて選べる時は、切り替えの「修羅」の字が朱にほのかに光る(S.shuraMita が付くまで) */
+var SHURA_OPEN=1,SHURA={hp:1.5,atk:1.25,kb:1.5};
 function shuraOpen(){return S.cleared>=SHURA_OPEN;}
 function shuraDekiru(n){return shuraOpen()&&n<=S.cleared;}
 function shuraKachi(n){return (S.shuraKachi||[]).indexOf(n)>=0;}
@@ -3150,7 +3150,7 @@ function shuraIku(n){return !!S.shuraSel&&shuraDekiru(n);}
    修羅が選べない戦では修羅を灰色にして(隠さない)、押すと理由を札の上に少し出す。灰色の間は S.shuraSel を変えず、shuraIku が ふつう にする */
 function homeShura(n,ik){var k=el('div','hsk'),ok=shuraDekiru(n);
   var fu=btn('','ふつう',function(){S.shuraSel=false;save();nuri();}),
-      sh=btn('sr','修羅',function(){if(!ok){homeShuraWake(ik,shuraOpen()?'この戦に勝つと、修羅で遊べます':'第'+kanNum(SHURA_OPEN)+'戦に勝つと、修羅が開きます');return;}S.shuraSel=true;S.shuraMita=1;sh.classList.remove('new');save();nuri();});
+      sh=btn('sr','修羅',function(){if(!ok){homeShuraWake(ik,'この戦に勝つと、修羅で遊べます');return;}S.shuraSel=true;S.shuraMita=1;sh.classList.remove('new');save();nuri();});
   var nuri=function(){var sr=shuraIku(n);fu.classList.toggle('on',!sr);sh.classList.toggle('on',sr);ik.classList.toggle('shura',sr);
     var t=ik.querySelector('.tag');if(t&&n!==S.lastLost&&n<=S.cleared)t.textContent=sr?'修羅':'もう一度';};
   if(!ok){sh.classList.add('dame');sh.setAttribute('aria-label','修羅(まだ選べない)');}else if(!S.shuraMita)sh.classList.add('new');
