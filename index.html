@@ -1839,7 +1839,7 @@ function helperNeed(n){return S.helperUsed?HELP_NEED+HELP_STEP*n:HELP_FIRST;}
 var TAIKEN=false;
 var DEV=!TAIKEN;
 /* 遊んだ人数を知るための Google アナリティクス(GA4)。体験版の時だけ使う。測定の番号(G-…)が空の間は、何も読み込まず何も送らない */
-var GA_ID='';
+var GA_ID='G-ENBHCBTB08';
 var GA_ON=TAIKEN&&/^G-[A-Z0-9]+$/.test(GA_ID);
 function gaYomu(){if(!GA_ON)return;try{window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};
     gtag('js',new Date());gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
