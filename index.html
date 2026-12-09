@@ -1338,6 +1338,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 #ovHome.tenshu{background-color:#2a2418;background-image:linear-gradient(180deg,#502e36 0%,#603629 10%,#312c1f 20%,#212214 30%,#332d15 40%,#614e3e 50%,#45392d 60%,#573d26 70%,#2a2a16 80%,#2c2a20 90%,#4f3f1e 100%)}
 #ovHome.tenshu .bgtint{background:linear-gradient(180deg,rgba(5,8,18,.55) 0%,rgba(5,8,18,0) 11%,rgba(5,8,18,0) 70%,rgba(5,8,18,.55) 84%,rgba(5,8,18,.85) 100%)}
 #ovHome.tenshu .shiroE{position:absolute;top:0;bottom:0;left:0;right:0;pointer-events:none;background-repeat:no-repeat}
+#ovHome.tenshu .tkYoru{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3;background:rgba(40,60,120,.16)}   /* 夜だけ。庭の家来(z 2)の上、札や上の段(z 4〜5)の下に青みを重ねる */
 /* 殿と家来: 広場(絵の高さの 33〜57%)に全員。1列7人を目安に列を足し(今の18人で3列、5列まで)、それでも多ければ列の人数を増やして小さくする(JS が位置と高さを入れる) */
 .niwa{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;pointer-events:none}
 .niwa .ke{position:absolute;display:flex;justify-content:center;align-items:flex-end}   /* 位置決めの箱(left・width・bottom・height)。動きは中の img */
@@ -5327,14 +5328,41 @@ function tekiOf(st){var a=armyOf(st.n);
    background-size: auto (h*100)% ・ 縦の位置 t/(1-h)*100 % で、背景の絵とぴったり重なる */
 var SHIRO_OBI={saku:{t:.24,h:.36},hori:{t:.53,h:.19}};
 function shiroDan(lv){var e=wallE(lv);return e>=2?2:e;}   /* 城の画面の段(wallE 0〜3)→ 絵の版(0・1・2)。3段目からは版2のまま */
-function shiroHaikei(){
+function shiroKaki(){
   var on=S.cleared>=CASTLE_OPEN,sd=on?shiroDan(S.fence):0,hd=on?shiroDan(S.moat):0,L=[];
   /* 先に書いたものが上。柵を水の上に(水の帯の上の端が、手前の柵にかかるため) */
   [['saku',sd],['hori',hd]].forEach(function(a){if(!a[1])return;var b=SHIRO_OBI[a[0]];
-    L.push('url(img/ui/kaki_'+a[0]+a[1]+'.png) 50% '+(b.t/(1-b.h)*100).toFixed(2)+'%/auto '+(b.h*100)+'% no-repeat');});
-  L.push('url(img/ui/shiro_haikei.jpg) 50% 0/auto 100% no-repeat');
-  return L.join(',');
+    L.push({k:a[0],bg:'url(img/ui/kaki_'+a[0]+a[1]+'.png) 50% '+(b.t/(1-b.h)*100).toFixed(2)+'%/auto '+(b.h*100)+'% no-repeat'});});
+  return L;
 }
+/* ---- 天守の背景を、時刻で替える(2026-12-10。天気は無しと決まった) ----
+   端末の時計と月ごとの区切り(TK_KUGIRI)で 朝・日中・夕方・夜 を決め、その時刻の絵だけを読む。開いたまま時刻をまたいだら、天守へ戻った時に替わる。
+   開発中は ?jikoku=asa|hiru|yugata|yoru で時刻を決め打ちできる(画面の中からは JIKOKU_T='yoru';showHome())。
+   土台の絵(4枚とも 720×1280・同じ構図)と、柵・堀の重ね(shiroKaki。夕方の絵に合わせて描いてある)は別の div。重ねには時刻ごとの filter(TK_KAKI)を掛けてなじませる */
+var TK_JIKOKU={asa:1,hiru:1,yugata:1,yoru:1};
+var TK_E={asa:'shiro_haikei_asa',hiru:'shiro_haikei_hiru',yugata:'shiro_haikei',yoru:'shiro_haikei_yoru'};   /* img/ui/ の jpg */
+/* 柵・堀の重ねを、その時刻の絵になじませる filter。柵の層は広場の土と左右の松まで含み、堀の層は夕日の照り返しのある水。
+   夜は月明かりの青い絵なので、明るさだけ落として mix-blend-mode:luminosity(色は下の夜の絵から取る)。こうしないと、土が橙のまま浮き、層の小さな抜けから青がのぞく。
+   朝・日中は luminosity にすると堀の水が下の空堀の土色になるので、ふつうに重ねる(土と柵は絵とほぼ同じ色) */
+var TK_KAKI={asa:{saku:'',hori:'saturate(.8)'},hiru:{saku:'',hori:'saturate(.75) brightness(1.04)'},yugata:{saku:'',hori:''},yoru:{saku:'brightness(.66)',hori:'brightness(.7)',mix:'luminosity'}};
+var TK_NIWA={yugata:'sepia(.16) saturate(1.08)',yoru:'brightness(.8) saturate(.85)'};   /* 庭の家来(.niwa の箱に掛ける)。夕方は少し橙、夜は暗く(青みは .tkYoru を重ねる) */
+/* 絵の左右の余りと、絵が読み込まれるまでの下敷き。その時刻の絵の左右の端の色を暗くしたもの(夕方は前からの #ovHome.tenshu と同じ) */
+var TK_SODE={
+  asa:'linear-gradient(180deg,#49526b 0%,#605a61 10%,#504027 20%,#342f17 30%,#372e12 40%,#644f3d 50%,#4a3c2c 60%,#64492e 70%,#2f2c15 80%,#312e1e 90%,#51411f 100%)',
+  hiru:'linear-gradient(180deg,#24446a 0%,#37546b 10%,#423d1b 20%,#242b15 30%,#2f2f15 40%,#63584a 50%,#504939 60%,#604f37 70%,#282e18 80%,#2e3424 90%,#565029 100%)',
+  yugata:'linear-gradient(180deg,#502e36 0%,#603629 10%,#312c1f 20%,#212214 30%,#332d15 40%,#614e3e 50%,#45392d 60%,#573d26 70%,#2a2a16 80%,#2c2a20 90%,#4f3f1e 100%)',
+  yoru:'linear-gradient(180deg,#041233 0%,#051b45 10%,#0d2730 20%,#142526 30%,#1e2b22 40%,#3d4963 50%,#2e3a4c 60%,#3f424c 70%,#182926 80%,#162730 90%,#333e3a 100%)'};
+var JIKOKU_T=(function(){if(!DEV||!window.location)return null;var j=(/[?&]jikoku=(\w+)/.exec(window.location.search)||[])[1];return TK_JIKOKU[j]?j:null;})();
+/* 時刻の区切り(端末の時計だけ。外のサービスは使わない)。月ごとに [朝, 日中, 夕方, 夜] の始まり(時。日本の日の出・日の入りの目安) */
+var TK_KUGIRI=[[6.5,9,15.5,17.5],[6,8.5,16,18],[5.5,8,16.5,18.5],[5,7.5,17,18.5],[4.5,7.5,17,19],[4.5,8,17.5,19.5],
+  [4.5,7.5,17.5,19.5],[5,8,17,19],[5,8,16.5,18.5],[5.5,8.5,16,17.5],[6,8.5,15.5,17],[6.5,9,15.5,17.5]];
+function tkJikoku(d){d=d||new Date();var h=d.getHours()+d.getMinutes()/60,k=TK_KUGIRI[d.getMonth()];return h>=k[0]&&h<k[1]?'asa':h>=k[1]&&h<k[2]?'hiru':h>=k[2]&&h<k[3]?'yugata':'yoru';}
+function tkF(a){var f=a.filter(function(x){return x;}).join(' ');return f||'none';}
+function jikokuHaikei(o,ji){var moto=el('div','shiroE');
+  o.style.background=TK_SODE[ji]+',#2a2418';   /* 下敷き: 絵が来るまで、その時刻の色(まっ暗や前の絵を見せない) */
+  moto.style.background='url(img/ui/'+TK_E[ji]+'.jpg) 50% 0/auto 100% no-repeat';o.appendChild(moto);
+  shiroKaki().reverse().forEach(function(a){var ka=el('div','shiroE shiroK');ka.style.background=a.bg;ka.style.filter=tkF([TK_KAKI[ji][a.k]]);if(TK_KAKI[ji].mix)ka.style.mixBlendMode=TK_KAKI[ji].mix;o.appendChild(ka);});   /* 堀を先に、柵をその上に。filter は層ごと */
+  return {ji:ji,niwa:tkF([TK_NIWA[ji]])};}
 /* 極上品の段(極上品の数 n → Math.ceil(n/2))と、その段の立ち絵。アイディアが gokuDan・GOKU_E を入れたらそちらを使う */
 function tenshuDan(t){if(typeof gokuDan==='function')return gokuDan(t);if(!S.bugu)return 0;var e=buguEq(t),n=0;
   e.w.concat(e.b).forEach(function(k){if(k&&+String(k).split('.')[1]===2)n++;});return Math.ceil(n/2);}
@@ -5590,7 +5618,7 @@ function showHome(){
   var mx=Math.min(S.cleared+1,PLAY_N);
   if(!homeSel||homeSel>mx)homeSel=(S.lastLost&&S.lastLost<=mx)?S.lastLost:mx;
   var n=homeSel,st=STAGES[n-1];
-  var sE=el('div','shiroE');sE.style.background=shiroHaikei();o.appendChild(sE);   /* 背景は自分の城。柵と水は城の画面の段で育つ */
+  var tkH=jikokuHaikei(o,JIKOKU_T||tkJikoku());   /* 背景は自分の城(時刻の絵)。柵と水は城の画面の段で育つ */
   o.appendChild(el('div','bgtint'));
   /* 上の段: 殿の札(顔・Lv・経験値の目盛り。押すと家来の画面)と小判 — 今のまま */
   var tp=el('div','htop'),tf=el('div','hfuda tono'),kao=el('div','kao'),ki=el('img');ki.alt='';ki.src='img/ui/icon_tono.png';
@@ -5607,6 +5635,8 @@ function showHome(){
   if(S.charm&&CHARM[S.charm]){var om=el('div','omaji');om.appendChild(el('span','chip midori','おまじない'));om.appendChild(document.createTextNode(CHARM[S.charm].name+'(次の戦いだけ、'+CHARM[S.charm].d+')'));o.appendChild(om);}
   /* 殿と家来: 全員を広場に */
   var nw=tenshuNiwa();o.appendChild(nw);niwaUgokasu(nw);   /* 57章 */
+  if(tkH.niwa!=='none')nw.style.filter=tkH.niwa;   /* 夕方・夜は庭の家来の色も合わせる(img ではなく箱に掛ける。img のアニメ・drop-shadow とぶつけない) */
+  if(tkH.ji==='yoru')o.appendChild(el('div','tkYoru'));
   /* ◀ [戦の札] ▶。札の左は戦場の小さな絵(押すと戦を選ぶ)、右は第○戦・名と出陣 */
   var fr=el('div','hfuda2'),ik=el('div','ikf');
   var pv=maruShirushi(btn('ya','◀',function(){homeSel=n-1;homeQuiet=true;showHome();}));if(pv.setAttribute)pv.setAttribute('aria-label','前の戦へ');if(n<=1)pv.disabled=true;
