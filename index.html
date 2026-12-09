@@ -369,6 +369,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 #ovIroMihon .imr.yoko i{border-radius:.4em;padding:.2em}
 #ovIroMihon .imr.yoko span{display:block;font:700 .58em var(--go);color:#fff;text-shadow:0 1px 2px #000;text-align:center}
 .shurak.shura .setu{color:#ffc8b8}
+.shurak .shurain{display:inline-block;padding:.28em 1.1em;border:.1em solid #ffd56a;border-radius:.45em;background:linear-gradient(#cf3a22,#7a140a);color:#fff0e0;font:800 .92em/1 var(--go);letter-spacing:.3em;text-indent:.3em;box-shadow:0 0 .7em rgba(230,70,40,.55),0 .15em .4em rgba(0,0,0,.5)}
 .sam .srk{position:absolute;left:.15em;top:.15em;width:1.35em;height:1.35em;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#b8200f;border:.08em solid #ffd8a0;color:#fff0e0;font:900 .72em/1 var(--min);z-index:2}
 #ovKura .kakunin button.nakamib{width:auto;height:auto;margin:.5em auto 0;padding:.3em .4em;border:0;background:none;box-shadow:none;font:800 .78em/1.2 var(--go);color:#ffe2a0;text-decoration:underline;text-underline-offset:.2em}
 /* 蔵の中身の一覧(2026-12-09)。枠は外の1つだけ。武具の絵を大きく、数と割合は格の色で */
@@ -1502,7 +1503,11 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .ikf .hsk button::after{content:'';position:absolute;left:0;right:0;top:-.45em;bottom:-.45em}
 .ikf button.shutsujin{height:3.4em}
 /* その戦に勝った印: 朱の丸い判子(字は無し)。金の地にも朱の地にも見えるよう、淡い金の縁を付ける */
-.ikf .hsk .kc{flex-shrink:0;width:.7em;height:.7em;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e8452a,#a3180a);box-shadow:0 0 0 .1em #ffe2a0,0 .05em .15em rgba(0,0,0,.6)}
+/* 勝ちの印は、金の「勝」の判子(ユーザーの決定 2026-12-09「勝の判子がいい」)。地は濃い墨の角丸、縁と字は金。
+   金の地(ふつうを選んだ時)・朱の地(修羅を選んだ時)・暗い地(選んでいない方)のどれでも、墨の地の上の金の字として読める */
+.ikf .hsk .kc{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:1.22em;height:1.22em;box-sizing:border-box;border-radius:.22em;
+  background:#1e1208;border:.08em solid #e8c066;color:#ffd977;font:900 .9em/1 var(--min);font-style:normal;letter-spacing:0;box-shadow:0 .05em .15em rgba(0,0,0,.6)}
+.ikf .hsk button{padding:0 .34em;gap:.22em}
 /* 46章: 戦の前の画面に、武将の大きな絵(img/ui/oki_<名>.png 720×960、地は透明)。大きな絵がある時は .bsho に oki が付き、前の小さな立ち絵と床の光は隠す。
    字と札は画面の大きさに合わせて伸び縮みさせる(前は 16px に決めていたので、幅の広い窓では字とボタンが小さかった) */
 .bsho{font-size:1em}
@@ -3152,18 +3157,21 @@ function makeUnit(type,slot){
    褒美: 勝つと小判がふつうの勝ち直しの SHURA.kb 倍。その戦で初めて修羅に勝つと、さらに初勝利の小判の半分(S.shuraKachi に戦の番号)。
    体験版(第10戦まで)でも、勝った戦の修羅は遊べる。初めて選べる時は、切り替えの「修羅」の字が朱にほのかに光る(S.shuraMita が付くまで) */
 var SHURA_OPEN=1,SHURA={hp:1.5,atk:1.25,kb:1.5};
+/* 序盤の修羅の小判は控えめ(ユーザーの決定 2026-12-09「序盤の小判は抑える」)。第 SHURA_JO.n 戦までは、勝ち直しの倍率を SHURA_JO.kb、初めての上乗せを SHURA_JO.hatsu 倍にする。第11戦からは今のまま */
+var SHURA_JO={n:10,kb:1.1,hatsu:.25};
+function shuraKbOf(n){return n<=SHURA_JO.n?SHURA_JO.kb:SHURA.kb;}
 function shuraOpen(){return S.cleared>=SHURA_OPEN;}
 function shuraDekiru(n){return shuraOpen()&&n<=S.cleared;}
 function shuraKachi(n){return (S.shuraKachi||[]).indexOf(n)>=0;}
-function shuraHatsuKb(n){return Math.round((12+n*3)/2);}
+function shuraHatsuKb(n){return Math.round((12+n*3)/2*(n<=SHURA_JO.n?SHURA_JO.hatsu:1));}
 /* 出陣の前の画面の「ふつう / 修羅」の切り替え。修羅が選べない戦では null */
-function shuraKiri(n){if(!shuraDekiru(n))return null;var w=el('div','shurak'),k=el('div','kiri'),setu=el('div','setu');
-  var nuri=function(){fu.classList.toggle('on',!S.shuraSel);sh.classList.toggle('on',!!S.shuraSel);w.classList.toggle('shura',!!S.shuraSel);
-    setu.innerHTML='';if(S.shuraSel){setu.appendChild(el('span',null,'敵の体力'+SHURA.hp+'倍・攻撃'+SHURA.atk+'倍'));setu.appendChild(el('span',null,'勝てば小判'+SHURA.kb+'倍'+(shuraKachi(n)?'':'(初めては +'+shuraHatsuKb(n)+'枚)')));}
-    else setu.appendChild(el('span',null,'修羅: 敵が強く、勝てば小判が増える'));};
-  var fu=btn('','ふつう',function(){S.shuraSel=false;save();nuri();}),sh=btn('sr','修羅',function(){S.shuraSel=true;S.shuraMita=1;save();nuri();});
-  if(!S.shuraMita)sh.classList.add('new');
-  k.appendChild(fu);k.appendChild(sh);w.appendChild(k);w.appendChild(setu);nuri();return w;}
+/* 出陣の前の画面の印(ユーザーの決定 2026-12-09「出陣押した後の画面では切り替えは不要」)。選ぶのはホームの札だけ。
+   修羅で出る時だけ、押せない朱の印「修羅」と、敵の強さと小判の短い説明を出す。ふつうの時は何も出さない */
+function shuraShirushi(n){if(!shuraIku(n))return null;var w=el('div','shurak shura'),setu=el('div','setu');
+  w.appendChild(el('span','shurain','修羅'));
+  var kb=shuraKbOf(n);setu.appendChild(el('span',null,'敵の体力'+SHURA.hp+'倍・攻撃'+SHURA.atk+'倍'));
+  setu.appendChild(el('span',null,(kb>1?'勝てば小判'+kb+'倍':'勝てば小判はふつうの勝ち直しと同じ')+(shuraKachi(n)||!shuraHatsuKb(n)?'':'(初めては +'+shuraHatsuKb(n)+'枚)')));
+  w.appendChild(setu);return w;}
 function shuraIku(n){return !!S.shuraSel&&shuraDekiru(n);}
 /* ホームの出陣の札の「ふつう | 修羅」(ユーザーの注文 2026-12-09)。選んだ方は出陣の前の画面と同じ S.shuraSel。
    修羅が選べない戦では修羅を灰色にして(隠さない)、押すと理由を札の上に少し出す。灰色の間は S.shuraSel を変えず、shuraIku が ふつう にする */
@@ -3171,10 +3179,10 @@ function homeShura(n,ik){var k=el('div','hsk'),ok=shuraDekiru(n);
   var fu=btn('','ふつう',function(){S.shuraSel=false;save();nuri();}),
       sh=btn('sr','修羅',function(){if(!ok){homeShuraWake(ik,'この戦に勝つと、修羅で遊べます');return;}S.shuraSel=true;S.shuraMita=1;sh.classList.remove('new');save();nuri();});
   /* 勝った印(字は足さない朱の丸い判子)。ふつうは n<=S.cleared、修羅は shuraKachi(n) */
-  if(n<=S.cleared){fu.appendChild(el('i','kc'));fu.setAttribute('aria-label','ふつう(勝った)');}
-  if(ok&&shuraKachi(n)){sh.appendChild(el('i','kc'));sh.setAttribute('aria-label','修羅(勝った)');}
+  if(n<=S.cleared){fu.appendChild(el('i','kc','勝'));fu.setAttribute('aria-label','ふつう(勝った)');}
+  if(ok&&shuraKachi(n)){sh.appendChild(el('i','kc','勝'));sh.setAttribute('aria-label','修羅(勝った)');}
   var nuri=function(){var sr=shuraIku(n);fu.classList.toggle('on',!sr);sh.classList.toggle('on',sr);ik.classList.toggle('shura',sr);
-    var t=ik.querySelector('.tag');if(t&&n!==S.lastLost&&n<=S.cleared)t.textContent=sr?'修羅':'もう一度';};
+};
   if(!ok){sh.classList.add('dame');sh.setAttribute('aria-label','修羅(まだ選べない)');}else if(!S.shuraMita)sh.classList.add('new');
   k.appendChild(fu);k.appendChild(sh);k.nuri=nuri;return k;}
 function homeShuraWake(ik,s){var h=ik.querySelector('.hskw');if(!h){h=el('div','hskw');ik.appendChild(h);}h.textContent=s;h.classList.add('on');
@@ -4192,7 +4200,7 @@ function showBushoIntro(n){
   if(st.mid){var mi=el('img');mi.src='img/ui/eicon_mid.png';mi.alt=st.mid;tr.appendChild(mi);}
   var fb=el('img','bo');fb.src=bface(id);fb.alt=bo.name;tr.appendChild(fb);o.appendChild(tr);
   var sh=el('div','shita');sh.appendChild(btn('sm','戻る',showHome));
-  var sk=shuraKiri(n);if(sk)o.appendChild(sk);
+  var sk=shuraShirushi(n);if(sk)o.appendChild(sk);
   var gb=btn('go','',function(){startBattle(n,shuraIku(n));});gb.appendChild(moji('w_shutsujin','出陣'));sh.appendChild(gb);o.appendChild(sh);
   ov.classList.add('on');
   bushoOki(o,id);   /* 46章 */
@@ -5378,7 +5386,7 @@ function finish(win){
   var st=G.st,first=win&&S.cleared<st.n,lines=[],gain=0,tOk=tsutoOpen();   /* 務めは、開いたあとの戦から数える */
   if(win){
     gain=first?(12+st.n*3):(4+st.n);   /* 初めて勝ったとき 12+3n、もう勝った戦いは 4+n */
-    var shuraLuck=null;if(G.shura){gain=Math.round(gain*SHURA.kb);if(!shuraKachi(st.n)){gain+=shuraHatsuKb(st.n);if(!S.shuraKachi)S.shuraKachi=[];S.shuraKachi.push(st.n);shuraLuck='修羅の戦に初めて勝った。小判が増えた';}}
+    var shuraLuck=null;if(G.shura){gain=Math.round(gain*shuraKbOf(st.n));if(!shuraKachi(st.n)){var hk=shuraHatsuKb(st.n);gain+=hk;if(!S.shuraKachi)S.shuraKachi=[];S.shuraKachi.push(st.n);if(hk)shuraLuck='修羅の戦に初めて勝った。小判が増えた';}}
     var luck=[],luckK=[];
     if(G.charm==='fuku'){gain=Math.round(gain*1.5);luck.push('おまじない「福」で、小判が1.5倍になった');}
     if(lucky('otoshimono')){gain*=2;luck.push('道に小判が落ちていた。小判が2倍になった');luckK.push({k:'otoshimono'});}
@@ -5948,7 +5956,7 @@ function showHome(){
   var go=btn('shutsujin','',function(){showIntro(n);});
   go.appendChild(el('i','hana'));go.appendChild(mojiIn('b','w_shutsujin','出陣'));go.appendChild(el('i','hana'));go.setAttribute('aria-label','出陣');
   mae.appendChild(go);ik.appendChild(mae);
-  var tag=n===S.lastLost?'再挑戦':(n<=S.cleared?(shuraIku(n)?'修羅':'もう一度'):'');if(tag)ik.appendChild(el('span','tag',tag));
+  if(n===S.lastLost)ik.appendChild(el('span','tag','再挑戦'));   /* 「修羅」「もう一度」の小札は、切り替えの勝の判子と役目が重なるので出さない(ユーザーの決定 2026-12-09)。負けた戦の「再挑戦」だけ残す */
   hsk.nuri();
   var tkOwari=TAIKEN&&n>=PLAY_N&&S.cleared>=PLAY_N;   /* 体験版の最後の戦に勝った後は、▶ で「続きはアプリで」を出す */
   var nx=maruShirushi(btn('ya','▶',function(){if(tkOwari){taikenShirase();return;}homeSel=n+1;homeQuiet=true;showHome();}));if(nx.setAttribute)nx.setAttribute('aria-label','次の戦へ');if(n>=mx&&!tkOwari)nx.disabled=true;
@@ -6101,7 +6109,7 @@ function showIntro(n){
     p.appendChild(el('div','box',yo.how));
   }
   var tk=tenkiBlock(st.tm,st.wx);if(tk)p.appendChild(tk);
-  var sk=shuraKiri(n);if(sk)p.appendChild(sk);   /* 修羅の切り替えは、天気の段のすぐ下(中身の中)。下の帯に入れると、敵と道具の列が帯の後ろに隠れた */   /* 天気の効き目は、敵と味方に分けた丸い絵と短い言葉で見せる */
+  var sk=shuraShirushi(n);if(sk)p.appendChild(sk);   /* 修羅の切り替えは、天気の段のすぐ下(中身の中)。下の帯に入れると、敵と道具の列が帯の後ろに隠れた */   /* 天気の効き目は、敵と味方に分けた丸い絵と短い言葉で見せる */
   var er=el('div','row');
   Object.keys(tekiWari(st)).forEach(function(k){er.appendChild(wakuOf('img/ui/eicon_'+k+'.png',ET[k].name,null,jiIcon(ET[k].ch)));});   /* 印の絵が無い敵(水軍兵)は丸に字 */
   if(st.mid)er.appendChild(wakuOf('img/ui/eicon_mid.png',st.mid));
