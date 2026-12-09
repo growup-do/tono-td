@@ -1484,6 +1484,14 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .ikf .hskw{position:absolute;left:.4em;right:.4em;bottom:calc(100% + .7em);z-index:3;padding:.5em .6em;border:.1em solid #ffd56a;border-radius:.5em;
   background:rgba(70,18,10,.94);font:700 .74em/1.3 var(--go);color:#fff0e0;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 .ikf .hskw.on{opacity:1}
+/* 出陣の札の右側の上下の空きを揃える(ユーザーの指摘 2026-12-09「上の方、空いててバランスおかしい」)。
+   上だけの余白(.95em)をやめ、上と下に同じ余白。段の間は space-between で均等。空いた分で出陣を少し高くする。
+   上の段の切り替えに、右上の小札(もう一度など)が掛からないよう、小札と「武将の戦」を少し上へ出す */
+.ikf .mae{padding:.33em .15em .33em .3em}
+.ikf .mae .mei{margin-top:0}
+.ikf button.shutsujin{height:3.15em;margin-top:0}
+.ikf .tag,.ikf .bsen{top:-1.15em}
+.ikf .hskw{bottom:calc(100% + 1.3em)}
 /* 46章: 戦の前の画面に、武将の大きな絵(img/ui/oki_<名>.png 720×960、地は透明)。大きな絵がある時は .bsho に oki が付き、前の小さな立ち絵と床の光は隠す。
    字と札は画面の大きさに合わせて伸び縮みさせる(前は 16px に決めていたので、幅の広い窓では字とボタンが小さかった) */
 .bsho{font-size:1em}
