@@ -5939,7 +5939,8 @@ function taikenMadaMiseru(){if(!TAIKEN||S.cleared<PLAY_N||S.taikenMita)return;va
   S.taikenMita=1;save();taikenShirase();}
 /* 体験版の続きの知らせ(ユーザーの決め 2026-12-09)。広告バナーの絵1枚(縦長 2:3)と「城へ戻る」だけ。
    絵は体験版の時だけ読む(TK_BAN)。絵が読めない時(まだ置いていない時も)は、短い知らせの文(taikenMoji)に戻る */
-var TAIKEN_E='img/ui/taiken_banner.jpg',TK_BAN=null;
+var TAIKEN_E='img/ui/taiken_banner.jpg?v=2',   /* 絵を同じ名で差し替えたら ?v= の数を上げる(端末に残った古い絵を使わせないため) */
+  TK_BAN=null;
 if(TAIKEN){TK_BAN=new Image();TK_BAN.src=TAIKEN_E;}
 function taikenShirase(){var ov=$('ovTaiken');if(!ov){ov=el('div','ov');ov.id='ovTaiken';document.body.appendChild(ov);
     window.addEventListener('resize',function(){if(ov.classList.contains('on'))taikenOokisa(ov);});}
