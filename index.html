@@ -344,9 +344,33 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .shurak .setu span{display:block}
 #ovTaiken>.ita{margin-top:auto}   /* 札を縦の真ん中へ(justify-content:center だと、背の低い画面で上が切れて巻き戻せないので、上下の auto の余白で寄せる) */
 #ovTaiken>.shita-hari{margin-bottom:auto}
-#ovTaiken .tkz{display:flex;justify-content:center;align-items:flex-end;gap:.6em;margin:.1em 0 .4em}
-#ovTaiken .tkz img{display:block;height:11em;width:auto}
-#ovTaiken .tkz img.kage{height:10em;filter:brightness(0) invert(.42) opacity(.8)}   /* 次の相手の影。輪郭が分かる明るさの灰 */
+#ovTaiken .tkbu{position:relative;margin:.1em 0 0}
+#ovTaiken .tkbu .nami{display:flex;justify-content:center;align-items:flex-end;height:6.6em}
+#ovTaiken .tkbu .nami img{display:block;position:relative;height:100%;width:auto;margin:0 -1.05em}
+#ovTaiken .tkbu .nami img.kage{height:92%;filter:brightness(0) invert(.42) opacity(.85)}   /* まだ見ぬ武将の影。輪郭が分かる灰 */
+#ovTaiken .tkbu .cap{position:relative;z-index:20;margin-top:-.9em;text-align:center;font:900 1em var(--min);color:#ffe2a0;text-shadow:0 .08em .2em #000,0 0 .5em #000}
+#ovTaiken b{font-weight:900}
+#ovTaiken .tkbu .cap b{font-size:1.5em;color:#ffd56a;margin:0 .05em}
+#ovTaiken small{font-size:.7em;color:#d8c9a4;font-weight:700}
+#ovTaiken .tkkazu{display:flex;justify-content:center;gap:.2em;margin:.3em 0 .2em;border-top:1px solid rgba(231,185,85,.3);border-bottom:1px solid rgba(231,185,85,.3);padding:.25em 0}
+#ovTaiken .tkkazu .k{flex:1 1 0;min-width:0;text-align:center;font-family:var(--min);color:#ffe2a0;line-height:1.05}
+#ovTaiken .tkkazu i{display:block;font-style:normal;font-size:.78em;font-weight:700;color:#d8c9a4}
+#ovTaiken .tkkazu b{font-size:2.1em;color:#ffd56a;text-shadow:0 .06em 0 #7a4a10,0 0 .4em rgba(255,200,90,.35)}
+#ovTaiken .tkkazu u{text-decoration:none;font-weight:900;font-size:1em;margin-left:.05em}
+#ovTaiken .tkkazu small{display:block}
+#ovTaiken .tkkao{display:flex;flex-wrap:wrap;justify-content:center;gap:.22em;margin:.35em auto .25em;max-width:18.5em}
+#ovTaiken .tkkao span{display:block;width:1.8em;height:1.8em;border-radius:50%;overflow:hidden;background:#1a2346;box-shadow:0 0 0 .08em rgba(231,185,85,.55)}
+#ovTaiken .tkkao img{display:block;width:100%;height:100%;object-fit:cover}
+#ovTaiken .tkkao span.kage{box-shadow:0 0 0 .08em rgba(231,185,85,.2)}
+#ovTaiken .tkkao span.kage img{filter:brightness(0) invert(.38)}
+#ovTaiken .tkmi{display:flex;justify-content:center;gap:.4em;margin:.35em 0 .2em}
+#ovTaiken .tkmi .m{flex:1 1 0;min-width:0;text-align:center}
+#ovTaiken .tkmi .m>img,#ovTaiken .tkmi .m>span{display:block;margin:0 auto .15em;width:3.3em;height:3.3em;border-radius:50%;box-shadow:0 0 0 .12em #e7b955,0 .15em .3em rgba(0,0,0,.6);background:#1a2346}
+#ovTaiken .tkmi .m>img.kao{object-fit:cover;object-position:50% 8%}
+#ovTaiken .tkmi .baisoku{font:900 1.25em/2.64em var(--go);width:2.64em;height:2.64em;color:#ffd56a;letter-spacing:-.12em;text-indent:-.1em}
+#ovTaiken .tkmi .m>span.shiro{background:#5b8fd0 url(img/ui/shiro_haikei_hiru.jpg) 50% 12%/260% auto no-repeat}   /* 城の背景の絵の天守のあたり */
+#ovTaiken .tkmi p{margin:0;font:700 .78em/1.25 var(--min);color:#ffe2a0}
+#ovTaiken .tkshura{margin:.3em .2em 0;font-size:.78em;line-height:1.45;color:#e6dcc4;text-align:center}
 #ovIroMihon .iromihon{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em .3em}
 #ovIroMihon .im{display:grid;grid-template-columns:1fr 1fr;align-items:end;justify-items:center;background:rgba(70,90,70,.55);border-radius:.4em;padding:.3em .2em .2em}
 #ovIroMihon .im img{width:100%;max-height:5.2em;object-fit:contain}
@@ -2221,7 +2245,10 @@ var STAGES=SEN.map(function(r,i){var o={n:i+1,name:r[0],tm:r[1].charAt(0),wx:r[1
 var ARMY_RE=new RegExp('^e_('+SHOU.map(function(c){return c.army.replace('_','');}).filter(function(a,i,l){return a&&l.indexOf(a)===i;}).join('|')+')_');
 function shouOf(n){for(var i=0;i<SHOU.length;i++)if(n>=SHOU[i].from&&n<=SHOU[i].to)return SHOU[i];return SHOU[SHOU.length-1];}
 /* 遊べる戦の数。表はこの先まであるが、中身ができるまでは戦の一覧で「支度中」にする。開発用: ?upto=30 で先まで遊べる(試走と確かめ用) */
-var PLAY_N=TAIKEN?10:40;   /* 体験版は第10戦まで */
+var HONPEN_N=40;   /* アプリ(作業場の版)で今遊べる戦の数 */
+var PLAY_N=TAIKEN?10:HONPEN_N;   /* 体験版は第10戦まで */
+/* 体験版の見どころの画面に出す「予定」の数。データには無いので、企画書の決めを写す(全100戦・第10〜100戦の5戦ごとに武将で19人) */
+var YOTEI_SEN=100,YOTEI_BUSHO=19;
 if(DEV){var upto=/[?&]upto=(\d+)/.exec(window.location?window.location.search:'');if(upto)PLAY_N=Math.min(STAGES.length,+upto[1]);}
 /* 負けたときのヒント。HINT=ステージごとの一言(手で書く)。hintFor が、おすすめの構成・道具・一言の3行を作る */
 var HINT={
@@ -5933,12 +5960,31 @@ function coachSwap(o,nb){
 function taikenMadaMiseru(){if(!TAIKEN||S.cleared<PLAY_N||S.taikenMita)return;var o=$('ovHome');if(!o.classList.contains('on'))return;   /* 城を離れたら、次に城へ戻った時に出す */
   if(o.querySelector('.tsutohajime,.hmado')||document.querySelector('.ov.on:not(#ovHome)')){setTimeout(taikenMadaMiseru,600);return;}   /* ほかの案内や画面が出ている間は待つ(重ねない) */
   S.taikenMita=1;save();taikenShirase();}
+/* 体験版の見どころの画面(続きは iPhone アプリで)。数はデータから数える。まだ無い物は「予定」と書く */
+function taikenKazu(){var hon=STAGES.filter(function(st){return st.n<=HONPEN_N;}),hei={},busho=[];
+  hon.forEach(function(st){for(var k in st.mix)if(ET[k]&&k!=='mid'&&k!=='boss')hei[k]=1;if(st.boss)busho.push(st.boss===true?'yoshimoto':st.boss);});
+  return {sen:HONPEN_N,senYotei:YOTEI_SEN,busho:busho,bushoYotei:YOTEI_BUSHO,hei:Object.keys(hei).length,kerai:Object.keys(UT).filter(function(k){return k!=='tono';}).length,otasuke:Object.keys(HELPERS).length};}
+function tkP(h){var q=el('p');q.innerHTML=h;return q;}
+function kanSu(n){return n===100?'百':kanNum(n);}
 function taikenShirase(){var ov=$('ovTaiken');if(!ov){ov=el('div','ov');ov.id='ovTaiken';document.body.appendChild(ov);}
-  ov.innerHTML='';var p=panel(ov,'続きは iPhone アプリで');
-  var e=el('div','tkz'),a=el('img');a.alt='';a.src='img/tono_win.png';e.appendChild(a);var b=el('img','kage');b.alt='';b.src='img/dosan.png';e.appendChild(b);p.appendChild(e);
-  p.appendChild(el('div','box','体験版は第'+kanNum(PLAY_N)+'戦まで。第'+kanNum(PLAY_N+1)+'戦から先(美濃の蝮・斎藤道三との戦いなど)は、iPhone アプリで遊べるよう制作中でござる。'));
-  p.appendChild(el('div','box','勝った戦は「修羅」(敵が強く、小判が増える)でも遊べます。家来を育てて、腕を磨いてお待ちくだされ。'));
-  var sh=el('div','shita-hari');sh.appendChild(btn('go','城へ戻る',function(){ov.classList.remove('on');}));ov.appendChild(sh);ov.classList.add('on');}
+  ov.innerHTML='';var pn=panel(ov,'続きは iPhone アプリで'),p=el('div','tkn'),K=taikenKazu();pn.appendChild(p);
+  /* 敵の武将の並び。倒した義元は明るく、まだ見ぬ武将は影 */
+  var bu=el('div','tkbu'),nr=el('div','nami');K.busho.forEach(function(b,i){var im=el('img',b==='yoshimoto'?'':'kage');im.alt='';im.src='img/'+b+'.png';im.style.zIndex=10-Math.abs(i-3);nr.appendChild(im);});bu.appendChild(nr);
+  var bc=el('div','cap');bc.innerHTML='敵の武将 <b>'+kanSu(K.bushoYotei)+'</b>人<small>(予定)</small>';bu.appendChild(bc);p.appendChild(bu);
+  /* 大きな数 */
+  var ka=el('div','tkkazu');[[kanSu(K.senYotei),'戦','全','(予定)'],[kanSu(K.hei),'種','敵の兵',''],[kanSu(K.kerai),'人','家来','']].forEach(function(a){var c=el('div','k');c.innerHTML='<i>'+a[2]+'</i><b>'+a[0]+'</b><u>'+a[1]+'</u>'+(a[3]?'<small>'+a[3]+'</small>':'');ka.appendChild(c);});p.appendChild(ka);
+  /* 家来の顔。加わった家来は明るく、まだの家来は影 */
+  var kr=el('div','tkkao');K_ORDER.filter(function(k){return S.owned.indexOf(k)>=0;}).concat(K_ORDER.filter(function(k){return k!=='tono'&&S.owned.indexOf(k)<0;})).forEach(function(k){var w=el('span',S.owned.indexOf(k)>=0?'':'kage');w.appendChild(kKaoImg(k));kr.appendChild(w);});p.appendChild(kr);
+  /* そのほかの見どころ(絵と一言) */
+  var mi=el('div','tkmi');
+  var a1=el('div','m');a1.appendChild(el('span','baisoku','▶▶'));a1.appendChild(tkP('2倍速で<br>さくさく'));mi.appendChild(a1);
+  var a2=el('div','m'),i2=el('img','kao');i2.alt='';i2.src='img/dosan.png';a2.appendChild(i2);a2.appendChild(tkP('倒した武将が<br>お助けに'));mi.appendChild(a2);
+  var a3=el('div','m'),i3=el('span','shiro');a3.appendChild(i3);a3.appendChild(tkP('城に石垣を<br>築く'));mi.appendChild(a3);
+  p.appendChild(mi);
+  p.appendChild(el('div','tkshura','第'+kanNum(PLAY_N+1)+'戦から先は、iPhone アプリで制作中でござる。勝った戦は「修羅」(敵が強く、小判が増える)でも遊べます。'));
+  var sh=el('div','shita-hari');sh.appendChild(btn('go','城へ戻る',function(){ov.classList.remove('on');}));ov.appendChild(sh);ov.classList.add('on');
+  /* 中身は、窓の大きさに合わせて大きくする(16px で 375×667 にちょうど収まる作り。高さ27.5em・幅21.5em ほど) */
+  p.style.fontSize=Math.max(16,Math.min(23,(ov.clientHeight-170)/27.5,(ov.clientWidth-30)/21.5))+'px';}
 /* 戦を選ぶ小窓。閉じるのは × だけ(外側を押しても Esc でも閉じない)。戦いを押すと、その戦いを選んで小窓を閉じる(すぐには始めない) */
 function showStageList(){
   var o=$('ovHome'),m=el('div','hmado'),p=panel(m,'戦を選ぶ');sakujiNi(p.querySelector('h2'),'daiji_ikusa_erabu');
