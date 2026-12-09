@@ -347,9 +347,9 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 #ovTaiken .tkz{display:flex;justify-content:center;align-items:flex-end;gap:.6em;margin:.1em 0 .4em}
 #ovTaiken .tkz img{display:block;height:11em;width:auto}
 #ovTaiken .tkz img.kage{height:10em;filter:brightness(0) invert(.42) opacity(.8)}   /* 次の相手の影。輪郭が分かる明るさの灰 */
-#ovTaiken>.tkban{position:relative;margin:auto;flex-shrink:0}   /* 上下左右の真ん中。幅と高さは taikenOokisa が px で決める */
-#ovTaiken>.tkban img{display:block;border-radius:.4em;box-shadow:0 .3em 1em rgba(0,0,0,.65)}
-#ovTaiken>.tkban>.shita-hari{position:absolute;left:9%;right:9%;bottom:1.6%;margin:0}   /* 絵のいちばん下の1割(空けて描く所)に重ねる */
+#ovTaiken>.tkban{margin:auto auto 0;flex-shrink:0}   /* 絵とボタンをまとめて縦の真ん中へ。絵の幅と高さは taikenOokisa が px で決める。枠では囲まない */
+#ovTaiken>.tkban img{display:block;border-radius:.25em;box-shadow:0 .3em 1em rgba(0,0,0,.65)}
+#ovTaiken.e>.shita-hari{margin-top:.5em}
 #ovIroMihon .iromihon{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em .3em}
 #ovIroMihon .im{display:grid;grid-template-columns:1fr 1fr;align-items:end;justify-items:center;background:rgba(70,90,70,.55);border-radius:.4em;padding:.3em .2em .2em}
 #ovIroMihon .im img{width:100%;max-height:5.2em;object-fit:contain}
@@ -5939,7 +5939,7 @@ function taikenMadaMiseru(){if(!TAIKEN||S.cleared<PLAY_N||S.taikenMita)return;va
   S.taikenMita=1;save();taikenShirase();}
 /* 体験版の続きの知らせ(ユーザーの決め 2026-12-09)。広告バナーの絵1枚(縦長 2:3)と「城へ戻る」だけ。
    絵は体験版の時だけ読む(TK_BAN)。絵が読めない時(まだ置いていない時も)は、短い知らせの文(taikenMoji)に戻る */
-var TAIKEN_E='img/ui/taiken_banner.png',TK_BAN=null;
+var TAIKEN_E='img/ui/taiken_banner.jpg',TK_BAN=null;
 if(TAIKEN){TK_BAN=new Image();TK_BAN.src=TAIKEN_E;}
 function taikenShirase(){var ov=$('ovTaiken');if(!ov){ov=el('div','ov');ov.id='ovTaiken';document.body.appendChild(ov);
     window.addEventListener('resize',function(){if(ov.classList.contains('on'))taikenOokisa(ov);});}
@@ -5949,14 +5949,13 @@ function taikenShirase(){var ov=$('ovTaiken');if(!ov){ov=el('div','ov');ov.id='o
   TK_BAN.addEventListener('load',function(){if(ov.classList.contains('on')&&!ov.firstChild)taikenE(ov);});
   TK_BAN.addEventListener('error',function(){if(ov.classList.contains('on')&&!ov.firstChild)taikenMoji(ov);});}
 function taikenModoru(ov){var sh=el('div','shita-hari');sh.appendChild(btn('go','城へ戻る',function(){ov.classList.remove('on');}));ov.appendChild(sh);return sh;}
-/* 絵の言葉はすべて絵の中(ユーザーの決め)。絵のいちばん下の1割は空けて描いてもらい、そこに「城へ戻る」を重ねる */
+/* 絵の言葉はすべて絵の中(ユーザーの決め)。絵の下の方まで高札と「2倍速」の札が来ているので、「城へ戻る」は絵に重ねず、絵のすぐ下に置く */
 function taikenE(ov){ov.classList.add('e');var w=el('div','tkban'),im=el('img');im.alt='続きは iPhone アプリで';im.src=TK_BAN.src;w.appendChild(im);ov.appendChild(w);
-  w.appendChild(taikenModoru(w));taikenOokisa(ov);}
-/* 絵の大きさは高さで決める(px。% 幅は使わない)。送らずに全体が見える大きさ。ボタンの字の大きさも絵に合わせる */
+  taikenModoru(ov);taikenOokisa(ov);}
+/* 絵の大きさは高さで決める(px。% 幅は使わない)。ボタンの分を除いて、送らずに全体が見える大きさ */
 function taikenOokisa(ov){var w=ov.querySelector('.tkban'),im=w&&w.querySelector('img');if(!im)return;var r=TK_BAN.naturalHeight/TK_BAN.naturalWidth||1.5,
-    h=Math.floor(Math.max(200,Math.min(ov.clientHeight-32,(ov.clientWidth-24)*r))),wd=Math.floor(h/r);
-  im.style.height=h+'px';im.style.width=wd+'px';w.style.width=wd+'px';w.style.height=h+'px';
-  var sh=w.querySelector('.shita-hari');sh.style.fontSize=Math.max(12,Math.min(22,h*.03))+'px';}
+    sh=ov.querySelector('.shita-hari'),h=Math.floor(Math.max(200,Math.min(ov.clientHeight-40-(sh?sh.offsetHeight:0),(ov.clientWidth-24)*r)));
+  im.style.height=h+'px';im.style.width=Math.floor(h/r)+'px';}
 function taikenMoji(ov){ov.classList.remove('e');var p=panel(ov,'続きは iPhone アプリで');
   var e=el('div','tkz'),a=el('img');a.alt='';a.src='img/tono_win.png';e.appendChild(a);var b=el('img','kage');b.alt='';b.src='img/dosan.png';e.appendChild(b);p.appendChild(e);
   p.appendChild(el('div','box','体験版は第'+kanNum(PLAY_N)+'戦まで。第'+kanNum(PLAY_N+1)+'戦から先(美濃の蝮・斎藤道三との戦いなど)は、iPhone アプリで遊べるよう制作中でござる。'));
