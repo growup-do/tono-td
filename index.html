@@ -333,6 +333,17 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 #ovKura .kakunin .m{display:block;text-align:center;font-size:.8em;line-height:1.5;color:#cdbf9f}
 #ovKura .kakunin .bs{display:flex;gap:.5em;margin-top:1em}
 #ovKura .kakunin .bs button{flex:1 1 0;width:auto;min-width:0;margin:0}
+/* 修羅の戦の切り替え(2026-12-09)。「ふつう | 修羅」を1つの枠に並べ、下に一行の説明 */
+.shurak{display:flex;flex-direction:column;align-items:center;gap:.3em;margin:.55em auto .2em;flex-shrink:0}
+.shurak .kiri{display:flex;border:.1em solid #c9a24a;border-radius:.45em;overflow:hidden;box-shadow:0 .15em .4em rgba(0,0,0,.5)}
+.shurak .kiri button{width:auto;min-width:5.4em;height:auto;min-height:2.4em;margin:0;padding:.4em .9em;border:0;border-image:none;border-radius:0;background:rgba(20,14,10,.88);box-shadow:none;font:800 .92em/1 var(--go);letter-spacing:.12em;color:#bfb196;text-shadow:none}
+.shurak .kiri button.on{background:linear-gradient(#ecc96e,#b8862a);color:#2a1608}
+.shurak .kiri button.sr.on{background:linear-gradient(#cf3a22,#7a140a);color:#fff0e0}
+.shurak .kiri button.sr.new:not(.on){color:#ffb4a0;box-shadow:inset 0 0 .6em rgba(255,90,60,.55)}
+.shurak .setu{font:700 .74em/1.35 var(--go);color:#e9dcc0;text-align:center;text-shadow:0 .08em .2em #000}
+.shurak .setu span{display:block}
+.shurak.shura .setu{color:#ffc8b8}
+.sam .srk{position:absolute;left:.15em;top:.15em;width:1.35em;height:1.35em;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#b8200f;border:.08em solid #ffd8a0;color:#fff0e0;font:900 .72em/1 var(--min);z-index:2}
 #ovKura .kakunin button.nakamib{width:auto;height:auto;margin:.5em auto 0;padding:.3em .4em;border:0;background:none;box-shadow:none;font:800 .78em/1.2 var(--go);color:#ffe2a0;text-decoration:underline;text-underline-offset:.2em}
 /* 蔵の中身の一覧(2026-12-09)。枠は外の1つだけ。武具の絵を大きく、数と割合は格の色で */
 #ovKura .nakami{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78);container-type:size}
@@ -2975,9 +2986,28 @@ function makeUnit(type,slot){
   return {bga:bv('a'),bgs:bv('s'),bgr:bv('r'),bgk:bv('k'),bgt:bv('t'),bgd:bv('d'),bgj:bv('j'),type:type,b:b,slot:slot,x:SLOT_X[slot],y:slot>=5?BY:UY,hp:hp,max:hp,max0:hp,atkMul:lvAtkM(p.l)*(S.helper==='dosan'?1.1:1),pow:1,spd:1,lvl:p.l,xp:p.x,
           multi:0,yoko:b.yoko?1:0,tate:b.tate?1:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,rng:ch==='oikaze'?1.15:1,crit:(ch==='buun'?.1:0)+(type==='kabuki'&&p.l>=3?.12:0),leech:0,slow:0,charge:1,t:.3,sk:b.scd*.6,buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
 }
-function startBattle(n){
+/* 修羅の戦(ハードモード。ディレクション経由の注文 2026-12-09「形は任せる」)。新しい絵は使わない。
+   第SHURA_OPEN戦に勝つと開き、もう勝った戦だけを、出陣の前の画面で「修羅」に切り替えて遊べる(選んだ方を S.shuraSel に覚える)。
+   変わるのは敵の体力 SHURA.hp 倍・攻撃 SHURA.atk 倍だけ。神頼み(続けて負けた時の殿の体力増し)は付かず、負けても神頼みの数えに入れない。
+   褒美: 勝つと小判がふつうの勝ち直しの SHURA.kb 倍。その戦で初めて修羅に勝つと、さらに初勝利の小判の半分(S.shuraKachi に戦の番号)。
+   無料の範囲(第10戦まで)の戦の修羅も、第10戦に勝てば遊べる */
+var SHURA_OPEN=10,SHURA={hp:1.5,atk:1.25,kb:1.5};
+function shuraOpen(){return S.cleared>=SHURA_OPEN;}
+function shuraDekiru(n){return shuraOpen()&&n<=S.cleared;}
+function shuraKachi(n){return (S.shuraKachi||[]).indexOf(n)>=0;}
+function shuraHatsuKb(n){return Math.round((12+n*3)/2);}
+/* 出陣の前の画面の「ふつう / 修羅」の切り替え。修羅が選べない戦では null */
+function shuraKiri(n){if(!shuraDekiru(n))return null;var w=el('div','shurak'),k=el('div','kiri'),setu=el('div','setu');
+  var nuri=function(){fu.classList.toggle('on',!S.shuraSel);sh.classList.toggle('on',!!S.shuraSel);w.classList.toggle('shura',!!S.shuraSel);
+    setu.innerHTML='';if(S.shuraSel){setu.appendChild(el('span',null,'敵の体力'+SHURA.hp+'倍・攻撃'+SHURA.atk+'倍'));setu.appendChild(el('span',null,'勝てば小判'+SHURA.kb+'倍'+(shuraKachi(n)?'':'(初めては +'+shuraHatsuKb(n)+'枚)')));}
+    else setu.appendChild(el('span',null,'修羅: 敵が強く、勝てば小判が増える'));};
+  var fu=btn('','ふつう',function(){S.shuraSel=false;save();nuri();}),sh=btn('sr','修羅',function(){S.shuraSel=true;S.shuraMita=1;save();nuri();});
+  if(!S.shuraMita)sh.classList.add('new');
+  k.appendChild(fu);k.appendChild(sh);w.appendChild(k);w.appendChild(setu);nuri();return w;}
+function shuraIku(n){return !!S.shuraSel&&shuraDekiru(n);}
+function startBattle(n,shura){
   emakiInit();var st=STAGES[n-1];G=null;layout();Object.keys(SIDE).forEach(loadSide);S.owned.forEach(loadUnit);if(n===1)loadUnit('ashigaru');loadArmy(armyOf(n));ieYomu();loadBg(st);ougiYomu(S.helper);ET.boss=bossOf(st)||BOSS.yoshimoto;if(st.boss)loadBoss(bimg(ET.boss.img));
-  G={st:st,mode:'play',units:[null,null,null,null,null,null,null,null],enemies:[],fx:[],dead:[],kills:0,nextPick:10,pickGap:14,later:[],ougi:null,gauge:0,gmax:helperNeed(0),helpN:0,
+  G={st:st,shura:!!shura&&shuraDekiru(n),mode:'play',units:[null,null,null,null,null,null,null,null],enemies:[],fx:[],dead:[],kills:0,nextPick:10,pickGap:14,later:[],ougi:null,gauge:0,gmax:helperNeed(0),helpN:0,
      fence:{hp:S.cleared>=CASTLE_OPEN?fenceHp(S.fence):0,max:S.cleared>=CASTLE_OPEN?fenceHp(S.fence):0},moat:S.cleared>=CASTLE_OPEN?S.moat:0,t:0,spawnT:.3,spawned:0,wave:1,gapT:0,queue:buildQueue(st),
      baseInt:Math.max(.42,.92-st.n*.05),hpMul:(1.75+(st.n-1)*.14)*(1+(LATE.hp-1)*lateF(st.n))*(st.n>=6&&st.n<=10?MID_HP:1),atkMul:(2.5+(st.n-1)*.06)*(st.n>10?LATE.atk:1),
      tut:(S.owned.indexOf('ashigaru')<0&&st.n===1)?0:(S.tonoSkill?-1:2),tutUnit:null,tutT:0,pendRoul:false,placeType:null,shake:0,rerolls:0,opts:null,won:false,lost:false,bossAlive:false,banner:null,used:0,autoRev:false,trap:null,drumT:0,sides:[],zone:[],nega:[]};
@@ -2985,7 +3015,7 @@ function startBattle(n){
   for(qi=0;qi<G.queue.length;qi++){var qt=G.queue[qi];
     if(qt==='gap'){wv++;continue;}
     qt=qType(qt);th+=ET[qt].hp*(qt==='boss'?ET.boss.hm:(qt==='mid'?(1+(st.n-1)*.12):G.hpMul*waveMul(st.n,wv)));}
-  G.hardH=hardHP(st.n);G.hardA=hardATK(st.n);G.totalHP=th*G.hardH;
+  G.hardH=hardHP(st.n)*(G.shura?SHURA.hp:1);G.hardA=hardATK(st.n)*(G.shura?SHURA.atk:1);G.totalHP=th*G.hardH;
   if(S.helper==='ujiyasu'&&G.fence.max>0){G.fence.max*=UJI.saku;G.fence.hp=G.fence.max;}   /* 北条氏康: 柵の耐久 +30% */
   G.units[2]=makeUnit('tono',2);
   /* 新しく仲間にした家来は、次の戦に初めから置いておく(第4弾の注文7)。前の家来は殿の隣(左が先)、後ろの家来は後ろの左。第1戦で加わる足軽は対象外(S.hatsu を付けない)
@@ -3002,7 +3032,7 @@ function startBattle(n){
   if(n>=2&&lucky('nagaremono')){addSides('ronin',UY-240);if(!S.seenSide)S.seenSide={};S.seenSide.ronin=true;   /* 流れ者は幸運の札が説明を兼ねる(初めての加勢の説明は出さない)。札の間は G.mode='luck' で戦いが止まる */
     later(.6,function(){if(G&&G.mode==='play'){G.mode='luck';showLuck([{k:'nagaremono'}],function(){if(G&&G.mode==='luck')G.mode='play';},true);}});}
   /* 神頼み: 同じ戦いに3回続けて負けていたら、この挑戦だけ殿の体力が2割増し。5回続けて負けていたら4割5分増し(後半で何度も崩されて先へ進めなくなるのを防ぐ) */
-  if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kt=tono();if(kt){kt.max*=S.ls.c>=KAMI2?1.45:1.2;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(S.ls.c>=KAMI2?'4割5分':'2割')+'上がった',kt?[kt]:null,1);}
+  if(!G.shura&&S.ls&&S.ls.n===n&&S.ls.c>=3){var kt=tono();if(kt){kt.max*=S.ls.c>=KAMI2?1.45:1.2;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(S.ls.c>=KAMI2?'4割5分':'2割')+'上がった',kt?[kt]:null,1);}
   if(S.helper&&(S.helpTut||0)<1)later(1,function(){if(G.mode==='play')G.coach={k:'dai1'};});   /* お助けを連れた最初の戦い: 始まって1秒で台の案内 */
   hideAll();
 }
@@ -3962,14 +3992,15 @@ function showBushoIntro(n){
   var tk=el('div','tatakai'),ti=el('i');ti.innerHTML=SHI_WAZA[t.waza[0]]||'';tk.appendChild(ti);tk.appendChild(document.createTextNode(t.waza[1]));o.appendChild(tk);
   var kz=[];   /* おまじない・神頼みは、あるときだけ1行で */
   if(S.charm&&CHARM[S.charm])kz.push('おまじない「'+CHARM[S.charm].name+'」');
-  if(S.ls&&S.ls.n===n&&S.ls.c>=3)kz.push('神頼み 殿の体力+2割');
+  if(S.ls&&S.ls.n===n&&S.ls.c>=3&&!shuraIku(n))kz.push('神頼み 殿の体力+2割');
   if(kz.length)o.appendChild(el('div','kago',kz.join('　')));
   var tr=el('div','teki');
   Object.keys(tekiWari(st)).forEach(function(k){var im=el('img');im.onerror=function(){this.onerror=null;this.src=jiIcon(ET[k].ch);};im.src='img/ui/eicon_'+k+'.png';im.alt=ET[k].name;tr.appendChild(im);});
   if(st.mid){var mi=el('img');mi.src='img/ui/eicon_mid.png';mi.alt=st.mid;tr.appendChild(mi);}
   var fb=el('img','bo');fb.src=bface(id);fb.alt=bo.name;tr.appendChild(fb);o.appendChild(tr);
   var sh=el('div','shita');sh.appendChild(btn('sm','戻る',showHome));
-  var gb=btn('go','',function(){startBattle(n);});gb.appendChild(moji('w_shutsujin','出陣'));sh.appendChild(gb);o.appendChild(sh);
+  var sk=shuraKiri(n);if(sk)o.appendChild(sk);
+  var gb=btn('go','',function(){startBattle(n,shuraIku(n));});gb.appendChild(moji('w_shutsujin','出陣'));sh.appendChild(gb);o.appendChild(sh);
   ov.classList.add('on');
   bushoOki(o,id);   /* 46章 */
 }
@@ -5142,6 +5173,7 @@ function finish(win){
   var st=G.st,first=win&&S.cleared<st.n,lines=[],gain=0,tOk=tsutoOpen();   /* 務めは、開いたあとの戦から数える */
   if(win){
     gain=first?(12+st.n*3):(4+st.n);   /* 初めて勝ったとき 12+3n、もう勝った戦いは 4+n */
+    var shuraLuck=null;if(G.shura){gain=Math.round(gain*SHURA.kb);if(!shuraKachi(st.n)){gain+=shuraHatsuKb(st.n);if(!S.shuraKachi)S.shuraKachi=[];S.shuraKachi.push(st.n);shuraLuck='修羅の戦に初めて勝った。小判が増えた';}}
     var luck=[],luckK=[];
     if(G.charm==='fuku'){gain=Math.round(gain*1.5);luck.push('おまじない「福」で、小判が1.5倍になった');}
     if(lucky('otoshimono')){gain*=2;luck.push('道に小判が落ちていた。小判が2倍になった');luckK.push({k:'otoshimono'});}
@@ -5149,6 +5181,7 @@ function finish(win){
     lines.push({kind:'koban',n:gain});
     if(S.cleared>=SHOP_OPEN&&lucky('akindo')){var ak=['herb','trap','bomb'][Math.floor(Math.random()*3)];S.items[ak]=itemCount(ak)+1;luck.push('行商人が「'+ITEMS[ak].name+'」をおまけしてくれた');luckK.push({k:'akindo',it:ak});}
     if(!S.charm&&lucky('omajinai')){var ck=Object.keys(CHARM)[Math.floor(Math.random()*3)];S.charm=ck;luck.push('おまじないの札「'+CHARM[ck].name+'」をもらった。次の戦いだけ、'+CHARM[ck].d);luckK.push({k:'omajinai',c:ck});}
+    if(shuraLuck)luck.unshift(shuraLuck);
     luck.forEach(function(x){lines.push({kind:'luck',s:x});});
     if(S.hatsu&&S.hatsuN===st.n){S.hatsu=null;S.hatsuN=null;}   /* 初めから並べていた戦に勝ったので、もう並べない */
     if(first){
@@ -5168,7 +5201,7 @@ function finish(win){
     if(luckK.length)G.debuts.unshift({k:'luck',list:luckK});   /* 幸運の札は、紹介より先に出す */
   }else{gain=loseKoban();S.koban+=gain;if(gain>0)lines.push({kind:'koban',n:gain});if(grow&&grow.length)lines.push({kind:'grow',list:grow});}
   /* 神頼みのための数え: 同じ戦いに続けて負けた回数。勝つと消える */
-  if(win)S.ls=null;else if(S.ls&&S.ls.n===st.n)S.ls.c++;else S.ls={n:st.n,c:1};
+  if(win)S.ls=null;else if(!G.shura){if(S.ls&&S.ls.n===st.n)S.ls.c++;else S.ls={n:st.n,c:1};}   /* 修羅の負けは数えない */
   if(tOk){var tr=tsutoAdd({de:1,uchi:G.kills,waza:G.tWaza||0,fuda:G.tFuda||0,kachi:win?1:0,sho:win&&(st.boss||st.mid)?1:0});if(tr)G.tsutoTr=tr;}   /* 42章: 結果の文の行はやめ、結果の画面が出た時に知らせる(tsutoShirase) */
   S.lastLost=win?null:st.n;homeSel=0;
   emakiCheck();   /* 絵巻: Lv の区切りを越えた家来の話を開く(出すのは結果の画面を閉じたあと) */
@@ -5709,7 +5742,7 @@ function showHome(){
   var go=btn('shutsujin','',function(){showIntro(n);});
   go.appendChild(el('i','hana'));go.appendChild(mojiIn('b','w_shutsujin','出陣'));go.appendChild(el('i','hana'));go.setAttribute('aria-label','出陣');
   mae.appendChild(go);ik.appendChild(mae);
-  var tag=n===S.lastLost?'再挑戦':(n<=S.cleared?'もう一度':'');if(tag)ik.appendChild(el('span','tag',tag));
+  var tag=n===S.lastLost?'再挑戦':(n<=S.cleared?(shuraIku(n)?'修羅':'もう一度'):'');if(tag)ik.appendChild(el('span','tag',tag));
   var nx=maruShirushi(btn('ya','▶',function(){homeSel=n+1;homeQuiet=true;showHome();}));if(nx.setAttribute)nx.setAttribute('aria-label','次の戦へ');if(n>=mx)nx.disabled=true;
   fr.appendChild(pv);fr.appendChild(ik);fr.appendChild(nx);o.appendChild(fr);
   if(st.boss)tenshuBossen(o,st,ik,e);   /* 追補: 武将の戦 */
@@ -5782,6 +5815,7 @@ function showStageList(){
       im.style.height=Math.min(88,z.h)+'%';im.style.transform='translateX(calc(-50% + '+z.dx+'%))';sm.appendChild(im);});
     sm.appendChild(shirushiOf(st));b.appendChild(sm);
     b.appendChild(el('span','no','第'+st.n+'戦'));b.appendChild(el('span','nm',st.name));
+    if(shuraKachi(st.n)){var sri=el('span','srk','修');sri.setAttribute('aria-label','修羅に勝った');sm.appendChild(sri);}
     if(!open)b.disabled=true;b.addEventListener('click',function(){homeSel=st.n;homeQuiet=true;showHome();});g.appendChild(b);if(st.n===homeSel)selB=b;});
   /* 表の終わりまで遊べる時も、次の章(5戦)を「支度中」で見せる。名前と戦場はまだ無いので、戦場は最後の戦のものを暗くして使い、名は「？」 */
   if(PLAY_N>=STAGES.length){var n0=STAGES.length,lb=bgFileOf(STAGES[n0-1]);nk.appendChild(el('div','shou','まだ見ぬ敵 第'+(n0+1)+'〜'+(n0+5)+'戦'));g=el('div','grid');nk.appendChild(g);
@@ -5827,7 +5861,8 @@ function showIntro(n){
     p.appendChild(yb);
     p.appendChild(el('div','box',yo.how));
   }
-  var tk=tenkiBlock(st.tm,st.wx);if(tk)p.appendChild(tk);   /* 天気の効き目は、敵と味方に分けた丸い絵と短い言葉で見せる */
+  var tk=tenkiBlock(st.tm,st.wx);if(tk)p.appendChild(tk);
+  var sk=shuraKiri(n);if(sk)p.appendChild(sk);   /* 修羅の切り替えは、天気の段のすぐ下(中身の中)。下の帯に入れると、敵と道具の列が帯の後ろに隠れた */   /* 天気の効き目は、敵と味方に分けた丸い絵と短い言葉で見せる */
   var er=el('div','row');
   Object.keys(tekiWari(st)).forEach(function(k){er.appendChild(wakuOf('img/ui/eicon_'+k+'.png',ET[k].name,null,jiIcon(ET[k].ch)));});   /* 印の絵が無い敵(水軍兵)は丸に字 */
   if(st.mid)er.appendChild(wakuOf('img/ui/eicon_mid.png',st.mid));
@@ -5836,14 +5871,14 @@ function showIntro(n){
   p.appendChild(el('div','kofuda','出てくる敵'));p.appendChild(er);
   if(st.side){var sb=el('div','box');sb.appendChild(el('b',null,'地の利: '));sb.appendChild(document.createTextNode(st.sideText));p.appendChild(sb);}
   if(S.charm&&CHARM[S.charm]){var cb=el('div','box');cb.appendChild(el('span','chip midori','おまじない'));cb.appendChild(document.createTextNode('「'+CHARM[S.charm].name+'」 この戦いだけ、'+CHARM[S.charm].d));p.appendChild(cb);}
-  if(S.ls&&S.ls.n===n&&S.ls.c>=3){var kb2=el('div','box');kb2.appendChild(el('span','chip midori','神頼み'));kb2.appendChild(document.createTextNode('続けて負けたので、この挑戦だけ殿の体力が2割増し'));p.appendChild(kb2);}
+  if(S.ls&&S.ls.n===n&&S.ls.c>=3&&!shuraIku(n)){var kb2=el('div','box');kb2.appendChild(el('span','chip midori','神頼み'));kb2.appendChild(document.createTextNode('続けて負けたので、この挑戦だけ殿の体力が2割増し'));p.appendChild(kb2);}
   if(S.cleared>=SHOP_OPEN){
     var bag=ITEM_KEYS.filter(function(k){return itemCount(k)>0;}),ir=el('div','row');
     if(bag.length)p.appendChild(el('div','kofuda','道具'));   /* 58章: 道具が無い時は、見出しも「なし」も出さない */
     bag.forEach(function(k){ir.appendChild(wakuOf('img/ui/item_'+k+'.png',ITEMS[k].short,itemCount(k)));});
     if(bag.length)p.appendChild(ir);
   }
-  var gb=btn('go','',function(){startBattle(n);});gb.appendChild(moji('w_shutsujin','出陣'));
+  var gb=btn('go','',function(){startBattle(n,shuraIku(n));});gb.appendChild(moji('w_shutsujin','出陣'));
   var sh=el('div','shita-hari');sh.appendChild(gb);sh.appendChild(btn('sm','戻る',showHome));o.appendChild(sh);   /* 2つのボタンをまとめて下に貼り付ける */
   o.classList.add('on');
 }
@@ -6654,7 +6689,7 @@ function draw(){
  ot(wlab,wx0+wks.length*13+1+ctx.measureText(wlab).width/2,35.5,'bold 10px '+GO,'#fff');}   /* ot は真ん中そろえなので、字の中心を渡す */
   else{ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,30);ctx.font='12px '+GO;ctx.fillStyle='#f3ead8';ctx.textAlign='left';ctx.fillText('第'+st.n+'戦 '+st.tm+'・'+st.wx,8,15);ctx.textAlign='center';}
   if(!nine('kofuda',108,12,146,26,[0,73,0,77],[0,24.3,0,25.7])){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(108,15,146,20);}
-  ot(G.wave+'/'+waveCount(st)+'波・残りの敵 '+(queueLeft()+G.enemies.length),181,25,'bold 10px '+GO,'#fff',112);
+  ot((G.shura?'修羅・':'')+G.wave+'/'+waveCount(st)+'波・残りの敵 '+(queueLeft()+G.enemies.length),181,25,'bold 10px '+GO,G.shura?'#ffb4a0':'#fff',112);
   /* 小札の下: 敵と味方の全体にかかる天気の効き目(23章)。家来ごとの効き目は足元の ▲▼ で出している */
   if(!G.wxTag||G.wxMoat!==(G.moat>0)){G.wxMoat=G.moat>0;var wd=wxIcons(st.tm,st.wx,function(k){return k!=='hori'||G.moat>0;}),onlyW=function(a){return a.filter(function(o){return o.c==='w';});};
     G.wxTag=[['shurui_shu','敵',onlyW(wd.teki)],['shurui_midori','味方',onlyW(wd.mikata)]];}
