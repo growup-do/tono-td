@@ -1492,6 +1492,17 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .ikf button.shutsujin{height:3.15em;margin-top:0}
 .ikf .tag,.ikf .bsen{top:-1.15em}
 .ikf .hskw{bottom:calc(100% + 1.3em)}
+/* 切り替えの縦を抑える(ユーザーの注文 2026-12-09「縦幅をもっと抑えて」。2.5em → 1.7em、375 の幅で約22px)。
+   押せる広さは、ボタンの上下に見えない当たり(::after)を足して補う。そのため .hsk の overflow:hidden をやめ、角はボタンごとに丸める。
+   空いた分で出陣を 3.4em にし、上下の余白は .33em のまま揃える */
+.ikf .hsk{overflow:visible}
+.ikf .hsk button{position:relative;height:1.7em;display:flex;align-items:center;justify-content:center;gap:.25em}
+.ikf .hsk button:first-child{border-radius:.32em 0 0 .32em}
+.ikf .hsk button:last-child{border-radius:0 .32em .32em 0}
+.ikf .hsk button::after{content:'';position:absolute;left:0;right:0;top:-.45em;bottom:-.45em}
+.ikf button.shutsujin{height:3.4em}
+/* その戦に勝った印: 朱の丸い判子(字は無し)。金の地にも朱の地にも見えるよう、淡い金の縁を付ける */
+.ikf .hsk .kc{flex-shrink:0;width:.7em;height:.7em;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e8452a,#a3180a);box-shadow:0 0 0 .1em #ffe2a0,0 .05em .15em rgba(0,0,0,.6)}
 /* 46章: 戦の前の画面に、武将の大きな絵(img/ui/oki_<名>.png 720×960、地は透明)。大きな絵がある時は .bsho に oki が付き、前の小さな立ち絵と床の光は隠す。
    字と札は画面の大きさに合わせて伸び縮みさせる(前は 16px に決めていたので、幅の広い窓では字とボタンが小さかった) */
 .bsho{font-size:1em}
@@ -3159,6 +3170,9 @@ function shuraIku(n){return !!S.shuraSel&&shuraDekiru(n);}
 function homeShura(n,ik){var k=el('div','hsk'),ok=shuraDekiru(n);
   var fu=btn('','ふつう',function(){S.shuraSel=false;save();nuri();}),
       sh=btn('sr','修羅',function(){if(!ok){homeShuraWake(ik,'この戦に勝つと、修羅で遊べます');return;}S.shuraSel=true;S.shuraMita=1;sh.classList.remove('new');save();nuri();});
+  /* 勝った印(字は足さない朱の丸い判子)。ふつうは n<=S.cleared、修羅は shuraKachi(n) */
+  if(n<=S.cleared){fu.appendChild(el('i','kc'));fu.setAttribute('aria-label','ふつう(勝った)');}
+  if(ok&&shuraKachi(n)){sh.appendChild(el('i','kc'));sh.setAttribute('aria-label','修羅(勝った)');}
   var nuri=function(){var sr=shuraIku(n);fu.classList.toggle('on',!sr);sh.classList.toggle('on',sr);ik.classList.toggle('shura',sr);
     var t=ik.querySelector('.tag');if(t&&n!==S.lastLost&&n<=S.cleared)t.textContent=sr?'修羅':'もう一度';};
   if(!ok){sh.classList.add('dame');sh.setAttribute('aria-label','修羅(まだ選べない)');}else if(!S.shuraMita)sh.classList.add('new');
@@ -5394,7 +5408,7 @@ function finish(win){
   /* 神頼みのための数え: 同じ戦いに続けて負けた回数。勝つと消える */
   if(win)S.ls=null;else if(!G.shura){if(S.ls&&S.ls.n===st.n)S.ls.c++;else S.ls={n:st.n,c:1};}   /* 修羅の負けは数えない */
   if(tOk){var tr=tsutoAdd({de:1,uchi:G.kills,waza:G.tWaza||0,fuda:G.tFuda||0,kachi:win?1:0,sho:win&&(st.boss||st.mid)?1:0});if(tr)G.tsutoTr=tr;}   /* 42章: 結果の文の行はやめ、結果の画面が出た時に知らせる(tsutoShirase) */
-  S.lastLost=win?null:st.n;homeSel=0;
+  S.lastLost=win?null:st.n;homeSel=(win&&G.shura)?st.n+1:0;   /* 修羅で勝った時は、修羅を選んだまま次の戦(第n+1戦)を出す(ユーザーの注文 2026-12-09)。修羅で選べない戦ならふつうで出る */
   emakiCheck();   /* 絵巻: Lv の区切りを越えた家来の話を開く(出すのは結果の画面を閉じたあと) */
   save();
   G.cheerMsg=win?(st.boss?ET.boss.name+'、討ち取ったり！':'敵は退いた。勝ち戦じゃ！'):'無念…　殿が倒れた';
