@@ -7778,26 +7778,30 @@ function ougiKao(k){if(k in OUGI_KAO)return OUGI_KAO[k];OUGI_KAO[k]=null;var im=
     x.globalCompositeOperation='destination-in';var g=x.createLinearGradient(0,0,0,568);g.addColorStop(.78,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,660,568);OUGI_KAO[k]=c;};
   im.src='img/ui/oki_'+k+'.png';return null;}
 /* 戦の初めに、連れている武将の絵だけ読む */
-function ougiYomu(k){if(!k||!OUGI_IE[k])return;ougiKao(k);['haikei_','tobi_','waza_','b_'].forEach(function(p){ougiImg('img/ui/ougi/'+p+k+'.png');});ougiImg('img/moji/b_'+OUGI_IE[k]+'.png');if(k==='ujiyasu')ougiImg('img/ui/ougi/shirushi_ujiyasu.png');}
+/* 技の絵(waza_)が無い武将は、奥義の名の作字(o_。知らせの帯の表 SHIRASE で ji が奥義の名と同じ物)で代える(2026-12-11) */
+function ougiMoji(k){var h=HELPERS[k];if(!h)return null;for(var sk in SHIRASE){var o=SHIRASE[sk];if(o.ji===h.ougi&&o.m&&o.m[0]&&o.m[0].indexOf('o_')===0)return 'img/moji/'+o.m[0]+'.png';}return null;}
+function ougiWaza(k){var w=ougiImg('img/ui/ougi/waza_'+k+'.png');if(w)return w;var m=ougiMoji(k);return m?ougiImg(m):null;}
+function drawFit(im,cx,cy,bw,bh){var w=bw,h=w*im.naturalHeight/im.naturalWidth;if(h>bh){h=bh;w=h*im.naturalWidth/im.naturalHeight;}ctx.drawImage(im,cx-w/2,cy-h/2,w,h);}   /* 枠 bw×bh に、縦横比を保って収める */
+function ougiYomu(k){if(!k||!OUGI_IE[k])return;ougiKao(k);var om=ougiMoji(k);if(om)ougiImg(om);['haikei_','tobi_','waza_','b_'].forEach(function(p){ougiImg('img/ui/ougi/'+p+k+'.png');});ougiImg('img/moji/b_'+OUGI_IE[k]+'.png');if(k==='ujiyasu')ougiImg('img/ui/ougi/shirushi_ujiyasu.png');}
 /* 奥義の始まり。背景と顔の絵がそろっていれば新しい流れ(.9秒止め)、無ければ今の流れ(1.4秒) */
 function ougiHajime(k){var e=!!(ougiImg('img/ui/ougi/haikei_'+k+'.png')&&OUGI_KAO[k]);G.ougiB=e?{k:k,e:0}:null;G.ougiYa=null;G.enemies.forEach(function(q){q.ougiPh=null;});return {t:e?.9:1.4,k:k,e:e};}
 function ougiHika(k){var b=BUTAI[k];return b?'rgb('+b.hika+')':'#ffe6a0';}
 /* A: 切り込み(0〜.55秒)。新しい流れでなければ false を返し、今の描き方に任せる */
 function drawOugiE(now,o){if(!o.e||!G.ougiB)return false;var k=o.k,e=G.ougiB.e,v=Math.min(1,e/.12)*(e<.4?1:Math.max(0,1-(e-.4)/.15));if(v<=0)return true;
-  var cy=H*.42,hk=ougiImg('img/ui/ougi/haikei_'+k+'.png'),kao=OUGI_KAO[k],wz=ougiImg('img/ui/ougi/waza_'+k+'.png'),tb=ougiImg('img/ui/ougi/tobi_'+k+'.png'),nm=ougiImg('img/moji/b_'+OUGI_IE[k]+'.png'),h=HELPERS[k]||HELPERS.yoshimoto,q,s;
+  var cy=H*.42,hk=ougiImg('img/ui/ougi/haikei_'+k+'.png'),kao=OUGI_KAO[k],wz=ougiWaza(k),tb=ougiImg('img/ui/ougi/tobi_'+k+'.png'),nm=ougiImg('img/moji/b_'+OUGI_IE[k]+'.png'),h=HELPERS[k]||HELPERS.yoshimoto,q,s;
   ctx.save();ctx.fillStyle='rgba(4,6,14,'+(.6*v)+')';ctx.fillRect(0,0,W,H);
   ctx.globalAlpha=v;s=380*(1.08-.08*Math.min(1,e/.2));if(hk)ctx.drawImage(hk,W/2-s/2,cy-s/2,s,s);
   q=Math.min(1,e/.18);if(kao)ctx.drawImage(kao,-360+330*(1-Math.pow(1-q,3)),cy-170,330,284);
   if(nm&&e>.1){ctx.globalAlpha=v*Math.min(1,(e-.1)/.08);ctx.drawImage(nm,207,cy-175,150,50);}
   if(e>.15){q=Math.min(1,(e-.15)/.12);s=1.6-.6*(1-Math.pow(1-q,2));ctx.globalAlpha=v*q;
-    if(wz)ctx.drawImage(wz,W/2-160*s,cy+118-53.5*s,320*s,107*s);
+    if(wz)drawFit(wz,W/2,cy+118,320*s,107*s);
     else{ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 '+Math.round(64*s)+'px '+GO;ctx.lineWidth=7;ctx.strokeStyle='#1a1004';ctx.strokeText(h.ougi,W/2,cy+118);ctx.fillStyle='#ffd84a';ctx.fillText(h.ougi,W/2,cy+118);}
     if(q>=1&&!o.don){o.don=1;G.shake=Math.max(G.shake,.15);}}
   if(tb)for(var i=0;i<12;i++){var r0=(i*.137+e*1.6)%1,z=22+(i%3)*6;ctx.globalAlpha=v*.9;ctx.save();ctx.translate(W*(1.1-r0*1.3)+Math.sin(i)*40,H*(-.1+r0*1.2)+i*9);ctx.rotate(e*4+i);ctx.drawImage(tb,-z/2,-z/2,z,z);ctx.restore();}
   ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,60*v);ctx.fillRect(0,H-60*v,W,60*v);ctx.restore();return true;}
 /* B: 技の絵(.45〜1.65秒)・効き目の光(.9〜1.2秒)・上に残る技の名。止めが解けた後も動く */
 function drawOugiB(now){var b=G&&G.ougiB;if(!b)return;var e=b.e;if(e>1.65||G.mode==='cheer'||G.mode==='end'){G.ougiB=null;return;}
-  var k=b.k,im=ougiImg('img/ui/ougi/b_'+k+'.png'),wz=ougiImg('img/ui/ougi/waza_'+k+'.png'),q,qi,ao=Math.max(0,Math.min(1,(1.5-e)/.55));ctx.save();
+  var k=b.k,im=ougiImg('img/ui/ougi/b_'+k+'.png'),wz=ougiWaza(k),q,qi,ao=Math.max(0,Math.min(1,(1.5-e)/.55));ctx.save();
   /* B は上の段と、上に残る技の名(y=52〜102)に掛けない */
   ctx.save();ctx.beginPath();ctx.rect(0,OUGI_UE,W,H-OUGI_UE);ctx.clip();
   /* 義元: 騎馬の後ろ姿が柵の上から駆け上がる。組み試しの直し(12-07): 不透明さ .7、敵の列を越える .95秒から早めに薄く、上り着く所は H×.16(上の段に掛けない) */
@@ -7854,7 +7858,7 @@ function drawOugiB(now){var b=G&&G.ougiB;if(!b)return;var e=b.e;if(e>1.65||G.mod
       if(p>=1&&e-t1<.18){var ff=1-(e-t1)/.18;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=ff;ctx.strokeStyle='#fff2c0';ctx.lineWidth=2.2;ctx.lineCap='round';
         for(var si=0;si<8;si++){var sa=si*.785+.3,r0=8,r1=8+26*(1-ff);ctx.beginPath();ctx.moveTo(t.x+Math.cos(sa)*r0,tip+Math.sin(sa)*r0*.7);ctx.lineTo(t.x+Math.cos(sa)*r1,tip+Math.sin(sa)*r1*.7);ctx.stroke();}ctx.restore();}});}   /* 刺さった火花 */
   if(e>.9&&e<1.2){ctx.globalAlpha=(1-(e-.9)/.3)*.3;ctx.fillStyle=ougiHika(k);ctx.fillRect(0,0,W,H);}
-  if(wz&&e>.5){ctx.globalAlpha=Math.min(1,(e-.5)/.1)*Math.max(0,Math.min(1,(1.65-e)/.3));ctx.drawImage(wz,W/2-75,52,150,50);}
+  if(wz&&e>.5){ctx.globalAlpha=Math.min(1,(e-.5)/.1)*Math.max(0,Math.min(1,(1.65-e)/.3));drawFit(wz,W/2,77,150,50);}
   ctx.restore();}
 /* 勝家の瓶割り: 殿の上で、割れる水瓶としぶき(b_katsuie 512×512)を幅120ほどで一瞬弾けさせる(.6秒)。今の輪に重ねる */
 function drawKame(){if(!G||G.kameT==null)return;var q=(G.t-G.kameT)/.6;if(q<0||q>1){if(q>1)G.kameT=null;return;}
