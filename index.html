@@ -1508,6 +1508,18 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .ikf .hsk .kc{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:1.22em;height:1.22em;box-sizing:border-box;border-radius:.22em;
   background:#1e1208;border:.08em solid #e8c066;color:#ffd977;font:900 .9em/1 var(--min);font-style:normal;letter-spacing:0;box-shadow:0 .05em .15em rgba(0,0,0,.6)}
 .ikf .hsk button{padding:0 .34em;gap:.22em}
+/* 切り替えを札の上の縁に出す(ユーザーの見本 2026-12-10「ボタンのレイアウト、このようにして」)。
+   「ふつう | 修羅」は札の中の段から出し、上の縁にまたがせる(上の6割ほどが札の外)。左の端は右の列(出陣の列)の左の端に揃える。
+   札の中の右は「第○戦」・戦の名・出陣の3段を真ん中寄せ。空いた分は出陣と戦の名を大きくするのに使う。
+   上下の空きを揃える決まりは続ける: 切り替えの下の端から「第○戦」まで と 出陣の下の端から札の縁まで を同じにする */
+.ikf .hsk{position:absolute;left:5.32em;top:-1em;z-index:2}
+.ikf .hsk button{font-size:.85em;height:1.75em;min-width:3.6em;padding:0 .4em}
+.ikf .hsk .kc{font-size:.86em}
+.ikf .mae{padding:.94em .15em .33em .3em}
+.ikf .mae .no{font-size:.7em;letter-spacing:.3em;margin-right:-.3em}
+.ikf .mae .mei{font-size:1.08em}
+.ikf button.shutsujin{height:3.7em}
+.ikf .hskw{bottom:calc(100% + 1.75em)}
 /* 46章: 戦の前の画面に、武将の大きな絵(img/ui/oki_<名>.png 720×960、地は透明)。大きな絵がある時は .bsho に oki が付き、前の小さな立ち絵と床の光は隠す。
    字と札は画面の大きさに合わせて伸び縮みさせる(前は 16px に決めていたので、幅の広い窓では字とボタンが小さかった) */
 .bsho{font-size:1em}
@@ -5948,7 +5960,7 @@ function showHome(){
   var fr=el('div','hfuda2'),ik=el('div','ikf');
   var pv=maruShirushi(btn('ya','◀',function(){homeSel=n-1;homeQuiet=true;showHome();}));if(pv.setAttribute)pv.setAttribute('aria-label','前の戦へ');if(n<=1)pv.disabled=true;
   var e=ikusaSam(st,btn('e','',showStageList));e.appendChild(el('span','erabu2','戦を選ぶ'));e.setAttribute('aria-label','戦を選ぶ(今は 第'+kanNum(n)+'戦 '+st.name+')');ik.appendChild(e);
-  var mae=el('div','mae'),ue=el('div','ue'),hsk=homeShura(n,ik);ue.appendChild(el('span','no','第'+kanNum(n)+'戦'));ue.appendChild(hsk);mae.appendChild(ue);   /* 上の段: 第○戦 と「ふつう | 修羅」 */
+  var mae=el('div','mae'),hsk=homeShura(n,ik);mae.appendChild(el('span','no','第'+kanNum(n)+'戦'));ik.appendChild(hsk);   /* 「ふつう | 修羅」は札の上の縁に(ユーザーの見本 2026-12-10)。札の中は 第○戦・名・出陣 の3段 */
   var mei=el('span','mei '+ikusaFont(st));if(st.tm==='夜')mei.appendChild(shiImg('yoru'));
   mei.appendChild(el('span',null,st.name));
   var wk=SHIRUSHI[st.wx];if(wk&&!(st.wx==='晴れ'&&st.tm==='夜'))mei.appendChild(shiImg(wk));
@@ -5956,7 +5968,7 @@ function showHome(){
   var go=btn('shutsujin','',function(){showIntro(n);});
   go.appendChild(el('i','hana'));go.appendChild(mojiIn('b','w_shutsujin','出陣'));go.appendChild(el('i','hana'));go.setAttribute('aria-label','出陣');
   mae.appendChild(go);ik.appendChild(mae);
-  if(n===S.lastLost)ik.appendChild(el('span','tag','再挑戦'));   /* 「修羅」「もう一度」の小札は、切り替えの勝の判子と役目が重なるので出さない(ユーザーの決定 2026-12-09)。負けた戦の「再挑戦」だけ残す */
+  /* 右上の小札(修羅・もう一度・再挑戦)は出さない(ユーザーの決定 2026-12-09・2026-12-10「再挑戦マークはいらない」) */
   hsk.nuri();
   var tkOwari=TAIKEN&&n>=PLAY_N&&S.cleared>=PLAY_N;   /* 体験版の最後の戦に勝った後は、▶ で「続きはアプリで」を出す */
   var nx=maruShirushi(btn('ya','▶',function(){if(tkOwari){taikenShirase();return;}homeSel=n+1;homeQuiet=true;showHome();}));if(nx.setAttribute)nx.setAttribute('aria-label','次の戦へ');if(n>=mx&&!tkOwari)nx.disabled=true;
