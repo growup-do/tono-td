@@ -2393,9 +2393,9 @@ var SEN=[
  /* 第71〜75戦 明智軍(2026-12-11 仮組み)。鉄砲の多い軍。第74戦に名のある中ボス「明智秀満」(湖水渡り kosui: 騎馬を左右から柵越えに呼ぶ)。第75戦は明智光秀(本能寺の斬り込み) */
  ['坂本の湖畔','昼晴れ',62,'keiso4 juso3 kiba1 enkyori2 nerai.4 hata.4',{ev:[[3,'flank',12,'keiso'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.8,hs:1.15,ha:1.8}],
  ['丹波の山道','昼霧',62,'keiso4 juso3 kiba1 shinobi1 enkyori1 nerai.4 siege.3',{ev:[[3,'flank',12,'shinobi'],[5,'rush',12,'keiso']],kazu:[1.5,1],hh:1.8,hs:1.3,ha:2}],
- ['亀山の雨','昼雨',62,'keiso4 juso3 kiba2 enkyori1 nerai.5 hata.4 siege.3',{ev:[[3,'retsu',6,'kiba'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.62,hs:1.42,ha:2}],
+ ['亀山の雨','昼雨',62,'keiso4 juso3 kiba2 enkyori1 nerai.5 hata.4 siege.3',{ev:[[3,'retsu',6,'kiba'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.45,hs:1.3,ha:2}],
  ['老ノ坂の夜','夜晴れ',62,'keiso4 juso3 kiba2 shinobi1 enkyori1 siege.4',{ev:[[3,'flank',12,'kiba'],[5,'wall',12,'juso']],mid:'明智秀満',midSk:'kosui',pace:{int:.64,gap:13},kazu:[1.5,1],hh:1.8,hs:1.3,ha:2}],
- ['本能寺 明智光秀','夜晴れ',77,'keiso4 juso3 kiba1 enkyori1 nerai.4 hata.4 siege.4',{ev:[[3,'flank',14,'keiso'],[4,'rush',12,'kiba'],[6,'wall',12,'juso']],mid:'明智の旗本',pace:{int:.7,gap:12},boss:'mitsuhide',kazu:[1.8,1],hh:1.6,hs:1.36,ha:2.6}]];
+ ['本能寺 明智光秀','夜晴れ',77,'keiso4 juso3 kiba1 enkyori1 nerai.4 hata.4 siege.4',{ev:[[3,'flank',14,'keiso'],[4,'rush',12,'kiba'],[6,'wall',12,'juso']],mid:'明智の旗本',pace:{int:.7,gap:12},boss:'mitsuhide',kazu:[1.8,1],hh:1.6,hs:1.28,ha:2.45}]];
 var STAGES=SEN.map(function(r,i){var o={n:i+1,name:r[0],tm:r[1].charAt(0),wx:r[1].slice(1),count:r[2],mix:{}};
   r[3].split(' ').forEach(function(w){var m=/^([a-z]+)([\d.]+)$/.exec(w);o.mix[m[1]]=parseFloat(m[2]);});
   var x=r[4]||{};for(var k in x)o[k]=x[k];return o;});
