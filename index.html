@@ -1485,6 +1485,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .ikf .hsk button.sr.on{background:linear-gradient(#cf3a22,#7a140a);color:#fff0e0}
 .ikf .hsk button.sr.new:not(.on){color:#ffb4a0;box-shadow:inset 0 0 .6em rgba(255,90,60,.55)}
 .ikf .hsk button.dame{background:rgba(48,44,40,.92);color:#6d665c;cursor:default}
+.ikf .hsk .jo{flex-shrink:0;display:inline-block;width:.78em;height:.9em;margin-left:.2em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3E%3Cpath d='M3.5 7V5a3.5 3.5 0 0 1 7 0v2' fill='none' stroke='%238a8276' stroke-width='2'/%3E%3Crect x='1' y='7' width='12' height='9' rx='1.6' fill='%238a8276'/%3E%3C/svg%3E") center/contain no-repeat}   /* 錠の印(前の戦の修羅がまだ) */
 .ikf.shura{box-shadow:inset 0 0 0 .1em #ffb08a,inset 0 0 0 .22em #9a2416,0 0 .8em rgba(230,70,40,.6),0 .25em .6em rgba(0,0,0,.6)}
 .ikf.shura .mae .no{color:#ffb4a0}
 /* 灰色の修羅を押した時の短い知らせ(札の上に出て、少しで消える。動きは透明度だけ) */
@@ -3170,7 +3171,7 @@ function batFire(e,mul){var tg=null,bd=BATEPPO.r*BATEPPO.r;for(var i=0;i<NSLOT;i
   var d=e.b.atk*G.atkMul*(G.hardA||1)*e.wm.atk*BATEPPO.mul*(mul||1);if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy.bateppo=(G.dmgBy.bateppo||0)+d;}hurtUnit(tg,d);return true;}
 function batTick(e,dt){if(e.batF>0)e.batF-=dt;if(e.batT==null)e.batT=BATEPPO.first;e.batT-=dt;if(e.batT>0)return;e.batT=batFire(e)?BATEPPO.cd:.3;}
 /* 伊達政宗のつるべ撃ち: 騎馬鉄砲を左右に呼び、場の騎馬鉄砲が左の端から順に ISSEI.ma 秒おきに撃つ(1人1発。痛手の合計は、みな一度に撃つのと同じ) */
-var HONNO={n:3},KOSUI={every:12,n:2},KAKU={n:2,secs:4,spd:1.6},SAKON={every:9,secs:1.4,spd:3};   /* 石田(2026-12-11 仮組み): 鶴翼は重装兵を左右から n 人ずつ、secs 秒のあいだ場の兵の足が spd 倍。左近は secs 秒のあいだ spd 倍で駆ける */   /* 明智(2026-12-11 仮組み): 光秀は左右から n 人ずつ、秀満は騎馬を n 人ずつ。柵の手前から出て、柵を越える */
+var HONNO={n:3},KOSUI={every:12,n:2},KAKU={n:3,secs:4,spd:1.6},SAKON={every:9,secs:1.4,spd:3};   /* 石田(2026-12-11 仮組み): 鶴翼は重装兵を左右から n 人ずつ、secs 秒のあいだ場の兵の足が spd 倍。左近は secs 秒のあいだ spd 倍で駆ける */   /* 明智(2026-12-11 仮組み): 光秀は左右から n 人ずつ、秀満は騎馬を n 人ずつ。柵の手前から出て、柵を越える */
 function honnoDo(e,n,t,col,dare){var hm=[e],j,k;for(k=0;k<2;k++)for(j=0;j<n;j++){var q=spawn(t,k?W-14:14,FENCE_Y-150-j*26);if(q){q.koe=1;hm.push(q);}}
   ring(14,FENCE_Y-165,40,col);ring(W-14,FENCE_Y-165,40,col);G.shake=Math.max(G.shake,.12);shirase('shutsugen',ET[t].name,'が斬り込んできた('+dare+'が呼んだ)',hm);}
 function isseiDo(e){var im=[e],l=[],j;for(j=0;j<ISSEI.n;j++){var q=spawn('bateppo',j%2?W-14:14,UY-260-j*20);if(q)ring(q.x,q.y,22,'#ffd66e');}
@@ -3426,7 +3427,8 @@ var SHURA_OPEN=1,SHURA={hp:1.5,atk:1.25,kb:1.5};
 var SHURA_JO={n:10,kb:1.1,hatsu:.25};
 function shuraKbOf(n){return n<=SHURA_JO.n?SHURA_JO.kb:SHURA.kb;}
 function shuraOpen(){return S.cleared>=SHURA_OPEN;}
-function shuraDekiru(n){return shuraOpen()&&n<=S.cleared;}
+function shuraDekiru(n){return shuraOpen()&&n<=S.cleared&&(n<=1||shuraKachi(n-1)||shuraKachi(n));}   /* 第n戦の修羅は、第n戦のふつうと第n−1戦の修羅を済ませてから(ユーザーの注文 2026-12-11)。もう勝った修羅は取り上げない */
+function shuraJo(n){return shuraOpen()&&n<=S.cleared&&!shuraDekiru(n);}   /* ふつうは済んだが、前の戦の修羅がまだ(錠の印) */
 function shuraKachi(n){return (S.shuraKachi||[]).indexOf(n)>=0;}
 function shuraHatsuKb(n){return Math.round((12+n*3)/2*(n<=SHURA_JO.n?SHURA_JO.hatsu:1));}
 /* 出陣の前の画面の「ふつう / 修羅」の切り替え。修羅が選べない戦では null */
@@ -3449,13 +3451,13 @@ function shuraIku(n){return !!S.shuraSel&&shuraDekiru(n);}
    修羅が選べない戦では修羅を灰色にして(隠さない)、押すと理由を札の上に少し出す。灰色の間は S.shuraSel を変えず、shuraIku が ふつう にする */
 function homeShura(n,ik){var k=el('div','hsk'),ok=shuraDekiru(n);
   var fu=btn('','ふつう',function(){S.shuraSel=false;save();nuri();}),
-      sh=btn('sr','修羅',function(){if(!ok){homeShuraWake(ik,'この戦に勝つと、修羅で遊べます');return;}S.shuraSel=true;S.shuraMita=1;sh.classList.remove('new');save();nuri();});
+      sh=btn('sr','修羅',function(){if(!ok){homeShuraWake(ik,shuraJo(n)?'前の戦の修羅に勝つと挑めます':'この戦に勝つと、修羅で遊べます');return;}S.shuraSel=true;S.shuraMita=1;sh.classList.remove('new');save();nuri();});
   /* 勝った印(字は足さない朱の丸い判子)。ふつうは n<=S.cleared、修羅は shuraKachi(n) */
   if(n<=S.cleared){fu.appendChild(el('i','kc','勝'));fu.setAttribute('aria-label','ふつう(勝った)');}
   if(ok&&shuraKachi(n)){sh.appendChild(el('i','kc','勝'));sh.setAttribute('aria-label','修羅(勝った)');}
   var nuri=function(){var sr=shuraIku(n);fu.classList.toggle('on',!sr);sh.classList.toggle('on',sr);ik.classList.toggle('shura',sr);
 };
-  if(!ok){sh.classList.add('dame');sh.setAttribute('aria-label','修羅(まだ選べない)');}else if(!S.shuraMita)sh.classList.add('new');
+  if(!ok){sh.classList.add('dame');sh.setAttribute('aria-label',shuraJo(n)?'修羅(前の戦の修羅に勝つと挑める)':'修羅(まだ選べない)');if(shuraJo(n))sh.appendChild(el('i','jo'));}else if(!S.shuraMita)sh.classList.add('new');
   k.appendChild(fu);k.appendChild(sh);k.nuri=nuri;return k;}
 function homeShuraWake(ik,s){var h=ik.querySelector('.hskw');if(!h){h=el('div','hskw');ik.appendChild(h);}h.textContent=s;h.classList.add('on');
   clearTimeout(h._t);h._t=setTimeout(function(){h.classList.remove('on');},2400);}
