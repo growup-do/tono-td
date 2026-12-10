@@ -1521,13 +1521,11 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
    上下の空きを揃える決まりは続ける: 切り替えの下の端から「第○戦」まで と 出陣の下の端から札の縁まで を同じにする */
 .ikf .hsk{position:absolute;left:5.32em;top:-1em;z-index:2}
 .ikf .hanz{position:absolute;left:3.6em;top:-.45em;z-index:3;display:flex;align-items:flex-start;pointer-events:none}   /* 判子: 小さな絵の右上の角に、半分ほど外へ。武将の戦(題字が左上)は右下の角へ */
-.ikf .hanz.shita{top:auto;bottom:1.1em}
-.ikf .hanz.futa{left:3em}   /* 2つの時は左へ寄せ、右上の「ふつう|修羅」のタブにかからないようにする */
+.ikf .hanz.nashi{display:none}
 .ikf .hanz .h{position:relative;display:block;width:1.65em;height:1.65em;filter:drop-shadow(0 .06em .08em rgba(0,0,0,.55))}
 .ikf .hanz .h::before{content:"";position:absolute;left:0;top:0;width:100%;height:100%;background:center/contain no-repeat;rotate:-12deg}   /* 傾きは中の ::before に(外の箱に動きを足す時、同じ要素に掛けない。Safari) */
 .ikf .hanz .sumi::before{background-image:url(img/ui/han_sumi.png)}
-.ikf .hanz .shura{margin:.66em 0 0 -.9em}
-.ikf .hanz .shura::before{background-image:url(img/ui/han_shura.png);rotate:8deg}
+
 .ikf .hsk button{font-size:.85em;height:1.75em;min-width:3.6em;padding:0 .4em}
 .ikf .hsk .kc{font-size:.86em}
 .ikf .mae{padding:.94em .15em .33em .3em}
@@ -2282,10 +2280,10 @@ var BOSS={yoshimoto:ET.boss,
   trivia:'豆知識: 関ヶ原の戦いで西軍をまとめたが、敗れた。旗には「大一大万大吉」の字を用いたと伝わる。家臣の島左近は「三成に過ぎたるもの」と言われた。',
   how:'戦い方: 三成は11秒ごとに「鶴翼の陣」。重装兵が左右から柵を越え、場の兵がみな少しのあいだ駆け足になる。重装兵は矢や弾に強いので、刀や槍の家来を前の列の端にも置く。'},
  /* 第85戦(仮組み 2026-12-11。豆知識は公開の前に資料で確かめる) */
- yukimura:{img:'yukimura',hm:2.5,sk:'kesshi',every:10,cry:'真田の赤備え、参る！',years:'1567〜1615',
+ yukimura:{img:'yukimura',hm:2.5,sk:'kesshi',every:12,cry:'真田の赤備え、参る！',years:'1567〜1615',
   bio:'信濃の真田家の武将。父の昌幸と共に上田城を守り、のちに大坂の陣で豊臣方として戦った。名は信繁とも伝わる。',
   trivia:'豆知識: 大坂の陣で出城「真田丸」を築いて戦い、敵から「日本一の兵」とたたえられたと伝わる。旗印の六文銭は、三途の川の渡し賃とされる。',
-  how:'戦い方: 幸村は10秒ごとに「赤備えの突撃」。赤備えが正面から一列に駆け込み、柵を跳び越える。真ん中の枠に刀や槍の家来を置き、範囲の技で列ごと止める。'}};
+  how:'戦い方: 幸村は12秒ごとに「赤備えの突撃」。赤備えが正面から一列に駆け込み、柵を跳び越える。真ん中の枠に刀や槍の家来を置き、範囲の技で列ごと止める。'}};
  for(var k in x)for(var f in x[k])BOSS[k][f]=x[k][f];
  /* 武将の絵は、ふつうの敵よりずっと大きく見せる(big=絵の倍率)。足元の位置と当たり判定は変えない */
  for(var k2 in BOSS)BOSS[k2].big=2;})();
@@ -2424,13 +2422,13 @@ var SEN=[
  ['伊吹の山麓','昼霧',62,'keiso4 juso3 kiba1 shinobi1 enkyori1 takeba.5 siege.3',{ev:[[3,'flank',12,'shinobi'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.45,hs:1.4,ha:2}],
  ['大垣の雨','昼雨',62,'keiso4 juso4 kiba1 enkyori1 nerai.4 hata.4 siege.3',{ev:[[3,'rush',12,'keiso'],[5,'wall',12,'takeba']],kazu:[1.5,1],hh:1.4,hs:1.42,ha:2}],
  ['笹尾山の夜','夜晴れ',62,'keiso4 juso3 kiba2 shinobi1 enkyori1 siege.4',{ev:[[3,'flank',12,'kiba'],[5,'wall',12,'juso']],mid:'島左近',midSk:'sakon',pace:{int:.64,gap:13},kazu:[1.5,1],hh:1.8,hs:1.3,ha:2}],
- ['関ヶ原 石田三成','昼霧',77,'keiso4 juso3 kiba1 enkyori1 takeba.5 hata.4 siege.4',{ev:[[3,'flank',14,'keiso'],[4,'rush',12,'kiba'],[6,'wall',12,'juso']],mid:'石田の旗本',pace:{int:.7,gap:12},boss:'mitsunari',kazu:[1.8,1],hh:1.6,hs:1.5,ha:2.9}],
+ ['関ヶ原 石田三成','昼霧',77,'keiso4 juso3 kiba1 enkyori1 takeba.5 hata.4 siege.4',{ev:[[3,'flank',14,'keiso'],[4,'rush',12,'kiba'],[6,'wall',12,'juso']],mid:'石田の旗本',pace:{int:.7,gap:12},boss:'mitsunari',kazu:[1.8,1],hh:1.75,hs:1.5,ha:2.9}],
  /* 第81〜85戦 真田軍(2026-12-11 仮組み)。赤備えと忍びの多い軍。第84戦に名のある中ボス「真田昌幸」(伏兵 fusei: 柵の目の前に兵を湧かせる)。第85戦は真田幸村(赤備えの突撃) */
- ['上田の城下','昼晴れ',62,'keiso4 juso2 kiba2 enkyori1 akazona.5 hata.4',{ev:[[3,'retsu',5,'akazona'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.6,hs:1.35,ha:2}],
- ['神川の霧','昼霧',62,'keiso4 juso2 kiba2 shinobi1.5 enkyori1 siege.3',{ev:[[3,'flank',12,'shinobi'],[5,'rush',12,'kiba']],kazu:[1.5,1],hh:1.6,hs:1.35,ha:2}],
- ['九度山の雨','昼雨',62,'keiso4 juso3 kiba1 shinobi1 enkyori1 akazona.5 siege.3',{ev:[[3,'retsu',5,'akazona'],[5,'flank',12,'shinobi']],kazu:[1.5,1],hh:1.45,hs:1.35,ha:2}],
- ['上田城の夜','夜晴れ',62,'keiso4 juso2 kiba2 shinobi1 enkyori1 akazona.5 siege.4',{ev:[[3,'flank',12,'shinobi'],[5,'wall',12,'juso']],mid:'真田昌幸',midSk:'fusei',pace:{int:.64,gap:13},kazu:[1.5,1],hh:1.6,hs:1.35,ha:2}],
- ['真田丸 真田幸村','昼晴れ',77,'keiso4 juso3 kiba2 enkyori1 akazona.6 shinobi.6 hata.4 siege.4',{ev:[[3,'retsu',6,'akazona'],[4,'flank',12,'shinobi'],[6,'wall',12,'juso']],mid:'真田の旗本',pace:{int:.7,gap:12},boss:'yukimura',kazu:[1.8,1],hh:1.5,hs:1.4,ha:2.7}]];
+ ['上田の城下','昼晴れ',62,'keiso4 juso2 kiba2 enkyori1 akazona.5 hata.4',{ev:[[3,'retsu',5,'akazona'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.4,hs:1.35,ha:2}],
+ ['神川の霧','昼霧',62,'keiso4 juso2 kiba2 shinobi1.5 enkyori1 siege.3',{ev:[[3,'flank',12,'shinobi'],[5,'rush',12,'kiba']],kazu:[1.5,1],hh:1.7,hs:1.35,ha:2}],
+ ['九度山の雨','昼雨',62,'keiso4 juso3 kiba1 shinobi1 enkyori1 akazona.5 siege.3',{ev:[[3,'retsu',5,'akazona'],[5,'flank',12,'shinobi']],kazu:[1.5,1],hh:1.65,hs:1.35,ha:2}],
+ ['上田城の夜','夜晴れ',62,'keiso4 juso2 kiba2 shinobi1 enkyori1 akazona.5 siege.4',{ev:[[3,'flank',12,'shinobi'],[5,'wall',12,'juso']],mid:'真田昌幸',midSk:'fusei',pace:{int:.64,gap:13},kazu:[1.5,1],hh:1.7,hs:1.35,ha:2}],
+ ['真田丸 真田幸村','昼晴れ',77,'keiso4 juso3 kiba2 enkyori1 akazona.6 shinobi.6 hata.4 siege.4',{ev:[[3,'retsu',6,'akazona'],[4,'flank',12,'shinobi'],[6,'wall',12,'juso']],mid:'真田の旗本',pace:{int:.7,gap:12},boss:'yukimura',kazu:[1.8,1],hh:1.25,hs:1.4,ha:2.7}]];
 var STAGES=SEN.map(function(r,i){var o={n:i+1,name:r[0],tm:r[1].charAt(0),wx:r[1].slice(1),count:r[2],mix:{}};
   r[3].split(' ').forEach(function(w){var m=/^([a-z]+)([\d.]+)$/.exec(w);o.mix[m[1]]=parseFloat(m[2]);});
   var x=r[4]||{};for(var k in x)o[k]=x[k];return o;});
@@ -3197,7 +3195,7 @@ function batFire(e,mul){var tg=null,bd=BATEPPO.r*BATEPPO.r;for(var i=0;i<NSLOT;i
   var d=e.b.atk*G.atkMul*(G.hardA||1)*e.wm.atk*BATEPPO.mul*(mul||1);if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy.bateppo=(G.dmgBy.bateppo||0)+d;}hurtUnit(tg,d);return true;}
 function batTick(e,dt){if(e.batF>0)e.batF-=dt;if(e.batT==null)e.batT=BATEPPO.first;e.batT-=dt;if(e.batT>0)return;e.batT=batFire(e)?BATEPPO.cd:.3;}
 /* 伊達政宗のつるべ撃ち: 騎馬鉄砲を左右に呼び、場の騎馬鉄砲が左の端から順に ISSEI.ma 秒おきに撃つ(1人1発。痛手の合計は、みな一度に撃つのと同じ) */
-var KESSHI={n:4,gap:30},FUSEI={every:11,n:3};   /* 真田(2026-12-11 仮組み): 幸村は赤備えを n 人、正面に一列(gap 間)。昌幸は柵の目の前に n 人を湧かせる */
+var KESSHI={n:3,gap:30},FUSEI={every:11,n:3};   /* 真田(2026-12-11 仮組み): 幸村は赤備えを n 人、正面に一列(gap 間)。昌幸は柵の目の前に n 人を湧かせる */
 function kesshiDo(e){var km=[e],x=Math.max(40,Math.min(W-40,e.x)),j;for(j=0;j<KESSHI.n;j++){var q=spawn('akazona',x,FENCE_Y-170-j*KESSHI.gap);if(q){q.koe=1;km.push(q);}}
   ring(x,FENCE_Y-190,46,'#ff5a4a');G.shake=Math.max(G.shake,.14);shirase('shutsugen',ET.akazona.name,'が正面から駆け込んできた(幸村が呼んだ)',km);}
 function fuseiDo(dare){var fm=[],j;for(j=0;j<FUSEI.n;j++){var x=40+Math.random()*(W-80),q=spawn('keiso',x,FENCE_Y-70);if(q){q.koe=1;q.age=.3;fm.push(q);ring(x,FENCE_Y-70,22,'#c8a070');}}
@@ -3487,6 +3485,7 @@ function homeShura(n,ik){var k=el('div','hsk'),ok=shuraDekiru(n);
   if(n<=S.cleared)fu.setAttribute('aria-label','ふつう(勝った)');   /* 勝った印は、札の小さな絵の角の判子で出す(2026-12-11 ユーザーの注文。タブの「勝」は外した) */
   if(ok&&shuraKachi(n))sh.setAttribute('aria-label','修羅(勝った)');
   var nuri=function(){var sr=shuraIku(n);fu.classList.toggle('on',!sr);sh.classList.toggle('on',sr);ik.classList.toggle('shura',sr);
+    var hz=ik.querySelector('.hanz');if(hz){var kc=sr?shuraKachi(n):n<=S.cleared;hz.classList.toggle('nashi',!kc);hz.setAttribute('aria-label',kc?(sr?'修羅で勝った':'ふつうで勝った'):'');hz.setAttribute('aria-hidden',kc?'false':'true');}   /* 判子は今選んでいる方で勝っている時だけ */
 };
   if(!ok){sh.classList.add('dame');sh.setAttribute('aria-label',shuraJo(n)?'修羅(前の戦の修羅に勝つと挑める)':'修羅(まだ選べない)');if(shuraJo(n))sh.appendChild(el('i','jo'));}else if(!S.shuraMita)sh.classList.add('new');
   k.appendChild(fu);k.appendChild(sh);k.nuri=nuri;return k;}
@@ -6354,7 +6353,7 @@ function showHome(){
   var go=btn('shutsujin','',function(){showIntro(n);});
   go.appendChild(el('i','hana'));go.appendChild(mojiIn('b','w_shutsujin','出陣'));go.appendChild(el('i','hana'));go.setAttribute('aria-label','出陣');
   mae.appendChild(go);ik.appendChild(mae);
-  if(n<=S.cleared){var hz=el('span','hanz'+(st.boss?' shita':'')+(shuraKachi(n)?' futa':''));hz.setAttribute('aria-label',shuraKachi(n)?'ふつうと修羅で勝った':'ふつうで勝った');hz.appendChild(el('i','h sumi'));if(shuraKachi(n))hz.appendChild(el('i','h shura'));ik.appendChild(hz);}   /* 出陣の札の判子(ユーザーの注文 2026-12-11)。小さな絵の箱は角を切るので、外の札の箱に置く */
+  if(n<=S.cleared){var hz=el('span','hanz');hz.appendChild(el('i','h sumi'));ik.appendChild(hz);}   /* 出陣の札の判子(ユーザーの注文 2026-12-11)。「済」1つだけ、今選んでいる方(ふつう・修羅)に勝っている時だけ出す(出し分けは homeShura の nuri)。小さな絵の箱は角を切るので、外の札の箱に置く */
   /* 右上の小札(修羅・もう一度・再挑戦)は出さない(ユーザーの決定 2026-12-09・2026-12-10「再挑戦マークはいらない」) */
   hsk.nuri();
   var tkOwari=TAIKEN&&n>=PLAY_N&&S.cleared>=PLAY_N;   /* 体験版の最後の戦に勝った後は、▶ で「続きはアプリで」を出す */
