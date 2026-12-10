@@ -2229,7 +2229,8 @@ var BOSS={yoshimoto:ET.boss,
  mitsunari:{ch:'石',name:'石田三成',sh:88,hp:3800,atk:17,spd:12,r:30,range:0,cd:1.1},
  yukimura:{ch:'真',name:'真田幸村',sh:88,hp:3900,atk:18,spd:13,r:30,range:0,cd:1.05},
  ieyasu:{ch:'葵',name:'徳川家康',sh:88,hp:4000,atk:18,spd:11,r:30,range:0,cd:1.1},
- hideyoshi:{ch:'桐',name:'豊臣秀吉',sh:88,hp:4100,atk:18,spd:12,r:30,range:0,cd:1.1}};   /* 秀吉は時々、技「兵糧攻め」(hyoro。2026-12-11 仮組み): 2秒の前触れのあと、家来みんなの技の溜まりを戻す。溜まり切った技は減らない */   /* 家康は時々、技「葵の大筒」(kunikuzushi。2026-12-11 仮組み): 奥に大筒を据え、溜め終わると後ろの列へ撃ち込む。大筒を先に倒せば撃たれない */   /* 幸村は時々、技「六文銭」(kesshi。2026-12-11 名を決めた。中身は赤備えの突撃: 赤備えを正面に一列に呼び、柵を跳び越えて駆け込ませる。2026-12-11 仮組み) */   /* 三成は時々、鶴翼の陣(kakuyoku: 重装兵を左右から柵越えに送り、場の兵がみな一時駆け足になる。2026-12-11 仮組み) */   /* 光秀は時々、本能寺の斬り込み(honnoji: 左右から兵を柵越えに斬り込ませる。2026-12-11 仮組み) */   /* 政宗は時々、つるべ撃ち(issei: 騎馬鉄砲を左右に呼び、場の騎馬鉄砲が端から順に撃つ) */   /* 義弘は時々、捨て奸(sutegamari: 前に兵の壁を残して、自分は少し退く) */   /* 謙信は時々、殿へ斬り込む(kirikomi) */   /* 信玄は風林火山(furin)で陣を順に替える */   /* 久秀は時々、爆ぜ兵を左右に呼ぶ(hazeyobi) */   /* 孫市は遠くで止まって撃つ(range)。時々「狙撃」(sogeki) */
+ hideyoshi:{ch:'桐',name:'豊臣秀吉',sh:88,hp:4100,atk:18,spd:12,r:30,range:0,cd:1.1},
+ nobunaga:{ch:'織',name:'織田信長',sh:88,hp:4300,atk:19,spd:12,r:30,range:0,cd:1.05}};   /* 信長は時々、技「天下一統」(toitsu。2026-12-11 仮組み): 使うたびに 奇襲(左右から柵越えの兵)→鉄砲(狙い鉄砲兵を2人)→焼き討ち(爆ぜ兵を2人) と替わる。今までの仕掛けの総まとめで、新しい仕掛けは足さない */   /* 秀吉は時々、技「兵糧攻め」(hyoro。2026-12-11 仮組み): 2秒の前触れのあと、家来みんなの技の溜まりを戻す。溜まり切った技は減らない */   /* 家康は時々、技「葵の大筒」(kunikuzushi。2026-12-11 仮組み): 奥に大筒を据え、溜め終わると後ろの列へ撃ち込む。大筒を先に倒せば撃たれない */   /* 幸村は時々、技「六文銭」(kesshi。2026-12-11 名を決めた。中身は赤備えの突撃: 赤備えを正面に一列に呼び、柵を跳び越えて駆け込ませる。2026-12-11 仮組み) */   /* 三成は時々、鶴翼の陣(kakuyoku: 重装兵を左右から柵越えに送り、場の兵がみな一時駆け足になる。2026-12-11 仮組み) */   /* 光秀は時々、本能寺の斬り込み(honnoji: 左右から兵を柵越えに斬り込ませる。2026-12-11 仮組み) */   /* 政宗は時々、つるべ撃ち(issei: 騎馬鉄砲を左右に呼び、場の騎馬鉄砲が端から順に撃つ) */   /* 義弘は時々、捨て奸(sutegamari: 前に兵の壁を残して、自分は少し退く) */   /* 謙信は時々、殿へ斬り込む(kirikomi) */   /* 信玄は風林火山(furin)で陣を順に替える */   /* 久秀は時々、爆ぜ兵を左右に呼ぶ(hazeyobi) */   /* 孫市は遠くで止まって撃つ(range)。時々「狙撃」(sogeki) */
 (function(){var x={
  yoshimoto:{img:'yoshimoto',hm:2.2,sk:'call',every:8,cry:'者ども、かかれ！',years:'1519〜1560',
   bio:'駿河・遠江・三河を治めた大大名。「海道一の弓取り」と呼ばれた。',
@@ -2313,12 +2314,17 @@ var BOSS={yoshimoto:ET.boss,
  hideyoshi:{img:'hideyoshi',hm:2.5,sk:'hyoro',every:12,cry:'兵糧を断て！',years:'1537〜1598',
   bio:'尾張の生まれの武将。織田信長に仕えて身を起こし、のちに天下をまとめて関白・太閤となった。',
   trivia:'豆知識: 三木城や鳥取城を、兵糧を断って落としたと伝わる(兵糧攻め)。馬印は金の千成瓢箪。家紋は五七の桐。',
-  how:'戦い方: 秀吉は12秒ごとに「兵糧攻め」。前触れの2秒のあと、家来みんなの技の溜まりが3割戻る。溜まり切った技は減らないので、前触れが出たら技を先に使う。'}};
+  how:'戦い方: 秀吉は12秒ごとに「兵糧攻め」。前触れの2秒のあと、家来みんなの技の溜まりが3割戻る。溜まり切った技は減らないので、「兵糧攻めが来る！」と出たら、溜まった技を先に使う。'},
+ /* 第100戦(仮組み 2026-12-11。豆知識は公開の前に資料で確かめる) */
+ nobunaga:{img:'nobunaga',hm:2.5,sk:'toitsu',every:11,cry:'天下を一つにせん！',years:'1534〜1582',
+  bio:'尾張の武将。桶狭間で今川義元を破り、美濃を取って岐阜に移り、のちに近江に安土城を築いた。',
+  trivia:'豆知識: 長篠の戦いで、多くの鉄砲を並べて武田の騎馬を破ったと伝わる。自らを「第六天魔王」と名のった、と伝える話もある。家紋は織田木瓜。',
+  how:'戦い方: 信長は11秒ごとに「天下一統」。使うたびに、奇襲(左右から柵を越える兵)→鉄砲(狙い鉄砲兵が強い家来を狙う)→焼き討ち(爆ぜ兵)と替わる。今まで戦った武将の手を思い出して備える。'}};
  for(var k in x)for(var f in x[k])BOSS[k][f]=x[k][f];
  /* 武将の絵は、ふつうの敵よりずっと大きく見せる(big=絵の倍率)。足元の位置と当たり判定は変えない */
  for(var k2 in BOSS)BOSS[k2].big=2;})();
 /* 武将の絵が届くまでの代わりの絵(その軍の侍大将)。絵が届いたら、ここから外し、お助けの pic を img/<武将>.png に戻す */
-var BIMG_KARI={kenshin:'e_mid',yoshihiro:'e_mid',masamune:'e_mid',mitsuhide:'e_mid',mitsunari:'e_mid',yukimura:'e_mid',ieyasu:'e_mid',hideyoshi:'e_mid'};   /* 絵が届くまでの武将の代わりの絵(例 {katsuie:'e_mid'})。雑賀孫市は絵がまだ無い(2026-12-09) */
+var BIMG_KARI={kenshin:'e_mid',yoshihiro:'e_mid',masamune:'e_mid',mitsuhide:'e_mid',mitsunari:'e_mid',yukimura:'e_mid',ieyasu:'e_mid',hideyoshi:'e_mid',nobunaga:'e_mid'};   /* 絵が届くまでの武将の代わりの絵(例 {katsuie:'e_mid'})。雑賀孫市は絵がまだ無い(2026-12-09) */
 function bimg(id){return BIMG_KARI[id]||id;}
 var FACE_ARI={};   /* 体の絵はまだ仮でも、顔の絵は届いている武将(2026-12-10 孫市の顔) */
 function bface(id){return (bimg(id)===id||FACE_ARI[id])?'img/face_'+id+'.png':'img/'+bimg(id)+'_walk.png';}   /* 顔の絵(代わりのときは歩きの絵) */
@@ -2359,7 +2365,8 @@ var SHOU=[
  {from:76,to:80,mi:'石田軍',army:'ishida_',kamon:'ishida',bg:'bg2',busho:'mitsunari'},
  {from:81,to:85,mi:'真田軍',army:'sanada_',kamon:'sanada',bg:'bg2',busho:'yukimura'},
  {from:86,to:90,mi:'徳川軍',army:'tokugawa_',kari:1,kamon:'tokugawa',bg:'bg2',busho:'ieyasu'},
- {from:91,to:95,mi:'豊臣軍',army:'toyotomi_',kari:1,kamon:'toyotomi',bg:'bg2',busho:'hideyoshi'}];   /* 豊臣軍(2026-12-11 仮組み)。兵の絵・家紋(五七の桐)・背景は届くまで仮(兵は今川の絵) */   /* 徳川軍(2026-12-11 仮組み)。兵の絵・家紋(三つ葉葵)・背景は届くまで仮(兵は今川の絵)。背景はディレクションの決め: 第86〜89戦は okazaki(雨 okazaki_ame・雪 okazaki_yuki・夜は暗さの重ね)、第90戦だけ osaka(行に bg:'osaka')。絵が届いたら bg を替える */   /* 真田の兵と家紋は 2026-12-11 届いた絵。背景は届くまで仮 */   /* 石田の兵は色替え(仮: 生成りの白に朱の陣羽織。斎藤の緑から)。家紋と背景は届くまで仮 */   /* 明智の兵は色替え(仮: 水色の桔梗。斎藤の緑から)。家紋と背景は届くまで仮 */   /* 伊達の兵は色替え(仮: 黒漆に近い黒)。背景は新しく描く(届くまで bg2)。まだ DEV の ?upto=70 でだけ遊べる */   /* 島津の兵は色替え(仮: 黒茶)。背景は新しく描く(届くまで bg2)。まだ DEV の ?upto=65 でだけ遊べる */   /* 上杉の兵は色替え(紺)。背景は新しく描く(届くまで bg2)。まだ DEV の ?upto=60 でだけ遊べる */   /* 武田の兵は色替え(赤備えの赤)。背景は新しく描く(届くまで bg2)。まだ DEV の ?upto=55 でだけ遊べる */   /* 松永の兵は色替え(IROKAE。色はユーザーが決めるまで仮)。背景は決まるまで bg2 を使い回す。まだ DEV の ?upto=50 でだけ遊べる */   /* 雑賀の兵の絵は、ゲームの中の色替え(IROKAE。本採用 2026-12-09)。背景は紀ノ川の河原を新しく描く(ユーザーの決め 2026-12-09。昼と雨の2枚)。届くまで毛利の海辺を使い回す */
+ {from:91,to:95,mi:'豊臣軍',army:'toyotomi_',kamon:'toyotomi',bg:'bg2',busho:'hideyoshi'},
+ {from:96,to:100,mi:'織田軍',army:'oda_',kari:1,kamon:'oda',bg:'bg2',busho:'nobunaga'}];   /* 織田軍(2026-12-11 仮組み)。最後の章。兵の絵・家紋(織田木瓜)・背景は届くまで仮(兵は今川の絵) */   /* 豊臣軍(2026-12-11 仮組み)。兵の絵・家紋(五七の桐)・背景は届くまで仮(兵は今川の絵) */   /* 徳川軍(2026-12-11 仮組み)。兵の絵・家紋(三つ葉葵)・背景は届くまで仮(兵は今川の絵)。背景はディレクションの決め: 第86〜89戦は okazaki(雨 okazaki_ame・雪 okazaki_yuki・夜は暗さの重ね)、第90戦だけ osaka(行に bg:'osaka')。絵が届いたら bg を替える */   /* 真田の兵と家紋は 2026-12-11 届いた絵。背景は届くまで仮 */   /* 石田の兵は色替え(仮: 生成りの白に朱の陣羽織。斎藤の緑から)。家紋と背景は届くまで仮 */   /* 明智の兵は色替え(仮: 水色の桔梗。斎藤の緑から)。家紋と背景は届くまで仮 */   /* 伊達の兵は色替え(仮: 黒漆に近い黒)。背景は新しく描く(届くまで bg2)。まだ DEV の ?upto=70 でだけ遊べる */   /* 島津の兵は色替え(仮: 黒茶)。背景は新しく描く(届くまで bg2)。まだ DEV の ?upto=65 でだけ遊べる */   /* 上杉の兵は色替え(紺)。背景は新しく描く(届くまで bg2)。まだ DEV の ?upto=60 でだけ遊べる */   /* 武田の兵は色替え(赤備えの赤)。背景は新しく描く(届くまで bg2)。まだ DEV の ?upto=55 でだけ遊べる */   /* 松永の兵は色替え(IROKAE。色はユーザーが決めるまで仮)。背景は決まるまで bg2 を使い回す。まだ DEV の ?upto=50 でだけ遊べる */   /* 雑賀の兵の絵は、ゲームの中の色替え(IROKAE。本採用 2026-12-09)。背景は紀ノ川の河原を新しく描く(ユーザーの決め 2026-12-09。昼と雨の2枚)。届くまで毛利の海辺を使い回す */
 var SEN=[
  ['初陣','昼晴れ',34,'keiso1',{reward:'ashigaru'}],
  ['騎馬の影','昼晴れ',34,'keiso3 kiba1',{reward:'yumi'}],
@@ -2472,7 +2479,13 @@ var SEN=[
  ['三木の雨','昼雨',62,'keiso5 juso2 kiba1 enkyori1.5 takeba.5 hata.4 siege.3',{ev:[[3,'wall',12,'takeba'],[5,'rush',12,'keiso']],kazu:[1.5,1],hh:1.2,hs:1.35,ha:2}],
  ['姫路の霧','昼霧',62,'keiso5 juso2 kiba2 shinobi1 enkyori1 hata.4 siege.3',{ev:[[3,'flank',12,'shinobi'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.35,hs:1.35,ha:2.1}],
  ['高松城の夜','夜晴れ',62,'keiso5 juso3 kiba2 enkyori1 hata.4 siege.4',{ev:[[3,'rush',12,'kiba'],[5,'wall',12,'juso']],mid:'黒田官兵衛',midSk:'mizuzeme',pace:{int:.64,gap:13},kazu:[1.5,1],hh:1.6,hs:1.3,ha:2.2}],
- ['聚楽第 豊臣秀吉','昼晴れ',77,'keiso5 juso3 kiba2 enkyori1.5 takeba.5 hata.5 siege.4',{ev:[[3,'rush',12,'keiso'],[4,'wall',12,'juso'],[6,'flank',12,'kiba']],mid:'豊臣の旗本',pace:{int:.7,gap:12},boss:'hideyoshi',kazu:[1.8,1],hh:1.1,hs:1.4,ha:2}]];
+ ['聚楽第 豊臣秀吉','昼晴れ',77,'keiso5 juso3 kiba2 enkyori1.5 takeba.5 hata.5 siege.4',{ev:[[3,'rush',12,'keiso'],[4,'wall',12,'juso'],[6,'flank',12,'kiba']],mid:'豊臣の旗本',pace:{int:.7,gap:12},boss:'hideyoshi',kazu:[1.8,1],hh:1,hs:1.4,ha:2}],
+ /* 第96〜100戦 織田軍(2026-12-11 仮組み)。鉄砲の多い軍。第99戦に名のある中ボス「前田利家」(槍の又左: 自ら柵を越え、時々駆け込む。島左近と同じ sakon)。第100戦は織田信長(天下一統: 奇襲→鉄砲→焼き討ち を順に) */
+ ['清洲の城下','昼晴れ',62,'keiso4 juso2 kiba2 enkyori1.5 hata.4 siege.3',{ev:[[3,'rush',12,'keiso'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.2,hs:1.35,ha:2}],
+ ['長篠の雨','昼雨',62,'keiso4 juso2 kiba1 enkyori1.5 nerai.25 takeba.5 siege.3',{ev:[[3,'wall',12,'takeba'],[5,'rush',12,'kiba']],kazu:[1.5,1],hh:1.1,hs:1.35,ha:2}],
+ ['比叡山の霧','昼霧',62,'keiso4 juso2 kiba1 shinobi1 enkyori1.5 haze.3 siege.3',{ev:[[3,'flank',12,'shinobi'],[5,'wall',4,'haze']],kazu:[1.5,1],hh:1.25,hs:1.35,ha:2.1}],
+ ['岐阜城の夜','夜晴れ',62,'keiso4 juso3 kiba2 enkyori1.5 hata.4 siege.4',{ev:[[3,'rush',12,'kiba'],[5,'wall',12,'juso']],mid:'前田利家',midSk:'sakon',pace:{int:.64,gap:13},kazu:[1.5,1],hh:1.6,hs:1.3,ha:2.2}],
+ ['安土城 織田信長','昼晴れ',77,'keiso4 juso3 kiba2 enkyori2 nerai.3 takeba.5 hata.5 siege.4',{ev:[[3,'rush',12,'keiso'],[4,'wall',12,'juso'],[6,'flank',12,'kiba']],mid:'織田の旗本',pace:{int:.7,gap:12},boss:'nobunaga',kazu:[1.8,1],hh:0.95,hs:1.4,ha:2}]];
 var STAGES=SEN.map(function(r,i){var o={n:i+1,name:r[0],tm:r[1].charAt(0),wx:r[1].slice(1),count:r[2],mix:{}};
   r[3].split(' ').forEach(function(w){var m=/^([a-z]+)([\d.]+)$/.exec(w);o.mix[m[1]]=parseFloat(m[2]);});
   var x=r[4]||{};for(var k in x)o[k]=x[k];return o;});
@@ -2645,7 +2658,7 @@ var GUIDE_MOJI={'武具蔵':'daiji_bugugura','よろず屋':'w_yorozuya','召し
 var BUSHO_MOJI={'今川義元':'b_imagawa','斎藤道三':'b_saito','浅井長政':'b_azai','北条氏康':'b_hojo','毛利元就':'b_mori','長宗我部元親':'b_chosokabe','柴田勝家':'b_shibata','松永久秀':'b_matsunaga','武田信玄':'b_takeda','上杉謙信':'b_uesugi','島津義弘':'b_shimazu','伊達政宗':'b_date','明智光秀':'b_akechi','石田三成':'b_ishida','真田幸村':'b_sanada','徳川家康':'b_tokugawa','豊臣秀吉':'b_toyotomi','織田信長':'b_oda'};   /* 武将の名前の筆文字の絵 */
 /* 筆文字の絵を canvas に描く。left で左寄せ、maxW を超えるときは縮める。絵がまだ読めていなければ false(呼んだ側が字で描く) */
 function mojiDraw(k,x,y,h,left,maxW){var im=IMG['moji_'+k];if(!(im&&im.complete&&im.naturalWidth))return false;var w=h*im.naturalWidth/im.naturalHeight;if(maxW&&w>maxW){h*=maxW/w;w=maxW;}ctx.drawImage(im,left?x:x-w/2,y-h/2,w,h);return true;}
-['yoshimoto','dosan','nagamasa','ujiyasu','motonari','motochika','katsuie','magoichi','hisahide','shingen','kenshin','yoshihiro','masamune','mitsuhide','mitsunari','yukimura','ieyasu','hideyoshi'].forEach(function(k){var im=new Image();im.src=bface(k);IMG['face_'+k]=im;});
+['yoshimoto','dosan','nagamasa','ujiyasu','motonari','motochika','katsuie','magoichi','hisahide','shingen','kenshin','yoshihiro','masamune','mitsuhide','mitsunari','yukimura','ieyasu','hideyoshi','nobunaga'].forEach(function(k){var im=new Image();im.src=bface(k);IMG['face_'+k]=im;});
 /* ポーズ絵。ax=足元の中心が絵の左から何割の位置か、h=立ち絵を1としたときの高さ。tools/slice.py が出す値を貼る。
    名前は「コマ_ポーズ」。戦闘中の後ろ姿は「コマ_b_ポーズ」。無いポーズは立ち絵で代用する */
 var POSE={
@@ -3180,7 +3193,7 @@ function loadArmy(a){if(!a||ARMY_LOADED[a])return;ARMY_LOADED[a]=true;
    元の軍の絵の、決めた色の幅(色相 h0〜h1、鮮やかさ smin 以上)の点だけを、別の色相に置き換えた絵を、読み込んだ時に一度だけ作る。
    canvas の filter は Safari で効かない事があるので使わず、点を1つずつ書き換える(getImageData)。読めなければ元の絵のまま */
 var IRO_SAIKA={src:'saito_',h0:85,h1:185,smin:.18,hue:278,lk:-.04,mid:{h0:255,h1:340,smin:.12,lmax:.7,hue:6,sm:2.1,lm:1.3,lk:.07}};   /* 雑賀の色替えの決まり(今は ?iro=mihon の見本だけで使う) */
-var IROKAE={};   /* 明智軍(仮 2026-12-11): 斎藤の緑を水色に、侍大将の陣羽織を桔梗の紫に。 */   /* 軍の色替え(ゲームの中で作る)。2026-12-10 雑賀軍も描いた絵が届いたので、今は使う軍が無い(作りは残す) */
+var IROKAE={toyotomi_:{src:'saito_',h0:85,h1:185,smin:.18,hue:44,sm:1.15,lk:.06}};   /* 豊臣軍(仮 2026-12-11): 斎藤の緑を山吹に。遠目に「黄色い軍」と見えるように(ディレクションの決め)。絵が届いたら外す */   /* 明智軍(仮 2026-12-11): 斎藤の緑を水色に、侍大将の陣羽織を桔梗の紫に。 */   /* 軍の色替え(ゲームの中で作る)。2026-12-10 雑賀軍も描いた絵が届いたので、今は使う軍が無い(作りは残す) */
   /* (2026-12-10 描いた絵が届いたので、色替えから外した: takeda_) */
   /* (2026-12-10 描いた絵が届いたので、色替えから外した: date_) */
   /* (2026-12-10 描いた絵が届いたので、色替えから外した: shimazu_) */
@@ -3249,6 +3262,10 @@ function batFire(e,mul){var tg=null,bd=BATEPPO.r*BATEPPO.r;for(var i=0;i<NSLOT;i
 function batTick(e,dt){if(e.batF>0)e.batF-=dt;if(e.batT==null)e.batT=BATEPPO.first;e.batT-=dt;if(e.batT>0)return;e.batT=batFire(e)?BATEPPO.cd:.3;}
 /* 伊達政宗のつるべ撃ち: 騎馬鉄砲を左右に呼び、場の騎馬鉄砲が左の端から順に ISSEI.ma 秒おきに撃つ(1人1発。痛手の合計は、みな一度に撃つのと同じ) */
 var KESSHI={n:3,gap:30},FUSEI={every:11,n:3};
+function toitsuDo(e){var k=G.toitsuK=((G.toitsuK||0)%3)+1,l=[e],j,q;
+  if(k===1){for(j=0;j<4;j++){q=spawn('keiso',j%2?W-14:14,FENCE_Y-150-(j>>1)*26);if(q){q.koe=1;l.push(q);}}txt(e.x,e.y-e.r-30,'奇襲じゃ','#ffd0a0',true);shirase('shutsugen','奇襲の兵','が左右から現れた',l);}
+  else if(k===2){for(j=0;j<2;j++){q=spawn('nerai',W*(j?.78:.22),e.y+30);if(q)l.push(q);}txt(e.x,e.y-e.r-30,'鉄砲、放て','#ffe0a0',true);shirase('shutsugen',ET.nerai.name,'が現れた(信長が呼んだ)',l);}
+  else{for(j=-1;j<=1;j+=2){q=spawn('haze',Math.max(20,Math.min(W-20,e.x+j*38)),e.y+16);if(q){ring(q.x,q.y,18,'#ff7a3a');l.push(q);}}txt(e.x,e.y-e.r-30,'焼き払え','#ffb080',true);shirase('shutsugen','爆ぜ兵','が現れた(焼き討ち)',l);}}   /* 織田信長: 天下一統。今までの仕掛け(柵越え・狙い鉄砲・爆ぜ兵)を順に */
 var HYORO={mae:2,modosu:.3},MIZU={every:12,secs:5,cd:1.6};   /* 豊臣(2026-12-11 仮組み): 秀吉の兵糧攻めは mae 秒の前触れのあと、溜まり途中の技を scd の modosu ぶん戻す。官兵衛の水攻めは every 秒ごとに secs 秒、前の列(殿を除く)の攻めの間が cd 倍 */
 var KUNI={tame:7,hp:1.5,bai:1.6,n:2,y:290},TONBO={too:.35};   /* 徳川(2026-12-11 仮組み): 家康の大筒は tame 秒ごとに後ろの列の n 人へ撃つ(痛手は家康の攻め×bai)。体力は遠くの兵の hp 倍。柵の y 上に据える。忠勝は遠い型の家来の攻撃が too 倍 */
 function kuniDo(e){var x=W*(.3+Math.random()*.4),q=spawn('enkyori',x,FENCE_Y-KUNI.y);if(!q)return;q.kuni=1;q.kuniT=KUNI.tame;q.hp*=KUNI.hp;q.max*=KUNI.hp;var wk={};for(var k in q.wm)wk[k]=q.wm[k];wk.spd=0;q.wm=wk;ring(q.x,q.y,26,'#ffb060');shirase('shutsugen','大筒','が据えられた(家康の葵の大筒)',[e,q]);}
@@ -3309,7 +3326,7 @@ function drawGusoku(now){var n=7,left=G.gusokuT-G.t,a=Math.min(1,left/.5);ctx.sa
     ctx.strokeStyle='#5a3a1a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+9,y-2);ctx.lineTo(x+9,y-48);ctx.stroke();}
   ctx.restore();}
 /* 旗持ちの旗の届く所(地面の薄い輪)。周りの敵が強くなるのを見せる */
-function neraiDraw(){if(!G)return;if(G.mizuT>G.t&&G.units[2]){var mzy=G.units[2].y,mza=Math.min(1,(G.mizuT-G.t)/.5);ctx.save();ctx.globalAlpha=.42*mza;ctx.fillStyle='#3a80d0';ctx.fillRect(0,mzy-30,W,48);ctx.globalAlpha=.8*mza;ctx.strokeStyle='#bfe0ff';ctx.lineWidth=2;ctx.beginPath();for(var mzx=0;mzx<=W;mzx+=12)ctx.lineTo(mzx,mzy-26+Math.sin(mzx/18+Date.now()/300)*3);ctx.stroke();ctx.restore();}   /* 官兵衛の水攻め: 前の列に水の帯 */
+function neraiDraw(){if(!G)return;if(G.mizuT>G.t&&G.units[2]){var mzy=G.units[2].y,mza=Math.min(1,(G.mizuT-G.t)/.5);ctx.save();ctx.globalAlpha=.42*mza;ctx.fillStyle='#3a80d0';var mzt=G.units[2].x,mzw=34;ctx.fillRect(0,mzy-30,mzt-mzw,48);ctx.fillRect(mzt+mzw,mzy-30,W-mzt-mzw,48);ctx.globalAlpha=.8*mza;ctx.strokeStyle='#bfe0ff';ctx.lineWidth=2;ctx.beginPath();for(var mzx=0;mzx<=W;mzx+=12){var mzk=Math.abs(mzx-mzt)<mzw;if(mzk){ctx.stroke();ctx.beginPath();continue;}ctx.lineTo(mzx,mzy-26+Math.sin(mzx/18+Date.now()/300)*3);}ctx.stroke();   /* 殿の所だけ帯を抜く(殿は遅くならない) */ctx.restore();}   /* 官兵衛の水攻め: 前の列に水の帯 */
 for(var i=0;i<G.enemies.length;i++){var e=G.enemies[i],tg=null,t=0;
     if(e.hp>0&&e.hazeT>0){var hk=Math.max(0,1-e.hazeT/HAZE.tame);ctx.save();ctx.globalAlpha=.1+.18*hk;ctx.fillStyle='#ff5a2a';ctx.beginPath();ctx.ellipse(e.x,e.y,HAZE.r,HAZE.r/1.6,0,0,6.283);ctx.fill();
       ctx.globalAlpha=.7;ctx.strokeStyle='#ffb070';ctx.lineWidth=2;ctx.stroke();ctx.restore();continue;}   /* 爆ぜ兵が爆ぜる前: 巻き込む広さを赤く見せる */
@@ -4560,6 +4577,7 @@ var BUTAI={
  yukimura:{ie:'sanada',c1:'#1e0606',c2:'#a41c1c',hika:'255,120,90',kamon:'maru',mau:'kinpun',futa:'日本一の兵',waza:['kesshi','時々、赤備えを正面から一列に駆け込ませる(六文銭)'],hito:'上田城と真田丸で大軍を退けた武将',iu:['日の本一の兵、','ここにあり']},   /* 二つ名は案(2026-12-11) */
  mitsunari:{ie:'ishida',c1:'#1a1610',c2:'#c8b890',hika:'255,236,200',kamon:'maru',mau:'kinpun',futa:'佐和山の義将',waza:['kakuyoku','時々、重装兵を左右から柵越えに送り、場の兵を駆け足にする(鶴翼の陣)'],hito:'豊臣の政を支え、関ヶ原で西軍をまとめた武将',iu:['大一大万大吉、','義のために戦う']},   /* 二つ名は案(2026-12-11) */
  ieyasu:{ie:'tokugawa',c1:'#14100a',c2:'#b8902a',hika:'255,220,140',kamon:'maru',mau:'kinpun',futa:'天下の大御所',waza:['kunikuzushi','時々、奥に大筒を据え、溜め終わると後ろの列へ撃ち込む(葵の大筒)'],hito:'江戸に幕府を開き、天下を治めた武将',iu:['大筒の音、','城まで届こう']},   /* 二つ名はディレクションの決め(2026-12-11) */
+ nobunaga:{ie:'oda',c1:'#0e0a0a',c2:'#8a1a1a',hika:'255,200,120',kamon:'maru',mau:'kinpun',futa:'第六天魔王',waza:['toitsu','使うたびに、奇襲→鉄砲→焼き討ちと手を替える(天下一統)'],hito:'桶狭間で名を上げ、安土に城を築いた武将',iu:['是非もなし。','天下を一つにせん']},   /* 二つ名は案(2026-12-11) */
  hideyoshi:{ie:'toyotomi',c1:'#1a1206',c2:'#d0a030',hika:'255,226,130',kamon:'maru',mau:'kinpun',futa:'浪速の太閤',waza:['hyoro','時々、兵糧を断ち、家来みんなの技の溜まりを戻す(兵糧攻め)'],hito:'信長に仕えて身を起こし、天下をまとめた武将',iu:['腹が減っては、','戦はできまい']},   /* 二つ名は案(2026-12-11) */
  mitsuhide:{ie:'akechi',c1:'#0a1424',c2:'#4a78b0',hika:'160,200,255',kamon:'maru',mau:'kinpun',futa:'桔梗の智将',waza:['honnoji','時々、左右から兵を柵越えに斬り込ませる(時は今)'],hito:'丹波を治め、本能寺で信長を討った武将',iu:['時は今、','天下はわが手に']},   /* 二つ名は案(2026-12-11) */
  masamune:{ie:'date',c1:'#06060a',c2:'#3a3a48',hika:'255,220,120',kamon:'maru',mau:'kinpun',futa:'独眼竜',waza:['issei','時々、騎馬鉄砲に次々と撃たせる(つるべ撃ち)'],hito:'奥州を治め、仙台を開いた武将',iu:['遅れて来た','竜の牙、受けてみよ']},
@@ -5052,7 +5070,8 @@ function update(dt){
       else if(e.b.sk==='honnoji')honnoDo(e,HONNO.n,'keiso','#9fc4ff','光秀','tokiwa');   /* 明智光秀 */
       else if(e.b.sk==='kesshi')kesshiDo(e);   /* 真田幸村 */
       else if(e.b.sk==='kunikuzushi')kuniDo(e);   /* 徳川家康 */
-      else if(e.b.sk==='hyoro'){e.hyoT=HYORO.mae;ring(e.x,e.y,e.r+20,'#e0c060');shirase('shutsugen','兵糧攻め','が来る(技を先に使え)',[e]);}   /* 豊臣秀吉: 前触れ */
+      else if(e.b.sk==='toitsu')toitsuDo(e);   /* 織田信長 */
+      else if(e.b.sk==='hyoro'){e.hyoT=HYORO.mae;ring(e.x,e.y,e.r+20,'#e0c060');shirase('shutsugen','兵糧攻め','が来る！',[e]);}   /* 豊臣秀吉: 前触れ */
       else if(e.b.sk==='kakuyoku'){G.kakuT=G.t+KAKU.secs;honnoDo(e,KAKU.n,'juso','#ffe0a0','三成','kakuyoku');}   /* 石田三成: 鶴翼の陣 */
       else if(e.b.sk==='sogeki'){var sg=neraiTg();if(sg){e.sogeTg=sg;e.sogeAim=NERAI.bossAim*(G.st.wx==='雨'?NERAI.ame:1);}}
       else if(e.b.sk==='pincer'){for(j=0;j<2;j++){spawn('keiso',14,UY-250-j*30);spawn('keiso',W-14,UY-250-j*30);}ring(14,UY-265,40,'#ff9ad8');ring(W-14,UY-265,40,'#ff9ad8');G.shake=Math.max(G.shake,.12);}
