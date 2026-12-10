@@ -169,7 +169,8 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .grid button{margin:0;font-size:.74em;padding:.5em .55em;line-height:1.45;height:auto;white-space:normal;text-align:left;text-shadow:none;border-image:none;border:.09em solid #a8873f;border-radius:.3em;background:rgba(14,22,46,.86)}
 .grid button{position:relative;padding:.45em .5em .45em .55em}
 .grid button .nm{display:block;font-weight:700;color:#f3ead8}
-.grid button.done .nm{padding-right:1.1em}
+.grid button.done .nm{padding-right:1.9em}
+.grid button.done.han2 .nm{padding-right:3.75em}
 .grid button .chips{display:block;margin:.15em 0 0;text-align:left}
 .grid button .sam{position:relative;display:block;height:6.2em;margin:0 0 .3em;border-radius:.2em;overflow:hidden;background:#233 center 62%/cover no-repeat;box-shadow:inset 0 0 0 .08em rgba(0,0,0,.5)}
 .grid button .sam.yoru::before{content:'';position:absolute;inset:0;background:rgba(8,14,48,.5)}
@@ -186,7 +187,12 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .grid button:disabled .sam{filter:grayscale(1) brightness(.6)}
 .grid button .chip{font-size:.78em;margin:0 .1em 0 0}
 .grid button.done{border-color:#5d8a5a}
-.grid button.done::after{content:'済';position:absolute;right:.45em;bottom:.45em;font-size:.8em;font-weight:700;color:#9fdc8a}
+.grid button .han{position:absolute;right:.3em;bottom:.3em;display:flex;gap:.12em;pointer-events:none}   /* 判子(済・修羅) */
+.grid button .hanko{width:1.7em;height:1.7em;box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-shrink:0;font:900 .95em/1 var(--min);color:#fff3e6}
+.grid button .hanko.sumi{border-radius:50%;background:#c8341c;border:.1em solid #ffd2b0;box-shadow:inset 0 0 0 .08em #8a1a0c,0 .06em .18em rgba(0,0,0,.6);transform:rotate(-8deg)}
+.grid button .hanko.shura{border-radius:.18em;background:#7c0f1c;border:.1em solid #ffb0a0;box-shadow:inset 0 0 0 .08em #4a0610,0 .06em .18em rgba(0,0,0,.6);font-size:.66em;width:2.5em;height:2.5em;letter-spacing:-.05em;writing-mode:vertical-rl;transform:rotate(6deg)}
+.grid button .hanko.e{border:0;background:none;box-shadow:none;transform:none}
+.grid button .hanko.e img{display:block;width:100%;height:100%;object-fit:contain}
 .grid button:disabled{opacity:.35}
 .grid button.next{background:rgba(74,58,20,.9);border-color:#ffe27a;box-shadow:0 0 .5em rgba(255,226,122,.45)}
 .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:0 .3em;flex-shrink:0}
@@ -370,7 +376,6 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 #ovIroMihon .imr.yoko span{display:block;font:700 .58em var(--go);color:#fff;text-shadow:0 1px 2px #000;text-align:center}
 .shurak.shura .setu{color:#ffc8b8}
 .shurak .shurain{display:inline-block;padding:.28em 1.1em;border:.1em solid #ffd56a;border-radius:.45em;background:linear-gradient(#cf3a22,#7a140a);color:#fff0e0;font:800 .92em/1 var(--go);letter-spacing:.3em;text-indent:.3em;box-shadow:0 0 .7em rgba(230,70,40,.55),0 .15em .4em rgba(0,0,0,.5)}
-.sam .srk{position:absolute;left:.15em;top:.15em;width:1.35em;height:1.35em;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#b8200f;border:.08em solid #ffd8a0;color:#fff0e0;font:900 .72em/1 var(--min);z-index:2}
 #ovKura .kakunin button.nakamib{width:auto;height:auto;margin:.5em auto 0;padding:.3em .4em;border:0;background:none;box-shadow:none;font:800 .78em/1.2 var(--go);color:#ffe2a0;text-decoration:underline;text-underline-offset:.2em}
 /* 蔵の中身の一覧(2026-12-09)。枠は外の1つだけ。武具の絵を大きく、数と割合は格の色で */
 #ovKura .nakami{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78);container-type:size}
@@ -658,6 +663,8 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .bsho .ikusa{display:flex;align-items:baseline;gap:.45em;font:800 .8em var(--go);letter-spacing:.12em;color:#ffe2a0;text-shadow:0 .06em .2em #000}
 .bsho .ikusa b{font:900 1.7em var(--min);letter-spacing:.06em;color:#fff6df;text-shadow:0 0 .2em #000,0 0 .4em #000}
 .bsho .ue .shiru img{width:1.75em;height:1.75em}
+.bsho .ikusa .bsr{align-self:center;padding:.18em .55em;border:.1em solid #ffd56a;border-radius:.4em;background:linear-gradient(#cf3a22,#7a140a);color:#fff0e0;font:800 .9em/1 var(--go);letter-spacing:.2em;text-indent:.2em;box-shadow:0 0 .5em rgba(230,70,40,.55)}   /* 修羅の印(武将の扉絵) */
+.bsho .bsrsetu{position:absolute;left:50%;bottom:100%;margin-bottom:0;transform:translateX(-50%);z-index:2;font:700 .7em/1.1 var(--go);color:#ffc8b8;text-align:center;white-space:nowrap;width:max-content;text-shadow:0 .08em .2em #000,0 0 .3em #000;pointer-events:none}
 /* 真ん中: 立ち絵と名前 */
 .bsho .butai{position:relative;flex:1;min-height:0;width:100%}
 .bsho .yuka{position:absolute;left:50%;bottom:7.4em;width:16em;height:2.9em;margin-left:-8em;border-radius:50%;background:radial-gradient(ellipse,var(--hika) 0%,transparent 70%)}
@@ -1455,7 +1462,6 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 /* 50章の追補: 武将の戦の天守。空に家の色(JS が色を入れる)。札は家の色の地に朱と金の縁、左上に「武将の戦」。小さな絵の武将は大きく、家の光で縁取る */
 #ovHome.tenshu .bossora{position:absolute;left:0;right:0;top:0;height:26%;pointer-events:none}
 .ikf.bossen{background:linear-gradient(180deg,var(--bc2),var(--bc1) 55%,#0d0805);box-shadow:inset 0 0 0 .1em #ffd56a,inset 0 0 0 .22em #b3261a,0 0 .9em rgba(var(--bhika),.55),0 .25em .6em rgba(0,0,0,.6)}
-.ikf .bsen{position:absolute;left:.7em;top:-.62em;padding:.08em .6em;border-radius:.56em;white-space:nowrap;z-index:1;font:800 .64em var(--go);letter-spacing:.2em;color:#fff;background:linear-gradient(#d3412f,#9a2416);box-shadow:0 0 0 .1em #ffd56a;pointer-events:none}
 .ikf .e.bossen{box-shadow:inset 0 0 0 .1em #ffd56a}
 .ikf .e.bossen::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(var(--bhika),.35),rgba(var(--bhika),0) 70%);pointer-events:none}
 .ikf .e.bossen img.sho{height:86%!important;bottom:6%;z-index:1;filter:drop-shadow(0 0 .25em rgba(var(--bhika),.95)) drop-shadow(0 .15em .15em rgba(0,0,0,.6))}
@@ -1491,7 +1497,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .ikf .mae{padding:.33em .15em .33em .3em}
 .ikf .mae .mei{margin-top:0}
 .ikf button.shutsujin{height:3.15em;margin-top:0}
-.ikf .tag,.ikf .bsen{top:-1.15em}
+.ikf .tag{top:-1.15em}
 .ikf .hskw{bottom:calc(100% + 1.3em)}
 /* 切り替えの縦を抑える(ユーザーの注文 2026-12-09「縦幅をもっと抑えて」。2.5em → 1.7em、375 の幅で約22px)。
    押せる広さは、ボタンの上下に見えない当たり(::after)を足して補う。そのため .hsk の overflow:hidden をやめ、角はボタンごとに丸める。
@@ -1520,8 +1526,10 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .ikf .mae .mei{font-size:1.08em}
 .ikf button.shutsujin{height:3.7em}
 .ikf .hskw{bottom:calc(100% + 1.75em)}
-/* 札の言葉を「武将来襲！」に(ユーザーの注文 2026-12-10)。字が1つ増えて上の縁の切り替えに寄るので、字の間を詰め、札を少し左へ寄せる。終わりの字間(letter-spacing の余り)は右の余白で打ち消す */
-.ikf .bsen{left:.4em;padding:.08em .45em .08em .5em;letter-spacing:.06em}
+/* 札の言葉「武将来襲！」は、題字(斜め)で出す。前の小さな朱の札(.bsen)は使わない(2026-12-10) */
+.ikf .raishu{position:absolute;left:-2em;top:-1.7em;width:6em;height:2em;z-index:4;display:flex;align-items:center;justify-content:center;transform:rotate(-10deg);pointer-events:none}   /* 題字「武将来襲！」。右上がり10度、札の左へはみ出す */
+.ikf .raishu img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 .06em #000) drop-shadow(0 .08em .12em rgba(0,0,0,.75))}
+.ikf .raishu .ji{padding:.14em .5em .12em;border-radius:.5em;white-space:nowrap;font:900 .82em/1.15 var(--min);letter-spacing:.06em;color:#fff;background:linear-gradient(#d3412f,#9a2416);box-shadow:0 0 0 .12em #ffd56a,0 .15em .3em rgba(0,0,0,.6);text-shadow:0 .06em .1em rgba(0,0,0,.6)}
 /* 修羅の時は札の地を深い朱に(ユーザーの注文 2026-12-10「ふつうと修羅でボタンの背景色を変えて、はっきり切り替わりがわかるようにして」)。
    札の地は ::before の朱の層、出陣の印は ::before に朱の版の絵(btn_tsujo_shura.png。元の絵の紺だけを点ごとに朱へ替えた物で、金の縁はそのまま)を重ね、
    どちらも透明度だけを .2 秒で替える(地の色は変わり方を動かせないため)。武将の戦の家の色の地より前に出す。灰色の修羅(選べない戦)では .shura が付かない */
@@ -1985,7 +1993,7 @@ var DEBUT={
  hime:{line:'「皆の者、わたくしが支えます」',sk:'祈り: 全員の体力を大きく回復し、倒れた家来も復帰させる',wx:''},
  kiba:{line:'「一番槍、いただく！」',sk:'大突撃: 戦場の敵すべてを蹴散らす',wx:'雨と雪は苦手'},
  teppo:{line:'「狙いは外しませぬ」',sk:'三段撃ち: 正面の敵すべてに3連射',wx:'夜と雨は苦手'},
- daiku:{line:'「柵なら任せな、殿」',sk:'突貫工事: 柵を大きくして張り直し、堀も1段掘る',wx:''},
+ daiku:{line:'「柵なら任せな、殿」',sk:'突貫工事: 柵を固め(この戦のあいだ続く)、堀を1段掘る。使うたびに重なる',wx:''},
  gunshi:{line:'「策は、すでに成っております」',sk:'計略: 敵すべての動きを止め、全員の技を早める',wx:'霧が得意'},
  ozutsu:{line:'「耳をふさいでくだされ！」',sk:'轟砲: 敵がいちばん固まった所に特大の砲撃',wx:'夜と雨は苦手'},
  sohei:{line:'「御仏の加護を、殿に」',sk:'仁王立ち: 敵を引きつけ、受ける痛手を半分にする',wx:''},
@@ -3138,8 +3146,17 @@ function drawSaku(){
     ctx.strokeStyle=G.fence.hp>0?'#b58a4a':'rgba(120,90,50,.35)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,FENCE_Y);ctx.lineTo(W,FENCE_Y);ctx.stroke();
     if(G.fence.hp>0){ctx.lineWidth=2;for(var fx=8;fx<W;fx+=16){ctx.beginPath();ctx.moveTo(fx,FENCE_Y-8);ctx.lineTo(fx,FENCE_Y+6);ctx.stroke();}}
   }
-  if(hp>0)bar(W-86,FENCE_Y+10,80,4,G.fence.hp/G.fence.max,'#d9b36a');
+  sakuBar(hp);
 }
+/* 柵の耐久の棒。突貫工事で固めた時は、棒が前の長さから伸びて金に光る。固めた回数は棒の左に「固め×N」で出し、柵が壊れている間も残す(固めた分は消えない) */
+function sakuBar(hp){var bx=W-86,by=FENCE_Y+10,bw=80,nb=G.sakuNobi,k=nb?(G.t-nb.t0)/1.2:1;
+  if(nb&&k>=1)G.sakuNobi=null;
+  var ln=k<1?bw*(nb.r+(1-nb.r)*Math.min(1,k/.45)):bw;
+  if(hp>0||G.sakuKata){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(bx-1,by-1,bw+2,6);
+    if(hp>0){ctx.fillStyle=k<1?'#ffe9a0':'#d9b36a';ctx.fillRect(bx,by,ln*Math.max(0,Math.min(1,hp/G.fence.max)),4);}
+    if(k<1){ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle='#ffd56a';ctx.lineWidth=2;ctx.shadowColor='#ffd56a';ctx.shadowBlur=8;ctx.strokeRect(bx-2,by-2,bw+4,8);ctx.restore();}}
+  if(G.sakuKata){ctx.save();ctx.font='800 10px '+GO;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';
+    var s='固め×'+G.sakuKata;ctx.strokeText(s,bx-4,by+2);ctx.fillStyle=k<1?'#fff3c0':'#ffd56a';ctx.fillText(s,bx-4,by+2);ctx.restore();}}
 function ready(k){var im=IMG[k];return !!(im&&im.complete&&im.naturalWidth);}
 function ekey(e){
   var boss=e.type==='boss',p=boss?bimg(e.b.img):ekind(e.type),base=(boss&&!ready(p+'_walk'))?p:p+'_walk',k=base;
@@ -3274,6 +3291,13 @@ function shuraShirushi(n){if(!shuraIku(n))return null;var w=el('div','shurak shu
   var kb=shuraKbOf(n);setu.appendChild(el('span',null,'敵の体力'+SHURA.hp+'倍・攻撃'+SHURA.atk+'倍'));
   setu.appendChild(el('span',null,(kb>1?'勝てば小判'+kb+'倍':'勝てば小判はふつうの勝ち直しと同じ')+(shuraKachi(n)||!shuraHatsuKb(n)?'':'(初めては +'+shuraHatsuKb(n)+'枚)')));
   w.appendChild(setu);return w;}
+/* 出陣の札の左上に斜めに掛ける題字「武将来襲！」(2026-12-10 ユーザーの注文)。題字の絵(img/ui/daiji_raishu.png)が読めたら絵に、読めない間は字の札。
+   斜めにする transform は外の箱(.raishu)だけに掛け、中には動きを付けない(Safari の決まり) */
+function raishuEl(){var w=el('span','raishu'),ji=el('span','ji','武将来襲！');w.setAttribute('aria-label','武将来襲！');w.appendChild(ji);
+  var im=new Image();im.alt='';im.onload=function(){if(ji.parentNode)w.removeChild(ji);w.classList.add('e');w.appendChild(im);};im.src='img/ui/daiji_raishu.png';return w;}
+/* 戦の一覧の判子。絵(img/ui/han_*.png)が読めたら絵に替え、読めない間はコードで描いた仮の判子のまま */
+function hankoEl(k,ji,al){var h=el('span','hanko '+k,ji);h.setAttribute('aria-label',al);
+  var im=new Image();im.alt='';im.onload=function(){h.textContent='';h.classList.add('e');h.appendChild(im);};im.src='img/ui/han_'+k+'.png';return h;}
 function shuraIku(n){return !!S.shuraSel&&shuraDekiru(n);}
 /* ホームの出陣の札の「ふつう | 修羅」(ユーザーの注文 2026-12-09)。選んだ方は出陣の前の画面と同じ S.shuraSel。
    修羅が選べない戦では修羅を灰色にして(隠さない)、押すと理由を札の上に少し出す。灰色の間は S.shuraSel を変えず、shuraIku が ふつう にする */
@@ -4155,8 +4179,11 @@ function useSkill(u){
       muzzle(u.x,u.y-u.b.h*.5-4,true,-Math.PI/2);G.shake=Math.max(G.shake,.15);
       for(var q3=0;q3<l3.length;q3++){var e3=l3[q3];if(e3.hp<=0)continue;var o3=atkOf(u,e3);ln(u.x,u.y-14,e3.x,e3.y,'#ffe9a8');spark(e3.x,e3.y-e3.r*.3,'#ffe9a8');hit(e3,o3.a*tw3,u,o3.good);if(n3===tn3-1&&perk(u,2)&&e3.hp>0)ignite(e3,u,o3.a*.3,4);}});})(k3,l);
   }else if(u.type==='daiku'){
-    G.fence.max+=(wz(u)>=1?300:200)*u.atkMul;G.fence.hp=G.fence.max;u.rb=0;G.moat+=wz(u)>=2?2:1;if(wz(u)>=3)G.sakuHalf=G.t+6;
-    ring(W/2,FENCE_Y,150,'#e8c98a');for(i=0;i<5;i++)thud(W/2-88+i*44,FENCE_Y-4,i*.06);txt(W/2,FENCE_Y-14,'柵を張り直した','#e8c98a',true);
+    var tkAdd=(wz(u)>=1?300:200)*u.atkMul,tkM0=G.fence.max,tkH=wz(u)>=2?2:1;
+    G.fence.max+=tkAdd;G.fence.hp=G.fence.max;u.rb=0;G.moat+=tkH;if(wz(u)>=3)G.sakuHalf=G.t+6;
+    G.sakuKata=(G.sakuKata||0)+1;G.sakuNobi={t0:G.t,r:tkM0>0?tkM0/G.fence.max:0};   /* 耐久の棒が金に光って伸びる(1.2秒) */
+    /* 知らせ(2026-12-10 ユーザーの指摘「大工のスキルが分かりづらい」): 強くなった事と、どれだけかを出す。効き目と数字は前のまま */
+    ring(W/2,FENCE_Y,150,'#e8c98a');for(i=0;i<5;i++)thud(W/2-88+i*44,FENCE_Y-4,i*.06);txt(W/2,FENCE_Y-30,'柵を固めた 耐久+'+Math.round(tkAdd),'#ffe08a',true);txt(W/2,FENCE_Y-12,'堀を'+(tkH>1?'2段':'')+'深くした','#9fd8ff');
     if(perk(u,1))summon('yagura',UY-400,30);
   }else if(u.type==='gunshi'){
     for(i=0;i<G.enemies.length;i++){var ge=G.enemies[i];if(ge.hp<=0)continue;ge.stun=Math.max(ge.stun,ge.type==='boss'?1.5:(wz(u)>=1?4:3));if(wz(u)>=3)ge.gunW=G.t+(wz(u)>=1?4:3);ring(ge.x,ge.y,16,'#b8a8ff');}
@@ -4310,10 +4337,15 @@ function showBushoIntro(n){
   if(st.mid){var mi=el('img');mi.src='img/ui/eicon_mid.png';mi.alt=st.mid;tr.appendChild(mi);}
   var fb=el('img','bo');fb.src=bface(id);fb.alt=bo.name;tr.appendChild(fb);o.appendChild(tr);
   var sh=el('div','shita');sh.appendChild(btn('sm','戻る',showHome));
-  var sk=shuraShirushi(n);if(sk)o.appendChild(sk);
+  /* 修羅の印と説明(2026-12-10 ユーザーの指摘「修羅モードの時の武将戦の扉絵、顔の上に二つ名が重なってしまっている」)。
+     縦の並びに入れると、その高さの分だけ名前の塊が上へ押されて顔に掛かったので、どちらも並びの外に置く:
+     印は上の段の「第○戦」の隣に小さく、説明は出陣のすぐ上の空き(ふつうの時にも空いている帯)に1行だけ。背の低い画面では説明を出さない */
+  if(shuraIku(n)){ik.appendChild(el('span','bsr','修羅'));var kb=shuraKbOf(n);
+    sh.appendChild(el('div','bsrsetu','敵の体力'+SHURA.hp+'倍・攻撃'+SHURA.atk+'倍 / 小判'+(kb>1?kb+'倍':'ふつうの勝ち直しと同じ')));}
   var gb=btn('go','',function(){startBattle(n,shuraIku(n));});gb.appendChild(moji('w_shutsujin','出陣'));sh.appendChild(gb);o.appendChild(sh);
   ov.classList.add('on');
   bushoOki(o,id);   /* 46章 */
+  var bs=o.querySelector('.bsrsetu');if(bs&&bs.getBoundingClientRect().top<tr.getBoundingClientRect().bottom-1)bs.style.display='none';   /* 修羅の説明が敵の丸の並びに掛かる背の低い画面では、説明を出さず印だけ */
 }
 /* 46章: 戦の前の画面の、武将の大きな絵・炎・一言・敵の顔の並びの縮め。showBushoIntro の ov.classList.add('on') の後で呼ぶ */
 /* 一言は BUTAI の iu(武将ごとの2行)から読む。書き換えは BUTAI の所だけでよい */
@@ -4579,7 +4611,7 @@ function update(dt){
     if(u.type==='daiku'){
       var fm=perk(u,2)?375:250;G.thorn=perk(u,0)?10*G.hpMul/1.75*u.atkMul:0;
       if(G.fence.max<fm){if(G.fence.max<=0)txt(W/2,FENCE_Y-14,'柵を建てた','#e8c98a',true);G.fence.hp+=fm-G.fence.max;G.fence.max=fm;}
-      else if(G.fence.hp<=0){u.rb+=dt*u.spd;if(u.rb>=10){u.rb=0;G.fence.hp=G.fence.max*.5;u.atkT=.4;txt(W/2,FENCE_Y-14,'柵を建て直した','#e8c98a',true);}}
+      else if(G.fence.hp<=0){u.rb+=dt*u.spd;if(u.rb>=10){u.rb=0;G.fence.hp=G.fence.max*.5;u.atkT=.4;txt(W/2,FENCE_Y-14,G.sakuKata?'柵を建て直した(固めた分は残る)':'柵を建て直した','#e8c98a',true);}}
       else if(G.fence.hp<G.fence.max){var fr=Math.min(G.fence.max-G.fence.hp,G.fence.max*.06*u.pow*u.spd*backF()*dt);G.fence.hp+=fr;gainXp(u,fr/(G.fence.max*10));}
     }
     u.t-=dt;if(u.t>0)continue;
@@ -6036,7 +6068,7 @@ function tenshuBossen(o,st,ik,e){
   o.style.setProperty('--bc1',b.c1);o.style.setProperty('--bc2',b.c2);o.style.setProperty('--bhika',b.hika||'255,120,90');
   var so=el('div','bossora');so.style.background='linear-gradient(180deg,'+hexA(b.c1,.82)+' 0%,'+hexA(b.c2,.5)+' 45%,'+hexA(b.c2,0)+' 100%)';
   o.insertBefore(so,o.querySelector('.bgtint'));
-  ik.classList.add('bossen');ik.insertBefore(el('span','bsen','武将来襲！'),ik.firstChild);
+  ik.classList.add('bossen');ik.insertBefore(raishuEl(),ik.firstChild);
   e.classList.add('bossen');
 }
 function showHome(){
@@ -6185,7 +6217,7 @@ function showStageList(){
       im.style.height=Math.min(88,z.h)+'%';im.style.transform='translateX(calc(-50% + '+z.dx+'%))';sm.appendChild(im);});
     sm.appendChild(shirushiOf(st));b.appendChild(sm);
     b.appendChild(el('span','no','第'+st.n+'戦'));b.appendChild(el('span','nm',st.name));
-    if(shuraKachi(st.n)){var sri=el('span','srk','修');sri.setAttribute('aria-label','修羅に勝った');sm.appendChild(sri);}
+    if(done){var hn=el('span','han');hn.appendChild(hankoEl('sumi','済','ふつうで勝った'));if(shuraKachi(st.n))hn.appendChild(hankoEl('shura','修羅','修羅で勝った'));b.appendChild(hn);if(shuraKachi(st.n))b.classList.add('han2');}   /* 勝った戦の判子(済・修羅の順に右下へ。2026-12-10 ユーザーの注文) */
     if(!open)b.disabled=true;b.addEventListener('click',function(){homeSel=st.n;homeQuiet=true;showHome();});g.appendChild(b);if(st.n===homeSel)selB=b;});
   /* 表の終わりまで遊べる時も、次の章(5戦)を「支度中」で見せる。名前と戦場はまだ無いので、戦場は最後の戦のものを暗くして使い、名は「？」 */
   if(PLAY_N>=STAGES.length){var n0=STAGES.length,lb=bgFileOf(STAGES[n0-1]);nk.appendChild(el('div','shou','まだ見ぬ敵 第'+(n0+1)+'〜'+(n0+5)+'戦'));g=el('div','grid');nk.appendChild(g);
