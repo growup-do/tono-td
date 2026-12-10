@@ -4156,9 +4156,14 @@ function gainXp(u,v){
 /* 戦の形の試し(2026-12-10 ディレクションの注文「柵の前で止まるだけの戦いにしない」)。初めは全部切ってある(試走の写しの中で入れて比べる)
    koe: 左右の端から出た兵と忍び(kiba:1 なら騎馬も)は柵を越えて内側へ入る / tame: 柵の前に溜まった敵に、家来の攻撃が tame 倍で効く / from: 何戦目から */
 var KATACHI={koe:0,kiba:0,tame:1,ken:1,toi:1,toiD:.45,from:41},KT_CHIKA=.35;   /* KT_CHIKA: 「近くで打ち合う」とみなす距離(戦場の長さの割合。試走で測るだけ) */
+var MAMORI={on:0,juso:.35,kabau:.5,r:46};   /* 第41戦から先: 重装兵は弓・鉄砲・手裏剣・鷹の痛手が juso 倍。竹束と重装兵のすぐ後ろ(r 以内)にいる兵は kabau 倍(切り。2026-12-10 ディレクションの決め「i を兵の持ち味に限る」) */
+function mamoriOf(e){if(e.type==='juso')return MAMORI.juso;
+  for(var i=0;i<G.enemies.length;i++){var o=G.enemies[i];if(o===e||o.hp<=0||(o.type!=='takeba'&&o.type!=='juso'))continue;var dy=o.y-e.y,dx=o.x-e.x;if(dy>0&&dy<MAMORI.r*1.6&&Math.abs(dx)<MAMORI.r)return MAMORI.kabau;}
+  return 1;}
 function hit(e,v,src,good,quiet){
   if(e.hp<=0)return;
   if(e.atF&&src&&UT[src.type])v*=KATACHI.tame;
+  if(MAMORI.on&&src&&TAKE_TOBI[src.type]&&G.st.n>=KATACHI.from&&!e.b.take){var mm=mamoriOf(e);if(mm<1){v*=mm;if(!quiet&&!(e.mamoT>G.t)){e.mamoT=G.t+.5;spark(e.x,e.y-e.r,'#e8e0c0',false);}}}   /* 矢弾に強い兵(形の試し i を兵の持ち味に限った物) */
   if(KATACHI.toi!==1&&src&&UT[src.type]&&G.st.n>=KATACHI.from){var tdx=e.x-src.x,tdy=e.y-src.y,tdd=reachD()*KATACHI.toiD;if(tdx*tdx+tdy*tdy>tdd*tdd)v*=KATACHI.toi;}   /* toi: 遠くにいる敵には、家来の攻撃が toi 倍(形の試し。第41戦から先の敵は遠くの矢弾に強い) */
   if(e.b.take&&src&&TAKE_TOBI[src.type]){v*=e.b.take;if(!quiet&&!(e.takeT>G.t)){e.takeT=G.t+.8;txt(e.x,e.y-e.r-10,'防','#cfe8a0');}}   /* 竹束: 矢と弾を防ぐ */
   if(G.rojoT>G.t&&e.type!=='boss')v*=ROJO.mamori;
