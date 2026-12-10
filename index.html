@@ -1520,6 +1520,19 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .ikf .mae .mei{font-size:1.08em}
 .ikf button.shutsujin{height:3.7em}
 .ikf .hskw{bottom:calc(100% + 1.75em)}
+/* 札の言葉を「武将来襲！」に(ユーザーの注文 2026-12-10)。字が1つ増えて上の縁の切り替えに寄るので、字の間を詰め、札を少し左へ寄せる。終わりの字間(letter-spacing の余り)は右の余白で打ち消す */
+.ikf .bsen{left:.4em;padding:.08em .45em .08em .5em;letter-spacing:.06em}
+/* 修羅の時は札の地を深い朱に(ユーザーの注文 2026-12-10「ふつうと修羅でボタンの背景色を変えて、はっきり切り替わりがわかるようにして」)。
+   札の地は ::before の朱の層、出陣の印は ::before に朱の版の絵(btn_tsujo_shura.png。元の絵の紺だけを点ごとに朱へ替えた物で、金の縁はそのまま)を重ね、
+   どちらも透明度だけを .2 秒で替える(地の色は変わり方を動かせないため)。武将の戦の家の色の地より前に出す。灰色の修羅(選べない戦)では .shura が付かない */
+.ikf::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#6e1a12,#3a0907 60%,#1e0403);opacity:0;transition:opacity .2s;pointer-events:none}
+.ikf.shura::before{opacity:1}
+.ikf>.mae{position:relative}
+.ikf button.shutsujin::before{content:'';position:absolute;left:-1.15em;right:-1.05em;top:0;bottom:0;border-style:solid;border-width:0 1.05em 0 1.15em;border-image:url(img/ui/btn_tsujo_shura.png) 0 34 0 37 fill / 0 1.05em 0 1.15em stretch;opacity:0;transition:opacity .2s;pointer-events:none}
+.ikf.shura button.shutsujin::before{opacity:1}
+.ikf button.shutsujin>b,.ikf button.shutsujin>.hana{position:relative;z-index:1}
+.ikf.shura .hsk button.sr.on{background:linear-gradient(#ff6a3c,#c4260c);color:#fff;box-shadow:inset 0 0 0 .1em #ffe2a0}   /* 切り替えの「修羅」が朱の地に溶けないよう、明るい朱に金の縁 */
+.ikf.shura .hsk{border-color:#ffd56a}
 /* 46章: 戦の前の画面に、武将の大きな絵(img/ui/oki_<名>.png 720×960、地は透明)。大きな絵がある時は .bsho に oki が付き、前の小さな立ち絵と床の光は隠す。
    字と札は画面の大きさに合わせて伸び縮みさせる(前は 16px に決めていたので、幅の広い窓では字とボタンが小さかった) */
 .bsho{font-size:1em}
@@ -5432,7 +5445,10 @@ function showLuck(list,done,sen){var o=$('ovLuck');o.classList.toggle('sen',!!se
 $('btnLuck').addEventListener('click',function(){if(luckQ.length){luckMiseru();return;}var o=$('ovLuck');o.classList.remove('on','hiraku');var f=luckDone;luckDone=null;if(f)f();});
 function closeRoul(){roulStop=null;roulTimers.forEach(function(t){clearInterval(t);clearTimeout(t);});roulTimers=[];$('ovRoul').classList.remove('on');if(G&&G.mode==='roul')G.mode='play';}
 $('btnRoul').addEventListener('click',function(){if(roulStop)roulStop();else if(Date.now()-roulEnd>500)closeRoul();});   /* 止めた勢いの連打で、結果を見ずに閉じないように */
-$('kujiDai').addEventListener('click',function(){if(roulStop)roulStop();});
+/* 回っている間は、画面のどこを押しても止まる(ユーザーの注文 2026-12-10「止めるボタンはそのまま残すけど、画面のどこをタップしても止まるようにして」)。
+   受けるのは #ovRoul の click だけ(touch と click で二重に止めない)。止めるボタンの押しは、ボタンの方で止めるのでここでは数えない。
+   止まった後(roulStop=null)は何もしない。「続ける」は、止まって .5 秒の後に、ボタンでだけ閉じる */
+$('ovRoul').addEventListener('click',function(ev){if(!roulStop)return;var b=$('btnRoul');if(ev.target===b||b.contains(ev.target))return;roulStop();});
 
 /* ================= 終了処理 ================= */
 /* 負けても育つ(ユーザーの答え 2026-12-01)。負けたとき、戦場にいた殿と家来に経験を渡す。
@@ -5981,7 +5997,7 @@ function tenshuBossen(o,st,ik,e){
   o.style.setProperty('--bc1',b.c1);o.style.setProperty('--bc2',b.c2);o.style.setProperty('--bhika',b.hika||'255,120,90');
   var so=el('div','bossora');so.style.background='linear-gradient(180deg,'+hexA(b.c1,.82)+' 0%,'+hexA(b.c2,.5)+' 45%,'+hexA(b.c2,0)+' 100%)';
   o.insertBefore(so,o.querySelector('.bgtint'));
-  ik.classList.add('bossen');ik.insertBefore(el('span','bsen','武将の戦'),ik.firstChild);
+  ik.classList.add('bossen');ik.insertBefore(el('span','bsen','武将来襲！'),ik.firstChild);
   e.classList.add('bossen');
 }
 function showHome(){
@@ -7028,6 +7044,9 @@ function draw(){
     if(nine('boss_waku',16,52,328,14,[0,47,0,48],[0,15.7,0,16])){ctx.fillStyle=bcol;ctx.fillRect(31.3,56.6,297.4*bp,4.7);}else bar(40,55,W-80,7,bp,bcol);
     ot(bossE.type==='boss'?ET.boss.name:st.mid,180,59,'bold 9px '+GO,'#fff');}
   var ibd=itemButtons();
+  /* 波の帯(「第2波」など)。道具の札があっても無くても幅いっぱいに描き、字は画面の真ん中(ユーザーの指摘 2026-12-10「第2波の枠、文字がセンターからずれている」)。
+     道具が2つ以上あると札(y=76 から 42 ずつ下)が帯(y=150〜190)に掛かるので、帯は札より先に描いて札を前に出し、札がある時は字の幅を左右 56 ずつ空けて札に潜らせない */
+  if(G.banner&&!G.shirase){ctx.textAlign='center';ctx.textBaseline='middle';if(!nine('shirase_obi',0,150,W,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(0,150,W,40);}ctx.fillStyle=G.banner.small?'#9ff0ff':'#ff9ad8';ctx.font='bold '+(G.banner.small?14:18)+'px '+GO;ctx.fillText(G.banner.s,W/2,171,W-(ibd.length?112:16));}
   for(var bi=0;bi<ibd.length;bi++){var ib=ibd[bi],iau=!!ITEMS[ib.k].auto,iok=iau?!G.autoRev:G.used<BAG_MAX,iim=IMG['ui_item_'+ib.k];
     if(!uimg(iok?'item_btn':'item_btn_off',ib.x,ib.y,40,38)){rr(ib.x,ib.y,ib.w,ib.h,7);ctx.fillStyle=iok?'rgba(28,22,17,.85)':'rgba(28,22,17,.45)';ctx.fill();ctx.strokeStyle=iok?'#d9a441':'#6b5a3a';ctx.lineWidth=1.5;ctx.stroke();}
     if(iim&&iim.complete&&iim.naturalWidth){var isc=24/Math.max(iim.naturalWidth,iim.naturalHeight),iiw=iim.naturalWidth*isc,iih=iim.naturalHeight*isc;ctx.globalAlpha=iok?1:.45;ctx.drawImage(iim,ib.x+20-iiw/2,ib.y+16-iih/2,iiw,iih);ctx.globalAlpha=1;}
@@ -7049,7 +7068,6 @@ function draw(){
     else{ctx.fillStyle='rgba(8,12,28,.45)';ctx.beginPath();ctx.arc(fcx,fcy,15,0,6.283);ctx.fill();otNaka('×2',fcx,fcy,'bold 13px '+GO,'#9a8f78');lockMark(FAST.x+31,FAST.y+31);}}
   }
   drawShirase(now);drawHashiS();matoTip();
-  if(G.banner&&!G.shirase){var bx=ibd.length?48:0;if(!nine('shirase_obi',bx,150,W-bx,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx,150,W-bx,40);}ctx.fillStyle=G.banner.small?'#9ff0ff':'#ff9ad8';ctx.font='bold '+(G.banner.small?14:18)+'px '+GO;ctx.fillText(G.banner.s,(bx+W)/2,171,W-bx-16);}
   if(G.mode==='cheer'){
     var ca=Math.min(1,G.cheerT/.6),cy0=H*.36;
     /* 勝利・敗北の帯(obi_shori・obi_haiboku)は、決まった高さの1本の絵。縦にも横にも伸ばさず、絵の比のまま画面の幅に収めて置く
