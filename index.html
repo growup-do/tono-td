@@ -2664,7 +2664,7 @@ var IMG={};
 /* まきびしの粒(384×64 に 64×64 を形違いで6こ)。読めない間は何も描かず、読めなかった時だけ × で描く(makiDraw) */
 (function(){var im=new Image();im.onerror=function(){IMG.makiNG=true;};im.src='img/ui/makibishi_tsubu.png';IMG.maki=im;})();
 ['fx_tobizan','fx_tobizan_kin'].forEach(function(k){var im=new Image();im.onerror=function(){IMG[k]=null;};im.src='img/ui/'+k+'.png';IMG[k]=im;});   /* 近型の遠くへの剣気(UIに頼んだ絵)。届くまでは読めず、kyKenki が図形で描く */
-['w_shori','w_haiboku','w_shutsujin_in','w_tsuginoitte','b_imagawa','b_saito','b_azai','b_hojo','b_mori','b_chosokabe','b_shibata','b_matsunaga','b_takeda','b_uesugi','b_shimazu','b_date','b_akechi','b_ishida','b_sanada','b_tokugawa','b_toyotomi','b_oda','o_fuurinkazan','o_kurumagakari','o_tsurinobuse','o_tsurubeuchi','o_tokiwaima','o_kakuyoku','o_rokumonsen','o_aoinooozutsu'].forEach(function(k){var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
+['w_shori','w_haiboku','w_shutsujin_in','w_tsuginoitte','b_imagawa','b_saito','b_azai','b_hojo','b_mori','b_chosokabe','b_shibata','b_matsunaga','b_takeda','b_uesugi','b_shimazu','b_date','b_akechi','b_ishida','b_sanada','b_tokugawa','b_toyotomi','b_oda','o_fuurinkazan','o_kurumagakari','o_tsurinobuse','o_tsurubeuchi','o_tokiwaima','o_kakuyoku','o_rokumonsen','o_aoinooozutsu','o_hyourouzeme','o_tenkaittou'].forEach(function(k){var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
 var GUIDE_MOJI={'武具蔵':'daiji_bugugura','よろず屋':'w_yorozuya','召し抱え':'w_meshikakae','城の建築':'w_kenchiku'};   /* 新たに開いた画面の題字の筆文字の絵(10番) */
 var BUSHO_MOJI={'今川義元':'b_imagawa','斎藤道三':'b_saito','浅井長政':'b_azai','北条氏康':'b_hojo','毛利元就':'b_mori','長宗我部元親':'b_chosokabe','柴田勝家':'b_shibata','松永久秀':'b_matsunaga','武田信玄':'b_takeda','上杉謙信':'b_uesugi','島津義弘':'b_shimazu','伊達政宗':'b_date','明智光秀':'b_akechi','石田三成':'b_ishida','真田幸村':'b_sanada','徳川家康':'b_tokugawa','豊臣秀吉':'b_toyotomi','織田信長':'b_oda'};   /* 武将の名前の筆文字の絵 */
 /* 筆文字の絵を canvas に描く。left で左寄せ、maxW を超えるときは縮める。絵がまだ読めていなければ false(呼んだ側が字で描く) */
@@ -3279,9 +3279,9 @@ function batTick(e,dt){if(e.batF>0)e.batF-=dt;if(e.batT==null)e.batT=BATEPPO.fir
 /* 伊達政宗のつるべ撃ち: 騎馬鉄砲を左右に呼び、場の騎馬鉄砲が左の端から順に ISSEI.ma 秒おきに撃つ(1人1発。痛手の合計は、みな一度に撃つのと同じ) */
 var KESSHI={n:3,gap:30},FUSEI={every:11,n:3};
 function toitsuDo(e){var k=G.toitsuK=((G.toitsuK||0)%3)+1,l=[e],j,q;
-  if(k===1){for(j=0;j<4;j++){q=spawn('keiso',j%2?W-14:14,FENCE_Y-150-(j>>1)*26);if(q){q.koe=1;l.push(q);}}txt(e.x,e.y-e.r-30,'奇襲じゃ','#ffd0a0',true);shirase('shutsugen','奇襲の兵','が左右から現れた',l);}
-  else if(k===2){for(j=0;j<2;j++){q=spawn('nerai',W*(j?.78:.22),e.y+30);if(q)l.push(q);}txt(e.x,e.y-e.r-30,'鉄砲、放て','#ffe0a0',true);shirase('shutsugen',ET.nerai.name,'が現れた(信長が呼んだ)',l);}
-  else{for(j=-1;j<=1;j+=2){q=spawn('haze',Math.max(20,Math.min(W-20,e.x+j*38)),e.y+16);if(q){ring(q.x,q.y,18,'#ff7a3a');l.push(q);}}txt(e.x,e.y-e.r-30,'焼き払え','#ffb080',true);shirase('shutsugen','爆ぜ兵','が現れた(焼き討ち)',l);}}   /* 織田信長: 天下一統。今までの仕掛け(柵越え・狙い鉄砲・爆ぜ兵)を順に */
+  if(k===1){for(j=0;j<4;j++){q=spawn('keiso',j%2?W-14:14,FENCE_Y-150-(j>>1)*26);if(q){q.koe=1;l.push(q);}}txt(e.x,e.y-e.r-30,'奇襲じゃ','#ffd0a0',true);shirase('toitsu','信長',' 奇襲の兵が左右から',l);}
+  else if(k===2){for(j=0;j<2;j++){q=spawn('nerai',W*(j?.78:.22),e.y+30);if(q)l.push(q);}txt(e.x,e.y-e.r-30,'鉄砲、放て','#ffe0a0',true);shirase('toitsu','信長',' '+ET.nerai.name+'が強い家来を狙う',l);}
+  else{for(j=-1;j<=1;j+=2){q=spawn('haze',Math.max(20,Math.min(W-20,e.x+j*38)),e.y+16);if(q){ring(q.x,q.y,18,'#ff7a3a');l.push(q);}}txt(e.x,e.y-e.r-30,'焼き払え','#ffb080',true);shirase('toitsu','信長',' 焼き討ち(爆ぜ兵)',l);}}   /* 織田信長: 天下一統。今までの仕掛け(柵越え・狙い鉄砲・爆ぜ兵)を順に */
 var HYORO={mae:2,modosu:.3},MIZU={every:12,secs:5,cd:1.6};   /* 豊臣(2026-12-11 仮組み): 秀吉の兵糧攻めは mae 秒の前触れのあと、溜まり途中の技を scd の modosu ぶん戻す。官兵衛の水攻めは every 秒ごとに secs 秒、前の列(殿を除く)の攻めの間が cd 倍 */
 var KUNI={tame:7,hp:1.5,bai:1.6,n:2,y:290},TONBO={too:.35};   /* 徳川(2026-12-11 仮組み): 家康の大筒は tame 秒ごとに後ろの列の n 人へ撃つ(痛手は家康の攻め×bai)。体力は遠くの兵の hp 倍。柵の y 上に据える。忠勝は遠い型の家来の攻撃が too 倍 */
 function kuniDo(e){var x=W*(.3+Math.random()*.4),q=spawn('enkyori',x,FENCE_Y-KUNI.y);if(!q)return;q.kuni=1;q.kuniT=KUNI.tame;q.hp*=KUNI.hp;q.max*=KUNI.hp;var wk={};for(var k in q.wm)wk[k]=q.wm[k];wk.spd=0;q.wm=wk;ring(q.x,q.y,26,'#ffb060');shirase('oozutsu','家康',' 大筒が据えられた',[e,q]);}
@@ -5095,7 +5095,7 @@ function update(dt){
       else if(e.b.sk==='kesshi')kesshiDo(e);   /* 真田幸村 */
       else if(e.b.sk==='kunikuzushi')kuniDo(e);   /* 徳川家康 */
       else if(e.b.sk==='toitsu')toitsuDo(e);   /* 織田信長 */
-      else if(e.b.sk==='hyoro'){e.hyoT=HYORO.mae;ring(e.x,e.y,e.r+20,'#e0c060');shirase('shutsugen','兵糧攻め','が来る！',[e]);}   /* 豊臣秀吉: 前触れ */
+      else if(e.b.sk==='hyoro'){e.hyoT=HYORO.mae;ring(e.x,e.y,e.r+20,'#e0c060');shirase('hyoro','','が来る！',[e]);   /* 作字「兵糧攻め」の下に「が来る！」で、決めの「兵糧攻めが来る！」と読める */}   /* 豊臣秀吉: 前触れ */
       else if(e.b.sk==='kakuyoku'){G.kakuT=G.t+KAKU.secs;honnoDo(e,KAKU.n,'juso','#ffe0a0','三成','kakuyoku');}   /* 石田三成: 鶴翼の陣 */
       else if(e.b.sk==='sogeki'){var sg=neraiTg();if(sg){e.sogeTg=sg;e.sogeAim=NERAI.bossAim*(G.st.wx==='雨'?NERAI.ame:1);}}
       else if(e.b.sk==='pincer'){for(j=0;j<2;j++){spawn('keiso',14,UY-250-j*30);spawn('keiso',W-14,UY-250-j*30);}ring(14,UY-265,40,'#ff9ad8');ring(W-14,UY-265,40,'#ff9ad8');G.shake=Math.max(G.shake,.12);}
@@ -7833,7 +7833,9 @@ var SHIRASE={
   tokiwa:      {m:['o_tokiwaima'],ji:'時は今',       c:'160,200,255'},   /* 光秀が左右から兵を斬り込ませた時(2026-12-11) */
   kakuyoku:    {m:['o_kakuyoku'],ji:'鶴翼の陣',      c:'255,224,160'},
   rokumon:     {m:['o_rokumonsen'],ji:'六文銭',     c:'255,90,74'},     /* 幸村の六文銭(2026-12-11 作字) */
-  oozutsu:     {m:['o_aoinooozutsu'],ji:'葵の大筒', c:'255,200,110'},   /* 家康の葵の大筒(2026-12-11 作字) */   /* 三成の鶴翼の陣(2026-12-11) */
+  oozutsu:     {m:['o_aoinooozutsu'],ji:'葵の大筒', c:'255,200,110'},   /* 家康の葵の大筒(2026-12-11 作字) */
+  hyoro:       {m:['o_hyourouzeme'],ji:'兵糧攻め',  c:'255,214,90'},    /* 秀吉の兵糧攻めの前触れ(2026-12-11 作字) */
+  toitsu:      {m:['o_tenkaittou'],ji:'天下一統',  c:'255,120,90'},    /* 信長の天下一統(2026-12-11 作字) */   /* 三成の鶴翼の陣(2026-12-11) */
   kakari:      {m:[],ji:'懸かれ',                   c:'255,120,80'},    /* 豊久が兵の足を速める(字のまま) */   /* 謙信が殿へ斬り込む(作字しない。字のまま) */
   kiwami:      {m:['daiji_kiwami'],                 c:'255,214,90'}    /* 型の極み */
 },SHIRASE_T={iri:.3,owari:1.8,kie:.3,y:.2,h:48};
