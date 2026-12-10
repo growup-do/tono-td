@@ -2288,7 +2288,7 @@ var BOSS={yoshimoto:ET.boss,
  mitsuhide:{img:'mitsuhide',hm:2.5,sk:'honnoji',every:10,cry:'敵は本能寺にあり！',years:'?〜1582',
   bio:'美濃の生まれと伝わる武将。織田信長に仕えて丹波を治め、近江の坂本に城を築いた。',
   trivia:'豆知識: 本能寺で信長を討ったが、その後の山崎の戦いで羽柴秀吉に敗れた。家紋は水色の桔梗。',
-  how:'戦い方: 光秀は10秒ごとに「敵は本能寺にあり」。左右から兵が柵を越えて斬り込んでくる。前の列の端にも、刀や槍の家来を置いておく。'},
+  how:'戦い方: 光秀は10秒ごとに「時は今」。左右から兵が柵を越えて斬り込んでくる。前の列の端にも、刀や槍の家来を置いておく。'},
  /* 第80戦(仮組み 2026-12-11。豆知識は公開の前に資料で確かめる) */
  mitsunari:{img:'mitsunari',hm:2.5,sk:'kakuyoku',every:11,cry:'鶴翼に包め！',years:'1560〜1600',
   bio:'近江の生まれの武将。豊臣秀吉に仕えて政を支え、近江の佐和山に城を持った。',
@@ -2389,14 +2389,14 @@ var SEN=[
  ['吹雪の北ノ庄口','昼雪',82,'keiso4 juso3 kiba1 enkyori1 hata1 takeba.5 siege.5',{ev:[[3,'wall',4,'hata'],[4,'flank',12,'kiba'],[6,'wall',12,'juso']],mid:'柴田の侍大将',sam:'hata',pace:{int:.62,gap:13},hh:1.6,ha:1.3}],
  ['北ノ庄城 柴田勝家','夜雪',84,'keiso4 juso3 kiba1 enkyori1 shinobi1 hata1 ichiryo.5 siege.5',{ev:[[3,'wall',4,'hata'],[4,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'柴田の旗本',pace:{int:.7,gap:12},boss:'katsuie',hh:1.4,ha:1.3}],
  /* 第41〜45戦 雑賀衆(2026-12-09 ユーザーの決定の並び)。狙い鉄砲兵は第41戦の第2波に初めて出る。第43戦は浜の漁師の加勢。第44戦は雨(火縄が湿り、狙いが遅い)。第45戦は雑賀孫市(狙撃)。まだ DEV の ?upto=45 でだけ遊べる */
- ['紀ノ川の渡し','昼晴れ',62,'keiso4 juso2 kiba1 enkyori2 nerai.4',{ev:[[2,'wall',3,'nerai'],[4,'rush',10,'kiba']],kazu:[1.5,1],hh:2.24,ha:1.2}],
- ['根来の寺','昼霧',67,'keiso4 juso2 enkyori1 shinobi2 nerai.6',{ev:[[3,'flank',10,'shinobi'],[5,'wall',4,'nerai']],kazu:[1.5,1],hh:2.6,ha:1.25}],
- ['雑賀の浜','夜晴れ',63,'keiso3 juso2 kiba1 enkyori1 shinobi1 suigun.6 nerai.8',{ev:[[2,'flank',10,'shinobi'],[4,'wall',6,'suigun'],[5,'wall',4,'nerai']],side:'hyakusho',sideText:'浜の漁師が左右から石を投げて加勢する',kazu:[1.5,1],hh:2.14,ha:1.3}],
- ['鉄砲の里','昼雨',55,'keiso4 juso3 kiba1 enkyori1 nerai1 takeba.5 siege.5',{ev:[[3,'wall',4,'nerai'],[4,'flank',12,'kiba'],[6,'wall',12,'juso']],mid:'雑賀の鉄砲頭',pace:{int:.62,gap:13},kazu:[1.5,1],hh:2.2,ha:1.25}],
- ['雑賀城 雑賀孫市','昼晴れ',84,'keiso4 juso3 kiba1 enkyori1 shinobi1 nerai1 hata.5 siege.5',{ev:[[1,'rush',16,'keiso'],[2,'rush',16,'keiso'],[3,'wall',4,'nerai'],[4,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'雑賀の旗本',pace:{int:.7,gap:18},kazu:[1.8,1],boss:'magoichi',hh:1.52,ha:1.3}]   /* 頭数 1.8倍(2026-12-10 ユーザーの注文「敵とやり合いまくる爽快感」。試し) */,
+ ['紀ノ川の渡し','昼晴れ',62,'keiso4 juso2 kiba1 enkyori2 nerai.4',{ev:[[2,'wall',3,'nerai'],[4,'rush',10,'kiba']],kazu:[1.5,1],hh:1.8,ha:1.2}],
+ ['根来の寺','昼霧',67,'keiso4 juso2 enkyori1 shinobi2 nerai.6',{ev:[[3,'flank',10,'shinobi'],[5,'wall',4,'nerai']],kazu:[1.5,1],hh:2.35,ha:1.25}],
+ ['雑賀の浜','夜晴れ',63,'keiso3 juso2 kiba1 enkyori1 shinobi1 suigun.6 nerai.8',{ev:[[2,'flank',10,'shinobi'],[4,'wall',6,'suigun'],[5,'wall',4,'nerai']],side:'hyakusho',sideText:'浜の漁師が左右から石を投げて加勢する',kazu:[1.5,1],hh:1.65,ha:1.3}],
+ ['鉄砲の里','昼雨',55,'keiso4 juso3 kiba1 enkyori1 nerai1 takeba.5 siege.5',{ev:[[3,'wall',4,'nerai'],[4,'flank',12,'kiba'],[6,'wall',12,'juso']],mid:'雑賀の鉄砲頭',pace:{int:.62,gap:13},kazu:[1.5,1],hh:1.75,ha:1.25}],
+ ['雑賀城 雑賀孫市','昼晴れ',84,'keiso4 juso3 kiba1 enkyori1 shinobi1 nerai.7 hata.5 siege.5',{ev:[[1,'rush',16,'keiso'],[2,'rush',16,'keiso'],[3,'wall',4,'nerai'],[4,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'雑賀の旗本',pace:{int:.7,gap:18},kazu:[1.6,1],boss:'magoichi',hh:1.52,ha:1.3}]   /* 頭数 1.8倍(2026-12-10 ユーザーの注文「敵とやり合いまくる爽快感」。試し) */,
  /* 第46〜50戦 松永軍(2026-12-10 仮組み。並びと名は 2026-12-09 のユーザーの決定)。爆ぜ兵は第46戦の第3波に初めて出る(雨の日で、火縄が湿って爆ぜるのが遅い)。第49戦に中ボス「松永の家老」。第50戦は松永久秀(爆ぜ兵を呼ぶ)。まだ DEV の ?upto=50 でだけ遊べる */
- ['大和の古寺','昼雨',50,'keiso4 juso2 kiba1 enkyori2 haze.4',{ev:[[3,'wall',3,'haze'],[5,'rush',10,'kiba']],kazu:[1.5,1],hh:3.8,ha:1.4}],
- ['多聞山の夜','夜晴れ',63,'keiso4 juso2 enkyori1 shinobi2 haze.6 nerai.4',{ev:[[2,'flank',10,'shinobi'],[4,'wall',4,'haze']],kazu:[1.5,1],hh:3.0,ha:1.35}],
+ ['大和の古寺','昼雨',50,'keiso4 juso2 kiba1 enkyori2 haze.4',{ev:[[3,'wall',3,'haze'],[5,'rush',10,'kiba']],kazu:[1.5,1],hh:3.5,ha:1.4}],
+ ['多聞山の夜','夜晴れ',63,'keiso4 juso2 enkyori1 shinobi2 haze.6 nerai.4',{ev:[[2,'flank',10,'shinobi'],[4,'wall',4,'haze']],kazu:[1.5,1],hh:3,ha:1.35}],
  ['燃える大仏殿','昼晴れ',45,'keiso3 juso2 kiba1 enkyori1 shinobi1 haze1 siege.4',{ev:[[3,'rush',6,'haze'],[5,'wall',5,'haze'],[6,'wall',10,'juso']],kazu:[1.5,1],hh:3.1,ha:1.4}],
  ['霧の信貴山道','昼霧',56,'keiso4 juso3 kiba1 enkyori1 haze1 takeba.5 siege.5',{ev:[[3,'wall',4,'haze'],[4,'flank',12,'kiba'],[6,'wall',12,'juso']],mid:'松永の家老',pace:{int:.62,gap:13},kazu:[1.5,1],hh:3.5,ha:1.4}],
  ['信貴山城 松永久秀','夜晴れ',70,'keiso4 juso3 kiba1 enkyori1 shinobi1 haze1 nerai.5 siege.5',{ev:[[1,'rush',16,'keiso'],[2,'rush',16,'keiso'],[3,'wall',4,'haze'],[4,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'松永の旗本',pace:{int:.7,gap:18},kazu:[1.8,1],boss:'hisahide',hh:3.35,ha:1.4}]   /* 頭数 1.8倍(試し) */,
@@ -2405,7 +2405,7 @@ var SEN=[
  ['赤備えの原','昼晴れ',67,'keiso3 juso2 kiba2 enkyori1 akazona1 hata.4',{ev:[[2,'retsu',4,'akazona'],[4,'retsu',5,'akazona'],[6,'wall',10,'juso']],kazu:[1.5,1],hh:1.65,hs:1.28,ha:1.62}],
  ['雨の釜無川','昼雨',61,'keiso4 juso2 kiba2 enkyori1 nerai.5 akazona.6',{ev:[[3,'retsu',4,'akazona'],[4,'flank',10,'kiba'],[6,'wall',10,'juso']],kazu:[1.5,1],hh:1.9,hs:1.1,ha:1.67}],
  ['躑躅ヶ崎の夜','夜晴れ',59,'keiso4 juso3 kiba1 shinobi1 enkyori1 akazona.8 siege.4',{ev:[[3,'retsu',5,'akazona'],[5,'flank',12,'shinobi'],[6,'wall',12,'juso']],mid:'山県昌景',midSk:'akayobi',pace:{int:.62,gap:13},kazu:[1.5,1],hh:2.42,hs:1.3,ha:1.06}],
- ['三方ヶ原 武田信玄','昼雪',71,'keiso4 juso3 kiba2 enkyori1 akazona1 hata.4 siege.4',{ev:[[3,'retsu',5,'akazona'],[4,'flank',12,'kiba'],[5,'retsu',5,'akazona'],[6,'wall',12,'juso']],mid:'武田の旗本',pace:{int:.7,gap:12},boss:'shingen',kazu:[1.8,1],hh:1.52,hs:1.21,ha:2.33}],
+ ['三方ヶ原 武田信玄','昼雪',71,'keiso4 juso3 kiba2 enkyori1 akazona1 hata.4 siege.4',{ev:[[3,'retsu',5,'akazona'],[4,'flank',12,'kiba'],[5,'retsu',5,'akazona'],[6,'wall',12,'juso']],mid:'武田の旗本',pace:{int:.7,gap:12},boss:'shingen',kazu:[1.8,1],hh:1.64,hs:1.21,ha:2.33}],
  /* 第56〜60戦 上杉軍(2026-12-10 仮組み)。車懸り(kuruma: 波ごとに敵の出る筋が左→真ん中→右と回る)は第58戦から。第59戦に名のある中ボス「直江兼続」(忍びを左右に呼ぶ)。第60戦は上杉謙信(殿へ斬り込む)。まだ DEV の ?upto=60 でだけ遊べる */
  ['越後の雪道','昼雪',62,'keiso4 juso3 kiba2 enkyori1 shinobi1 hata.4',{ev:[[3,'flank',10,'shinobi'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:2.05,hs:1.13,ha:1.79}],
  ['春日山の霧','昼霧',62,'keiso4.5 juso2 kiba1.6 enkyori1.2 shinobi1 siege.3',{ev:[[3,'flank',12,'shinobi'],[5,'rush',8,'kiba']],kazu:[1.5,1],hh:2.1,hs:1.55,ha:1.79}],
@@ -2418,7 +2418,7 @@ var SEN=[
  ['釣り野伏せ','昼晴れ',62,'keiso4 juso2 kiba2 enkyori1 shinobi1 siege.3',{ev:[[3,'tsuri',16,'keiso'],[5,'tsuri',16,'kiba']],kazu:[1.5,1],hh:1.78,hs:1.43,ha:2.18}],
  ['雨の大隅','昼雨',62,'keiso4 juso3 kiba1 enkyori2 shinobi1 nerai.5 siege.4',{ev:[[3,'tsuri',16,'keiso'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.22,hs:1.65,ha:2.07}],
  ['桜島の夜','夜晴れ',62,'keiso4 juso3 kiba2 shinobi1 enkyori1 siege.4',{ev:[[3,'tsuri',16,'keiso'],[5,'flank',12,'shinobi']],mid:'島津豊久',midSk:'kakari',pace:{int:.64,gap:13},kazu:[1.5,1],hh:2.3,hs:1.26,ha:2.37}],
- ['木崎原 島津義弘','昼晴れ',72,'keiso4 juso3 kiba2 enkyori1 shinobi.6 hata.4 siege.4',{ev:[[3,'tsuri',16,'keiso'],[5,'tsuri',18,'kiba'],[6,'wall',12,'juso']],mid:'島津の旗本',pace:{int:.7,gap:12},boss:'yoshihiro',kazu:[1.8,1],hh:1.31,hs:1.5,ha:3.39}],
+ ['木崎原 島津義弘','昼晴れ',72,'keiso4 juso3 kiba2 enkyori1 shinobi.6 hata.4 siege.4',{ev:[[3,'tsuri',16,'keiso'],[5,'tsuri',18,'kiba'],[6,'wall',12,'juso']],mid:'島津の旗本',pace:{int:.7,gap:12},boss:'yoshihiro',kazu:[1.8,1],hh:1.45,hs:1.5,ha:3.39}],
  /* 第66〜70戦 伊達軍(2026-12-10 仮組み)。新しい敵「騎馬鉄砲」(bateppo: 駆けながら近くの家来を撃つ)は第66戦から。
     第69戦に名のある中ボス「片倉小十郎」(時々、騎馬鉄砲を左右から呼ぶ: bayobi)。第70戦は伊達政宗(つるべ撃ち)。頭数の倍(kazu)は、形が決まってから当てる */
  ['奥州の雪原','昼雪',62,'keiso4 juso3 kiba2 enkyori1 bateppo.5 hata.4',{ev:[[3,'flank',10,'bateppo'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.81,hs:1.12,ha:1.71}],
@@ -2429,21 +2429,21 @@ var SEN=[
  /* 第71〜75戦 明智軍(2026-12-11 仮組み)。鉄砲の多い軍。第74戦に名のある中ボス「明智秀満」(湖水渡り kosui: 騎馬を左右から柵越えに呼ぶ)。第75戦は明智光秀(本能寺の斬り込み) */
  ['坂本の湖畔','昼晴れ',62,'keiso4 juso3 kiba1 enkyori2 nerai.4 hata.4',{ev:[[3,'flank',12,'keiso'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.8,hs:1.15,ha:1.8}],
  ['丹波の山道','昼霧',62,'keiso4 juso3 kiba1 shinobi1 enkyori1 nerai.4 siege.3',{ev:[[3,'flank',12,'shinobi'],[5,'rush',12,'keiso']],kazu:[1.5,1],hh:1.8,hs:1.3,ha:2}],
- ['亀山の雨','昼雨',62,'keiso4 juso3 kiba2 enkyori1 nerai.5 hata.4 siege.3',{ev:[[3,'retsu',6,'kiba'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.45,hs:1.3,ha:2}],
+ ['亀山の雨','昼雨',62,'keiso4 juso3 kiba2 enkyori1 nerai.35 hata.4 siege.3',{ev:[[3,'retsu',6,'kiba'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.45,hs:1.3,ha:2}],
  ['老ノ坂の夜','夜晴れ',62,'keiso4 juso3 kiba2 shinobi1 enkyori1 siege.4',{ev:[[3,'flank',12,'kiba'],[5,'wall',12,'juso']],mid:'明智秀満',midSk:'kosui',pace:{int:.64,gap:13},kazu:[1.5,1],hh:1.8,hs:1.3,ha:2}],
- ['坂本城 明智光秀','夜晴れ',77,'keiso4 juso3 kiba1 enkyori1 nerai.4 hata.4 siege.4',{ev:[[3,'flank',14,'keiso'],[4,'rush',12,'kiba'],[6,'wall',12,'juso']],mid:'明智の旗本',pace:{int:.7,gap:12},boss:'mitsuhide',kazu:[1.8,1],hh:1.6,hs:1.28,ha:2.45}],
+ ['坂本城 明智光秀','夜晴れ',77,'keiso4 juso3 kiba1 enkyori1 nerai.25 hata.4 siege.4',{ev:[[3,'flank',14,'keiso'],[4,'rush',12,'kiba'],[6,'wall',12,'juso']],mid:'明智の旗本',pace:{int:.7,gap:12},boss:'mitsuhide',kazu:[1.8,1],hh:1.6,hs:1.28,ha:2.45}],
  /* 第76〜80戦 石田軍(2026-12-11 仮組み)。重装兵の多い軍。第79戦に名のある中ボス「島左近」(sakon: 自ら柵を越え、時々駆け込んで家来に斬りかかる)。第80戦は石田三成(鶴翼の陣) */
  ['佐和山の城下','昼晴れ',62,'keiso4 juso3 kiba1 enkyori1 takeba.6 hata.4',{ev:[[3,'flank',12,'keiso'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.5,hs:1.45,ha:1.9}],
  ['伊吹の山麓','昼霧',62,'keiso4 juso3 kiba1 shinobi1 enkyori1 takeba.5 siege.3',{ev:[[3,'flank',12,'shinobi'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.45,hs:1.4,ha:2}],
  ['大垣の雨','昼雨',62,'keiso4 juso4 kiba1 enkyori1 nerai.4 hata.4 siege.3',{ev:[[3,'rush',12,'keiso'],[5,'wall',12,'takeba']],kazu:[1.5,1],hh:1.4,hs:1.42,ha:2}],
  ['笹尾山の夜','夜晴れ',62,'keiso4 juso3 kiba2 shinobi1 enkyori1 siege.4',{ev:[[3,'flank',12,'kiba'],[5,'wall',12,'juso']],mid:'島左近',midSk:'sakon',pace:{int:.64,gap:13},kazu:[1.5,1],hh:1.8,hs:1.3,ha:2}],
- ['関ヶ原 石田三成','昼霧',77,'keiso4 juso3 kiba1 enkyori1 takeba.5 hata.4 siege.4',{ev:[[3,'flank',14,'keiso'],[4,'rush',12,'kiba'],[6,'wall',12,'juso']],mid:'石田の旗本',pace:{int:.7,gap:12},boss:'mitsunari',kazu:[1.8,1],hh:1.75,hs:1.5,ha:2.9}],
+ ['関ヶ原 石田三成','昼霧',77,'keiso4 juso3 kiba1 enkyori1 takeba.5 hata.4 siege.4',{ev:[[3,'flank',14,'keiso'],[4,'rush',12,'kiba'],[6,'wall',12,'juso']],mid:'石田の旗本',pace:{int:.7,gap:12},boss:'mitsunari',kazu:[1.8,1],hh:1.62,hs:1.5,ha:2.9}],
  /* 第81〜85戦 真田軍(2026-12-11 仮組み)。赤備えと忍びの多い軍。第84戦に名のある中ボス「真田昌幸」(伏兵 fusei: 柵の目の前に兵を湧かせる)。第85戦は真田幸村(赤備えの突撃) */
- ['上田の城下','昼晴れ',62,'keiso4 juso2 kiba2 enkyori1 akazona.5 hata.4',{ev:[[3,'retsu',5,'akazona'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.4,hs:1.35,ha:2}],
+ ['上田の城下','昼晴れ',62,'keiso4 juso2 kiba2 enkyori1 akazona.5 hata.4',{ev:[[3,'retsu',5,'akazona'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:1.3,hs:1.35,ha:2}],
  ['神川の霧','昼霧',62,'keiso4 juso2 kiba2 shinobi1.5 enkyori1 siege.3',{ev:[[3,'flank',12,'shinobi'],[5,'rush',12,'kiba']],kazu:[1.5,1],hh:1.7,hs:1.35,ha:2}],
  ['九度山の雨','昼雨',62,'keiso4 juso3 kiba1 shinobi1 enkyori1 akazona.5 siege.3',{ev:[[3,'retsu',5,'akazona'],[5,'flank',12,'shinobi']],kazu:[1.5,1],hh:1.65,hs:1.35,ha:2}],
  ['上田城の夜','夜晴れ',62,'keiso4 juso2 kiba2 shinobi1 enkyori1 akazona.5 siege.4',{ev:[[3,'flank',12,'shinobi'],[5,'wall',12,'juso']],mid:'真田昌幸',midSk:'fusei',pace:{int:.64,gap:13},kazu:[1.5,1],hh:1.7,hs:1.35,ha:2}],
- ['真田丸 真田幸村','昼晴れ',77,'keiso4 juso3 kiba2 enkyori1 akazona.6 shinobi.6 hata.4 siege.4',{ev:[[3,'retsu',6,'akazona'],[4,'flank',12,'shinobi'],[6,'wall',12,'juso']],mid:'真田の旗本',pace:{int:.7,gap:12},boss:'yukimura',kazu:[1.8,1],hh:1.25,hs:1.4,ha:2.7}]];
+ ['真田丸 真田幸村','昼晴れ',77,'keiso4 juso3 kiba2 enkyori1 akazona.6 shinobi.6 hata.4 siege.4',{ev:[[3,'retsu',6,'akazona'],[4,'flank',12,'shinobi'],[6,'wall',12,'juso']],mid:'真田の旗本',pace:{int:.7,gap:12},boss:'yukimura',kazu:[1.8,1],hh:1.12,hs:1.4,ha:2.7}]];
 var STAGES=SEN.map(function(r,i){var o={n:i+1,name:r[0],tm:r[1].charAt(0),wx:r[1].slice(1),count:r[2],mix:{}};
   r[3].split(' ').forEach(function(w){var m=/^([a-z]+)([\d.]+)$/.exec(w);o.mix[m[1]]=parseFloat(m[2]);});
   var x=r[4]||{};for(var k in x)o[k]=x[k];return o;});
@@ -2531,7 +2531,7 @@ var HINT={
  72:'霧の山道。左右から忍びが柵を越えてくる。前の列の端にも家来を置く',
  73:'雨で火縄が湿り、鉄砲が外れやすい。駆け込む騎馬の列に備える',
  74:'明智秀満は時々、騎馬を左右から柵越えに呼ぶ(湖水渡り)。秀満を早めに倒す',
- 75:'光秀は時々、左右から兵を柵越えに斬り込ませる(敵は本能寺にあり)。前の列に刀や槍の家来を厚く置く',
+ 75:'光秀は時々、左右から兵を柵越えに斬り込ませる(時は今)。前の列に刀や槍の家来を厚く置く',
  76:'石田の兵は重装兵が多い。矢や弾に強いので、刀や槍の家来で斬る',
  77:'霧の山麓。左右から忍びが柵を越えてくる。前の列の端にも家来を置く',
  78:'雨で火縄が湿る。竹束と重装兵の後ろの兵は守られるので、近くで斬る',
@@ -3212,7 +3212,7 @@ var BATEPPO={r:210,cd:2.6,mul:1,first:1.2},BAYOBI={every:16,n:3},ISSEI={n:2,mul:
 function batFire(e,mul){var tg=null,bd=BATEPPO.r*BATEPPO.r;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(!alive(u))continue;var dx=u.x-e.x,dy=u.y-e.y,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;tg=u;}}
   if(!tg)return false;e.batF=.12;shot(e.x,e.y-e.r,tg.x,tg.y-tg.b.h*.5,'#fff0a0',2);
   if((G.st.wx==='霧'&&Math.random()<MISS)||(G.st.wx==='雨'&&Math.random()<.35)){txt(tg.x,tg.y-tg.b.h-6,'外れ','#c9d2da');return true;}
-  var d=e.b.atk*G.atkMul*(G.hardA||1)*e.wm.atk*BATEPPO.mul*(mul||1);if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy.bateppo=(G.dmgBy.bateppo||0)+d;}hurtUnit(tg,d);return true;}
+  var d=hajimeMamori(tg,e.b.atk*G.atkMul*(G.hardA||1)*e.wm.atk*BATEPPO.mul*(mul||1));if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy.bateppo=(G.dmgBy.bateppo||0)+d;}hurtUnit(tg,d);return true;}
 function batTick(e,dt){if(e.batF>0)e.batF-=dt;if(e.batT==null)e.batT=BATEPPO.first;e.batT-=dt;if(e.batT>0)return;e.batT=batFire(e)?BATEPPO.cd:.3;}
 /* 伊達政宗のつるべ撃ち: 騎馬鉄砲を左右に呼び、場の騎馬鉄砲が左の端から順に ISSEI.ma 秒おきに撃つ(1人1発。痛手の合計は、みな一度に撃つのと同じ) */
 var KESSHI={n:3,gap:30},FUSEI={every:11,n:3};   /* 真田(2026-12-11 仮組み): 幸村は赤備えを n 人、正面に一列(gap 間)。昌幸は柵の目の前に n 人を湧かせる */
@@ -4014,7 +4014,7 @@ function buildQueue(st){
   for(i=0;i<keys.length;i++)tot+=st.mix[keys[i]];
   var tutor=(st.n===1&&S.owned.indexOf('ashigaru')<0),midW=Math.ceil(waves*.6)-1;
   for(w=0;w<waves;w++){
-    if(w>0)q.push('gap');var w0=q.length;
+    if(w>0)q.push('gap');var w0=q.length,tooN=0;
     if(st.mid&&w===midW)q.push('mid');
     if(st.boss&&w===waves-1)q.push('boss');
     for(i=0;i<per;i++,idx++){
@@ -4026,6 +4026,7 @@ function buildQueue(st){
       if(t==='kiba'&&w<1&&!tutor)t='keiso';
       if(t==='akazona'&&w<2)t=w<1?'keiso':'kiba';
       if(t==='bateppo'&&w<1)t='keiso';   /* 騎馬鉄砲は第2波から */
+      if(st.n>=HAJIME.n&&w<1&&(t==='enkyori'||t==='nerai')){if(tooN>=HAJIME.too1)t='keiso';else tooN++;}   /* 初めの守り: 第41戦から、第1波の遠くを撃つ兵は HAJIME.too1 人まで(超えた分は歩兵に。頭数は変えない) */
       if(st.kazu&&KAZU_SOTO[t]&&Math.random()>1/st.kazu[0])t='keiso';   /* 倍の外の兵は、増えた頭数の分を歩兵に替えて、数を前のままに */   /* 赤備えは第3波から(家来が揃う前の第1・2波に来ると、柵と殿が一気に削られていた) */   /* 騎馬の敵は第2波から(第8戦で、殿1人の序盤に騎馬に一気に詰められていた) */   /* 破城槌は第3波から。第17戦だけ第4波から */
       q.push(t);
     }
@@ -4507,7 +4508,7 @@ var BUTAI={
  shingen:{ie:'takeda',c1:'#2a0806',c2:'#b02a1a',hika:'255,110,70',kamon:'maru',mau:'kinpun',futa:'甲斐の虎',waza:['furin','陣を風・林・火・山と順に替える'],hito:'甲斐を治め、騎馬で名を馳せた武将',iu:['動かざること、','山の如し']},
  yukimura:{ie:'sanada',c1:'#1e0606',c2:'#a41c1c',hika:'255,120,90',kamon:'maru',mau:'kinpun',futa:'日本一の兵',waza:['kesshi','時々、赤備えを正面から一列に駆け込ませる(六文銭)'],hito:'上田城と真田丸で大軍を退けた武将',iu:['日の本一の兵、','ここにあり']},   /* 二つ名は案(2026-12-11) */
  mitsunari:{ie:'ishida',c1:'#1a1610',c2:'#c8b890',hika:'255,236,200',kamon:'maru',mau:'kinpun',futa:'佐和山の義将',waza:['kakuyoku','時々、重装兵を左右から柵越えに送り、場の兵を駆け足にする(鶴翼の陣)'],hito:'豊臣の政を支え、関ヶ原で西軍をまとめた武将',iu:['大一大万大吉、','義のために戦う']},   /* 二つ名は案(2026-12-11) */
- mitsuhide:{ie:'akechi',c1:'#0a1424',c2:'#4a78b0',hika:'160,200,255',kamon:'maru',mau:'kinpun',futa:'桔梗の智将',waza:['honnoji','時々、左右から兵を柵越えに斬り込ませる(敵は本能寺にあり)'],hito:'丹波を治め、本能寺で信長を討った武将',iu:['時は今、','天下はわが手に']},   /* 二つ名は案(2026-12-11) */
+ mitsuhide:{ie:'akechi',c1:'#0a1424',c2:'#4a78b0',hika:'160,200,255',kamon:'maru',mau:'kinpun',futa:'桔梗の智将',waza:['honnoji','時々、左右から兵を柵越えに斬り込ませる(時は今)'],hito:'丹波を治め、本能寺で信長を討った武将',iu:['時は今、','天下はわが手に']},   /* 二つ名は案(2026-12-11) */
  masamune:{ie:'date',c1:'#06060a',c2:'#3a3a48',hika:'255,220,120',kamon:'maru',mau:'kinpun',futa:'独眼竜',waza:['issei','時々、騎馬鉄砲に次々と撃たせる(つるべ撃ち)'],hito:'奥州を治め、仙台を開いた武将',iu:['遅れて来た','竜の牙、受けてみよ']},
  yoshihiro:{ie:'shimazu',c1:'#120a06',c2:'#6a4a2a',hika:'255,200,140',kamon:'maru',mau:'kinpun',futa:'鬼島津',waza:['sutegamari','時々、前に兵の壁を残して退く'],hito:'薩摩の島津家を支えた、勇猛な武将',iu:['島津の退き口、','見せてくれよう']},
  kenshin:{ie:'uesugi',c1:'#060c22',c2:'#3a5aa8',hika:'170,200,255',kamon:'maru',mau:'hane',futa:'越後の龍',waza:['kirikomi','時々、殿へまっすぐ斬り込む'],hito:'越後を治め、義を重んじた武将',iu:['我を毘沙門天と','心得よ']}};   /* 二つ名「越後の龍」はおすすめ(控え「軍神」)。2026-12-10 仮 */   /* 二つ名「甲斐の虎」はおすすめ(ディレクションが決める)。家紋(武田菱)の絵がまだ無いので仮の丸 */   /* 二つ名「大和の梟雄」は案(ユーザーが決めるまで)。家紋(蔦)の絵がまだ無いので仮の丸 */   /* 二つ名「八咫烏の頭目」と、お助けにした時の奥義「千挺撃ち」は、ユーザーの決め(2026-12-09)。お助け(HELPERS)にはまだ入れていない。家紋の絵がまだ無いので、仮の丸 */   /* 軍の色は黒漆と金茶(イラストの決め)。二つ名はディレクションの決め(2026-12-08) */   /* 二つ名はユーザーの決め(2026-12-02) */   /* 二つ名はユーザーの了承済み(2026-12-02) */
@@ -4788,6 +4789,10 @@ function nearestUnit(x,y){
   for(var i=0;i<5;i++){var u=G.units[i];if(!alive(u))continue;var d=(u.x-x)*(u.x-x)+(u.y-y)*(u.y-y);if(d<bd){bd=d;best=u;}}
   return best;
 }
+/* 初めの守り(2026-12-11 ディレクションの決め): 第41戦から、戦の初めの HAJIME.t0 秒は、殿が遠くから撃たれる痛手を HAJIME.bai 倍に。t0〜t1 秒でなだらかに元へ。
+   家来がまだそろわないうちに、遠くの弾で殿が倒れて、手を打つ前に負けるのを防ぐ。見せ方は足さない */
+var HAJIME={n:41,bai:.5,t0:30,t1:45,too1:3,ato:.8};   /* ato: 初めの後も、殿が遠くから撃たれる痛手はこの倍(第41戦から。2026-12-11 詰まりが残ったための決めの3つ目) */
+function hajimeMamori(tg,d){if(!tg||tg.type!=='tono'||!G.st||G.st.n<HAJIME.n)return d;if(G.t>=HAJIME.t1)return d*HAJIME.ato;var k=G.t<=HAJIME.t0?0:(G.t-HAJIME.t0)/(HAJIME.t1-HAJIME.t0);return d*(HAJIME.bai+(HAJIME.ato-HAJIME.bai)*k);}
 function hurtUnit(u,v){
   if(u.hp<=0)return;
   if(u.type==='ashigaru')v*=perk(u,2)?.64:(perk(u,0)?.8:1);
@@ -4999,7 +5004,7 @@ function update(dt){
     if(e.type==='mid'&&G.st.midSk==='nokizaru'&&e.stun<=0){e.nokiT=(e.nokiT==null?5:e.nokiT)-dt;if(e.nokiT<=0){e.nokiT=NOKI.every;e.callT=.8;var nm=[e];for(j=0;j<2;j++){var nq=spawn('shinobi',j?W-14:14,UY-260);if(nq)nm.push(nq);}ring(14,UY-265,30,'#9fb8ff');ring(W-14,UY-265,30,'#9fb8ff');shirase('shutsugen',ET.shinobi.name,'が現れた('+G.st.mid+'が呼んだ)',nm);}}   /* 直江兼続: 忍びを左右に */
     if(e.type==='mid'&&G.st.midSk==='akayobi'&&e.stun<=0){e.akaT=(e.akaT==null?4:e.akaT)-dt;if(e.akaT<=0){e.akaT=AKAYOBI.every;e.callT=.8;var am=[e];G.retsuT=-9;for(j=0;j<AKAYOBI.n;j++){var aq=spawn('akazona^',null,null);if(aq){aq.y-=j*26;am.push(aq);}}txt(e.x,e.y-e.r-30,'赤備え、かかれ！','#ff9a7a',true);shirase('shutsugen','赤備え','が現れた('+G.st.mid+'が呼んだ)',am);}}   /* 山県昌景: 赤備えを列で呼ぶ */
     if(e.sogeAim>0){e.sogeAim-=dt;if(e.sogeAim<=0){var sq=e.sogeTg;if(alive(sq)){var sd=e.b.atk*G.atkMul*(G.hardA||1)*NERAI.bossMul;shot(e.x,e.y-e.r,sq.x,sq.y-sq.b.h*.5,'#fff0a0',5);boom(sq.x,sq.y-sq.b.h*.5,22);
-      if(sq.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy.boss=(G.dmgBy.boss||0)+sd;}hurtUnit(sq,sd);}e.sogeTg=null;}}   /* 孫市の狙撃: 照準が出て NERAI.bossAim 秒後に撃つ */
+      if(sq.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy.boss=(G.dmgBy.boss||0)+sd;}sd=hajimeMamori(sq,sd);hurtUnit(sq,sd);}e.sogeTg=null;}}   /* 孫市の狙撃: 照準が出て NERAI.bossAim 秒後に撃つ */
     if(e.type==='mid'&&G.st.midSk==='kakari'&&e.stun<=0){e.kakT=(e.kakT==null?5:e.kakT)-dt;if(e.kakT<=0){e.kakT=KAKARI.every;e.callT=.8;var km=[e];ring(e.x,e.y,KAKARI.r,'#ff7a50');
       for(j=0;j<G.enemies.length;j++){var kq=G.enemies[j];if(kq===e||kq.hp<=0||kq.type==='boss')continue;var kdx=kq.x-e.x,kdy=kq.y-e.y;if(kdx*kdx+kdy*kdy>KAKARI.r*KAKARI.r)continue;if(!(kq.kakaT>0)){var kw2={};for(var kk in kq.wm)kw2[kk]=kq.wm[kk];kw2.spd=(kw2.spd||1)*KAKARI.spd;kq.wm0=kq.wm;kq.wm=kw2;}kq.kakaT=KAKARI.secs;if(km.length<6)km.push(kq);}
       shirase('kakari',G.st.mid,'が兵を奮い立たせた(足が速くなる)',km);}}   /* 島津豊久: 周りの兵の足を速める */
@@ -5045,10 +5050,10 @@ function update(dt){
     }else if(!ram&&d<=reach){
       e.t-=dt;if(e.t<=0&&e.b.nerai){if(!(e.aimT>0))e.aimT=NERAI.aim*(G.st.wx==='雨'?NERAI.ame:1);e.aimTg=tg;e.aimT-=dt;
         if(e.aimT<=0){e.aimT=0;e.t=e.b.cd;e.atkT=.22;shot(e.x,e.y-e.r,tg.x,tg.y-tg.b.h*.5,'#ffe08a',3);
-          if((G.st.wx==='霧'&&Math.random()<MISS)||(e.kemuT>G.t&&Math.random()<.5))txt(tg.x,tg.y-tg.b.h-6,'外れ','#c9d2da');else{if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy[e.type]=(G.dmgBy[e.type]||0)+dmg;}slash(tg.x,tg.y-tg.b.h*.5,'#ffd070',e.x<tg.x?1:-1,true);hurtUnit(tg,dmg);}}}
+          if((G.st.wx==='霧'&&Math.random()<MISS)||(e.kemuT>G.t&&Math.random()<.5))txt(tg.x,tg.y-tg.b.h-6,'外れ','#c9d2da');else{dmg=hajimeMamori(tg,dmg);if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy[e.type]=(G.dmgBy[e.type]||0)+dmg;}slash(tg.x,tg.y-tg.b.h*.5,'#ffd070',e.x<tg.x?1:-1,true);hurtUnit(tg,dmg);}}}
       else if(e.t<=0&&e.b.horo){e.t=e.b.cd;e.atkT=.22;horoTeki(e,tg,dmg);}
       else if(e.t<=0){e.t=e.b.cd;e.atkT=.22;if(rng>0)shot(e.x,e.y-e.r,tg.x,tg.y-tg.b.h*.5,'#ffb0a0',2);
-        if((rng>0&&G.st.wx==='霧'&&Math.random()<MISS)||(e.kemuT>G.t&&Math.random()<.5))txt(tg.x,tg.y-tg.b.h-6,'外れ','#c9d2da');else{if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy[e.type]=(G.dmgBy[e.type]||0)+dmg;}if(tg.b)slash(tg.x,tg.y-tg.b.h*.5,'#ff8a70',e.x<tg.x?1:-1,e.type==='mid'||e.type==='boss'||e.type==='juso');hurtUnit(tg,dmg);}}
+        if((rng>0&&G.st.wx==='霧'&&Math.random()<MISS)||(e.kemuT>G.t&&Math.random()<.5))txt(tg.x,tg.y-tg.b.h-6,'外れ','#c9d2da');else{if(rng>0)dmg=hajimeMamori(tg,dmg);if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy[e.type]=(G.dmgBy[e.type]||0)+dmg;}if(tg.b)slash(tg.x,tg.y-tg.b.h*.5,'#ff8a70',e.x<tg.x?1:-1,e.type==='mid'||e.type==='boss'||e.type==='juso');hurtUnit(tg,dmg);}}
     }else{
       var sp=e.b.spd*e.wm.spd*1.15;if(e.slowT>0)sp*=.6;if(G.kakuT>G.t&&e.type!=='boss')sp*=KAKU.spd;if(e.sakoT>G.t)sp*=SAKON.spd;if(e.b.totsu&&!e.totsuD)sp*=TOTSU.spd;var fk=furinK();if(fk==='fu'&&e.type!=='boss')sp*=FURIN.fu;if(fk==='zan'&&e.type==='boss')sp=0;if(e.juzuT>G.t)sp*=1-e.juzuR;
       if(slow>0&&e.y>MOAT_Y&&e.y<MOAT_Y+MOAT_H)sp*=(1-slow);
