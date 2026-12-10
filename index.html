@@ -3521,11 +3521,18 @@ function startBattle(n,shura){
   if(n>=2&&lucky('nagaremono')){addSides('ronin',UY-240);if(!S.seenSide)S.seenSide={};S.seenSide.ronin=true;   /* 流れ者は幸運の札が説明を兼ねる(初めての加勢の説明は出さない)。札の間は G.mode='luck' で戦いが止まる */
     later(.6,function(){if(G&&G.mode==='play'){G.mode='luck';showLuck([{k:'nagaremono'}],function(){if(G&&G.mode==='luck')G.mode='play';},true);}});}
   /* 神頼み: 同じ戦いに3回続けて負けていたら、この挑戦だけ殿の体力が2割増し。5回続けて負けていたら4割5分増し(後半で何度も崩されて先へ進めなくなるのを防ぐ) */
-  if(!G.shura&&S.ls&&S.ls.n===n&&S.ls.c>=3){var kt=tono();if(kt){kt.max*=S.ls.c>=KAMI2?1.45:1.2;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(S.ls.c>=KAMI2?'4割5分':'2割')+'上がった',kt?[kt]:null,1);}
+  if(!G.shura&&S.ls&&S.ls.n===n&&S.ls.c>=kamiKai(n)){var kt=tono();if(kt){kt.max*=S.ls.c>=KAMI2?1.45:1.2;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(S.ls.c>=KAMI2?'4割5分':'2割')+'上がった',kt?[kt]:null,1);}
   if(S.helper&&(S.helpTut||0)<1)later(1,function(){if(G.mode==='play')G.coach={k:'dai1'};});   /* お助けを連れた最初の戦い: 始まって1秒で台の案内 */
   hideAll();
 }
-var KAMI2=5;   /* 神頼みが強まる、続けて負けた回数 */
+var KAMI2=5;
+/* 姫の勧め(詰まり対策 2026-12-11): 第41戦から先で負けた時、姫を出していない、または姫の段が殿の段の半分より下なら、負けの画面で1行勧める。1つの戦で1回、合わせて3回まで */
+var HIME_SUSUME={max:3};
+function himeSusume(n){var hs=S.himeS||(S.himeS=[]);if(hs.length>=HIME_SUSUME.max||hs.indexOf(n)>=0)return false;
+  var dashita=false,i;for(i=0;i<G.units.length;i++)if(G.units[i]&&G.units[i].type==='hime')dashita=true;
+  var hl=S.owned.indexOf('hime')>=0?lvOf('hime').l:0,tl=lvOf('tono').l;
+  if(dashita&&hl>=tl/2)return false;hs.push(n);return true;}
+function kamiKai(n){return n>40?2:3;}   /* 神頼みが出る、続けて負けた回数。第41戦から先は2回(詰まり対策 2026-12-11)。体力の割合は同じ */   /* 神頼みが強まる、続けて負けた回数 */
 function waveMul(n,wv){return 1+(.05+((n>20?LATE.wave2:LATE.wave)-.05)*lateF(n))*(wv-1);}   /* 第21戦から先は、後ろの波ほど重く(開戦すぐは変えず、押し切られる負けを増やさない) */
 /* 堀の帯(MOAT_Y〜MOAT_Y+MOAT_H)に体がかかる高さなら、堀の手前へずらす */
 /* 加勢の絵(side_<名前>_idle / _atk)は、戦の始めにまとめて読む(loadSide) */
@@ -4536,7 +4543,7 @@ function showBushoIntro(n){
   var tk=el('div','tatakai'),ti=el('i');ti.innerHTML=SHI_WAZA[t.waza[0]]||'';tk.appendChild(ti);tk.appendChild(document.createTextNode(t.waza[1]));o.appendChild(tk);
   var kz=[];   /* おまじない・神頼みは、あるときだけ1行で */
   if(S.charm&&CHARM[S.charm])kz.push('おまじない「'+CHARM[S.charm].name+'」');
-  if(S.ls&&S.ls.n===n&&S.ls.c>=3&&!shuraIku(n))kz.push('神頼み 殿の体力+2割');
+  if(S.ls&&S.ls.n===n&&S.ls.c>=kamiKai(n)&&!shuraIku(n))kz.push('神頼み 殿の体力+2割');
   if(kz.length)o.appendChild(el('div','kago',kz.join('　')));
   var tr=el('div','teki');
   Object.keys(tekiWari(st)).forEach(function(k){var im=el('img');im.onerror=function(){this.onerror=null;this.src=jiIcon(ET[k].ch);};im.src='img/ui/eicon_'+k+'.png';im.alt=ET[k].name;tr.appendChild(im);});
@@ -5836,6 +5843,8 @@ function finish(win){
     gyo('道具',/使わなかった/.test(hi.item)?'shu':'',iK.map(function(k){return {src:'img/ui/item_'+k+'.png',nai:itemCount(k)<=0};}),hi.item);
     gyo('一言','midori',null,hi.word);
     G.hint=hi;pn.appendChild(kk);}
+  if(!win&&!G.shura&&st.n>40&&himeSusume(st.n)){var hb=el('div','box withpic');hb.appendChild(wakuOf('img/ui/icon_hime.png',UT.hime.name,null,'img/hime.png'));
+    hb.appendChild(el('div',null,S.owned.indexOf('hime')<0?'殿を守り切れなかった。姫を家来に迎えると、殿の体力を戻してくれる':'殿を守り切れなかった。姫を連れて行き、段を上げると、殿の体力を戻す力が強くなる'));pn.appendChild(hb);}
   /* ショップが開いてから(第5戦に勝ってから)は、勝っても負けても城へ戻る。道具を買い、城を築いてから次の戦へ出る */
   if(S.cleared>=SHOP_OPEN){o.appendChild(btn('go','城へ戻る',function(){emakiThen(showHome);}));}
   else{
@@ -6508,7 +6517,7 @@ function showIntro(n){
   p.appendChild(el('div','kofuda','出てくる敵'));p.appendChild(er);
   if(st.side){var sb=el('div','box');sb.appendChild(el('b',null,'地の利: '));sb.appendChild(document.createTextNode(st.sideText));p.appendChild(sb);}
   if(S.charm&&CHARM[S.charm]){var cb=el('div','box');cb.appendChild(el('span','chip midori','おまじない'));cb.appendChild(document.createTextNode('「'+CHARM[S.charm].name+'」 この戦いだけ、'+CHARM[S.charm].d));p.appendChild(cb);}
-  if(S.ls&&S.ls.n===n&&S.ls.c>=3&&!shuraIku(n)){var kb2=el('div','box');kb2.appendChild(el('span','chip midori','神頼み'));kb2.appendChild(document.createTextNode('続けて負けたので、この挑戦だけ殿の体力が2割増し'));p.appendChild(kb2);}
+  if(S.ls&&S.ls.n===n&&S.ls.c>=kamiKai(n)&&!shuraIku(n)){var kb2=el('div','box');kb2.appendChild(el('span','chip midori','神頼み'));kb2.appendChild(document.createTextNode('続けて負けたので、この挑戦だけ殿の体力が2割増し'));p.appendChild(kb2);}
   if(S.cleared>=SHOP_OPEN){
     var bag=ITEM_KEYS.filter(function(k){return itemCount(k)>0;}),ir=el('div','row');
     if(bag.length)p.appendChild(el('div','kofuda','道具'));   /* 58章: 道具が無い時は、見出しも「なし」も出さない */
