@@ -2322,7 +2322,7 @@ var SHOU=[
  {from:31,to:35,mi:'長宗我部軍',army:'chosokabe_',kamon:'chosokabe',bg:'tahata',busho:'motochika'},   /* 背景は田(泥の帯が描いてあるので、この背景の戦はみなぬかるみ: nukaOn) */
  {from:36,to:40,mi:'柴田軍',army:'shibata_',kamon:'shibata',bg:'bg2',busho:'katsuie'},
  {from:41,to:45,mi:'雑賀衆',army:'saika_',kamon:'saika',bg:'kawara',busho:'magoichi'},   /* 背景は紀ノ川の河原(左が川、右が柳と葦。2026-12-10 届いた絵) */
- {from:46,to:50,mi:'松永軍',army:'matsunaga_',kamon:'matsunaga',bg:'bg2',busho:'hisahide'},
+ {from:46,to:50,mi:'松永軍',army:'matsunaga_',kamon:'matsunaga',bg:'kodera',busho:'hisahide'},   /* 背景は大和の古寺(道の奥と下35%が空いている。2026-12-11 届いた絵) */
  {from:51,to:55,mi:'武田軍',army:'takeda_',kamon:'takeda',bg:'bg2',busho:'shingen'},
  {from:56,to:60,mi:'上杉軍',army:'uesugi_',kamon:'uesugi',bg:'bg2',busho:'kenshin'},
  {from:61,to:65,mi:'島津軍',army:'shimazu_',kamon:'shimazu',bg:'bg2',busho:'yoshihiro'},
@@ -4702,7 +4702,7 @@ function drawOugi(now){
   ctx.restore();
 }
 /* 背景ごとの敵の出る所(x0〜x1=道の奥の幅、y=奥の高さ。絵の幅・高さに対する割合)。fl=左から挟む兵の出る x(海辺は左が海なので、砂浜の端から出す) */
-var BGZ={bg1:{x0:.43,x1:.57,y:.105},bg2:{x0:.31,x1:.69,y:.125},umibe:{x0:.4,x1:.66,y:.13,fl:.32},tahata:{x0:.3,x1:.7,y:.11,fl:.16},kawara:{x0:.3,x1:.72,y:.12,fl:.27}};   /* 河原は左が川なので、挟む兵は河原の端から */
+var BGZ={bg1:{x0:.43,x1:.57,y:.105},bg2:{x0:.31,x1:.69,y:.125},umibe:{x0:.4,x1:.66,y:.13,fl:.32},tahata:{x0:.3,x1:.7,y:.11,fl:.16},kawara:{x0:.3,x1:.72,y:.12,fl:.27},kodera:{x0:.33,x1:.67,y:.12}};   /* 河原は左が川なので、挟む兵は河原の端から */
 /* 戦の背景の名前。戦の表の bg があればそれ、無ければ章の表の bg */
 function bgOf(st){return st.bg||shouOf(st.n).bg||'bg2';}
 function bgKey(){return bgOf(G.st);}
@@ -6009,7 +6009,7 @@ var KANSU='〇一二三四五六七八九';
 function kanNum(n){return n<10?KANSU.charAt(n):(n<20?'十':KANSU.charAt(Math.floor(n/10))+'十')+(n%10?KANSU.charAt(n%10):'');}
 function shiImg(k){var im=el('img');im.alt='';im.onerror=function(){if(this.parentNode)this.parentNode.removeChild(this);};im.src='img/ui/shirushi_'+k+'.png';return im;}
 /* ホームの背景。戦いの画面(bgKey・bgWxKey)と同じ選び方 */
-var BG_WX={bg1_ame:1,bg2_ame:1,bg2_yuki:1,umibe_ame:1,tahata_ame:1,kawara_ame:1},bootTitle=true;
+var BG_WX={bg1_ame:1,bg2_ame:1,bg2_yuki:1,umibe_ame:1,tahata_ame:1,kawara_ame:1,kodera_ame:1},bootTitle=true;
 function bgFileOf(st){var b=bgOf(st),w=isAme(st.wx)?b+'_ame':(st.wx==='雪'?b+'_yuki':'');return w&&BG_WX[w]?w:b;}
 /* ホームに出す敵。武将の戦は武将1人、中ボスの戦は中ボス、ほかは多い敵を3人(破城槌は除く) */
 function tekiOf(st){var a=armyOf(st.n);
