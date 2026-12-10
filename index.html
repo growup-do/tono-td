@@ -4242,7 +4242,7 @@ function drawLv(f,a){var q=1-a;
 /* 育ちの決め(2026-12-11 ディレクション。ユーザーの声「姫と軍師のレベルが上がりすぎる」)
    支える働き(姫の回復・軍師の足止め・山伏の払い・大工の柵直し)の経験は、限りのない入り口なので、倍を下げたうえで、
    1つの戦で「その戦で痛手を与えていちばん多く経験を得た家来の分」(G.xpUchiMax)を越えないようにする。もう上がった段は下げない */
-var SODATE={hime:40,gunshi:.0003,gunN:8,yamabushi:1,daiku:1};
+var SODATE={hime:25,gunshi:.0002,gunN:8,yamabushi:3,daiku:8};
 function xpBai(u){return u.type==='tono'?1:3;}
 function gainSasae(u,v){var nokori=(G.xpUchiMax||0)-(u.xpSasae||0),w=Math.min(v*xpBai(u),nokori);if(w<=0)return;u.xpSasae=(u.xpSasae||0)+w;gainXp(u,w/xpBai(u));}
 function gainXp(u,v){
@@ -4859,7 +4859,7 @@ function update(dt){
       var fm=perk(u,2)?375:250;G.thorn=perk(u,0)?10*G.hpMul/1.75*u.atkMul:0;
       if(G.fence.max<fm){if(G.fence.max<=0)txt(W/2,FENCE_Y-14,'柵を建てた','#e8c98a',true);G.fence.hp+=fm-G.fence.max;G.fence.max=fm;}
       else if(G.fence.hp<=0){u.rb+=dt*u.spd;if(u.rb>=10){u.rb=0;G.fence.hp=G.fence.max*.5;u.atkT=.4;txt(W/2,FENCE_Y-14,G.sakuKata?'柵を建て直した(固めた分は残る)':'柵を建て直した','#e8c98a',true);}}
-      else if(G.fence.hp<G.fence.max){var fr=Math.min(G.fence.max-G.fence.hp,G.fence.max*.06*u.pow*u.spd*backF()*dt);G.fence.hp+=fr;gainSasae(u,fr/(G.fence.max*10)*SODATE.daiku);}
+      else if(G.fence.hp<G.fence.max){var fr=Math.min(G.fence.max-G.fence.hp,G.fence.max*.06*u.pow*u.spd*backF()*dt);G.fence.hp+=fr;gainXp(u,fr/(G.fence.max*10)*SODATE.daiku);}   /* 大工の技は支える働きの限りの外(2026-12-11 ディレクションの決め。柵を直すだけで、ほかを強くしないため) */
     }
     u.t-=dt;if(u.t>0)continue;
     if(u.type==='hime'){
