@@ -2334,13 +2334,13 @@ var SEN=[
  ['根来の寺','昼霧',76,'keiso4 juso2 enkyori1 shinobi2 nerai.6',{ev:[[3,'flank',10,'shinobi'],[5,'wall',4,'nerai']],hh:1.6,ha:1.25}],
  ['雑賀の浜','夜晴れ',78,'keiso3 juso2 kiba1 enkyori1 shinobi1 suigun.6 nerai.8',{ev:[[2,'flank',10,'shinobi'],[4,'wall',6,'suigun'],[5,'wall',4,'nerai']],side:'hyakusho',sideText:'浜の漁師が左右から石を投げて加勢する',hh:1.55,ha:1.25}],
  ['鉄砲の里','昼雨',82,'keiso4 juso3 kiba1 enkyori1 nerai1 takeba.5 siege.5',{ev:[[3,'wall',4,'nerai'],[4,'flank',12,'kiba'],[6,'wall',12,'juso']],mid:'雑賀の鉄砲頭',pace:{int:.62,gap:13},hh:1.5,ha:1.25}],
- ['雑賀城 雑賀孫市','昼晴れ',84,'keiso4 juso3 kiba1 enkyori1 shinobi1 nerai1 hata.5 siege.5',{ev:[[3,'wall',4,'nerai'],[4,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'雑賀の旗本',pace:{int:.7,gap:12},boss:'magoichi',hh:1.35,ha:1.3}],
+ ['雑賀城 雑賀孫市','昼晴れ',84,'keiso4 juso3 kiba1 enkyori1 shinobi1 nerai1 hata.5 siege.5',{ev:[[1,'rush',16,'keiso'],[2,'rush',16,'keiso'],[3,'wall',4,'nerai'],[4,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'雑賀の旗本',pace:{int:.7,gap:18},kazu:[1.8,1],boss:'magoichi',hh:1.5,ha:1.3}]   /* 頭数 1.8倍(2026-12-10 ユーザーの注文「敵とやり合いまくる爽快感」。試し) */,
  /* 第46〜50戦 松永軍(2026-12-10 仮組み。並びと名は 2026-12-09 のユーザーの決定)。爆ぜ兵は第46戦の第3波に初めて出る(雨の日で、火縄が湿って爆ぜるのが遅い)。第49戦に中ボス「松永の家老」。第50戦は松永久秀(爆ぜ兵を呼ぶ)。まだ DEV の ?upto=50 でだけ遊べる */
  ['大和の古寺','昼雨',76,'keiso4 juso2 kiba1 enkyori2 haze.4',{ev:[[3,'wall',3,'haze'],[5,'rush',10,'kiba']],hh:1.9,ha:1.35}],
  ['多聞山の夜','夜晴れ',78,'keiso4 juso2 enkyori1 shinobi2 haze.6 nerai.4',{ev:[[2,'flank',10,'shinobi'],[4,'wall',4,'haze']],hh:1.8,ha:1.35}],
  ['燃える大仏殿','昼晴れ',80,'keiso3 juso2 kiba1 enkyori1 shinobi1 haze1 siege.4',{ev:[[3,'rush',6,'haze'],[5,'wall',5,'haze'],[6,'wall',10,'juso']],hh:1.85,ha:1.35}],
  ['霧の信貴山道','昼霧',82,'keiso4 juso3 kiba1 enkyori1 haze1 takeba.5 siege.5',{ev:[[3,'wall',4,'haze'],[4,'flank',12,'kiba'],[6,'wall',12,'juso']],mid:'松永の家老',pace:{int:.62,gap:13},hh:1.75,ha:1.35}],
- ['信貴山城 松永久秀','夜晴れ',84,'keiso4 juso3 kiba1 enkyori1 shinobi1 haze1 nerai.5 siege.5',{ev:[[3,'wall',4,'haze'],[4,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'松永の旗本',pace:{int:.7,gap:12},boss:'hisahide',hh:1.8,ha:1.4}],
+ ['信貴山城 松永久秀','夜晴れ',84,'keiso4 juso3 kiba1 enkyori1 shinobi1 haze1 nerai.5 siege.5',{ev:[[1,'rush',16,'keiso'],[2,'rush',16,'keiso'],[3,'wall',4,'haze'],[4,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'松永の旗本',pace:{int:.7,gap:18},kazu:[1.8,1],boss:'hisahide',hh:2.05,ha:1.4}]   /* 頭数 1.8倍(試し) */,
  /* 第51〜55戦 武田軍(2026-12-10 仮組み)。赤備え(列で駆け込む騎馬)は第51戦の第3波に初めて出る。第54戦に名のある中ボス「山県昌景」(赤備えを列で呼ぶ)。第55戦は武田信玄(風林火山)。まだ DEV の ?upto=55 でだけ遊べる */
  ['甲斐の峠','昼晴れ',86,'keiso4 juso2 kiba2 enkyori1 akazona.4',{ev:[[3,'retsu',4,'akazona'],[5,'rush',8,'kiba']],hh:1.7,ha:1.25}],
  ['赤備えの原','昼晴れ',88,'keiso3 juso2 kiba2 enkyori1 akazona1 hata.4',{ev:[[2,'retsu',4,'akazona'],[4,'retsu',5,'akazona'],[6,'wall',10,'juso']],hh:1.6,ha:1.2}],
@@ -3075,6 +3075,7 @@ function iroMihon(){var a='saika_',o=IROKAE[a];loadArmy(a);var ov=$('ovIroMihon'
 var NERAI={aim:1.3,ame:1.6,bossAim:1.6,bossMul:3.2};
 /* 爆ぜ兵: r=爆ぜる広さ、bai=家来への痛手(その兵の攻撃の倍)、saku=柵への痛手の倍、teki=先に倒した時に周りの敵へ与える痛手(敵の体力の倍率 G.hpMul を掛ける)、tame=届いてから爆ぜるまでの秒(この間に倒せば、家来は巻き込まれない) */
 /* 赤備えの突撃: spd=当たるまでの足の倍、bai=最初の一撃の倍(家来)、saku=柵への最初の一撃の倍。列(ev の 'retsu')は同じ筋を続けて駆ける */
+var KAZU_MAX=60;   /* 頭数を増やした戦(kazu)で、同時に場にいる敵の上限 */
 var TOTSU={spd:1.3,bai:2,saku:2},AKAYOBI={every:14,n:2},KIRI={dash:110,mul:1.6},NOKI={every:15};   /* KIRI: 謙信の斬り込み(前へ駆ける px と、殿への痛手の倍)。NOKI: 直江兼続が忍びを呼ぶ秒 */
 /* 上杉謙信の斬り込み: 前へ駆け(柵は越えない)、殿へ直に斬りつける */
 function kiriDo(e){var tn=tono();if(!alive(tn))return;e.y=Math.max(e.y,Math.min(FENCE_Y-e.r-8,e.y+KIRI.dash));e.callT=.8;
@@ -3345,7 +3346,7 @@ function startBattle(n,shura){
   var th=0,wv=1,qi;
   for(qi=0;qi<G.queue.length;qi++){var qt=G.queue[qi];
     if(qt==='gap'){wv++;continue;}
-    qt=qType(qt);th+=ET[qt].hp*(qt==='boss'?ET.boss.hm:(qt==='mid'?(1+(st.n-1)*.12):G.hpMul*waveMul(st.n,wv)));}
+    qt=qType(qt);th+=ET[qt].hp*(qt==='boss'?ET.boss.hm:(qt==='mid'?(1+(st.n-1)*.12):G.hpMul*waveMul(st.n,wv)/(st.kazu?st.kazu[0]:1)));}
   G.hardH=hardHP(st.n)*(G.shura?SHURA.hp:1);G.hardA=hardATK(st.n)*(G.shura?SHURA.atk:1);G.totalHP=th*G.hardH;
   if(S.helper==='ujiyasu'&&G.fence.max>0){G.fence.max*=UJI.saku;G.fence.hp=G.fence.max;}   /* 北条氏康: 柵の耐久 +30% */
   G.units[2]=makeUnit('tono',2);
@@ -3827,7 +3828,7 @@ function useItem(k){
 }
 function waveCount(st){return st.n<=5?3:(st.n<=7?5:6);}
 function buildQueue(st){
-  var waves=waveCount(st),per=Math.round(st.count*(st.n<=5?1.45:2.8)/waves),q=[],keys=Object.keys(st.mix),tot=0,i,j,w,idx=0;
+  var waves=waveCount(st),per=Math.round(st.count*(st.n<=5?1.45:2.8)/waves*(st.kazu?st.kazu[0]:1)),q=[],keys=Object.keys(st.mix),tot=0,i,j,w,idx=0;
   for(i=0;i<keys.length;i++)tot+=st.mix[keys[i]];
   var tutor=(st.n===1&&S.owned.indexOf('ashigaru')<0),midW=Math.ceil(waves*.6)-1;
   for(w=0;w<waves;w++){
@@ -4103,7 +4104,8 @@ function killed(e,src){
   if(e.b.oki&&!e.okita&&!(e.burn>0)&&!(e.poison>0)&&!G.won){okiru(e);return;}   /* 一領具足: 火も毒も回っていなければ、倒れても一度だけ起き上がる */
   kataKill(e,src);
   if(e.type!=='boss'){var tr=G.taore||(G.taore=[]);tr.push({type:e.type,x:e.x,y:e.y,gt:G.t,kesu:(e.burn>0||e.poison>0)?1:0});if(tr.length>30)tr.shift();}   /* 元親の再起のための控え */
-  G.kills++;var g0=G.gauge;G.gauge=Math.min(G.gmax,G.gauge+(e.type==='mid'?4:1));
+  var kw=(e.type==='mid'||e.type==='boss'||!G.st.kazu)?1:1/G.st.kazu[0];   /* 頭数を増やした戦では、1人を 1/k に数える(家来を選ぶ間・奥義の台・負けた時の小判・務めの討ち取りは今までと同じ量に) */
+  G.kills++;G.kz=(G.kz||0)+kw;var g0=G.gauge;G.gauge=Math.min(G.gmax,G.gauge+(e.type==='mid'?4:kw));
   if(S.helper&&S.helpTut===1&&g0<G.gmax&&G.gauge>=G.gmax)G.coach={k:'dai2'};   /* 初めて台が満ちたとき: 戦いを止めて、台を押させる */
   ring(e.x,e.y,e.r+10,'#ffffff');
   G.dead.push({type:e.type,x:e.x,y:e.y,flip:e.flip,t0:Date.now()});if(G.dead.length>40)G.dead.shift();
@@ -4557,9 +4559,11 @@ function spawn(type,x,y){
   var hm=type==='boss'?b.hm:(big?(1+(G.st.n-1)*.12):G.hpMul*waveMul(G.st.n,G.wave));
   var sp0=spawnPoint(big,side);if(side!=null){var bz=BGZ[bgKey()],br=bgRect();sp0.x=side<.5?Math.max(52,bz.fl?br.x+bz.fl*br.w:0):W-52;sp0.y+=40+Math.random()*30;}   /* 挟み: 道の外、画面の左右の端の野から出る */
   hm*=G.hardH||1;
+  var kzA=1;if(!big&&G.st.kazu){hm/=G.st.kazu[0];kzA=G.st.kazu[1];}   /* 頭数を増やした戦(kazu:[倍,攻め]): 1人の体力を割り、攻めも下げる */
   if(retsu&&x==null){if(!(G.retsuT>G.t-1.2))G.retsuX=sp0.x;G.retsuT=G.t;x=G.retsuX;}   /* 列の先頭が筋を決め、続く者は同じ筋から */
   var e={type:type,b:b,age:0,tg:null,x:x!=null?x:sp0.x,y:y!=null?y:sp0.y,hp:b.hp*hm,max:b.hp*hm,
          t:.5,stun:0,slowT:0,flash:0,atkT:0,hitT:0,callT:0,mv:false,flip:G.enemies.length%2===1,r:b.r,poison:0,pdps:0,psrc:null,wm:wmE(type,G.st.tm,G.st.wx),sumT:5};
+  if(kzA!==1){var wk={};for(var wq in e.wm)wk[wq]=e.wm[wq];wk.atk=(wk.atk||1)*kzA;e.wm=wk;}
   G.enemies.push(e);
   if(type==='mid')shirase('shutsugen',G.st.mid,'が現れた',[e]);
   if(type==='boss'){G.banner=null;loadButai(b.img||'yoshimoto');G.bossIn={t:2.4,b:b,e:e,stamp:0};G.bossAlive=true;}   /* 武将は特別な場面で出る(中ボスは知らせの帯のまま) */
@@ -4614,8 +4618,8 @@ function update(dt){
       if(G.enemies.length<=(G.st.pace?G.st.pace.gap:8)||G.gapT>25){G.queue.shift();G.gapT=0;G.wave++;G.spawnT=2;G.banner={s:'第'+G.wave+'波',t:2.2,small:true};if(G.st.kuruma){G.kuruma=(G.wave-1)%3;G.banner.s+=' 車懸り・'+['左','真ん中','右'][G.kuruma]+'から';}}   /* 車懸り: 波ごとに敵の出る筋を回す */
     }else{
       G.spawnT-=dt;
-      if(G.spawnT<=0){
-        var q0=G.queue.shift();spawn(q0);G.spawned++;G.spawnT=G.baseInt*(G.spawned<(G.st.n>20?LATE.calm2:G.st.n>10?LATE.calm:10)?2.2:1)*(G.bossAlive?1.4:1)*(G.st.pace?G.st.pace.int:1);   /* pace: 敵の出る間を詰め、前へ同時に着く数を増やす(第18〜20戦) */
+      if(G.spawnT<=0&&!(G.st.kazu&&G.enemies.length>=KAZU_MAX)){   /* 頭数を増やした戦は、同時にいる敵を KAZU_MAX までにする(多いと iPhone の Safari で重くなるおそれ) */
+        var q0=G.queue.shift();spawn(q0);G.spawned++;G.spawnT=G.baseInt*(G.spawned<(G.st.n>20?LATE.calm2:G.st.n>10?LATE.calm:10)?2.2:1)*(G.bossAlive?1.4:1)*(G.st.pace?G.st.pace.int:1)/(G.st.kazu?G.st.kazu[0]:1);   /* pace: 敵の出る間を詰め、前へ同時に着く数を増やす(第18〜20戦) */
         if(q0.indexOf('~')>=0&&G.queue[0]&&G.queue[0].indexOf('~')>=0)G.spawnT=.28;   /* 群れは間を詰めて続けて出る */
         if(G.tut===0&&G.spawned>=5&&G.spawned<12)G.spawnT=.38;if(G.tut===2&&G.wave===2&&G.st.n===1){G.spawnT=TUT_RUSH.gap;var re=G.enemies[G.enemies.length-1];re.rush=TUT_RUSH.spd;re.gx=(Math.random()*2-1)*TUT_RUSH.wide;re.gy=Math.random()*TUT_RUSH.deep;if(G.rushT==null)G.rushT=G.t;}   /* 殿の技を教える前の群れ(第2波): 間を詰めて湧かせ、殿の目の前の集まる場所を1体ずつ決める */
       }
@@ -4846,8 +4850,8 @@ function update(dt){
   if(G.pendRoul){G.pendRoul=false;openRoulette();return;}
   /* 最初の「どうする？」は早めに出す(ユーザーの注文: 選ぶ前に負けるのは面白くない)。倒した数が FIRST_PICK.k、始まって FIRST_PICK.t 秒、殿の体力が FIRST_PICK.hp を切った、のいちばん早いとき。そのあとは前のまま間を空ける */
   if(!G.pick1&&G.tut>=0&&G.tut<4)G.pick1=true;   /* 第1戦の手ほどきの間は、手ほどきの流れに任せる */
-  if(!G.pick1){var tn1=tono();if(G.kills>=FIRST_PICK.k||G.t>=FIRST_PICK.t||(tn1&&tn1.hp<tn1.max*FIRST_PICK.hp)){G.pick1=true;G.nextPick=Math.max(G.nextPick,G.kills+10);openPick();}return;}
-  if(G.kills>=G.nextPick){G.nextPick+=G.pickGap;G.pickGap+=4;openPick();}
+  if(!G.pick1){var tn1=tono();if((G.kz||0)>=FIRST_PICK.k||G.t>=FIRST_PICK.t||(tn1&&tn1.hp<tn1.max*FIRST_PICK.hp)){G.pick1=true;G.nextPick=Math.max(G.nextPick,(G.kz||0)+10);openPick();}return;}
+  if((G.kz||0)>=G.nextPick){G.nextPick+=G.pickGap;G.pickGap+=4;openPick();}
 }
 
 /* ================= 4択 ================= */
@@ -5098,7 +5102,7 @@ function showPause(){
 /* 戦いを途中でやめる。経験値(Lv)は残し、小判は入らない。負けと同じく、城の画面では「再挑戦」になる */
 /* 負けたとき・やめたときにも、少しだけ小判が入る(勝てない戦いで道具も買えずに詰まるのを防ぐ)。2+n/2 枚が上限で、
    その戦いの敵の3割を倒すまでは、倒した数に比べて減らす(始めてすぐやめても増えない) */
-function loseKoban(){var st=G.st;return Math.round((2+st.n/2)*Math.min(1,G.kills/(st.count*.3)));}
+function loseKoban(){var st=G.st;return Math.round((2+st.n/2)*Math.min(1,(G.kz||0)/(st.count*.3)));}
 function quitBattle(){
   if(!G)return;S.koban+=loseKoban();
   for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u)S.lv[u.type]={l:u.lvl,x:u.xp};}
@@ -5596,7 +5600,7 @@ function finish(win){
   }else{gain=loseKoban();S.koban+=gain;if(gain>0)lines.push({kind:'koban',n:gain});if(grow&&grow.length)lines.push({kind:'grow',list:grow});}
   /* 神頼みのための数え: 同じ戦いに続けて負けた回数。勝つと消える */
   if(win)S.ls=null;else if(!G.shura){if(S.ls&&S.ls.n===st.n)S.ls.c++;else S.ls={n:st.n,c:1};}   /* 修羅の負けは数えない */
-  if(tOk){var tr=tsutoAdd({de:1,uchi:G.kills,waza:G.tWaza||0,fuda:G.tFuda||0,kachi:win?1:0,sho:win&&(st.boss||st.mid)?1:0});if(tr)G.tsutoTr=tr;}   /* 42章: 結果の文の行はやめ、結果の画面が出た時に知らせる(tsutoShirase) */
+  if(tOk){var tr=tsutoAdd({de:1,uchi:Math.round(G.kz||0),waza:G.tWaza||0,fuda:G.tFuda||0,kachi:win?1:0,sho:win&&(st.boss||st.mid)?1:0});if(tr)G.tsutoTr=tr;}   /* 42章: 結果の文の行はやめ、結果の画面が出た時に知らせる(tsutoShirase) */
   S.lastLost=win?null:st.n;homeSel=(win&&G.shura)?st.n+1:0;   /* 修羅で勝った時は、修羅を選んだまま次の戦(第n+1戦)を出す(ユーザーの注文 2026-12-09)。修羅で選べない戦ならふつうで出る */
   emakiCheck();   /* 絵巻: Lv の区切りを越えた家来の話を開く(出すのは結果の画面を閉じたあと) */
   save();
