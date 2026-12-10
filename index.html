@@ -1664,6 +1664,14 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .niwa .ke .aruki::before{content:'';position:absolute;left:50%;bottom:-.12em;width:2.4em;height:.55em;margin-left:-1.2em;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.5),rgba(0,0,0,0) 70%)}
 .niwa .ke.goku .aruki::after{content:'';position:absolute;left:50%;bottom:-.2em;width:2.6em;height:.7em;margin-left:-1.3em;border-radius:50%;box-shadow:0 0 0 .08em #f5cf6a,0 0 .4em .05em rgba(255,206,90,.75);pointer-events:none}
 .niwa .ke.goku.d3 .aruki::after{box-shadow:0 0 0 .08em #f5cf6a,0 0 .45em .08em rgba(255,206,90,.75);outline:.07em solid #f5cf6a;outline-offset:.14em}
+/* 金の輪(と足もとの影)は絵の後ろに敷く(ユーザーの指摘 2026-12-10)。::after は中身の後に描かれるので、重なりの順を数で決める。
+   家来の画面: 輪(.wa)と広がる輪(.hiro)は z 0 で .ug より前に置き、.ug は z を付けない(付けると気の mix-blend-mode が背景と混ざらなくなる)。光の粒と帯は z 2。
+   ホーム: 影と輪は z 0、絵(止まっている時は img、歩く時は .muki)は z 1 */
+.kerai .hon .eb .wa,.kerai .hon .eb .hiro{z-index:0}
+.kerai .hon .eb .kkira,.kerai .hon .eb .obi3{z-index:2}
+.niwa .ke::before,.niwa .ke::after,.niwa .ke .aruki::before,.niwa .ke .aruki::after{z-index:0}
+.niwa .ke img{position:relative;z-index:1}
+.niwa .ke .muki{z-index:1}
 .niwa .ke.aruku img{animation:aruku .5s ease-in-out infinite}   /* 歩く間: 小さく上下し、左右に少し傾く(足のこまが無いので、体のゆれで歩いて見せる) */
 @keyframes aruku{0%,100%{translate:0 0;rotate:-2.5deg}25%{translate:0 -.2em;rotate:0deg}50%{translate:0 0;rotate:2.5deg}75%{translate:0 -.2em;rotate:0deg}}
 .niwa .ke .atari{position:absolute;left:50%;bottom:0;width:100%;height:100%;min-width:44px;min-height:44px;transform:translateX(-50%);margin:0;padding:0;border:none;background:none;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -7069,8 +7077,8 @@ function keraiTachi(hon,t,has){
   var e=el('img','e'+(has?'':' mada'));moto(e);var e2=null;
   if(dan!==mae){e.src=tachiSrc(t,mae);e2=el('img','e e2');moto(e2);e2.src=tachiSrc(t,dan);}else e.src=tachiSrc(t,dan);
   ug.appendChild(e);if(e2)ug.appendChild(e2);bx.appendChild(ug);
-  if(dan)bx.appendChild(el('div','wa'));   /* 足もとの金の輪 */
-  if(dan>mae){var hr=el('div','hiro');hr.appendChild(el('i'));bx.appendChild(hr);
+  if(dan)bx.insertBefore(el('div','wa'),ug);   /* 足もとの金の輪。絵(.ug)より前に置き、絵の後ろ(地面)に描く(ユーザーの指摘 2026-12-10「金の輪っかがイラストの上に出ている」) */
+  if(dan>mae){var hr=el('div','hiro');hr.appendChild(el('i'));bx.insertBefore(hr,ug);   /* 広がる輪も絵の後ろ */
     [[-3.6,6.5,1.1],[3.2,8.6,.8],[-2.4,10.8,.7],[3.9,4.4,.9]].forEach(function(p,j){var k=el('div','kkira');k.style.cssText='left:calc(50% + '+(p[0]-p[2]/2)+'em);bottom:'+p[1]+'em;width:'+p[2]+'em;height:'+p[2]+'em;animation-delay:'+(.4+j*.12).toFixed(2)+'s';bx.appendChild(k);});
     var ob=el('div','obi3');ob.appendChild(el('span',null,'姿が変わった'));ob.appendChild(el('b',null,'極 '+GOKU_JI[dan]+'段'));bx.appendChild(ob);}
   hon.appendChild(bx);
