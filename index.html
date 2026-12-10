@@ -1922,7 +1922,7 @@ function resize(){
 var SLOT_X=[44,112,180,248,316,78,282,180],UY=478,FENCE_Y=410,MOAT_Y=346,MOAT_H=34,BY=530;
 /* 後ろで支える役(第4弾の注文6)。前の4枠(0,1,3,4。2は殿)とは別に、後ろの2枠(5,6)に立つ。1戦で後ろに出せるのは2人まで。
    後ろの家来は敵に狙われない(盾の後ろで支える)。絵は前の家来と同じ大きさで、前の列の枠と枠のあいだ(x=78/282)と殿の真後ろ(x=180)に立つ */
-var BACK_T={hime:1,gunshi:1,daiku:1,yamabushi:1},BACK_SLOTS=[5,6,7],BACK_SC=1,BACK_DY=16,NSLOT=8;   /* 後ろは3人(3つ目は殿の真後ろ)。前と同じ大きさで、頭の高さは前のまま、そのぶん BACK_DY だけ足もとを下げる(下半身は画面の下で見切れてよい) */
+var BACK_T={hime:1,gunshi:1,daiku:1,yamabushi:1,kusushi:1},BACK_SLOTS=[5,6,7],BACK_SC=1,BACK_DY=16,NSLOT=8;   /* 後ろは3人(3つ目は殿の真後ろ)。前と同じ大きさで、頭の高さは前のまま、そのぶん BACK_DY だけ足もとを下げる(下半身は画面の下で見切れてよい) */
 function isBack(t){return !!BACK_T[t];}
 var HELP={x:308,y:235,w:46,h:170};
 /* お助けの奥義に要る撃破の数。初めて使うまでは少なく(使い方を覚えるため)、その後は多い。1つの戦いで使うたびに、さらに増える(n=その戦いで使った回数) */
@@ -2006,7 +2006,8 @@ var UT={
  kusarigama:{name:'鎖鎌使い',h:62,hp:200,atk:14,cd:.75,range:0.6,skill:'鎖分銅',scd:40,strong:'shinobi',desc:'分銅を当てた敵の足を鈍らせる。技で近くの敵をまとめて縛る。忍びに強い'},
  kabuki:{name:'傾奇者',h:64,hp:230,atk:25,cd:.85,range:0.36,skill:'大見得',scd:45,strong:'juso',desc:'時々、敵を見惚れさせて止め、弱らせる。重装兵に強い'},
  nagae:{name:'長柄足軽',h:64,hp:260,atk:19,cd:1.05,range:0.62,skill:'長柄の壁',scd:45,strong:'takeba',desc:'長い槍で上から叩き、敵を押し返す。技で穂先の壁を立てる。竹束兵に強い'},   /* 第30戦に勝つと城で雇える(2026-12-02。数字は仮) */
- yamabushi:{name:'山伏',h:62,hp:150,atk:0,cd:3,range:0,skill:'法螺貝',scd:50,strong:null,desc:'後ろで支える。味方みんなの攻撃が少し上がり、毒や弱りを払う'}
+ yamabushi:{name:'山伏',h:62,hp:150,atk:0,cd:3,range:0,skill:'法螺貝',scd:50,strong:null,desc:'後ろで支える。味方みんなの攻撃が少し上がり、毒や弱りを払う'},
+ kusushi:{name:'薬師',h:62,hp:130,atk:0,cd:1,range:0,skill:'気付け薬',scd:50,strong:null,desc:'後ろで支える。倒れた家来が早く戻り、戻った時の体力も多い'}   /* 2026-12-11 ディレクションの決め。第45戦に勝つと城で求められる */
 };
 var DEBUT={
  yumi:{line:'「遠くの敵は、お任せを」',sk:'矢の雨: 戦場の敵すべてに矢を降らせる',wx:'夜と霧は苦手'},
@@ -2024,7 +2025,8 @@ var DEBUT={
  kusarigama:{line:'「この鎖、ほどけはせぬぞ」',sk:'鎖分銅: 近くの敵をまとめて縛って止める',wx:''},
  kabuki:{line:'「天下御免の傾奇者、見参！」',sk:'大見得: 近くの敵を見惚れさせて止め、弱らせる',wx:''},
  nagae:{line:'「三間半の槍、届かぬ敵はおりませぬ」',sk:'長柄の壁: 前の列の前に穂先をそろえ、踏み込んだ敵を止めて傷を負わせる',wx:''},
- yamabushi:{line:'「法螺の音で、皆を奮い立たせましょう」',sk:'法螺貝: しばらくの間、味方みんなの攻撃が3割上がる',wx:''}
+ yamabushi:{line:'「法螺の音で、皆を奮い立たせましょう」',sk:'法螺貝: しばらくの間、味方みんなの攻撃が3割上がる',wx:''},
+ kusushi:{line:'「薬はここに。すぐに立てますぞ」',sk:'気付け薬: 倒れている家来をみな、すぐに起こす',wx:''}
 };
 var ET={
  keiso:{ch:'歩',name:'歩兵',sh:46,hp:40,atk:6,spd:26,r:11,range:0,cd:1},
@@ -2073,7 +2075,8 @@ var PERK={
  kusarigama:[{lv:3,name:'絡め取り',d:'分銅で足を鈍らせる時間が2倍になる'},{lv:5,name:'二丁鎌',d:'3回に1回、近くの敵にも鎌を振るう'},{lv:7,name:'首刈り',d:'体力が3割を切った敵への痛手が2倍'}],
  kabuki:[{lv:3,name:'派手好み',d:'会心(2.5倍の痛手)が出やすくなる'},{lv:5,name:'花道',d:'見惚れた敵が受ける痛手がさらに上がる'},{lv:7,name:'天下御免',d:'3回に1回、敵を見惚れさせる'}],
  nagae:[{lv:3,name:'間合い',d:'叩いた敵を押し返す幅が倍になる'},{lv:5,name:'叩き伏せ',d:'3回に1回、叩いた敵を1秒止める'},{lv:7,name:'二段叩き',d:'叩いた敵のすぐ後ろの敵も叩く(6割の痛手)'}],
- yamabushi:[{lv:3,name:'加持',d:'毒や弱りを払うとき、その味方の体力も少し戻す'},{lv:5,name:'験力',d:'法螺貝を吹くと、敵すべての足が6秒鈍る'},{lv:7,name:'大峯の行',d:'ふだんの攻撃の上がり幅が広がる'}]
+ yamabushi:[{lv:3,name:'加持',d:'毒や弱りを払うとき、その味方の体力も少し戻す'},{lv:5,name:'験力',d:'法螺貝を吹くと、敵すべての足が6秒鈍る'},{lv:7,name:'大峯の行',d:'ふだんの攻撃の上がり幅が広がる'}],
+ kusushi:[{lv:3,name:'早薬',d:'倒れた家来が戻るまでが5秒になる'},{lv:5,name:'秘伝の膏薬',d:'倒れた家来が、体力をすべて戻して起きる'},{lv:7,name:'起死回生',d:'気付け薬で起こした家来の技が半分溜まる'}]
 };
 var SKD={tono:'一閃: 周りの敵すべてに大ダメージ',ashigaru:'槍衾: 近くの敵を押し返して動きを止める'};
 /* お助け武将。倒した武将が加わり、1人だけ連れて行ける。always=いつも働く効き目、ougi=奥義の名前、short=右の台に出す字 */
@@ -2092,12 +2095,12 @@ var ITEM_KEYS=Object.keys(ITEMS),BAG_MAX=3,SHOP_OPEN=5;
 /* 値段はユーザーの注文(2026-12-01)「80回ほど遊んだ頃に、ようやく6人がそろう」。第14戦のあと、第15〜20戦の初勝利(387枚)・負け(約60枚)・勝ち直し約45回(1回約22枚)で約1500枚。道具に3分の1ほど使うとして、家来に約1000枚。1人目(案内)は安いまま、2人目から段々高くする */
 /* 値段の改め(企画書「家来の値段」、ユーザーの承認 2026-12-02): 「第80戦あたりで、ようやく全員」。前の値段(合わせて1000枚)では第30戦の前に全員そろってしまうため。
    前の値段は 僧兵50・鷹匠120・焙烙組150・山伏190・鎖鎌使い230・傾奇者260。もう雇った家来は取り上げない。案内で雇う最初の1人は、足りない分を案内の間だけ補う(keraiHokyu) */
-var KERAI_OPEN=14,KERAI_KAU={sohei:120,takajo:250,horoku:380,yamabushi:500,kusarigama:620,kabuki:750,nagae:600};
+var KERAI_OPEN=14,KERAI_KAU={sohei:120,takajo:250,horoku:380,yamabushi:500,kusarigama:620,kabuki:750,nagae:600,kusushi:900};
 /* 第KERAI_OPEN戦より後に並ぶ家来は、並ぶ戦をここに(その戦に勝つと並ぶ) */
-var KERAI_AKU={nagae:30};
+var KERAI_AKU={nagae:30,kusushi:45};   /* 薬師は第45戦に勝つと城で求められる(2026-12-11 ディレクションの決め。KERAI_SAKI の 第40戦・700枚 から替えた) */
 function keraiNarabu(t){return S.cleared>=(KERAI_AKU[t]||KERAI_OPEN);}
 /* この先の新しい家来5人(ユーザーの決定 2026-12-02)。open=よろず屋に並ぶ戦(その戦に勝つと並ぶ)、kau=値段。中身(UT・絵)は、並ぶ戦を作るときに入れる。それまでは並ばない */
-var KERAI_SAKI={kusushi:{name:'薬師',open:40,kau:700},sogeki:{name:'狙撃手',open:50,kau:800},funadaisho:{name:'船大将',open:60,kau:900},gunbai:{name:'軍配者',open:70,kau:1000}};
+var KERAI_SAKI={kusushi:{name:'薬師',open:45,kau:900},sogeki:{name:'狙撃手',open:50,kau:800},funadaisho:{name:'船大将',open:60,kau:900},gunbai:{name:'軍配者',open:70,kau:1000}};
 function keraiKaeru(){return S.cleared>=KERAI_OPEN;}
 /* 案内で指す家来: まだ雇っていない中でいちばん安い者(ふつうは僧兵。古い保存データで僧兵が褒美で加わっていれば次の者) */
 function keraiMe(){return Object.keys(KERAI_KAU).filter(function(t){return S.owned.indexOf(t)<0&&keraiNarabu(t);}).sort(function(a,b){return KERAI_KAU[a]-KERAI_KAU[b];})[0];}
@@ -2393,7 +2396,7 @@ var SEN=[
  ['根来の寺','昼霧',67,'keiso4 juso2 enkyori1 shinobi2 nerai.6',{ev:[[3,'flank',10,'shinobi'],[5,'wall',4,'nerai']],kazu:[1.5,1],hh:2.35,ha:1.25}],
  ['雑賀の浜','夜晴れ',63,'keiso3 juso2 kiba1 enkyori1 shinobi1 suigun.6 nerai.8',{ev:[[2,'flank',10,'shinobi'],[4,'wall',6,'suigun'],[5,'wall',4,'nerai']],side:'hyakusho',sideText:'浜の漁師が左右から石を投げて加勢する',kazu:[1.5,1],hh:1.5,ha:1.3}],
  ['鉄砲の里','昼雨',55,'keiso4 juso3 kiba1 enkyori1 nerai1 takeba.5 siege.5',{ev:[[3,'wall',4,'nerai'],[4,'flank',12,'kiba'],[6,'wall',12,'juso']],mid:'雑賀の鉄砲頭',pace:{int:.62,gap:13},kazu:[1.5,1],hh:1.75,ha:1.25}],
- ['雑賀城 雑賀孫市','昼晴れ',84,'keiso4 juso3 kiba1 enkyori1 shinobi1 nerai.7 hata.5 siege.5',{ev:[[1,'rush',16,'keiso'],[2,'rush',16,'keiso'],[3,'wall',4,'nerai'],[4,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'雑賀の旗本',pace:{int:.7,gap:18},kazu:[1.45,1],boss:'magoichi',hh:1.52,ha:1.3}]   /* 頭数 1.8倍(2026-12-10 ユーザーの注文「敵とやり合いまくる爽快感」。試し) */,
+ ['雑賀城 雑賀孫市','昼晴れ',84,'keiso4 juso3 kiba1 enkyori1 shinobi1 nerai.7 hata.5 siege.5',{ev:[[1,'rush',16,'keiso'],[2,'rush',16,'keiso'],[3,'wall',4,'nerai'],[4,'flank',12,'shinobi'],[5,'rush',10,'kiba'],[6,'wall',12,'juso']],mid:'雑賀の旗本',pace:{int:.7,gap:18},kazu:[1.45,1],boss:'magoichi',hh:1.37,ha:1.3}]   /* 頭数 1.8倍(2026-12-10 ユーザーの注文「敵とやり合いまくる爽快感」。試し) */,
  /* 第46〜50戦 松永軍(2026-12-10 仮組み。並びと名は 2026-12-09 のユーザーの決定)。爆ぜ兵は第46戦の第3波に初めて出る(雨の日で、火縄が湿って爆ぜるのが遅い)。第49戦に中ボス「松永の家老」。第50戦は松永久秀(爆ぜ兵を呼ぶ)。まだ DEV の ?upto=50 でだけ遊べる */
  ['大和の古寺','昼雨',50,'keiso4 juso2 kiba1 enkyori2 haze.4',{ev:[[3,'wall',3,'haze'],[5,'rush',10,'kiba']],kazu:[1.5,1],hh:3.5,ha:1.4}],
  ['多聞山の夜','夜晴れ',63,'keiso4 juso2 enkyori1 shinobi2 haze.6 nerai.4',{ev:[[2,'flank',10,'shinobi'],[4,'wall',4,'haze']],kazu:[1.5,1],hh:3,ha:1.35}],
@@ -2857,6 +2860,7 @@ var POSE={
  yamabushi_down:{ax:0.521,h:0.95},
  yamabushi_hit:{ax:0.479,h:0.983},
  yamabushi_win:{ax:0.507,h:1.046},
+ kusushi_atk:{ax:0.431,h:1.025},kusushi_b_atk:{ax:0.407,h:0.996},kusushi_b_hit:{ax:0.463,h:0.967},kusushi_b_idle:{ax:0.447,h:1.004},kusushi_b_pre:{ax:0.466,h:1.008},kusushi_down:{ax:0.539,h:0.942},kusushi_hit:{ax:0.467,h:0.979},kusushi_win:{ax:0.542,h:1.021},   /* 薬師(2026-12-11 イラスト 0839fde・5637d05) */
 /* 北条軍(イラスト 939789f)。上と左に指物の余白があるので、元の絵とは別の値 */
  e_hojo_enkyori_atk:{ax:0.537,h:1.267},
  e_hojo_enkyori_down:{ax:0.454,h:0.975},
@@ -3220,6 +3224,7 @@ function kesshiDo(e){var km=[e],x=Math.max(40,Math.min(W-40,e.x)),j;for(j=0;j<KE
   ring(x,FENCE_Y-190,46,'#ff5a4a');G.shake=Math.max(G.shake,.14);shirase('shutsugen',ET.akazona.name,'が正面から駆け込んできた(幸村が呼んだ)',km);}
 function fuseiDo(dare){var fm=[],j;for(j=0;j<FUSEI.n;j++){var x=40+Math.random()*(W-80),q=spawn('keiso',x,FENCE_Y-70);if(q){q.koe=1;q.age=.3;fm.push(q);ring(x,FENCE_Y-70,22,'#c8a070');}}
   shirase('shutsugen',ET.keiso.name,'が柵の前に湧いた('+dare+'の伏兵)',fm);}
+var KUSU={modoru:7,tasu:.3,okosu:.4,heri:.2,secs:6};   /* 薬師(2026-12-11): 戻るまでの秒、戻る時に足す体力、気付け薬で起こす体力、守りの痛手の減り、守りの秒 */
 var HONNO={n:3},KOSUI={every:12,n:2},KAKU={n:3,secs:4,spd:1.6},SAKON={every:9,secs:1.4,spd:3};   /* 石田(2026-12-11 仮組み): 鶴翼は重装兵を左右から n 人ずつ、secs 秒のあいだ場の兵の足が spd 倍。左近は secs 秒のあいだ spd 倍で駆ける */   /* 明智(2026-12-11 仮組み): 光秀は左右から n 人ずつ、秀満は騎馬を n 人ずつ。柵の手前から出て、柵を越える */
 function honnoDo(e,n,t,col,dare,kind){var hm=[e],j,k;for(k=0;k<2;k++)for(j=0;j<n;j++){var q=spawn(t,k?W-14:14,FENCE_Y-150-j*26);if(q){q.koe=1;hm.push(q);}}
   ring(14,FENCE_Y-165,40,col);ring(W-14,FENCE_Y-165,40,col);G.shake=Math.max(G.shake,.12);shirase(kind||'shutsugen',kind?dare:ET[t].name,kind?'が'+ET[t].name+'を左右から斬り込ませた':'が斬り込んできた('+dare+'が呼んだ)',hm);}
@@ -3382,7 +3387,7 @@ if(DEV&&/[?&]all=1/.test(window.location?window.location.search:'')){TRIAL=true;
 /* 開発用: アドレスに ?tameshi=50 を付けると、その戦に初めて挑む頃の強さで始まる(記録は保存しない。自分の記録はそのまま残る)。
    強さは試走(tools/sim.js、SHIRO=1: 戦の前に残った小判で柵と堀を安い方から上げる人)でふつうに進めた記録: 第(n-1)戦に勝った直後の、殿と家来の段・持っている家来・お助け・小判・柵と堀。表は `殿の段|小判|柵|堀|家来と段,…`。
    第41〜65戦を選べる。TAMESHI は DUMPAT=all で書き出した記録から作る(2026-12-10、第40戦の後の記録3番目から SHIRO=1 で通した1回) */
-var TAMESHI_N=0,TAMESHI_SHITA=5,TAMESHI_SASA={hime:1,gunshi:1,daiku:1,yamabushi:1};
+var TAMESHI_N=0,TAMESHI_SHITA=5,TAMESHI_SASA={hime:1,gunshi:1,daiku:1,yamabushi:1,kusushi:1};
 var TAMESHI={41:'23|379|0|0|ashigaru12,yumi26,samurai21,ninja2,hime24,kiba15,teppo4,daiku16,sohei9,takajo5,gunshi46,horoku9,ozutsu20,yamabushi10,kusarigama10,nagae10,kabuki12',42:'24|157|2|1|ashigaru12,yumi27,samurai21,ninja2,hime25,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi47,horoku9,ozutsu20,yamabushi10,kusarigama10,nagae10,kabuki12',43:'24|318|2|1|ashigaru12,yumi27,samurai21,ninja2,hime25,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu20,yamabushi10,kusarigama11,nagae10,kabuki12',44:'24|293|2|2|ashigaru12,yumi27,samurai21,ninja2,hime26,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu21,yamabushi10,kusarigama11,nagae11,kabuki12',45:'24|182|3|2|ashigaru12,yumi27,samurai21,ninja2,hime26,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu21,yamabushi10,kusarigama11,nagae11,kabuki12',46:'24|329|3|2|ashigaru12,yumi28,samurai21,ninja2,hime27,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu22,yamabushi10,kusarigama11,nagae11,kabuki12',47:'24|174|3|3|ashigaru12,yumi29,samurai21,ninja2,hime27,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu23,yamabushi10,kusarigama11,nagae11,kabuki12',48:'25|327|3|3|ashigaru12,yumi29,samurai21,ninja2,hime27,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu23,yamabushi10,kusarigama11,nagae11,kabuki12',49:'25|483|3|3|ashigaru12,yumi29,samurai22,ninja2,hime27,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu23,yamabushi10,kusarigama11,nagae11,kabuki12',50:'25|259|4|3|ashigaru12,yumi29,samurai22,ninja2,hime27,kiba16,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu24,yamabushi10,kusarigama11,nagae11,kabuki12',51:'25|421|4|3|ashigaru12,yumi29,samurai22,ninja2,hime28,kiba16,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku10,ozutsu24,yamabushi10,kusarigama11,nagae11,kabuki12',52:'25|614|4|3|ashigaru12,yumi29,samurai22,ninja2,hime28,kiba16,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku10,ozutsu25,yamabushi10,kusarigama11,nagae11,kabuki12',53:'26|376|4|4|ashigaru13,yumi31,samurai22,ninja2,hime30,kiba17,teppo4,daiku18,sohei10,takajo5,gunshi50,horoku10,ozutsu25,yamabushi10,kusarigama11,nagae12,kabuki13',54:'27|547|4|4|ashigaru13,yumi32,samurai22,ninja2,hime31,kiba18,teppo4,daiku18,sohei10,takajo5,gunshi50,horoku10,ozutsu25,yamabushi10,kusarigama12,nagae12,kabuki13',55:'27|779|4|4|ashigaru13,yumi32,samurai24,ninja2,hime34,kiba18,teppo4,daiku19,sohei10,takajo5,gunshi50,horoku10,ozutsu26,yamabushi10,kusarigama12,nagae12,kabuki13',56:'27|301|5|4|ashigaru13,yumi32,samurai24,ninja2,hime35,kiba18,teppo4,daiku19,sohei10,takajo5,gunshi50,horoku10,ozutsu26,yamabushi10,kusarigama12,nagae12,kabuki13',57:'28|481|5|4|ashigaru13,yumi32,samurai24,ninja2,hime35,kiba18,teppo4,daiku19,sohei10,takajo5,gunshi50,horoku10,ozutsu26,yamabushi10,kusarigama12,nagae12,kabuki14',58:'28|695|5|4|ashigaru14,yumi32,samurai24,ninja2,hime40,kiba18,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu27,yamabushi10,kusarigama12,nagae13,kabuki14',59:'28|881|5|4|ashigaru14,yumi33,samurai24,ninja2,hime40,kiba18,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu28,yamabushi10,kusarigama12,nagae13,kabuki14',60:'28|285|5|5|ashigaru14,yumi33,samurai24,ninja2,hime40,kiba18,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu28,yamabushi10,kusarigama12,nagae13,kabuki14',61:'28|477|5|5|ashigaru14,yumi33,samurai24,ninja2,hime41,kiba18,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu28,yamabushi11,kusarigama12,nagae13,kabuki14',62:'29|672|5|5|ashigaru14,yumi33,samurai24,ninja2,hime41,kiba19,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu28,yamabushi11,kusarigama12,nagae13,kabuki14',63:'29|903|5|5|ashigaru14,yumi33,samurai24,ninja2,hime42,kiba19,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu28,yamabushi11,kusarigama12,nagae14,kabuki14',64:'29|1138|5|5|ashigaru14,yumi34,samurai25,ninja2,hime42,kiba19,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu29,yamabushi11,kusarigama12,nagae14,kabuki14',65:'29|292|6|5|ashigaru14,yumi34,samurai25,ninja2,hime42,kiba19,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu29,yamabushi11,kusarigama12,nagae14,kabuki14'};
 if(DEV){var tmq=/[?&]tameshi=(\d+)/.exec(window.location?window.location.search:'');if(tmq&&TAMESHI[+tmq[1]]){TAMESHI_N=+tmq[1];var tmd=TAMESHI[TAMESHI_N].split('|');
   TRIAL=true;S=fresh();S.tonoSkill=true;S.cleared=TAMESHI_N-1;S.koban=+tmd[1];S.helpTut=2;S.swapTut=true;S.seenSide={hyakusho:true,yagura:true,ronin:true};S.buguSeen=1;S.tsutoSeen=1;S.tsutoIntro=1;
@@ -3690,7 +3695,7 @@ var WAZA_D={tono:['一閃の範囲 +15%','一閃の痛手 +30%、金の斬撃','
  nagae:['壁が12秒立つ','壁の痛手 +30%','壁が消える時、前の敵を押し返す'],
  sohei:['仁王立ちが13秒に','痛手は3割に、押し返しも広く','終わりに周りの敵へ大きな一撃'],takajo:['鷹が8体を襲う','痛手 +30%、迷いが3秒に','少しあとに、もう一度襲う'],
  horoku:['焙烙玉が4か所に','爆発が広く、痛手 +30%','焼けた跡に火の床が残る'],kusarigama:['縛る範囲が広くなる','縛りが4秒に、痛手 +30%','縛った敵への痛手 +30%'],
- kabuki:['見惚れが5秒に','範囲が広く、弱りが +50%に','見惚れた敵どうしが斬り合う'],yamabushi:['続く時間が20秒に','攻撃が4割上がる','最後に敵すべてを2秒止める']};
+ kabuki:['見惚れが5秒に','範囲が広く、弱りが +50%に','見惚れた敵どうしが斬り合う'],kusushi:['痛手の減りが3割に','守りが8秒に','痛手の減りが4割、守りが10秒に'],yamabushi:['続く時間が20秒に','攻撃が4割上がる','最後に敵すべてを2秒止める']};
 function wz(u){return u.waza||0;}
 /* 技が溜まった土台の光。土台の色は変えず、縁に明滅する水色の輪と、上へ立ちのぼる光の筋を重ねる(sc=大きさ。後ろの枠は小さく) */
 function wazaGlow(x,y,sc,now,sd){var p=.5+.5*Math.sin(now/130+sd),rx=31*sc,ry=12.5*sc;ctx.save();
@@ -4243,7 +4248,7 @@ function drawLv(f,a){var q=1-a;
 /* 育ちの決め(2026-12-11 ディレクション。ユーザーの声「姫と軍師のレベルが上がりすぎる」)
    支える働き(姫の回復・軍師の足止め・山伏の払い・大工の柵直し)の経験は、限りのない入り口なので、倍を下げたうえで、
    1つの戦で「その戦で痛手を与えていちばん多く経験を得た家来の分」(G.xpUchiMax)を越えないようにする。もう上がった段は下げない */
-var SODATE={hime:25,gunshi:.0002,gunN:8,yamabushi:3,daiku:8};
+var SODATE={hime:25,gunshi:.0002,gunN:8,yamabushi:3,daiku:8,kusushi:25,kusuM:1};   /* kusushi: 起こした体力の割る数(姫と同じ)。kusuM: 守りで減らした痛手の経験の倍 */
 function xpBai(u){return u.type==='tono'?1:3;}
 function gainSasae(u,v){var nokori=(G.xpUchiMax||0)-(u.xpSasae||0),w=Math.min(v*xpBai(u),nokori);if(w<=0)return;u.xpSasae=(u.xpSasae||0)+w;gainXp(u,w/xpBai(u));}
 function gainXp(u,v){
@@ -4448,6 +4453,11 @@ function useSkill(u){
     for(i=0;i<l.length;i++){var mq=l[i].e;if(!notBig(mq)){mq.stun=Math.max(mq.stun,1.5);mq.mihoM=mm;mq.mihoW=G.t+2.5;continue;}mie(mq,ms,mm);
       if(wz(u)>=3){var mb=null,mbd=70*70;for(var mj=0;mj<l.length;mj++){var mz=l[mj].e;if(mz===mq)continue;var mdx=mz.x-mq.x,mdy=mz.y-mq.y;if(mdx*mdx+mdy*mdy<mbd){mbd=mdx*mdx+mdy*mdy;mb=mz;}}
         if(mb){slash(mb.x,mb.y-mb.r*.3,'#ff9ad8',mb.x<mq.x?-1:1,false,.3+Math.min(.4,i*.03));(function(t2){later(.3,function(){if(G&&t2.hp>0)hit(t2,atkOf(u,t2).a*2,u,false);});})(mb);}}}
+  }else if(u.type==='kusushi'){   /* 気付け薬: 倒れている家来(殿は除く)をみな、すぐ体力 KUSU.okosu で起こし、secs 秒のあいだ受ける痛手を減らす。倒れた家来がいなければ、前の列に守りを掛ける */
+    u.atkT=1.1;var kr=wz(u)>=3?.4:(wz(u)>=1?.3:KUSU.heri),ks=wz(u)>=2?(wz(u)>=3?10:8):KUSU.secs,ok=[];
+    for(i=0;i<NSLOT;i++){var kt=G.units[i];if(!kt||kt.type==='tono'||!(kt.downT>0))continue;kt.downT=0;kt.kusuNe=false;kt.hp=kt.max*KUSU.okosu;gainSasae(u,kt.hp/(kt.max*SODATE.kusushi));if(perk(u,2))kt.sk=Math.min(kt.sk,kt.b.scd*.5);ok.push(kt);txt(kt.x,kt.y-52,'起きた','#bff0a8',true);}
+    if(!ok.length)for(i=0;i<5;i++)if(alive(G.units[i]))ok.push(G.units[i]);
+    ok.forEach(function(kt){kt.kusuT=G.t+ks;kt.kusuR=kr;kt.kusuSrc=u;ring(kt.x,kt.y-20,32,'#9fe0a8');fxAdd({k:'v',x:kt.x,y:kt.y-10,t:.8,m:.8});});
   }else if(u.type==='yamabushi'){   /* 法螺貝: しばらくの間、味方みんなの攻撃が上がる(音の線は絵に描いてあるので重ねない) */
     u.atkT=1.1;var yd=wz(u)>=1?20:15;G.horaT=G.t+yd;G.horaM=wz(u)>=2?1.4:1.3;
     for(i=0;i<NSLOT;i++){var yt=G.units[i];if(!alive(yt))continue;yt.weakT=0;yt.hakaT=0;ring(yt.x,yt.y-20,30,'#ffd08a');}
@@ -4798,6 +4808,7 @@ function hurtUnit(u,v){
   if(u.type==='ashigaru')v*=perk(u,2)?.64:(perk(u,0)?.8:1);
   if(u.type==='sohei'){if(perk(u,0))v*=.8;if(u.niouT>0)v*=u.niouW;}
   if(u.bgd>1)v/=u.bgd;   /* 兜: 受ける痛手を減らす */
+  if(u.kusuT>G.t){var kv=v*u.kusuR;v-=kv;if(u.kusuSrc&&alive(u.kusuSrc))gainSasae(u.kusuSrc,kv/(u.max*SODATE.kusushi)*SODATE.kusuM);}   /* 薬師の気付け薬の守り */
   if(S.helper==='ujiyasu'&&u.slot<5)v*=UJI.mamori;   /* 北条氏康: 前の列(殿も)の受ける痛手 -20% */
   gainXp(u,Math.min(v,u.hp)/(u.max*20));
   u.hp-=v;u.flash=.1;u.hitT=.28;
@@ -4808,7 +4819,7 @@ function hurtUnit(u,v){
         var rl=inRange(u.x,u.y,120);for(var ri=0;ri<rl.length;ri++){rl[ri].e.stun=Math.max(rl[ri].e.stun,2);if(rl[ri].e.type!=='boss')rl[ri].e.y-=60;}}
       else G.lost=true;}
     else if(S.helper==='motochika'&&!u.chikaOki){u.chikaOki=1;u.hp=u.max*CHIKA.oki;txt(u.x,u.y-60,'起き上がった','#ffd0a0',true);ring(u.x,u.y-20,40,'#ffb070');}   /* 長宗我部元親: 1戦に1回 */
-    else{u.downT=12/(u.bgj||1);txt(u.x,u.y-52,'戦闘不能','#ff8a8a',true);}
+    else{var ku=backU('kusushi');u.downT=(ku?Math.max(2,KUSU.modoru-(perk(ku,0)?2:0)-(ku.kusuH||0)):12)/(u.bgj||1);u.kusuNe=!!ku;txt(u.x,u.y-52,'戦闘不能','#ff8a8a',true);}   /* 薬師(後ろ)がいれば、戻るまで12秒→7秒(早薬 Lv3 で5秒) */
   }
 }
 /* 堀が敵の足を遅くする割合。段に上限は無いが、深くするほど伸びは小さくなり、8割に近づく(1段22%、2段39%、3段50%、5段65%)。雨の日は3割増しで、85%まで */
@@ -4851,7 +4862,7 @@ function update(dt){
   }
   for(i=0;i<NSLOT;i++){u=G.units[i];if(!u)continue;
     if(u.flash>0)u.flash-=dt;if(u.dash>0){u.dash-=dt;if(u.dashHits)for(var dh=0;dh<u.dashHits.length;dh++){var dq=u.dashHits[dh];if(!dq.done&&u.dash<=dq.at){dq.done=1;slash(dq.x,dq.y,'#fff1c0',u.face,true);thrust(dq.x,dq.y-6,-Math.PI/2);spark(dq.x,dq.y-6,'#ffd84a',true);}}}if(u.atkT>0)u.atkT-=dt;if(u.hitT>0)u.hitT-=dt;if(u.fumiT>0)u.fumiT-=dt;
-    if(u.downT>0){u.downT-=dt;if(u.downT<=0){u.hp=u.max*.5;txt(u.x,u.y-52,'復帰','#bff0a8',true);}continue;}
+    if(u.downT>0){u.downT-=dt;if(u.downT<=0){var ku2=u.kusuNe?backU('kusushi'):null;u.hp=u.max*(ku2?(perk(ku2,1)?1:.5+KUSU.tasu):.5);if(ku2)gainSasae(ku2,(u.hp-u.max*.5)/(u.max*SODATE.kusushi));u.kusuNe=false;txt(u.x,u.y-52,'復帰','#bff0a8',true);}continue;}   /* 薬師がいれば、戻った時の体力を 5割→8割(秘伝の膏薬 Lv5 ですべて) */
     u.hp=Math.min(u.max,u.hp+u.max*(u.type==='tono'?.01:.004)*dt);
     if(u.weakT>0){u.weakT-=dt;u.hp=Math.max(1,u.hp-u.max*.02*dt);}
     if(u.hakaT>0){u.hakaT-=dt;continue;}   /* 元就の謀: 動けない(攻撃も技のたまりも止まる) */
@@ -5103,6 +5114,7 @@ function upsFor(u){
   else if(u.type==='daiku')a.push({t:n+'の修理 +30%',d:'柵を直す速さが上がる',f:function(){u.pow*=1.3;}});
   else if(u.type==='gunshi')a.push({t:n+'の采配 +30%',d:'味方みんなの技がさらに早く溜まる',f:function(){u.pow*=1.3;}});
   else if(u.type==='yamabushi')a.push({t:n+'の法力 +30%',d:'味方みんなの攻撃がさらに上がる',f:function(){u.pow*=1.3;}});
+  else if(u.type==='kusushi')a.push({t:n+'の薬の備え',d:'倒れた家来が戻るまでが1秒短くなる',f:function(){u.kusuH=(u.kusuH||0)+1;}});
   else a.push({t:n+'の攻撃 +30%',d:'このステージの間、攻撃力が上がる',f:function(){u.pow*=1.3;}});
   a.push({t:n+'の速さ +25%',d:(u.type==='daiku'?'柵の修理と建て直しが早くなる':'攻撃や回復の間隔が短くなる'),f:function(){u.spd*=1.25;}});
   if(!isBack(u.type))a.push({t:n+'の体力 +40%',d:'最大体力が上がり全回復'+(u.type==='tono'?'':'(戦闘不能からも復帰)'),f:function(){u.max*=1.4;u.hp=u.max;u.downT=0;}});
@@ -5389,11 +5401,11 @@ var PICK_D={'攻撃':'','回復':'回復する量が増える','修理':'柵を�
   '飛ぶ斬撃':'斬撃をもう1本飛ばす','射程':'より遠くまで届く','会心':'時々2.5倍の痛手','吸収':'与えた痛手で回復','足止め':'当てた敵の足が鈍る','気合':'技が3割早く溜まる','法力':'みんなの攻撃がさらに上がる'};
 var SHUTSU_D={ashigaru:'盾役。騎馬に強い',yumi:'遠くまで射る。歩兵に強い',samurai:'一撃が重い。武将に強い',ninja:'手数と毒。忍びに強い',hime:'後ろで味方を回復する',kiba:'駆けて突く。遠距離兵に強い',
   teppo:'後ろまで貫く。重装兵に強い',daiku:'後ろで柵を建てて直す',gunshi:'後ろで敵の足を鈍らせる',ozutsu:'固まりを吹き飛ばす',
-  sohei:'周りも払う。騎馬に強い',takajo:'鷹で襲う。遠距離兵に強い',horoku:'固まりを焼く。歩兵に強い',kusarigama:'足を鈍らせる。忍びに強い',kabuki:'見惚れさせて止める',nagae:'叩いて押し返す。竹束兵に強い',yamabushi:'後ろで味方の攻撃を上げる'};
+  sohei:'周りも払う。騎馬に強い',takajo:'鷹で襲う。遠距離兵に強い',horoku:'固まりを焼く。歩兵に強い',kusarigama:'足を鈍らせる。忍びに強い',kabuki:'見惚れさせて止める',nagae:'叩いて押し返す。竹束兵に強い',yamabushi:'後ろで味方の攻撃を上げる',kusushi:'後ろで倒れた家来を早く戻す'};
 /* 札の窓の色(家来ごと。[暗い色, 明るい色])。絵の装束に合わせ、並んだ3枚が見分けやすいよう色相を散らしてある */
 var PICK_C={tono:['#101c54','#3458c8'],ashigaru:['#0c3c40','#2f9ca6'],yumi:['#22400e','#6aa22e'],samurai:['#4a1214','#b83a36'],ninja:['#1e1238','#5c3e9c'],hime:['#4a1632','#c4588c'],
   kiba:['#46200c','#b8622a'],teppo:['#1c232c','#5a6e84'],daiku:['#3a2c12','#a08440'],gunshi:['#1a4a44','#6ac8b0'],ozutsu:['#241c18','#70594a'],
-  sohei:['#2c2a34','#8a8696'],takajo:['#14284a','#4a78b8'],horoku:['#3a1a08','#c86a20'],kusarigama:['#16163a','#4a4aa8'],kabuki:['#48300a','#d8a028'],nagae:['#121a36','#3a4f86'],yamabushi:['#3a3a30','#b8b090']};
+  sohei:['#2c2a34','#8a8696'],takajo:['#14284a','#4a78b8'],horoku:['#3a1a08','#c86a20'],kusarigama:['#16163a','#4a4aa8'],kabuki:['#48300a','#d8a028'],nagae:['#121a36','#3a4f86'],yamabushi:['#3a3a30','#b8b090'],kusushi:['#1e3226','#6a9a6e']};
 var PICK_IN={kata:'<i>型</i>',waza:'<i>技</i>',shutsujin:'<img src="img/ui/shirushi_kerai.png" alt="">',kyoka:'<i>▲</i>',kenchiku:'<img src="img/ui/shirushi_kenchiku.png" alt="">'};
 function pickCard(op,i){
   var kd=op.kind,b=el('button','efuda k-'+kd+(kd==='kata'&&op.n>=4?' kiwa':'')),m=el('div','mado'),na,t,d;
@@ -5834,6 +5846,7 @@ function finish(win){
       if(st.n===CASTLE_OPEN){G.debuts.push({k:'castle'});}
       if(st.n===BUGU_OPEN&&BUGU_HIRAKU){G.debuts.push({k:'bugu'});}
       if(st.n===KERAI_OPEN){G.debuts.push({k:'kerai'});}
+      if(!G.shura&&st.n===KERAI_AKU.kusushi&&S.owned.indexOf('kusushi')<0&&!S.kusushiShira){S.kusushiShira=1;lines.push({kind:'unit',t:'kusushi',s:'薬師が城を訪ねてきた。城で求められる('+KERAI_KAU.kusushi+'枚)'});}   /* 第45戦に初めて勝った時に1度だけ(2026-12-11) */
       if(st.n===KIWA.open){G.debuts.push({k:'kiwa'});}   /* 型の極みが開く(戦を止めて、新たに開いた画面で1回だけ) */
       if(st.n===ISHIGAKI_OPEN)lines.push({kind:'ishi'});   /* 第24戦に初めて勝つと、城に石垣ができる */
     }
@@ -6565,7 +6578,7 @@ function showIntro(n){
 function taikenTsugi(){for(var i=0;i<STAGES.length;i++){var r=STAGES[i].reward;if(r&&S.owned.indexOf(r)<0)return r;}return '';}
 function kMieru(k){return !TAIKEN||k==='tono'||S.owned.indexOf(k)>=0||k===taikenTsugi();}
 function kShitaku(k){if(!TAIKEN||k==='tono'||S.owned.indexOf(k)>=0)return false;for(var i=0;i<STAGES.length;i++)if(STAGES[i].reward===k)return STAGES[i].n>PLAY_N;return true;}
-var K_ORDER=['tono','ashigaru','yumi','samurai','ninja','kiba','teppo','ozutsu','sohei','takajo','horoku','kusarigama','kabuki','nagae','hime','gunshi','daiku','yamabushi'];
+var K_ORDER=['tono','ashigaru','yumi','samurai','ninja','kiba','teppo','ozutsu','sohei','takajo','horoku','kusarigama','kabuki','nagae','hime','gunshi','daiku','yamabushi','kusushi'];
 var K_WAZA_E={tono:'fx_wa',ashigaru:'fx_tsuki',yumi:'fx_ya',samurai:'fx_iai',ninja:'fx_shuriken',kiba:'fx_dageki',teppo:'fx_hibana',ozutsu:'fx_bakuhatsu',hime:'fx_kaifuku',gunshi:'fx_kemuridama',daiku:'fx_goko',
   sohei:'fx_wa',takajo:'fx_hahen',horoku:'fx_bakudan',kusarigama:'fx_kusari',kabuki:'fx_hanafubuki',nagae:'fx_zanzou_yari',yamabushi:'fx_goko'};
 var K_KATA_E={kinrin:'fx_zan_kin',zanshin:'fx_iai',baku:'fx_bakuhatsu',bunretsu:'fx_hahen'};   /* 戦の中の絵が無い型は、近い絵で見せる */
@@ -7470,7 +7483,7 @@ if(IRO_TEST&&/[?&]iro=mihon/.test(window.location.search))setTimeout(iroMihon,50
 if(DEV)window.__T={shiroKau:shiroKau,aratateOk:function(){if(G&&G.mode==='aratate')closeAratate(G.araNow);},tsutoUkeAll:tsutoUkeAll,emaki:emakiOpen,bugu:{init:buguInit,hiku:buguHiku,motsu:buguMotsu,can:buguCan,nokori:buguNokori,of:buguOf},emakiCheck:emakiCheck,emakiThen:emakiThen,buyKerai:buyKerai,KERAI_KAU:KERAI_KAU,kata:function(slot,k,n){var u=G.units[slot];if(!u)return;if(!u.kata)u.kata={};u.kata[k]=n;kimg(k);},unit:function(t,slot){G.units[slot]=makeUnit(t,slot);},pick:openPick,S:function(){return S;},G:function(){return G;},start:startBattle,update:update,choose:choosePick,place:placeAt,closeRoul:closeRoul,proceed:cheerNext,tutOk:tutOk,tutTap:tutSkillTap,skill:useSkill,helper:useHelper,item:useItem,buy:buyItem,reroll:reroll,pause:showPause,quit:quitBattle,helpers:showHelpers,reach:function(){var o={d:Math.round(reachD())};G.units.forEach(function(u){if(u)o[u.type]=Math.round(rangeOf(u));});return o;},helperDebut:showHelperDebut,luckOk:function(){var f=luckDone;luckDone=null;$('ovLuck').classList.remove('on');if(f)f();},coach:function(){if(G&&G.coach)coachTap(HELP.x+HELP.w/2,HELP.y+HELP.h/2);},guide:showGuide,debut:showDebut,finish:finish,info:function(i){showUnitInfo(G.units[i]);},infoClose:closeUnitInfo,hint:function(){return hintFor(G.st);},draw:function(n){var t0=performance.now();for(var i=0;i<(n||1);i++)draw(t0+i*16);return (performance.now()-t0)/(n||1);},reset:function(){S=fresh();}};
 /* 52章: 極上品の段。極上品の数(6枠のうち格2の数)→ 段(1〜2つ=1段、3〜4つ=2段、5〜6つ=3段)。
    GOKU_E は段の絵がある家来と何段まであるか。絵が増えたら足すだけ(絵は img/<名>_goku<段>.png。元の <名>.png と同じ足の位置) */
-var GOKU_E={tono:3,ashigaru:3,samurai:3,hime:3,ninja:3,sohei:3,yumi:3,teppo:3,kabuki:3,daiku:3,yamabushi:3,kiba:3,horoku:3,ozutsu:3,gunshi:3,kusarigama:3,nagae:3,takajo:3};   /* 18人そろった(2026-12-04)。武者の絵=kiba(騎馬兵) */
+var GOKU_E={tono:3,ashigaru:3,samurai:3,hime:3,ninja:3,sohei:3,yumi:3,teppo:3,kabuki:3,daiku:3,yamabushi:3,kiba:3,horoku:3,ozutsu:3,gunshi:3,kusarigama:3,nagae:3,takajo:3,kusushi:3};   /* 18人そろった(2026-12-04)。武者の絵=kiba(騎馬兵) */
 function gokuKazu(t,kawari){var e=buguEq(t),n=0;['w','b'].forEach(function(r){e[r].forEach(function(k,j){if(kawari&&kawari.r===r&&kawari.i===j)k=kawari.k;if(k&&+String(k).split('.')[1]===2)n++;});});return n;}
 function gokuDan(t,kawari){return Math.ceil(gokuKazu(t,kawari)/2);}
 function tachiSrc(t,dan){return dan&&(GOKU_E[t]||0)>=dan?'img/'+t+'_goku'+dan+'.png':'img/'+t+'.png';}
