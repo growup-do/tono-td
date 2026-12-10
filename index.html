@@ -2199,7 +2199,7 @@ var BOSS={yoshimoto:ET.boss,
  shingen:{ch:'信',name:'武田信玄',sh:88,hp:3200,atk:16,spd:11,r:30,range:0,cd:1.2},
  kenshin:{ch:'謙',name:'上杉謙信',sh:88,hp:3400,atk:17,spd:12,r:30,range:0,cd:1.1},
  yoshihiro:{ch:'義',name:'島津義弘',sh:88,hp:3500,atk:17,spd:12,r:30,range:0,cd:1.1},
- masamune:{ch:'政',name:'伊達政宗',sh:88,hp:3600,atk:17,spd:12,r:30,range:0,cd:1.1}};   /* 政宗は時々、一斉射撃(issei: 騎馬鉄砲を左右に呼び、場の騎馬鉄砲がみな一度に撃つ) */   /* 義弘は時々、捨て奸(sutegamari: 前に兵の壁を残して、自分は少し退く) */   /* 謙信は時々、殿へ斬り込む(kirikomi) */   /* 信玄は風林火山(furin)で陣を順に替える */   /* 久秀は時々、爆ぜ兵を左右に呼ぶ(hazeyobi) */   /* 孫市は遠くで止まって撃つ(range)。時々「狙撃」(sogeki) */
+ masamune:{ch:'政',name:'伊達政宗',sh:88,hp:3600,atk:17,spd:12,r:30,range:0,cd:1.1}};   /* 政宗は時々、つるべ撃ち(issei: 騎馬鉄砲を左右に呼び、場の騎馬鉄砲が端から順に撃つ) */   /* 義弘は時々、捨て奸(sutegamari: 前に兵の壁を残して、自分は少し退く) */   /* 謙信は時々、殿へ斬り込む(kirikomi) */   /* 信玄は風林火山(furin)で陣を順に替える */   /* 久秀は時々、爆ぜ兵を左右に呼ぶ(hazeyobi) */   /* 孫市は遠くで止まって撃つ(range)。時々「狙撃」(sogeki) */
 (function(){var x={
  yoshimoto:{img:'yoshimoto',hm:2.2,sk:'call',every:8,cry:'者ども、かかれ！',years:'1519〜1560',
   bio:'駿河・遠江・三河を治めた大大名。「海道一の弓取り」と呼ばれた。',
@@ -2258,7 +2258,7 @@ var BOSS={yoshimoto:ET.boss,
  masamune:{img:'masamune',hm:2.5,sk:'issei',every:10,cry:'放てぇ！',years:'1567〜1636',
   bio:'奥州の伊達家の武将。若くして南奥州の多くを従え、のちに仙台の町を開いた。',
   trivia:'豆知識: 幼い頃に病で右目を失い、「独眼竜」と呼ばれた。三日月の前立ての兜で知られる。馬に乗ったまま鉄砲を撃つ「騎馬鉄砲」の隊を持っていたと伝わる。',
-  how:'戦い方: 政宗は10秒ごとに「一斉射撃」。騎馬鉄砲を左右に2人呼び、場の騎馬鉄砲がみな一度に家来を撃つ。騎馬鉄砲を溜めないよう、槍の家来や足軽で早めに倒す。'}};
+  how:'戦い方: 政宗は10秒ごとに「つるべ撃ち」。騎馬鉄砲を左右に2人呼び、場の騎馬鉄砲が端から次々に家来を撃つ。騎馬鉄砲を溜めないよう、槍の家来や足軽で早めに倒す。'}};
  for(var k in x)for(var f in x[k])BOSS[k][f]=x[k][f];
  /* 武将の絵は、ふつうの敵よりずっと大きく見せる(big=絵の倍率)。足元の位置と当たり判定は変えない */
  for(var k2 in BOSS)BOSS[k2].big=2;})();
@@ -2376,7 +2376,7 @@ var SEN=[
  ['桜島の夜','夜晴れ',100,'keiso4 juso3 kiba2 shinobi1 enkyori1 siege.4',{ev:[[3,'tsuri',16,'keiso'],[5,'flank',12,'shinobi']],mid:'島津豊久',midSk:'kakari',pace:{int:.64,gap:13},hh:1.75,ha:1.3}],
  ['木崎原 島津義弘','昼晴れ',102,'keiso4 juso3 kiba2 enkyori1 shinobi.6 hata.4 siege.4',{ev:[[3,'tsuri',16,'keiso'],[5,'tsuri',18,'kiba'],[6,'wall',12,'juso']],mid:'島津の旗本',pace:{int:.7,gap:12},boss:'yoshihiro',hh:1.9,ha:1.3}],
  /* 第66〜70戦 伊達軍(2026-12-10 仮組み)。新しい敵「騎馬鉄砲」(bateppo: 駆けながら近くの家来を撃つ)は第66戦から。
-    第69戦に名のある中ボス「片倉小十郎」(時々、騎馬鉄砲を左右から呼ぶ: bayobi)。第70戦は伊達政宗(一斉射撃)。頭数の倍(kazu)は、形が決まってから当てる */
+    第69戦に名のある中ボス「片倉小十郎」(時々、騎馬鉄砲を左右から呼ぶ: bayobi)。第70戦は伊達政宗(つるべ撃ち)。頭数の倍(kazu)は、形が決まってから当てる */
  ['奥州の雪原','昼雪',100,'keiso4 juso3 kiba2 enkyori1 bateppo.5 hata.4',{ev:[[3,'flank',10,'bateppo'],[5,'wall',12,'juso']],hh:1.8,ha:1.3}],
  ['人取橋','昼晴れ',100,'keiso4 juso3 kiba1 enkyori1 shinobi1 bateppo.8 siege.3',{ev:[[3,'rush',10,'bateppo'],[5,'flank',12,'kiba']],hh:1.85,ha:1.3}],
  ['摺上原','昼晴れ',102,'keiso4 juso3 kiba1 enkyori1 bateppo1 hata.4 siege.3',{ev:[[3,'retsu',6,'bateppo'],[4,'flank',12,'shinobi'],[6,'wall',12,'juso']],hh:1.85,ha:1.3}],
@@ -2464,7 +2464,7 @@ var HINT={
  67:'騎馬鉄砲の群れが駆け込む。範囲の技を取っておき、群れが柵に着いたら使う',
  68:'騎馬鉄砲が一列に続く。列の先頭を罠で止めると、後ろも詰まる',
  69:'片倉小十郎は時々、騎馬鉄砲を左右から呼ぶ。小十郎を早めに倒す',
- 70:'政宗は時々、場の騎馬鉄砲に一度に撃たせる。騎馬鉄砲を溜めないよう、早めに倒す'};
+ 70:'政宗は時々、場の騎馬鉄砲に次々と撃たせる(つるべ撃ち)。騎馬鉄砲を溜めないよう、早めに倒す'};
 /* 敵ごとの手ごわさ。歩兵はどのステージにも多いので軽く見て、そのステージならではの敵に合うコマを先に出す */
 /* 敵の読み替え(2026-12-07): 強い家来の決めが無い敵を、仲間の敵とみなす。水軍兵は遠くに立ち止まって投げる敵なので、遠距離兵の仲間(騎馬兵・鷹匠が強い) */
 var TEKI_YOMI={suigun:'enkyori',ichiryo:'keiso',hata:'enkyori',nerai:'enkyori',haze:'shinobi',akazona:'kiba',bateppo:'kiba'};   /* 赤備えは騎馬の仲間(足軽が強い) */   /* 狙い鉄砲は遠くに止まる遠距離兵の仲間、爆ぜ兵は前へ駆けてくる忍びの仲間(先に落とす) */   /* 一領具足は歩兵の仲間(弓兵が強い)、旗持ちは後ろを歩く敵なので遠距離兵の仲間 */
@@ -3118,17 +3118,19 @@ var NERAI={aim:1.3,ame:1.6,bossAim:1.6,bossMul:3.2};
 /* 赤備えの突撃: spd=当たるまでの足の倍、bai=最初の一撃の倍(家来)、saku=柵への最初の一撃の倍。列(ev の 'retsu')は同じ筋を続けて駆ける */
 var KAZU_MAX=60,KAZU_SOTO={haze:1,akazona:1};   /* KAZU_SOTO: 頭数が増えると害が増える兵(柵で爆ぜる・最初の一撃が重い)は、頭数の倍の外に置く(数も体力も前のまま。2026-12-10 ディレクションの決定) */   /* 頭数を増やした戦(kazu)で、同時に場にいる敵の上限 */
 var TOTSU={spd:1.3,bai:2,saku:2},AKAYOBI={every:14,n:2},KIRI={dash:110,mul:1.6},NOKI={every:15};
-var BATEPPO={r:210,cd:2.6,mul:1,first:1.2},BAYOBI={every:16,n:3},ISSEI={n:2,mul:1};   /* BATEPPO: 騎馬鉄砲(撃つ届き px・撃つ間の秒・痛手の倍・出てから最初に撃つまでの秒)。BAYOBI: 片倉小十郎が騎馬鉄砲を呼ぶ秒と人数。ISSEI: 政宗の一斉射撃(呼ぶ人数・痛手の倍) */
-/* 騎馬鉄砲が、いちばん近い家来を撃つ(駆けるのは止めない)。mul は一斉射撃の時の倍 */
+var BATEPPO={r:210,cd:2.6,mul:1,first:1.2},BAYOBI={every:16,n:3},ISSEI={n:2,mul:1,ma:.12};   /* BATEPPO: 騎馬鉄砲(撃つ届き px・撃つ間の秒・痛手の倍・出てから最初に撃つまでの秒)。BAYOBI: 片倉小十郎が騎馬鉄砲を呼ぶ秒と人数。ISSEI: 政宗のつるべ撃ち(呼ぶ人数・痛手の倍・1人ずつ撃つ間の秒) */
+/* 騎馬鉄砲が、いちばん近い家来を撃つ(駆けるのは止めない)。mul はつるべ撃ちの時の倍 */
 function batFire(e,mul){var tg=null,bd=BATEPPO.r*BATEPPO.r;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(!alive(u))continue;var dx=u.x-e.x,dy=u.y-e.y,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;tg=u;}}
   if(!tg)return false;e.batF=.12;shot(e.x,e.y-e.r,tg.x,tg.y-tg.b.h*.5,'#fff0a0',2);
   if((G.st.wx==='霧'&&Math.random()<MISS)||(G.st.wx==='雨'&&Math.random()<.35)){txt(tg.x,tg.y-tg.b.h-6,'外れ','#c9d2da');return true;}
   var d=e.b.atk*G.atkMul*(G.hardA||1)*e.wm.atk*BATEPPO.mul*(mul||1);if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy.bateppo=(G.dmgBy.bateppo||0)+d;}hurtUnit(tg,d);return true;}
 function batTick(e,dt){if(e.batF>0)e.batF-=dt;if(e.batT==null)e.batT=BATEPPO.first;e.batT-=dt;if(e.batT>0)return;e.batT=batFire(e)?BATEPPO.cd:.3;}
-/* 伊達政宗の一斉射撃: 騎馬鉄砲を左右に呼び、場の騎馬鉄砲がみな一度に撃つ */
-function isseiDo(e){var im=[e],j;for(j=0;j<ISSEI.n;j++){var q=spawn('bateppo',j%2?W-14:14,UY-260-j*20);if(q){q.batT=.6;ring(q.x,q.y,22,'#ffd66e');}}
-  for(j=0;j<G.enemies.length;j++){var b=G.enemies[j];if(b.type==='bateppo'&&b.hp>0&&b.stun<=0&&batFire(b,ISSEI.mul)){b.batT=BATEPPO.cd;if(im.length<6)im.push(b);}}
-  G.shake=Math.max(G.shake,.18);shirase('issei','政宗','の騎馬鉄砲が一斉に撃った',im);}
+/* 伊達政宗のつるべ撃ち: 騎馬鉄砲を左右に呼び、場の騎馬鉄砲が左の端から順に ISSEI.ma 秒おきに撃つ(1人1発。痛手の合計は、みな一度に撃つのと同じ) */
+function isseiDo(e){var im=[e],l=[],j;for(j=0;j<ISSEI.n;j++){var q=spawn('bateppo',j%2?W-14:14,UY-260-j*20);if(q)ring(q.x,q.y,22,'#ffd66e');}
+  for(j=0;j<G.enemies.length;j++){var b=G.enemies[j];if(b.type==='bateppo'&&b.hp>0&&b.stun<=0)l.push(b);}
+  l.sort(function(a,c){return a.x-c.x;});
+  l.forEach(function(b,i){b.batT=BATEPPO.cd+i*ISSEI.ma;if(im.length<6)im.push(b);later(i*ISSEI.ma,function(){if(b.hp>0&&b.stun<=0)batFire(b,ISSEI.mul);});});
+  G.shake=Math.max(G.shake,.18);shirase('issei','政宗','の騎馬鉄砲が、つるべ撃ちに撃った',im);}
 var TSURI={otori:6,mati:3.2,nige:2.6,ma:.14},SUTE={n:4,back:60},KAKARI={every:13,r:170,spd:1.5,secs:4};   /* TSURI: 釣り野伏せ(おとりの数・合図までの秒・おとりの逃げる秒・伏兵の出る間)。SUTE: 義弘の捨て奸(壁の兵の数・義弘の退く px)。KAKARI: 豊久の懸かれ */
 /* 釣り野伏せの合図: おとりが逃げ、左右の端から伏兵が一斉に出る */
 function tsuriDo(){G.tsuriT=G.t;var om=[];for(var i=0;i<G.enemies.length;i++){var e=G.enemies[i];if(e.otori&&e.hp>0){e.nige=TSURI.nige;e.otori=false;if(om.length<6)om.push(e);txt(e.x,e.y-e.r-20,'退け！','#ffd0a0',false);}}
@@ -4378,7 +4380,7 @@ var BUTAI={
  magoichi:{ie:'saika',c1:'#140c1e',c2:'#8a5ab8',hika:'220,190,255',kamon:'maru',mau:'kinpun',futa:'八咫烏の頭目',waza:['sogeki','時々、いちばん Lv の高い家来に照準を付けて撃つ'],hito:'紀伊の鉄砲衆、雑賀衆の頭目',iu:['この一発、','外しはせぬ']},
  hisahide:{ie:'matsunaga',c1:'#14120e',c2:'#8a7a5a',hika:'255,150,90',kamon:'maru',mau:'kinpun',futa:'大和の梟雄',waza:['haze','時々、爆ぜ兵を左右に呼ぶ'],hito:'大和を治め、信長に二度背いた武将',iu:['この城もろとも、','爆ぜてくれよう']},
  shingen:{ie:'takeda',c1:'#2a0806',c2:'#b02a1a',hika:'255,110,70',kamon:'maru',mau:'kinpun',futa:'甲斐の虎',waza:['furin','陣を風・林・火・山と順に替える'],hito:'甲斐を治め、騎馬で名を馳せた武将',iu:['動かざること、','山の如し']},
- masamune:{ie:'date',c1:'#06060a',c2:'#3a3a48',hika:'255,220,120',kamon:'maru',mau:'kinpun',futa:'独眼竜',waza:['issei','時々、騎馬鉄砲に一斉に撃たせる'],hito:'奥州を治め、仙台を開いた武将',iu:['遅れて来た','竜の牙、受けてみよ']},
+ masamune:{ie:'date',c1:'#06060a',c2:'#3a3a48',hika:'255,220,120',kamon:'maru',mau:'kinpun',futa:'独眼竜',waza:['issei','時々、騎馬鉄砲に次々と撃たせる(つるべ撃ち)'],hito:'奥州を治め、仙台を開いた武将',iu:['遅れて来た','竜の牙、受けてみよ']},
  yoshihiro:{ie:'shimazu',c1:'#120a06',c2:'#6a4a2a',hika:'255,200,140',kamon:'maru',mau:'kinpun',futa:'鬼島津',waza:['sutegamari','時々、前に兵の壁を残して退く'],hito:'薩摩の島津家を支えた、勇猛な武将',iu:['島津の退き口、','見せてくれよう']},
  kenshin:{ie:'uesugi',c1:'#060c22',c2:'#3a5aa8',hika:'170,200,255',kamon:'maru',mau:'hane',futa:'越後の龍',waza:['kirikomi','時々、殿へまっすぐ斬り込む'],hito:'越後を治め、義を重んじた武将',iu:['我を毘沙門天と','心得よ']}};   /* 二つ名「越後の龍」はおすすめ(控え「軍神」)。2026-12-10 仮 */   /* 二つ名「甲斐の虎」はおすすめ(ディレクションが決める)。家紋(武田菱)の絵がまだ無いので仮の丸 */   /* 二つ名「大和の梟雄」は案(ユーザーが決めるまで)。家紋(蔦)の絵がまだ無いので仮の丸 */   /* 二つ名「八咫烏の頭目」と、お助けにした時の奥義「千挺撃ち」は、ユーザーの決め(2026-12-09)。お助け(HELPERS)にはまだ入れていない。家紋の絵がまだ無いので、仮の丸 */   /* 軍の色は黒漆と金茶(イラストの決め)。二つ名はディレクションの決め(2026-12-08) */   /* 二つ名はユーザーの決め(2026-12-02) */   /* 二つ名はユーザーの了承済み(2026-12-02) */
 /* 家紋の仮の形(金の線の絵)。本当の家紋の絵が届くまで使う */
@@ -7556,7 +7558,7 @@ var SHIRASE={
   kirikomi:    {m:[],ji:'斬り込み',                 c:'150,190,255'},
   tsuri:       {m:[],ji:'釣り野伏せ',               c:'255,190,110'},   /* 島津の釣り野伏せ(作字しない。字のまま) */
   sutegamari:  {m:[],ji:'捨て奸',                   c:'255,150,90'},    /* 義弘の捨て奸(字のまま) */
-  issei:       {m:[],ji:'一斉射撃',                 c:'255,214,110'},   /* 政宗の一斉射撃(字のまま) */
+  issei:       {m:[],ji:'つるべ撃ち',               c:'255,214,110'},   /* 政宗のつるべ撃ち(字のまま。2026-12-10 ディレクションの決定) */
   kakari:      {m:[],ji:'懸かれ',                   c:'255,120,80'},    /* 豊久が兵の足を速める(字のまま) */   /* 謙信が殿へ斬り込む(作字しない。字のまま) */
   kiwami:      {m:['daiji_kiwami'],                 c:'255,214,90'}    /* 型の極み */
 },SHIRASE_T={iri:.3,owari:1.8,kie:.3,y:.2,h:48};
