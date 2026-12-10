@@ -2318,7 +2318,7 @@ var BOSS={yoshimoto:ET.boss,
  /* 武将の絵は、ふつうの敵よりずっと大きく見せる(big=絵の倍率)。足元の位置と当たり判定は変えない */
  for(var k2 in BOSS)BOSS[k2].big=2;})();
 /* 武将の絵が届くまでの代わりの絵(その軍の侍大将)。絵が届いたら、ここから外し、お助けの pic を img/<武将>.png に戻す */
-var BIMG_KARI={shingen:'e_mid',kenshin:'e_mid',yoshihiro:'e_mid',masamune:'e_mid',mitsuhide:'e_mid',mitsunari:'e_mid',yukimura:'e_mid',ieyasu:'e_mid',hideyoshi:'e_mid'};   /* 絵が届くまでの武将の代わりの絵(例 {katsuie:'e_mid'})。雑賀孫市は絵がまだ無い(2026-12-09) */
+var BIMG_KARI={kenshin:'e_mid',yoshihiro:'e_mid',masamune:'e_mid',mitsuhide:'e_mid',mitsunari:'e_mid',yukimura:'e_mid',ieyasu:'e_mid',hideyoshi:'e_mid'};   /* 絵が届くまでの武将の代わりの絵(例 {katsuie:'e_mid'})。雑賀孫市は絵がまだ無い(2026-12-09) */
 function bimg(id){return BIMG_KARI[id]||id;}
 var FACE_ARI={};   /* 体の絵はまだ仮でも、顔の絵は届いている武将(2026-12-10 孫市の顔) */
 function bface(id){return (bimg(id)===id||FACE_ARI[id])?'img/face_'+id+'.png':'img/'+bimg(id)+'_walk.png';}   /* 顔の絵(代わりのときは歩きの絵) */
@@ -2351,7 +2351,7 @@ var SHOU=[
  {from:36,to:40,mi:'柴田軍',army:'shibata_',kamon:'shibata',bg:'bg2',busho:'katsuie'},
  {from:41,to:45,mi:'雑賀衆',army:'saika_',kamon:'saika',bg:'kawara',busho:'magoichi'},   /* 背景は紀ノ川の河原(左が川、右が柳と葦。2026-12-10 届いた絵) */
  {from:46,to:50,mi:'松永軍',army:'matsunaga_',kamon:'matsunaga',bg:'kodera',busho:'hisahide'},   /* 背景は大和の古寺(道の奥と下35%が空いている。2026-12-11 届いた絵) */
- {from:51,to:55,mi:'武田軍',army:'takeda_',kamon:'takeda',bg:'bg2',busho:'shingen'},
+ {from:51,to:55,mi:'武田軍',army:'takeda_',kamon:'takeda',bg:'yamaai',busho:'shingen'},   /* 背景は甲斐の山あい(雪の版あり。2026-12-11 届いた絵) */
  {from:56,to:60,mi:'上杉軍',army:'uesugi_',kamon:'uesugi',bg:'bg2',busho:'kenshin'},
  {from:61,to:65,mi:'島津軍',army:'shimazu_',kamon:'shimazu',bg:'bg2',busho:'yoshihiro'},
  {from:66,to:70,mi:'伊達軍',army:'date_',kamon:'date',bg:'bg2',busho:'masamune'},
@@ -2421,7 +2421,7 @@ var SEN=[
  ['甲斐の峠','昼晴れ',65,'keiso4 juso2 kiba2 enkyori1 akazona.4',{ev:[[3,'retsu',4,'akazona'],[5,'rush',8,'kiba']],kazu:[1.5,1],hh:1.91,hs:1.47,ha:1.42}],
  ['赤備えの原','昼晴れ',67,'keiso3 juso2 kiba2 enkyori1 akazona1 hata.4',{ev:[[2,'retsu',4,'akazona'],[4,'retsu',5,'akazona'],[6,'wall',10,'juso']],kazu:[1.5,1],hh:1.65,hs:1.28,ha:1.62}],
  ['雨の釜無川','昼雨',61,'keiso4 juso2 kiba2 enkyori1 nerai.5 akazona.6',{ev:[[3,'retsu',4,'akazona'],[4,'flank',10,'kiba'],[6,'wall',10,'juso']],kazu:[1.5,1],hh:1.9,hs:1.1,ha:1.67}],
- ['躑躅ヶ崎の夜','夜晴れ',59,'keiso4 juso3 kiba1 shinobi1 enkyori1 akazona.8 siege.4',{ev:[[3,'retsu',5,'akazona'],[5,'flank',12,'shinobi'],[6,'wall',12,'juso']],mid:'山県昌景',midSk:'akayobi',pace:{int:.62,gap:13},kazu:[1.5,1],hh:2.42,hs:1.3,ha:1.06}],
+ ['躑躅ヶ崎の夜','夜晴れ',59,'keiso4 juso3 kiba1 shinobi1 enkyori1 akazona.8 siege.4',{ev:[[3,'retsu',5,'akazona'],[5,'flank',12,'shinobi'],[6,'wall',12,'juso']],mid:'山県昌景',midImg:'yamagata',midSk:'akayobi',pace:{int:.62,gap:13},kazu:[1.5,1],hh:2.42,hs:1.3,ha:1.06}],
  ['三方ヶ原 武田信玄','昼雪',71,'keiso4 juso3 kiba2 enkyori1 akazona1 hata.4 siege.4',{ev:[[3,'retsu',5,'akazona'],[4,'flank',12,'kiba'],[5,'retsu',5,'akazona'],[6,'wall',12,'juso']],mid:'武田の旗本',pace:{int:.7,gap:12},boss:'shingen',kazu:[1.8,1],hh:1.64,hs:1.21,ha:2.33}],
  /* 第56〜60戦 上杉軍(2026-12-10 仮組み)。車懸り(kuruma: 波ごとに敵の出る筋が左→真ん中→右と回る)は第58戦から。第59戦に名のある中ボス「直江兼続」(忍びを左右に呼ぶ)。第60戦は上杉謙信(殿へ斬り込む)。まだ DEV の ?upto=60 でだけ遊べる */
  ['越後の雪道','昼雪',62,'keiso4 juso3 kiba2 enkyori1 shinobi1 hata.4',{ev:[[3,'flank',10,'shinobi'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:2.05,hs:1.13,ha:1.79}],
@@ -3013,6 +3013,9 @@ var POSE={
  motochika_hit:{ax:0.516,h:1.018},
  motochika_walk:{ax:0.488,h:1.018},
  magoichi_walk:{ax:0.487,h:1.02},magoichi_walkm:{ax:0.484,h:0.971},magoichi_walk2:{ax:0.493,h:1.012},magoichi_call:{ax:0.533,h:1.23},magoichi_atk:{ax:0.434,h:0.971},magoichi_hit:{ax:0.507,h:1.002},magoichi_down:{ax:0.491,h:0.998},   /* 孫市(2026-12-10。歩きの3枚と呼ぶ絵は 2026-12-11) */
+ shingen_walk:{ax:0.516,h:1.014},shingen_walkm:{ax:0.518,h:0.996},shingen_walk2:{ax:0.52,h:1.014},shingen_call:{ax:0.493,h:1.23},shingen_atk:{ax:0.476,h:0.99},shingen_hit:{ax:0.508,h:1.006},shingen_down:{ax:0.459,h:0.994},   /* 武田信玄(2026-12-11) */
+ e_takeda_akazona_walk:{ax:0.466,h:0.992},e_takeda_akazona_walkm:{ax:0.468,h:0.971},e_takeda_akazona_walk2:{ax:0.467,h:1.004},e_takeda_akazona_atk:{ax:0.513,h:1.008},e_takeda_akazona_hit:{ax:0.525,h:1.012},e_takeda_akazona_down:{ax:0.482,h:0.808},   /* 赤備え(元の名は e_takeda_akazonae_*。兵の名 akazona に合わせて写した) */
+ e_yamagata_walk:{ax:0.539,h:1.012},e_yamagata_walkm:{ax:0.534,h:0.971},e_yamagata_walk2:{ax:0.545,h:0.996},e_yamagata_atk:{ax:0.488,h:0.988},e_yamagata_hit:{ax:0.489,h:1.012},e_yamagata_down:{ax:0.503,h:0.983},   /* 山県昌景(中ボス、第54戦の midImg) */
  hisahide_walk:{ax:0.527,h:1.025},hisahide_atk:{ax:0.48,h:1.037},hisahide_hit:{ax:0.504,h:0.975},hisahide_down:{ax:0.498,h:0.924},   /* 松永久秀(2026-12-11。歩きは walk 1枚、呼ぶ絵はまだ無い) */
  e_matsunaga_haze_walk:{ax:0.44,h:1.029},e_matsunaga_haze_atk:{ax:0.473,h:0.796},e_matsunaga_haze_hit:{ax:0.451,h:1.012},e_matsunaga_haze_down:{ax:0.526,h:0.988},   /* 爆ぜ兵(2026-12-11。松永の色で描いた兵。ほかの軍の戦でもこの絵 E_IE) */
  motochika_walk2:{ax:0.494,h:1.025},
@@ -3287,7 +3290,7 @@ function hazeBaku(e,jibun,src){if(e.hazed)return;e.hazed=1;e.hazeT=0;boom(e.x,e.
     if(G.fence.hp>0&&e.y+e.r>=FENCE_Y-HAZE.r*.5){G.fence.hp=Math.max(0,G.fence.hp-dmg*HAZE.saku*(G.sakuHalf>G.t?.5:1));ring(e.x,FENCE_Y,18,'#c9a36a');}
     e.hp=0;return;}
   var l=inRange(e.x,e.y,HAZE.r);for(var k=0;k<l.length;k++){var q=l[k].e;if(q===e||q.hp<=0)continue;hit(q,HAZE.teki*G.hpMul*(G.hardH||1)*(q.type==='boss'?.5:1),src&&alive(src)?src:null,false,true);}}   /* 爆ぜ兵が並んでいれば、次々に爆ぜる */   /* 狙い鉄砲: 狙いを付ける秒(雨の日は ame 倍。火縄が湿る)。孫市の狙撃は bossAim 秒で、攻撃の bossMul 倍 */
-var E_KARI={takeba:'juso',suigun:'enkyori',ichiryo:'keiso',hata:'keiso',nerai:'enkyori',akazona:'kiba',bateppo:'kiba'},E_IE={ichiryo:'chosokabe_',hata:'shibata_',haze:'matsunaga_'};   /* E_IE: その兵の絵がある軍。軍の章がまだ仮でも、ほかの軍の戦でも、その絵で出す */   /* 一領具足・旗持ちは、絵が届くまで歩兵の絵(旗持ちは図形の旗を描き足す) */   /* 水軍兵は、毛利の色の絵が届くまで弓の兵の絵 */
+var E_KARI={takeba:'juso',suigun:'enkyori',ichiryo:'keiso',hata:'keiso',nerai:'enkyori',akazona:'kiba',bateppo:'kiba'},E_IE={ichiryo:'chosokabe_',hata:'shibata_',haze:'matsunaga_',akazona:'takeda_'};   /* E_IE: その兵の絵がある軍。軍の章がまだ仮でも、ほかの軍の戦でも、その絵で出す */   /* 一領具足・旗持ちは、絵が届くまで歩兵の絵(旗持ちは図形の旗を描き足す) */   /* 水軍兵は、毛利の色の絵が届くまで弓の兵の絵 */
 function eKari(type){if(!E_KARI[type])return type;var a=G&&G.st?armyOf(G.st.n):'';return (POSE['e_'+a+type+'_walk']||(E_IE[type]&&POSE['e_'+E_IE[type]+type+'_walk']))?type:E_KARI[type];}
 function eIe(t){return E_IE[t]&&IMG['e_'+E_IE[t]+t+'_walk']?'e_'+E_IE[t]+t:'';}
 function ieYomu(){Object.keys(E_IE).forEach(function(t){Object.keys(POSE).forEach(function(k){if(k.indexOf('e_'+E_IE[t]+t+'_')===0&&!IMG[k]){var im=new Image();im.src='img/'+k+'.png';IMG[k]=im;}});});}   /* 軍の戦では、その軍の色の絵(e_hojo_takeba_*)が届くまで仮の絵 */
@@ -4553,7 +4556,7 @@ var BUTAI={
  katsuie:{ie:'shibata',c1:'#120c06',c2:'#a87a3a',hika:'255,214,140',kamon:'karigane',mau:'kinpun',futa:'鬼柴田',waza:['kakare','体力が減るほど暴れ、周りの兵も勢いづく'],hito:'越前を任された、織田家の猛将',iu:['かかれ柴田の槍、','受けてみよ']},
  magoichi:{ie:'saika',c1:'#140c1e',c2:'#8a5ab8',hika:'220,190,255',kamon:'maru',mau:'kinpun',futa:'八咫烏の頭目',waza:['sogeki','時々、いちばん Lv の高い家来に照準を付けて撃つ'],hito:'紀伊の鉄砲衆、雑賀衆の頭目',iu:['この一発、','外しはせぬ']},
  hisahide:{ie:'matsunaga',c1:'#14120e',c2:'#8a7a5a',hika:'255,150,90',kamon:'maru',mau:'kinpun',futa:'大和の梟雄',waza:['haze','時々、爆ぜ兵を左右に呼ぶ'],hito:'大和を治め、信長に二度背いた武将',iu:['この城もろとも、','爆ぜてくれよう']},
- shingen:{ie:'takeda',c1:'#2a0806',c2:'#b02a1a',hika:'255,110,70',kamon:'maru',mau:'kinpun',futa:'甲斐の虎',waza:['furin','陣を風・林・火・山と順に替える'],hito:'甲斐を治め、騎馬で名を馳せた武将',iu:['動かざること、','山の如し']},
+ shingen:{ie:'takeda',c1:'#2a0a06',c2:'#c0392b',hika:'255,110,70',kamon:'maru',mau:'kinpun',futa:'甲斐の虎',waza:['furin','陣を風・林・火・山と順に替える'],hito:'甲斐を治め、騎馬で名を馳せた武将',iu:['動かざること、','山の如し']},
  yukimura:{ie:'sanada',c1:'#1e0606',c2:'#a41c1c',hika:'255,120,90',kamon:'maru',mau:'kinpun',futa:'日本一の兵',waza:['kesshi','時々、赤備えを正面から一列に駆け込ませる(六文銭)'],hito:'上田城と真田丸で大軍を退けた武将',iu:['日の本一の兵、','ここにあり']},   /* 二つ名は案(2026-12-11) */
  mitsunari:{ie:'ishida',c1:'#1a1610',c2:'#c8b890',hika:'255,236,200',kamon:'maru',mau:'kinpun',futa:'佐和山の義将',waza:['kakuyoku','時々、重装兵を左右から柵越えに送り、場の兵を駆け足にする(鶴翼の陣)'],hito:'豊臣の政を支え、関ヶ原で西軍をまとめた武将',iu:['大一大万大吉、','義のために戦う']},   /* 二つ名は案(2026-12-11) */
  ieyasu:{ie:'tokugawa',c1:'#14100a',c2:'#b8902a',hika:'255,220,140',kamon:'maru',mau:'kinpun',futa:'天下の大御所',waza:['kunikuzushi','時々、奥に大筒を据え、溜め終わると後ろの列へ撃ち込む(葵の大筒)'],hito:'江戸に幕府を開き、天下を治めた武将',iu:['大筒の音、','城まで届こう']},   /* 二つ名はディレクションの決め(2026-12-11) */
@@ -4785,7 +4788,7 @@ function drawOugi(now){
   ctx.restore();
 }
 /* 背景ごとの敵の出る所(x0〜x1=道の奥の幅、y=奥の高さ。絵の幅・高さに対する割合)。fl=左から挟む兵の出る x(海辺は左が海なので、砂浜の端から出す) */
-var BGZ={bg1:{x0:.43,x1:.57,y:.105},bg2:{x0:.31,x1:.69,y:.125},umibe:{x0:.4,x1:.66,y:.13,fl:.32},tahata:{x0:.3,x1:.7,y:.11,fl:.16},kawara:{x0:.3,x1:.72,y:.12,fl:.27},kodera:{x0:.33,x1:.67,y:.12}};   /* 河原は左が川なので、挟む兵は河原の端から */
+var BGZ={bg1:{x0:.43,x1:.57,y:.105},bg2:{x0:.31,x1:.69,y:.125},umibe:{x0:.4,x1:.66,y:.13,fl:.32},tahata:{x0:.3,x1:.7,y:.11,fl:.16},kawara:{x0:.3,x1:.72,y:.12,fl:.27},kodera:{x0:.33,x1:.67,y:.12},yamaai:{x0:.32,x1:.72,y:.115}};   /* 河原は左が川なので、挟む兵は河原の端から */
 /* 戦の背景の名前。戦の表の bg があればそれ、無ければ章の表の bg */
 function bgOf(st){return st.bg||shouOf(st.n).bg||'bg2';}
 function bgKey(){return bgOf(G.st);}
@@ -6107,7 +6110,7 @@ var KANSU='〇一二三四五六七八九';
 function kanNum(n){return n<10?KANSU.charAt(n):(n<20?'十':KANSU.charAt(Math.floor(n/10))+'十')+(n%10?KANSU.charAt(n%10):'');}
 function shiImg(k){var im=el('img');im.alt='';im.onerror=function(){if(this.parentNode)this.parentNode.removeChild(this);};im.src='img/ui/shirushi_'+k+'.png';return im;}
 /* ホームの背景。戦いの画面(bgKey・bgWxKey)と同じ選び方 */
-var BG_WX={bg1_ame:1,bg2_ame:1,bg2_yuki:1,umibe_ame:1,tahata_ame:1,kawara_ame:1,kodera_ame:1},bootTitle=true;
+var BG_WX={bg1_ame:1,bg2_ame:1,bg2_yuki:1,umibe_ame:1,tahata_ame:1,kawara_ame:1,kodera_ame:1,yamaai_yuki:1},bootTitle=true;
 function bgFileOf(st){var b=bgOf(st),w=isAme(st.wx)?b+'_ame':(st.wx==='雪'?b+'_yuki':'');return w&&BG_WX[w]?w:b;}
 /* ホームに出す敵。武将の戦は武将1人、中ボスの戦は中ボス、ほかは多い敵を3人(破城槌は除く) */
 function tekiOf(st){var a=armyOf(st.n);
@@ -7659,7 +7662,7 @@ function buguAnnaiShiro(o,nbs){if(!buguAnnaiNow()||S.navTut||!nbs.kerai||nbs.ker
    流れ: 切り込み(A) 0〜.5秒 → 技の絵(B) .45〜1.65秒 → .9秒で効き目。戦を止めるのは .9秒まで。
    背景の絵と 46章の大きな絵がそろった武将だけ、この流れになる(無い武将は今の 1.4秒の流れのまま)。絵を置けば、ほかの4人も同じ仕組みで出る。
    時は G.ougiB.e(押してからの秒)。止めの間は G.ougi.t から決め、止めが解けた後は loop で進める。一時停止の間は進まない */
-var OUGI_IE={yoshimoto:'imagawa',dosan:'saito',nagamasa:'azai',ujiyasu:'hojo',motonari:'mori',motochika:'chosokabe',katsuie:'shibata'},OUGI_IMG={},OUGI_KAO={};
+var OUGI_IE={yoshimoto:'imagawa',dosan:'saito',nagamasa:'azai',ujiyasu:'hojo',motonari:'mori',motochika:'chosokabe',katsuie:'shibata',shingen:'takeda'},OUGI_IMG={},OUGI_KAO={};
 function ougiImg(src){var im=OUGI_IMG[src];if(!im){im=OUGI_IMG[src]=new Image();im.src=src;}return im.complete&&im.naturalWidth?im:null;}
 /* 46章の大きな絵の胸から上(720×620)を、下 22% を溶かして1回だけ作る */
 /* 切り出す所は、絵の幅に対する割合(x・y は左上、w は幅)。高さは幅の 620/720。絵の大きさが違っても同じ見え方になる。
@@ -7697,6 +7700,9 @@ function drawOugiB(now){var b=G&&G.ougiB;if(!b)return;var e=b.e;if(e>1.65||G.mod
   /* 道三: 大蛇が道の真ん中で、柵の上から 60px 伸び上がる(大きさ .9→1.05)。.9秒(毒が効く時)に伸び切る。高さは技の名の下まで */
   if(k==='dosan'&&im&&e>.45){q=Math.min(1,(e-.45)/.45);qi=1-Math.pow(1-q,3);var hh=Math.min(400,FENCE_Y+10-OUGI_UE-8)*(.9+.15*qi),ww=hh*.75,by=FENCE_Y+10+60*(1-qi);
     ctx.globalAlpha=.58*Math.min(1,(e-.45)/.12)*ao;ctx.drawImage(im,W/2-ww/2,by-hh,ww,hh);}
+  /* 信玄: 軍配と風の筋(512×768)が道の真ん中で、柵の上から 50px 立ち上がり、.9秒に振り切る(左へ 8度 → 右へ 4度)。高さは技の名の下まで、不透明さ .6 */
+  if(k==='shingen'&&im&&e>.45){q=Math.min(1,(e-.45)/.45);qi=1-Math.pow(1-q,3);var sh2=Math.min(420,FENCE_Y+10-OUGI_UE-8)*(.9+.12*qi),sw2=sh2*512/768,sy2=FENCE_Y+10+50*(1-qi);
+    ctx.save();ctx.globalAlpha=.6*Math.min(1,(e-.45)/.12)*ao;ctx.translate(W/2,sy2);ctx.rotate((-8+12*qi)*Math.PI/180);ctx.drawImage(im,-sw2/2,-sh2,sw2,sh2);ctx.restore();}
   /* 長政: 槍を左右の外から真ん中へ差し入れ、道の中ほど(柵の高さ×.55)で .9秒に交わる。左は裏返して穂先を右へ */
   if(k==='nagamasa'&&im&&e>.45){q=Math.min(1,(e-.45)/.45);qi=1-Math.pow(1-q,3);var yc=FENCE_Y*.55;ctx.globalAlpha=.88*Math.min(1,(e-.45)/.1)*ao;
     var gl=e<.8?0:(e<.9?(e-.8)/.1:Math.max(0,1-(e-.9)/.4));   /* 交わる時(.9秒)の手ごたえ: 柄を少し太く、光の筋、交わった所に火花 */
