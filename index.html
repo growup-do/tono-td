@@ -3983,12 +3983,12 @@ var HOSEI={3:1.7,4:0.85,5:1.0,6:1.0,7:0.8,8:0.76,9:1.2,10:0.8,11:0.85,12:0.82,13
    SHOU_BAI はふつう(修羅にも掛かる)、SHURA_SHOU は修羅だけに上乗せ。第1戦のふつうは手ほどきの戦なので SHOU_BAI を掛けない
    2026-12-11 遊び直しの声「6戦まで普通、修羅やってるけどちょっと簡単すぎてドキドキしない。敵が登場してすぐ死ぬ」 */
 var SHOU_BAI={1:1.5,2:1.5,9:1,10:1,11:1,12:1,13:1,14:1,15:1,16:1,17:1,18:1,19:1,20:1};
-var SHURA_SHOU={};
+var SHURA_SHOU={3:1.15,4:1.15};   /* 2026-12-11 修羅の第11〜20戦は、勝つまで挑む人で勝ち100%・殿の痛手ほぼ0の戦が多かった。第21戦から先は前から十分厳しい(1回の勝ち2〜16%) */
 /* 章の中の何番目の戦か(1〜5)の倍。第11戦から先だけ(ふつうにも修羅にも掛かる)。4番目は爽快な戦、5番目は武将の戦。
    2026-12-11 章の1番目の戦が、どの遊び方でもほぼ必ず勝てて攻め込みも薄かったので上げた */
 var BANME_BAI={1:1.4};
 /* 修羅の戦ごとの合わせ(試走 tools/sim.js の SAWASE で探し、SEME で測って手で直した倍)。勝つたびに修羅も勝つまで遊ぶ人(ユーザーの遊び方)で、1回目で勝てるのが第1〜6戦で3〜5割、第7〜9戦で7〜9割、殿まで攻め込まれる戦が多い位。2026-12-11 */
-var SHURA_HOSEI={1:1.8,2:1.7,3:2.4,4:1.9,5:1,6:1.05,7:1.15,8:1.05,9:1.1,10:1};
+var SHURA_HOSEI={1:1.8,2:1.7,3:2.4,4:1.9,5:1,6:1.05,7:1.15,8:1.05,9:1.1,10:1,18:0.87};   /* 18: 章4の1.15倍を打ち消す(前から1回の勝ち3割ほどの厳しい戦で、1.15倍では4%まで落ちた) */
 function shouBan(n){return Math.ceil(n/5);}   /* 章の番号(1〜20)。章の中身(軍・背景)を返す shouOf とは別(2026-12-11 同じ名前で上書きして、軍の絵と背景を壊していた誤りの直し) */
 function hoseiOf(n){return (HOSEI[n]||1)*(n>1?(SHOU_BAI[shouBan(n)]||1):1)*(n>10?(BANME_BAI[(n-1)%5+1]||1):1);}
 function shuraM(n){return (SHURA_SHOU[shouBan(n)]||1)*(SHURA_HOSEI[n]||1);}
@@ -7009,7 +7009,7 @@ function tenshuBossen(o,st,ik,e){
   ik.classList.add('bossen');ik.insertBefore(raishuEl(),ik.firstChild);
   e.classList.add('bossen');
 }
-function showHome(){bgmKake('shiro');
+function showHome(){bgmKake('shiro');var kidoNow=bootTitle;   /* 起動の画面(音のあり・なし)を出している間は、務めの説明や案内の吹き出しを出さない。選んだ後に showHome を組み直して出す(2026-12-11 務めの札が起動の画面の後ろに透けていた) */
   if(!bootTitle&&keraiOld()){G=null;showGuide('kerai',showHome);return;}
   if(!bootTitle&&buguOld()){G=null;showGuide('bugu',showHome);return;}
   G=null;hideAll();resetArmed=false;emakiOiTsuki();
@@ -7030,7 +7030,7 @@ function showHome(){bgmKake('shiro');
   tp.appendChild(otoBtn());
   o.appendChild(tp);
   if(tsutoOpen()){var T0=tsutoInit(),sm0=tsutoSumi(T0),hl=btn('htsuto','',function(){showTsuto(o,hl);});hl.setAttribute('aria-label','本日の務め');hl.appendChild(el('span','na','務め'));hl.appendChild(el('b',null,sm0+'/'+TSUTO_N));tsutoIriNuri(hl);if(!S.tsutoSeen)hl.classList.add('new');o.appendChild(hl);
-    if(!S.tsutoIntro)showTsutoHajime(o,hl);}
+    if(!S.tsutoIntro&&!kidoNow)showTsutoHajime(o,hl);}
   homeQuiet=false;
   if(S.charm&&CHARM[S.charm]){var om=el('div','omaji');om.appendChild(el('span','chip midori','おまじない'));om.appendChild(document.createTextNode(CHARM[S.charm].name+'(次の戦いだけ、'+CHARM[S.charm].d+')'));o.appendChild(om);}
   /* 殿と家来: 全員を広場に */
@@ -7076,7 +7076,7 @@ function showHome(){bgmKake('shiro');
        画面のどこを押しても始まる形はやめ、2つのボタンだけで始まる。前に選んだ方(S.mute)を決定のボタンにする。初めては「音あり」。
        「音あり」を押した操作の中で音の箱を開く(iPhone の Safari は、押した操作の中で開かないと鳴らない) */
     OTO_MACHI=true;var oe=el('div','otoerabi');oe.appendChild(el('p',null,'このゲームは音が出ます'));
-    var hajimeru=function(nashi){if(!OTO_MACHI)return;OTO_MACHI=false;S.mute=!!nashi;save();if(!nashi)otoHajime();otoMute();otoBtnNaosu();gaOkuru('game_start');kd.classList.add('kieru');setTimeout(function(){if(kd.parentNode)kd.parentNode.removeChild(kd);if(keraiOld()||buguOld())showHome();},400);};
+    var hajimeru=function(nashi){if(!OTO_MACHI)return;OTO_MACHI=false;S.mute=!!nashi;save();if(!nashi)otoHajime();otoMute();otoBtnNaosu();gaOkuru('game_start');kd.classList.add('kieru');setTimeout(function(){if(kd.parentNode)kd.parentNode.removeChild(kd);showHome();},400);};   /* 組み直して、出さずにおいた務めの説明や案内を出す */
     [[false,'oto_ari','音あり','で始める'],[true,'oto_nashi','音なし','で始める']].forEach(function(a){var b=el('button',(!!S.mute===a[0])?'kettei':null),im=el('img');im.alt='';im.src='img/ui/'+a[1]+'.png';b.appendChild(im);b.appendChild(el('b',null,a[2]));b.appendChild(el('span',null,a[3]));if(b.setAttribute)b.setAttribute('aria-label',a[2]+a[3]);
       b.addEventListener('click',function(e){if(e&&e.stopPropagation)e.stopPropagation();hajimeru(a[0]);});oe.appendChild(b);});
     kd.appendChild(oe);
@@ -7084,7 +7084,8 @@ function showHome(){bgmKake('shiro');
     o.appendChild(kd);}
   if(S.shopTut&&S.navTut!=='shop')S.shopTut=false;
   if(helperShin().length||(S.helpers.length>=2&&!S.swapTut))nbO.classList.add('new');   /* 新しく加わった武将の札の赤丸が残っている間は付いたまま */
-  if(S.navTut==='kenchiku'&&!nbs.kenchiku.disabled){nbs.kenchiku.classList.add('new');coachHome(o,nbs.kenchiku,function(f){f.appendChild(el('span','mi','城の建築が開いた'));var d=el('div');d.innerHTML='まずは<b>柵を1段</b>築いてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.castleTut=true;save();}},showCastle);}
+  if(kidoNow){}
+  else if(S.navTut==='kenchiku'&&!nbs.kenchiku.disabled){nbs.kenchiku.classList.add('new');coachHome(o,nbs.kenchiku,function(f){f.appendChild(el('span','mi','城の建築が開いた'));var d=el('div');d.innerHTML='まずは<b>柵を1段</b>築いてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.castleTut=true;save();}},showCastle);}
   else if(S.navTut==='kerai'&&!nbs.shop.disabled){nbs.shop.classList.add('new');coachHome(o,nbs.shop,function(f){f.appendChild(el('span','mi','よろず屋に家来が並んだ'));keraiHokyu();var d=el('div');d.innerHTML='<b>'+((UT[keraiMe()]||{}).name||'家来')+'</b>を召し抱えてみよう';f.appendChild(d);},function(){if(S.navTut){S.navTut='';S.keraiTut=1;save();}},showShop);}
   else if(S.navTut==='kura'&&nbs.kura&&!nbs.kura.disabled){nbs.kura.classList.add('new');coachHome(o,nbs.kura,function(f){f.appendChild(el('span','mi','武具蔵が開いた'));var d=el('div');d.innerHTML='毎日1回、<b>無料で</b>開ける';f.appendChild(d);},function(){if(S.navTut){S.navTut='';save();}},showKura);}
   else if(buguAnnaiShiro(o,nbs)){}   /* 54章 */
