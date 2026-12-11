@@ -2049,6 +2049,7 @@ function otoHajime(){
   var n=c.sampleRate,b=c.createBuffer(1,n,n),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;OTO.noi=b;
   try{var s0=c.createBufferSource();s0.buffer=c.createBuffer(1,1,22050);s0.connect(c.destination);s0.start(0);}catch(er){}   /* iPhone の鍵開け(無音を1つ鳴らす) */
   if(c.state!=='running'&&c.resume)c.resume();
+  if(BGMS.k&&!BGMS.id)bgmKake(BGMS.k,true);   /* 音の箱ができる前に決めていた曲をかける */
 }
 ['touchend','click','keydown'].forEach(function(t){document.addEventListener(t,otoHajime,true);});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&OTO.ctx&&OTO.ctx.state==='running'&&OTO.ctx.suspend)OTO.ctx.suspend();});
@@ -2125,6 +2126,49 @@ function oto(k){
   try{s.f(t+.005);}catch(er){}
   if(s.sage)otoSage(s.sage);
 }
+/* ================= BGM(仮。2026-12-11) =================
+   和の音階で、太鼓・琴風・三味線風・笛風を合成する。4小節(16分音符で64こま)を切れ目なくくり返す。
+   書き方: 1文字が16分音符1つ。数字は音階の何番目か、'-' は前の音を伸ばす、'.' は休み。太鼓は X(強い)・x(弱い)・k(縁を打つ)。
+   鳴らし方: 少し先(0.35秒)まで音の箱の時計で並べておく(倍速でも高さも速さも変わらない)。BGM は効果音より小さく(OTO.BGM_V) */
+var BGM_ONKAI={
+ yo:[293.66,329.63,392,440,493.88,587.33,659.26,784,880],        /* 陽の音階(城) */
+ in:[329.63,349.23,440,493.88,523.25,659.26,698.46,880,987.77],  /* 陰の音階(戦) */
+ inB:[293.66,311.13,392,440,466.16,587.33,622.25,784,880]        /* 陰の音階を下げて(武将の戦) */
+};
+var BGM={
+ shiro:{n:'城(ホーム)',bpm:76,on:'yo',
+  taiko:'X...............x...............X.......x.......x...........x...',
+  koto:'0...2...4...3...2...4...5...4...3...5...6...5...4...2...1...0...',
+  fue:'5-------6---5---4-----------3---5-------7---6---5---------------'},
+ ikusa:{n:'戦(ふつう)',bpm:112,on:'in',
+  taiko:'X..xX...X..xX.k.X..xX...X..xX.k.X..xX...X..xX.k.X.x.X.x.XxXxX.X.',
+  shami:'0.0.3.0.2.0.3.2.0.0.3.0.2.0.3.2.1.1.4.1.3.1.4.3.0.0.3.0.2.3.4.5.',
+  fue:'5---6-7-8---7---6---5-4-5-------6---7-8-7---6-5-4---3-2-0-------'},
+ sokai:{n:'爽快な戦(戦の曲を速く)',bpm:134,kata:'ikusa'},
+ busho:{n:'武将の戦',bpm:136,on:'inB',
+  taiko:'X.X.X..xX.X.X.xxX.X.X..xX.X.X.xxX.X.X..xX.X.X.xxXxXxXxXxX.X.XXXX',
+  shami:'0000.0..0000.3.20000.0..0000.3.21111.1..1111.4.30.0.2.2.3.3.4.5.',
+  fue:'7-------6-5-4---5-------4-3-2---6-------7-------5---4---3---0---'}
+};
+var BGMS={k:null,id:null,step:0,next:0};
+function bTaiko(t,v,f){oTon(t,f||90,.42,{v:v,to:(f||90)*.55,dest:OTO.bgm});oNoi(t,.06,{ty:'lowpass',f:650,v:v*.4,dest:OTO.bgm});}
+function bKa(t){oNoi(t,.03,{f:2400,q:4,v:.12,dest:OTO.bgm});}
+function bKoto(t,f){oTon(t,f,1.4,{k:'triangle',v:.2,dest:OTO.bgm});oTon(t,f*2,.5,{v:.05,dest:OTO.bgm});}
+function bShami(t,f){oTon(t,f,.28,{k:'sawtooth',v:.12,lp:1700,dest:OTO.bgm});oNoi(t,.015,{f:3000,q:2,v:.05,dest:OTO.bgm});}
+function bFue(t,f,dur){oTon(t,f,dur,{v:.13,a:.06,vib:5.5,vibW:.008,dest:OTO.bgm});oNoi(t,Math.min(dur,.25),{f:f*2,q:6,v:.02,a:.04,dest:OTO.bgm});}
+function bgmKoma(b,i,t,sp){var kt=BGM[b.kata]||b,on=BGM_ONKAI[kt.on],c;
+  if(kt.taiko&&(c=kt.taiko[i])&&c!=='.'){if(c==='X')bTaiko(t,.42);else if(c==='x')bTaiko(t,.25);else if(c==='k')bKa(t);}
+  if(kt.koto&&(c=kt.koto[i])>='0'&&c<='8')bKoto(t,on[+c]);
+  if(kt.shami&&(c=kt.shami[i])>='0'&&c<='8')bShami(t,on[+c]/2);
+  if(kt.fue&&(c=kt.fue[i])>='0'&&c<='8'){var n=1;while(kt.fue[(i+n)%kt.fue.length]==='-'&&n<32)n++;bFue(t,on[+c],n*sp*.95);}}
+function bgmTick(){var c=OTO.ctx;if(!c||!BGMS.k)return;var b=BGM[BGMS.k],kt=BGM[b.kata]||b,len=kt.taiko.length,sp=60/b.bpm/4,now=c.currentTime;
+  if(BGMS.next<now)BGMS.next=now+.05;
+  if(!otoOk()){BGMS.next=now+.05;return;}
+  while(BGMS.next<now+.35){try{bgmKoma(b,BGMS.step%len,BGMS.next,sp);}catch(er){}BGMS.step++;BGMS.next+=sp;}}
+/* k: 曲の名(null で止める)。同じ曲がかかっていれば何もしない(force で頭から) */
+function bgmKake(k,force){if(BGMS.k===k&&!force&&(BGMS.id||!OTO.ctx))return;BGMS.k=k||null;
+  if(BGMS.id){clearInterval(BGMS.id);BGMS.id=null;}
+  if(!BGMS.k||!OTO.ctx)return;BGMS.step=0;BGMS.next=OTO.ctx.currentTime+.08;BGMS.id=setInterval(bgmTick,90);bgmTick();}
 /* 家来ごとのふだんの攻めの音 */
 var OTO_KOU={tono:'kiri',samurai:'kiri',kabuki:'kiri',sohei:'tsuki',ashigaru:'tsuki',nagae:'tsuki',kiba:'tsuki',yumi:'ya',takajo:'ya',teppo:'teppo',ozutsu:'oozutsu',horoku:'horoku',ninja:'shuriken',kusarigama:'kusari'};
 /* 技の音: まとめて倒す大技はこちら。姫は鈴、薬師は痺れ薬 */
@@ -3920,7 +3964,7 @@ function homeShura(n,ik){var k=el('div','hsk'),ok=shuraDekiru(n);
   k.appendChild(fu);k.appendChild(sh);k.nuri=nuri;return k;}
 function homeShuraWake(ik,s){var h=ik.querySelector('.hskw');if(!h){h=el('div','hskw');ik.appendChild(h);}h.textContent=s;h.classList.add('on');
   clearTimeout(h._t);h._t=setTimeout(function(){h.classList.remove('on');},2400);}
-function startBattle(n,shura){oto('shutsujin');
+function startBattle(n,shura){oto('shutsujin');bgmKake(STAGES[n-1].boss?'busho':(sokaiOf(n)?'sokai':'ikusa'));
   gaOkuru('stage_start',{stage:n});
   emakiInit();var st=sokaiOf(n)?sokaiSt(STAGES[n-1]):STAGES[n-1];G=null;layout();Object.keys(SIDE).forEach(loadSide);S.owned.forEach(loadUnit);if(n===1)loadUnit('ashigaru');loadArmy(armyOf(n));ieYomu();loadBg(st);ougiYomu(S.helper);ET.boss=bossOf(st)||BOSS.yoshimoto;if(st.boss)loadBoss(bimg(ET.boss.img));
   G={st:st,shura:!!shura&&shuraDekiru(n),mode:'play',units:[null,null,null,null,null,null,null,null],enemies:[],fx:[],dead:[],kills:0,kt:{all:0,fz:0,br:0,u:0,fp:0,at:0,ky:0,kn:0,tt:0,mt:0,uc:0,mk:0,mf:0},nextPick:10,pickGap:14,later:[],ougi:null,gauge:0,gmax:helperNeed(0),helpN:0,
@@ -6289,7 +6333,7 @@ function sodatsu(win){
     xpTasu(u,v,maxL);out.push({t:u.type,l0:l0,x0:x0,l1:u.lvl,x1:u.xp/need(u.lvl)});});
   return out;
 }
-function finish(win){oto(win?'kachi':'make');
+function finish(win){bgmKake(null);oto(win?'kachi':'make');
   gaOkuru(win?'stage_clear':'stage_lose',{stage:G.st.n});
   S.senKazu=(S.senKazu||0)+1;
   if(!S.kiroku)S.kiroku={sen:0,uchi:0,kara:S.cleared||0};S.kiroku.sen++;S.kiroku.uchi+=G.kills||0;   /* 結びの巻物の「戦った数」「討った敵」。終えた戦だけ(途中で退いた戦は数えない。senKazu と同じ) */   /* 【3】終えた戦の数(絵巻の話の解け方に使う。途中で退いた戦は quitBattle なので数えない) */
@@ -6894,7 +6938,7 @@ function tenshuBossen(o,st,ik,e){
   ik.classList.add('bossen');ik.insertBefore(raishuEl(),ik.firstChild);
   e.classList.add('bossen');
 }
-function showHome(){
+function showHome(){bgmKake('shiro');
   if(!bootTitle&&keraiOld()){G=null;showGuide('kerai',showHome);return;}
   if(!bootTitle&&buguOld()){G=null;showGuide('bugu',showHome);return;}
   G=null;hideAll();resetArmed=false;emakiOiTsuki();
