@@ -1865,7 +1865,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .kerai .tsuyosa .su.bg{color:#ffd56a}
 /* まだ加わっていない家来の成長の札: 箱の頭に、小さく「加わると始まる」(枠は付けない) */
 .kerai .fudanaka.p2 .kuwa{margin:0 0 .3em;text-align:right;font:700 .78em var(--go);letter-spacing:.08em;color:#9aa7c0}
-/* 結びの巻物(第100戦に初めて勝った時に1度だけ。案B: 武将の顔を輪に並べ、真ん中に「天下静謐」。見本は UI指示/参考/69_結びの巻物 2026-12-11) */
+/* 結びの巻物(第100戦に初めて勝った時に1度だけ。案B: 武将の顔を輪に並べ、真ん中に「天下泰平」。見本は UI指示/参考/69_結びの巻物 2026-12-11) */
 #ovMusubi{background:radial-gradient(ellipse at 50% 34%,#6a3c12 0%,#2a1608 45%,#07050a 100%);flex-direction:column;align-items:center;padding:1.6em 0 1.4em;box-sizing:border-box;overflow:hidden;font-family:var(--go)}
 #ovMusubi.on{display:flex}
 #ovMusubi .sen{position:absolute;left:50%;top:34%;width:56em;height:56em;margin:-28em 0 0 -28em;opacity:.3;pointer-events:none;background:repeating-conic-gradient(rgba(255,220,140,.6) 0 3deg,transparent 3deg 14deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%)}
@@ -1875,7 +1875,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 #ovMusubi .kao.mada{display:flex;align-items:center;justify-content:center;font:700 1.05em var(--min);color:#e8d3a0;background:radial-gradient(circle at 50% 40%,#4a3a2a,#1e140c)}
 #ovMusubi .wa h1{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50%,-50%);font-weight:400;white-space:nowrap}
 #ovMusubi .wa h1.kari{writing-mode:vertical-rl;font:400 3.6em/1.2 "Yuji Syuku",var(--min);color:#fff6df;letter-spacing:.04em;text-shadow:0 0 .25em rgba(255,190,80,.7),0 .04em 0 #000}
-#ovMusubi .wa h1 img.moji{display:block;height:9.5em;width:auto;filter:drop-shadow(0 0 .25em rgba(255,190,80,.7))}   /* 作字 daiji_tenkaseihitsu が届いた時(縦書き2行の絵を想定。高さで合わせる) */
+#ovMusubi .wa h1 img.moji{display:block;height:9.5em;width:auto;filter:drop-shadow(0 0 .25em rgba(255,190,80,.7))}   /* 作字 daiji_tenkataihei が届いた時(縦書き2行の絵を想定。高さで合わせる) */
 #ovMusubi .kotoba{position:relative;margin:.6em 0 0;font:600 .94em/1.75 var(--min);color:#ffe9b8;text-align:center;letter-spacing:.06em;text-shadow:0 0 .4em rgba(0,0,0,.8)}
 #ovMusubi .kiroku{position:relative;margin:auto 0 0;width:calc(100% - 2.4em);display:flex;justify-content:center;color:#fff6df}
 #ovMusubi .kiroku>div{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
@@ -6126,7 +6126,7 @@ function cheerNext(){
 }
 /* ================= 結びの巻物(第100戦に初めて勝った時に1度だけ。案B 2026-12-11) =================
    顔は第5戦ごとの武将を戦の順に(信長=第100戦の相手は入れない)。今川義元が真上、右回り。顔の絵がまだ無い武将は、暗い丸に名の一字(絵が届いて BIMG_KARI から外れれば顔に替わる)。
-   真ん中の「天下静謐」は作字 img/moji/daiji_tenkaseihitsu.png が届けばその絵、無い間は仮の字(Yuji Syuku をその4字だけ読む。読めない時は明朝)。
+   真ん中の「天下泰平」は作字 img/moji/daiji_tenkataihei.png が届けばその絵、無い間は仮の字(Yuji Syuku をその4字だけ読む。読めない時は明朝)。
    記録: 戦った数・討った敵は S.kiroku(終えた戦の数と、そこで討った数)。数え始めが第1戦でない時は「第n戦から」と添える(前の記録には数えが無いため、うその数は出さない) */
 var MUSUBI_N=100;
 function musubiBusho(){var o=[];STAGES.forEach(function(q){if(q.n>=MUSUBI_N||q.n%5||!q.boss)return;var k=q.boss===true?'yoshimoto':q.boss;if(BOSS[k]&&o.indexOf(k)<0)o.push(k);});return o;}
@@ -6137,12 +6137,12 @@ function musubiKao(k){var d=el('div','kao'),nm=(BOSS[k]&&BOSS[k].name)||'',ji=nm
 function musubiIchi(){var best=null;(S.owned||[]).forEach(function(t){if(!UT[t]||t==='tono')return;var v=lvOf(t);if(!best||v.l>best.l||(v.l===best.l&&v.x>best.x))best={t:t,l:v.l,x:v.x};});return best;}
 function musubiKazu(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
 var musubiFudeYonda=false;
-function musubiFude(){if(musubiFudeYonda)return;musubiFudeYonda=true;try{var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Yuji+Syuku&text='+encodeURIComponent('天下静謐')+'&display=swap';document.head.appendChild(l);}catch(e){}}
+function musubiFude(){if(musubiFudeYonda)return;musubiFudeYonda=true;try{var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Yuji+Syuku&text='+encodeURIComponent('天下泰平')+'&display=swap';document.head.appendChild(l);}catch(e){}}
 function showMusubi(next){var o=$('ovMusubi');o.innerHTML='';
   o.appendChild(el('div','sen'));
-  var wa=el('div','wa'),h=el('h1');h.setAttribute('aria-label','天下静謐');
-  var kari=function(){h.innerHTML='';h.className='kari';h.appendChild(document.createTextNode('天下'));h.appendChild(el('br'));h.appendChild(document.createTextNode('静謐'));musubiFude();};
-  var mi=el('img','moji');mi.alt='天下静謐';mi.onerror=kari;mi.src='img/moji/daiji_tenkaseihitsu.png';h.appendChild(mi);wa.appendChild(h);
+  var wa=el('div','wa'),h=el('h1');h.setAttribute('aria-label','天下泰平');
+  var kari=function(){h.innerHTML='';h.className='kari';h.appendChild(document.createTextNode('天下'));h.appendChild(el('br'));h.appendChild(document.createTextNode('泰平'));musubiFude();};
+  var mi=el('img','moji');mi.alt='天下泰平';mi.onerror=kari;mi.src='img/moji/daiji_tenkataihei.png';h.appendChild(mi);wa.appendChild(h);
   var bs=musubiBusho(),R=8.6;
   bs.forEach(function(k,i){var d=musubiKao(k),a=(i/bs.length)*Math.PI*2-Math.PI/2;d.setAttribute('data-a',a.toFixed(4));wa.appendChild(d);});
   o.appendChild(wa);
