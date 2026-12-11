@@ -2044,17 +2044,18 @@ window.addEventListener('resize',resize);resize();
 /* 1本指の送りで画面ごと動く(ゴムのように引っ張られる)のを止める(2026-12-11 ユーザーの声「縦横スライドできちゃう」)。
    指の下から親へたどり、本当に送れる要素(overflow が auto か scroll で、中身がはみ出している)が無ければ止める。
    送れる要素の中でも、端まで来ていてさらに外へ引く向きなら止める(端から画面ごと引っ張られるため)。click と canvas の操作は止まらない */
-var yubiX=0,yubiY=0;
+var yubiX=0,yubiY=0,yubiTome=0,yubiTomeNo=0;   /* 止めた数は診断の表示(?shindan=1)に出す */
+function yubiYame(e){if(e.cancelable){e.preventDefault();yubiTome++;}else yubiTomeNo++;}
 document.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length===1){yubiX=e.touches[0].clientX;yubiY=e.touches[0].clientY;}},{passive:true});
 function okureru(n,yoko){var cs=getComputedStyle(n),ov=yoko?cs.overflowX:cs.overflowY;if(ov!=='auto'&&ov!=='scroll')return false;return yoko?n.scrollWidth>n.clientWidth+1:n.scrollHeight>n.clientHeight+1;}
-document.addEventListener('touchmove',function(e){if(!e.touches)return;if(e.touches.length>1){e.preventDefault();return;}
+document.addEventListener('touchmove',function(e){if(!e.touches)return;if(e.touches.length>1){yubiYame(e);return;}
   var t=e.touches[0],dx=t.clientX-yubiX,dy=t.clientY-yubiY,yoko=Math.abs(dx)>Math.abs(dy);yubiX=t.clientX;yubiY=t.clientY;   /* 向きは前の動きからの差で見る */
   for(var n=e.target;n&&n.nodeType===1&&n!==document.body&&n!==document.documentElement;n=n.parentNode){
     if(!okureru(n,yoko))continue;
     if(yoko){if((dx>0&&n.scrollLeft<=0)||(dx<0&&n.scrollLeft+n.clientWidth>=n.scrollWidth-1))continue;}
     else{if((dy>0&&n.scrollTop<=0)||(dy<0&&n.scrollTop+n.clientHeight>=n.scrollHeight-1))continue;}
     return;}   /* その向きにまだ送れる要素があれば、そのまま送らせる(端の時は親を見る) */
-  e.preventDefault();},{passive:false});
+  yubiYame(e);},{passive:false});
 document.addEventListener('dblclick',function(e){e.preventDefault();},{passive:false});
 /* 下の帯が出入りして高さが変わった時や、画面に戻った時に、測り直して描き直す。viewport の meta は書き換えない(iPhone の Safari は書き換えると拡大率を作り直し、かえって動かせる・縮められる状態を呼ぶ。2026-12-11 ユーザーの声で外した)。拡大の最中は resize の側で測らない */
 function kakudaiModosu(){if(window.scrollX||window.scrollY)window.scrollTo(0,0);   /* 画面ごと送られてしまっていたら、左上へ戻す */
@@ -2064,17 +2065,32 @@ window.addEventListener('pageshow',kakudaiModosu);
 window.addEventListener('orientationchange',function(){setTimeout(kakudaiModosu,250);});
 window.addEventListener('focus',kakudaiModosu);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)kakudaiModosu();});   /* 電話を寝かせて戻った時・ほかのアプリから戻った時(夜に起きやすい)も測り直す */
-/* 診断の表示(?shindan=1 の時だけ)。iPhone で崩れた時に、写しを1枚撮ってもらえば寸法が分かるように、左上に小さく出す。押しても下へ通す */
-if(/[?&]shindan=1/.test(window.location?window.location.search:''))(function(){var d=document.createElement('div');
-  d.style.cssText='position:fixed;left:2px;top:2px;z-index:99999;pointer-events:none;background:rgba(0,0,0,.72);color:#7fff7f;font:10px/1.35 monospace;padding:3px 5px;white-space:pre;border-radius:3px';
+/* 診断の表示(?shindan=1 の時だけ)。iPhone で崩れた時に、写しを1枚撮ってもらえば原因が分かるように、左上に小さく出す。押しても下へ通す。0.5秒ごとに書き直す。
+   1行目は版の印(このファイルの最終更新の日時 document.lastModified。置き場の配り手が付ける日時なので、版ごとに書き換える手間は無い)。
+   はみ出しの一覧: 見えている要素のうち、画面(clientWidth×clientHeight)の外へ出ている物を、はみ出しの大きい順に8つ。「切」は、overflow が visible でない親の中に収まっていて、その親に切られている印 */
+if(/[?&]shindan=1/.test(window.location?window.location.search:''))(function(){var d=document.createElement('div');d.id='shindanHyo';
+  d.style.cssText='position:fixed;left:2px;top:2px;z-index:99999;pointer-events:none;background:rgba(0,0,0,.78);color:#7fff7f;font:10px/1.3 monospace;padding:3px 5px;white-space:pre-wrap;word-break:break-all;max-width:calc(100% - 8px);border-radius:3px';
   document.body.appendChild(d);
-  function r(v){return Math.round(v*100)/100;}
-  function kaku(){var de=document.documentElement,vv=window.visualViewport,sr=stage.getBoundingClientRect();
-    d.textContent='inner '+window.innerWidth+'×'+window.innerHeight+'\nclient '+de.clientWidth+'×'+de.clientHeight+
-      '\nvv '+(vv?r(vv.width)+'×'+r(vv.height)+' scale '+r(vv.scale)+' off '+r(vv.offsetLeft)+','+r(vv.offsetTop):'なし')+
+  function r(v){return Math.round(v*10)/10;}
+  function nanika(n){return (n.id?'#'+n.id:'')+(typeof n.className==='string'&&n.className?'.'+n.className.trim().split(/\s+/).slice(0,2).join('.'):'')||n.tagName.toLowerCase();}
+  function kiru(n,cw,ch){for(var p=n.parentElement;p&&p!==document.body;p=p.parentElement){var o=getComputedStyle(p);if(o.overflowX!=='visible'||o.overflowY!=='visible'){var q=p.getBoundingClientRect();return q.left>=-1&&q.top>=-1&&q.right<=cw+1&&q.bottom<=ch+1;}}return false;}
+  function hamidashi(){var de=document.documentElement,cw=de.clientWidth,ch=de.clientHeight,L=[];
+    var all=document.body.getElementsByTagName('*');
+    for(var k=0;k<all.length;k++){var n=all[k];if(n===d||d.contains(n))continue;var b=n.getBoundingClientRect();if(!b.width&&!b.height)continue;
+      var mi=Math.max(0,b.right-cw),hi=Math.max(0,-b.left),sh=Math.max(0,b.bottom-ch),ue=Math.max(0,-b.top);if(mi+hi+sh+ue<1)continue;
+      var cs=getComputedStyle(n);if(cs.display==='none'||cs.visibility==='hidden')continue;
+      L.push({n:n,w:mi+hi+sh+ue,s:(mi?'右+'+r(mi):'')+(hi?'左+'+r(hi):'')+(sh?'下+'+r(sh):'')+(ue?'上+'+r(ue):''),p:cs.position});}
+    L.sort(function(a,b){return b.w-a.w;});
+    return L.slice(0,8).map(function(q){return ' '+nanika(q.n).slice(0,34)+' '+q.s+' '+q.p+(kiru(q.n,cw,ch)?' 切':'');});}
+  function kaku(){var de=document.documentElement,bd=document.body,vv=window.visualViewport,sr=stage.getBoundingClientRect(),h=hamidashi();
+    d.textContent='版 '+document.lastModified+
+      '\ninner '+window.innerWidth+'×'+window.innerHeight+' outer '+window.outerWidth+' screen '+screen.width+'×'+screen.height+' dpr '+(window.devicePixelRatio||1)+
+      '\nclient '+de.clientWidth+'×'+de.clientHeight+' 中身 html '+de.scrollWidth+'×'+de.scrollHeight+' body '+bd.scrollWidth+'×'+bd.scrollHeight+
+      '\nscroll '+window.scrollX+','+window.scrollY+
+      '\nvv '+(vv?r(vv.width)+'×'+r(vv.height)+' scale '+r(vv.scale)+' off '+r(vv.offsetLeft)+','+r(vv.offsetTop)+' page '+r(vv.pageLeft)+','+r(vv.pageTop):'なし')+
       '\nstage '+r(sr.width)+'×'+r(sr.height)+' @'+r(sr.left)+','+r(sr.top)+
-      '\nscroll '+window.scrollX+','+window.scrollY+' 中身 '+de.scrollWidth+'×'+de.scrollHeight+
-      '\ndpr '+(window.devicePixelRatio||1);}
+      '\n指を止めた '+yubiTome+' 止められず(cancelable=false) '+yubiTomeNo+
+      '\nはみ出し '+(h.length?h.length+'件\n'+h.join('\n'):'なし');}
   kaku();setInterval(kaku,500);window.addEventListener('resize',kaku);if(window.visualViewport){window.visualViewport.addEventListener('resize',kaku);window.visualViewport.addEventListener('scroll',kaku);}
 })();
 
