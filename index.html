@@ -2041,7 +2041,20 @@ function layout(){
 window.addEventListener('resize',resize);resize();
 /* iPhone の拡大を止める(2026-12-11)。2本指で広げる(gesture*)と、2本指の動き(touchmove)を止める。1本指の縦・横の送りは止めない */
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
-document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+/* 1本指の送りで画面ごと動く(ゴムのように引っ張られる)のを止める(2026-12-11 ユーザーの声「縦横スライドできちゃう」)。
+   指の下から親へたどり、本当に送れる要素(overflow が auto か scroll で、中身がはみ出している)が無ければ止める。
+   送れる要素の中でも、端まで来ていてさらに外へ引く向きなら止める(端から画面ごと引っ張られるため)。click と canvas の操作は止まらない */
+var yubiX=0,yubiY=0;
+document.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length===1){yubiX=e.touches[0].clientX;yubiY=e.touches[0].clientY;}},{passive:true});
+function okureru(n,yoko){var cs=getComputedStyle(n),ov=yoko?cs.overflowX:cs.overflowY;if(ov!=='auto'&&ov!=='scroll')return false;return yoko?n.scrollWidth>n.clientWidth+1:n.scrollHeight>n.clientHeight+1;}
+document.addEventListener('touchmove',function(e){if(!e.touches)return;if(e.touches.length>1){e.preventDefault();return;}
+  var t=e.touches[0],dx=t.clientX-yubiX,dy=t.clientY-yubiY,yoko=Math.abs(dx)>Math.abs(dy);yubiX=t.clientX;yubiY=t.clientY;   /* 向きは前の動きからの差で見る */
+  for(var n=e.target;n&&n.nodeType===1&&n!==document.body&&n!==document.documentElement;n=n.parentNode){
+    if(!okureru(n,yoko))continue;
+    if(yoko){if((dx>0&&n.scrollLeft<=0)||(dx<0&&n.scrollLeft+n.clientWidth>=n.scrollWidth-1))continue;}
+    else{if((dy>0&&n.scrollTop<=0)||(dy<0&&n.scrollTop+n.clientHeight>=n.scrollHeight-1))continue;}
+    return;}   /* その向きにまだ送れる要素があれば、そのまま送らせる(端の時は親を見る) */
+  e.preventDefault();},{passive:false});
 document.addEventListener('dblclick',function(e){e.preventDefault();},{passive:false});
 /* 下の帯が出入りして高さが変わった時や、画面に戻った時に、測り直して描き直す。viewport の meta は書き換えない(iPhone の Safari は書き換えると拡大率を作り直し、かえって動かせる・縮められる状態を呼ぶ。2026-12-11 ユーザーの声で外した)。拡大の最中は resize の側で測らない */
 function kakudaiModosu(){if(window.scrollX||window.scrollY)window.scrollTo(0,0);   /* 画面ごと送られてしまっていたら、左上へ戻す */
