@@ -2087,14 +2087,14 @@ var SE={
  taigunRaishu:{g:'戦の流れ',n:'大軍来襲！',d:1.3,sage:1.3,f:function(t){var x=0;for(var i=0;i<9;i++){oTaiko(t+x,.28+i*.03,100);x+=.13-i*.008;}oTaiko(t+x+.05,.6,80);}},
  kachi:{g:'戦の流れ',n:'勝ち',d:1.6,sage:2,f:function(t){oTaiko(t,.4);oNarabi(t+.1,[587,659,784,880,0,1175],.13,.32,{k:'triangle',v:.13});oTon(t+.88,1175,.7,{k:'triangle',v:.12,vib:6});oTaiko(t+.88,.5);}},
  make:{g:'戦の流れ',n:'負け',d:1.8,sage:2,f:function(t){oNarabi(t,[392,349,294,0,220],.25,.6,{k:'sine',v:.13,lp:900});oTaiko(t+1,.3,70);}},
- kiri:{g:'味方の攻め',n:'刀の斬り',d:.12,k:.07,f:function(t){oNoi(t,.12,{f:3200,to:1300,q:1.6,v:.14});oTon(t,1900,.07,{k:'triangle',v:.03,to:900});}},
- tsuki:{g:'味方の攻め',n:'槍の突き',d:.1,k:.07,f:function(t){oNoi(t,.08,{f:1400,to:3200,q:2,v:.13});}},
- ya:{g:'味方の攻め',n:'矢を放つ',d:.15,k:.07,f:function(t){oTon(t,720,.06,{k:'triangle',v:.06,to:300});oNoi(t,.14,{ty:'highpass',f:2600,v:.06});}},
- teppo:{g:'味方の攻め',n:'鉄砲',d:.2,k:.08,f:function(t){oNoi(t,.18,{ty:'lowpass',f:3200,to:300,v:.3,a:.001});oTon(t,160,.1,{v:.15,to:60});}},
+ kiri:{g:'味方の攻め',n:'刀の斬り',d:.12,k:.2,f:function(t){oNoi(t,.12,{f:3200,to:1300,q:1.6,v:.14});oTon(t,1900,.07,{k:'triangle',v:.03,to:900});}},
+ tsuki:{g:'味方の攻め',n:'槍の突き',d:.1,k:.2,f:function(t){oNoi(t,.08,{f:1400,to:3200,q:2,v:.13});}},
+ ya:{g:'味方の攻め',n:'矢を放つ',d:.15,k:.2,f:function(t){oTon(t,720,.06,{k:'triangle',v:.06,to:300});oNoi(t,.14,{ty:'highpass',f:2600,v:.06});}},
+ teppo:{g:'味方の攻め',n:'鉄砲',d:.2,k:.15,f:function(t){oNoi(t,.18,{ty:'lowpass',f:3200,to:300,v:.3,a:.001});oTon(t,160,.1,{v:.15,to:60});}},
  oozutsu:{g:'味方の攻め',n:'大筒',d:.5,k:.15,f:function(t){oNoi(t,.5,{ty:'lowpass',f:1300,to:90,v:.45,a:.001});oTon(t,85,.5,{v:.4,to:35});}},
  horoku:{g:'味方の攻め',n:'焙烙の爆ぜ',d:.35,k:.1,f:function(t){oNoi(t,.35,{ty:'lowpass',f:2200,to:200,v:.35,a:.001});oNoi(t+.05,.2,{f:4500,q:.5,v:.08});}},
- shuriken:{g:'味方の攻め',n:'手裏剣',d:.1,k:.07,f:function(t){oNoi(t,.1,{f:5200,to:7500,q:4,v:.09});oTon(t,3000,.07,{k:'square',v:.015,to:4200});}},
- kusari:{g:'味方の攻め',n:'鎖鎌',d:.12,k:.08,f:function(t){[2600,3150,2300].forEach(function(f,i){oTon(t+i*.03,f,.06,{k:'triangle',v:.035});});oNoi(t,.1,{f:4000,q:2,v:.05});}},
+ shuriken:{g:'味方の攻め',n:'手裏剣',d:.1,k:.2,f:function(t){oNoi(t,.1,{f:5200,to:7500,q:4,v:.09});oTon(t,3000,.07,{k:'square',v:.015,to:4200});}},
+ kusari:{g:'味方の攻め',n:'鎖鎌',d:.12,k:.2,f:function(t){[2600,3150,2300].forEach(function(f,i){oTon(t+i*.03,f,.06,{k:'triangle',v:.035});});oNoi(t,.1,{f:4000,q:2,v:.05});}},
  waza:{g:'技・奥義',n:'技(共通)',d:.5,sage:.6,f:function(t){oTon(t,440,.42,{k:'triangle',v:.12,to:880});oNoi(t,.4,{f:3000,to:6500,q:1,v:.06});}},
  wazaDai:{g:'技・奥義',n:'技(まとめて倒す大技)',d:.8,sage:1,f:function(t){oTaiko(t,.5,80);oTon(t,220,.6,{k:'sawtooth',v:.08,lp:1400,to:660});oNoi(t+.1,.6,{ty:'lowpass',f:2500,to:300,v:.25});}},
  ougi:{g:'技・奥義',n:'奥義',d:1.6,sage:2,f:function(t){oTaiko(t,.6,70);oTaiko(t+.2,.6,70);oHora(t+.1,165,1.1,.12);oNoi(t+.4,1,{ty:'lowpass',f:3000,to:200,v:.3});}},
@@ -2102,13 +2102,13 @@ var SE={
  shibire:{g:'技・奥義',n:'痺れ薬',d:.7,sage:.7,f:function(t){oNoi(t,.15,{f:1500,q:.8,v:.12});oTon(t+.08,240,.55,{k:'square',v:.05,lp:1500,vib:28,vibW:.08});oTon(t+.08,480,.5,{k:'triangle',v:.03,vib:31,vibW:.06});}},
  fudaDeru:{g:'技・奥義',n:'強化の札が出る',d:.4,f:function(t){oNoi(t,.12,{f:2000,to:4200,q:.8,v:.1});oTon(t+.05,1319,.3,{k:'triangle',v:.06});}},
  fudaErabu:{g:'技・奥義',n:'札を選ぶ',d:.35,f:function(t){oTon(t,1047,.15,{k:'triangle',v:.11});oTon(t+.06,1568,.25,{k:'triangle',v:.09});}},
- tekiTaore:{g:'敵と守り',n:'敵が倒れる',d:.08,k:.06,f:function(t){oTon(t,190,.08,{v:.07,to:90});oNoi(t,.05,{ty:'lowpass',f:900,v:.05});}},
+ tekiTaore:{g:'敵と守り',n:'敵が倒れる',d:.08,k:.15,f:function(t){oTon(t,190,.08,{v:.07,to:90});oNoi(t,.05,{ty:'lowpass',f:900,v:.05});}},
  bossTaore:{g:'敵と守り',n:'中ボス・武将が倒れる',d:1.3,sage:1.3,f:function(t){oTon(t,70,.8,{v:.5,to:30});oNoi(t,.8,{ty:'lowpass',f:1500,to:80,v:.4,a:.001});oTon(t+.1,220,1.2,{k:'triangle',v:.1});oTon(t+.1,331,1,{k:'triangle',v:.05});}},
- sakuKezuru:{g:'敵と守り',n:'柵が削られる',d:.08,k:.25,f:function(t){oNoi(t,.06,{f:700,q:3,v:.13});oTon(t,260,.06,{k:'triangle',v:.06,to:180});}},
+ sakuKezuru:{g:'敵と守り',n:'柵が削られる',d:.08,k:.45,f:function(t){oNoi(t,.06,{f:700,q:3,v:.13});oTon(t,260,.06,{k:'triangle',v:.06,to:180});}},
  sakuKowa:{g:'敵と守り',n:'柵が壊れる',d:.6,sage:.6,f:function(t){oNoi(t,.45,{ty:'lowpass',f:2600,to:200,v:.42,a:.001});[.08,.17,.26].forEach(function(x){oNoi(t+x,.07,{f:800,q:3,v:.15});});}},
  sakuDan:{g:'敵と守り',n:'敵の弾が柵で弾ける',d:.12,k:.08,f:function(t){oTon(t,1800,.12,{k:'triangle',v:.07,to:1150});oNoi(t,.04,{f:3500,q:2,v:.09});}},
  hajiki:{g:'敵と守り',n:'守りの兵に矢が弾かれる',d:.1,k:.1,f:function(t){oTon(t,2400,.09,{k:'square',v:.02,lp:5000});oTon(t,3300,.08,{v:.045});}},
- tonoItade:{g:'敵と守り',n:'殿が痛手を受ける',d:.15,k:.3,f:function(t){oTon(t,230,.15,{k:'sawtooth',v:.07,lp:900,to:150});oNoi(t,.08,{ty:'lowpass',f:900,v:.13});}},
+ tonoItade:{g:'敵と守り',n:'殿が痛手を受ける',d:.15,k:1,f:function(t){oTon(t,230,.15,{k:'sawtooth',v:.07,lp:900,to:150});oNoi(t,.08,{ty:'lowpass',f:900,v:.13});}},
  keraiTaore:{g:'敵と守り',n:'家来が倒れる',d:.4,k:.2,f:function(t){oTon(t,300,.4,{k:'triangle',v:.11,to:120});oNoi(t,.1,{ty:'lowpass',f:700,v:.12});}},
  keraiOkiru:{g:'敵と守り',n:'家来が起きる',d:.35,k:.2,f:function(t){oTon(t,392,.15,{k:'triangle',v:.09});oTon(t+.1,587,.25,{k:'triangle',v:.09});}},
  dogu_herb:{g:'道具',n:'薬草',d:.6,f:function(t){oNoi(t,.15,{f:3000,q:1,v:.06});oNarabi(t+.05,[1568,2093,2637],.08,.4,{v:.06});}},
@@ -2167,11 +2167,12 @@ function bgmTick(){var c=OTO.ctx;if(!c||!BGMS.k)return;var b=BGM[BGMS.k],kt=BGM[
   if(!otoOk()){BGMS.next=now+.05;return;}
   while(BGMS.next<now+.35){try{bgmKoma(b,BGMS.step%len,BGMS.next,sp);}catch(er){}BGMS.step++;BGMS.next+=sp;}}
 /* k: 曲の名(null で止める)。同じ曲がかかっていれば何もしない(force で頭から) */
-function bgmKake(k,force){if(BGMS.k===k&&!force&&(BGMS.id||BGMS.src||!OTO.ctx))return;BGMS.k=k||null;
+function bgmKake(k,force,gousei){if(BGMS.k===k&&!force&&(BGMS.id||BGMS.src||!OTO.ctx))return;BGMS.k=k||null;
   if(BGMS.id){clearInterval(BGMS.id);BGMS.id=null;}
   if(BGMS.src){try{BGMS.src.stop();}catch(er){}BGMS.src=null;}
   if(!BGMS.k||!OTO.ctx)return;
-  var fn=bgmFileMei(BGMS.k),fb=OTO.buf[fn];if(fb){var lp=OTO.loop[fn]||{s:0,e:fb.duration},sr=OTO.ctx.createBufferSource();sr.buffer=fb;sr.loop=true;sr.loopStart=lp.s;sr.loopEnd=lp.e;sr.connect(OTO.bgm);sr.start(OTO.ctx.currentTime+.05,lp.s);BGMS.src=sr;return;}   /* ファイルの曲(くり返し) */BGMS.step=0;BGMS.next=OTO.ctx.currentTime+.08;BGMS.id=setInterval(bgmTick,90);bgmTick();}
+  var fn=bgmFileMei(BGMS.k),fb=OTO.buf[fn];if(fb){var lp=OTO.loop[fn]||{s:0,e:fb.duration},sr=OTO.ctx.createBufferSource();sr.buffer=fb;sr.loop=true;sr.loopStart=lp.s;sr.loopEnd=lp.e;sr.connect(OTO.bgm);sr.start(OTO.ctx.currentTime+.05,lp.s);BGMS.src=sr;return;}   /* ファイルの曲(くり返し) */
+  if(!gousei)return;   /* 合成の曲は試し聞き(?oto=1)だけで鳴らす。ゲームの中では、oto/ にファイルがある曲だけ(2026-12-11 ユーザーの声「ずっと音がリピートで再生されててうるさい」) */BGMS.step=0;BGMS.next=OTO.ctx.currentTime+.08;BGMS.id=setInterval(bgmTick,90);bgmTick();}
 /* ================= 音のファイルの受け皿(2026-12-11 ユーザーの声「どれも音が軽くてイマイチだな」) =================
    置き場は oto/。名前は 効果音 se_<SE の名>.m4a、BGM は bgm_<名>.m4a(OTO_BGM_F)。ファイルがあればそれを鳴らし、無い間・読み込み中は合成の音を鳴らす。
    形式は m4a(AAC)。iPhone の Safari が必ず読める形で、同じ音なら mp3 より軽い。
@@ -2179,6 +2180,8 @@ function bgmKake(k,force){if(BGMS.k===k&&!force&&(BGMS.id||BGMS.src||!OTO.ctx))r
    BGM の切れ目: 音の頭と終わりの無音を測って、そこを除いた間をくり返す(mp3・m4a の頭に入るわずかな無音で途切れないように) */
 var OTO_BGM_F={shiro:'bgm_shiro',ikusa:'bgm_ikusa',busho:'bgm_bushou',sokai:'bgm_taigun'};   /* bgm_taigun が無ければ、爽快な戦は bgm_ikusa をそのままの速さで(速めると音が高くなるため) */
 var OTO_EXT='.m4a';
+/* oto/ に置いてある音の名前の表。ここにある物だけを読む(無いファイルを探しに行かない)。素材を置く時は、この表に名前を足す(例 'se_kiri','bgm_ikusa') */
+var OTO_ARU=[];
 OTO.raw={};OTO.buf={};OTO.kind={};OTO.loop={};
 var OTO_JUN=(function(){var sen=['tekiTaore','kiri','tsuki','ya','teppo','oozutsu','horoku','shuriken','kusari','nami','shutsujin','waza','wazaDai','fudaDeru','fudaErabu','sakuKezuru','sakuKowa','sakuDan','hajiki','tonoItade','keraiTaore','keraiOkiru','bushoRaishu','taigunRaishu','bossTaore','ougi','kaifuku','shibire','kachi','make'];
   var a=sen.map(function(k){return 'se_'+k;}).concat(['bgm_ikusa','bgm_bushou','bgm_taigun']);
@@ -2191,14 +2194,14 @@ function otoLoopMiru(n,b){var d=b.getChannelData(0),sr=b.sampleRate,i=0,j=d.leng
   while(i<Math.min(d.length,sr*.3)&&Math.abs(d[i])<th)i++;while(j>d.length-sr*.6&&j>i&&Math.abs(d[j])<th)j--;
   OTO.loop[n]={s:i/sr,e:(j+1)/sr};}
 function otoYomu(){if(typeof fetch!=='function'||typeof location==='undefined'||!(window.AudioContext||window.webkitAudioContext))return;
-  var q=OTO_JUN.slice();OTO_JUN.forEach(function(n){OTO.kind[n]='yomi';});
+  var q=OTO_JUN.filter(function(n){return OTO_ARU.indexOf(n)>=0;});q.forEach(function(n){OTO.kind[n]='yomi';});
   var hiku=function(){var n=q.shift();if(!n)return;
     fetch('oto/'+n+OTO_EXT).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){OTO.raw[n]=ab;OTO.kind[n]='yomi';otoNaosu(n);},function(){OTO.kind[n]='gousei';}).then(hiku,hiku);};
   hiku();hiku();}
 /* ファイルの効果音を鳴らす。鳴らした長さ(秒)を返す */
 function otoFile(n,t){var b=OTO.buf[n];if(!b)return 0;var s=OTO.ctx.createBufferSource();s.buffer=b;s.connect(OTO.se);s.start(t);return b.duration;}
 function bgmFileMei(k){var f=OTO_BGM_F[k];if(k==='sokai'&&!OTO.buf[f])f=OTO_BGM_F.ikusa;return f;}
-/* 家来ごとのふだんの攻めの音 */
+/* 家来ごとのふだんの攻めの音(2026-12-11 うるさいとの声で、攻めの音は0.2秒、敵が倒れる音は0.15秒の内に重ねない) */
 var OTO_KOU={tono:'kiri',samurai:'kiri',kabuki:'kiri',sohei:'tsuki',ashigaru:'tsuki',nagae:'tsuki',kiba:'tsuki',yumi:'ya',takajo:'ya',teppo:'teppo',ozutsu:'oozutsu',horoku:'horoku',ninja:'shuriken',kusarigama:'kusari'};
 /* 技の音: まとめて倒す大技はこちら。姫は鈴、薬師は痺れ薬 */
 var OTO_DAI={tono:1,ozutsu:1,kiba:1,horoku:1,samurai:1,yumi:1,teppo:1,nagae:1};
@@ -2213,7 +2216,7 @@ function otoIchiran(){var o=document.getElementById('otoIchiran');if(o)o.remove(
   var p=el('div','otoban');p.appendChild(el('h2',null,'音の一覧(試し)'));p.appendChild(el('p','sub','押すと鳴る。初めの1回は音を始めるため、もう一度押す事がある。[ファイル] は oto/ の音、[合成] はコードで作った音'));var ko=el('button','otob','印を新しくする');ko.addEventListener('click',function(ev){ev.stopPropagation();otoIchiran();});p.appendChild(ko);
   var gs={};Object.keys(SE).forEach(function(k){var g=SE[k].g;if(!gs[g]){gs[g]=el('div','otogumi');p.appendChild(el('h3',null,g));p.appendChild(gs[g]);}
     var b=el('button','otob',SE[k].n+otoShirushi('se_'+k));b.addEventListener('click',function(ev){ev.stopPropagation();otoHajime();setTimeout(function(){OTO.last[k]=null;oto(k);},30);});gs[g].appendChild(b);});
-  if(typeof BGM!=='undefined'){p.appendChild(el('h3',null,'BGM'));var bg=el('div','otogumi');p.appendChild(bg);Object.keys(BGM).forEach(function(k){var b=el('button','otob',BGM[k].n+otoShirushi(bgmFileMei(k)));b.addEventListener('click',function(ev){ev.stopPropagation();otoHajime();setTimeout(function(){bgmKake(k,true);},30);});bg.appendChild(b);});
+  if(typeof BGM!=='undefined'){p.appendChild(el('h3',null,'BGM'));var bg=el('div','otogumi');p.appendChild(bg);Object.keys(BGM).forEach(function(k){var b=el('button','otob',BGM[k].n+otoShirushi(bgmFileMei(k)));b.addEventListener('click',function(ev){ev.stopPropagation();otoHajime();setTimeout(function(){bgmKake(k,true,true);},30);});bg.appendChild(b);});
     var st=el('button','otob','BGM を止める');st.addEventListener('click',function(ev){ev.stopPropagation();bgmKake(null);});bg.appendChild(st);}
   var cl=el('button','otoclose','閉じる');cl.addEventListener('click',function(ev){ev.stopPropagation();if(typeof bgmKake==='function')bgmKake(null);o.remove();});p.appendChild(cl);
   o.appendChild(p);document.body.appendChild(o);}
