@@ -3937,14 +3937,15 @@ function wxIcons(tm,wx,has){
    負けた時は、みな土台の2割(続けて負けても増えない)。殿より3段以上低い家来は、土台が 1+0.25×(差−3) 倍(3倍まで)、殿の段は越えない。
    要る経験は段で増える(低い段は速く、高い段は遅く)。目安: 第10戦で殿 8〜10、第50戦で 28〜32、第100戦でふつうだけ 38〜42、修羅を挟むと 46〜50 */
 /* 修羅の勝ちの経験は 2→1.5(2026-12-11。勝つたびに修羅も遊ぶと、序盤で目安の段を大きく越えて育ちすぎていた) */
-var SODACHI={kachi:1,shura:1.5,ue:.2,make:.2,oiSa:3,oiK:.25,oiMax:3};
+var SODACHI={kachi:1,shura:1.5,shuraAto:2,ue:.2,make:.2,oiSa:3,oiK:.25,oiMax:3};
 /* 回り道の歯止め: 自分の段より低い戦を何度も回して育ちすぎないように、その戦の目安の段(ふつうだけで進む人の殿の段)より2段を越えて高いと、
    越えた1段ごとに土台を25%減らす(5分まで)。試走で、第5戦の修羅を30回回すと殿が第10戦で28になり、第35戦まで波が無くなったため */
 var MEYASU_LV=[[1,1],[10,9],[20,17],[30,23],[40,28],[50,32],[60,35],[70,38],[80,40],[90,41],[100,42]];
 function meyasuLv(n){for(var i=1;i<MEYASU_LV.length;i++){var a=MEYASU_LV[i-1],b=MEYASU_LV[i];if(n<=b[0])return a[1]+(b[1]-a[1])*(n-a[0])/(b[0]-a[0]);}return 42+(n-100)*.1;}
-var HADOME_SAKI=3;   /* いちばん新しく勝った戦とその1つ前で、歯止めを掛けずに許す段(目安より上)。2026-12-11 6→3: 勝つたびに修羅も遊ぶ人が、第10戦で殿 Lv16〜18(目安9)まで育ち、ふつうも修羅も攻め込まれなかったため */
+var HADOME_SAKI=3,HADOME_SAKI_ATO=6;   /* 第11戦から先は前の6のまま(2026-12-11 3を全部の戦に掛けると、ふつうだけで進む人が第37戦で詰まった。前の版では第48戦。第11戦から先は前の育ちで合わせてある) */
+   /* いちばん新しく勝った戦とその1つ前で、歯止めを掛けずに許す段(目安より上)。2026-12-11 6→3: 勝つたびに修羅も遊ぶ人が、第10戦で殿 Lv16〜18(目安9)まで育ち、ふつうも修羅も攻め込まれなかったため */
 function mawariK(n,tl){   /* いちばん新しく勝った戦とその1つ前の戦(壁の手前で鍛える修羅)は、目安より6段上までは歯止めを掛けない(2026-12-11 ディレクションの決め)。同じ戦を何十回も回す人だけ止める */
-  var over=tl-meyasuLv(n)-(n>=(S.cleared||0)-1?HADOME_SAKI:2);return over<=0?1:Math.max(.05,1-.25*over);}
+  var over=tl-meyasuLv(n)-(n>=(S.cleared||0)-1?(n<=10?HADOME_SAKI:HADOME_SAKI_ATO):2);return over<=0?1:Math.max(.05,1-.25*over);}
 var NEED_PT=[[1,1.2],[10,1.2],[20,1.8],[30,2.4],[35,4.5],[40,7],[45,16],[50,32]];
 function need(l){if(l>=50)return 32*Math.pow(1.1,l-50);for(var i=1;i<NEED_PT.length;i++){var a=NEED_PT[i-1],b=NEED_PT[i];if(l<=b[0])return a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0]);}return 32;}
 /* Lv の伸び。Lv20 までは1つごとに攻撃1.15倍・体力1.12倍の掛け算(今のまま)。Lv20 から上は足し算で、1つごとに Lv20 の値の攻撃+4%・体力+3%(ユーザーの決定 2026-12-02)。
@@ -3983,10 +3984,13 @@ var HOSEI={3:1.7,4:0.85,5:1.0,6:1.0,7:0.8,8:0.76,9:1.2,10:0.8,11:0.85,12:0.82,13
    2026-12-11 遊び直しの声「6戦まで普通、修羅やってるけどちょっと簡単すぎてドキドキしない。敵が登場してすぐ死ぬ」 */
 var SHOU_BAI={1:1.5,2:1.5,9:1,10:1,11:1,12:1,13:1,14:1,15:1,16:1,17:1,18:1,19:1,20:1};
 var SHURA_SHOU={};
+/* 章の中の何番目の戦か(1〜5)の倍。第11戦から先だけ(ふつうにも修羅にも掛かる)。4番目は爽快な戦、5番目は武将の戦。
+   2026-12-11 章の1番目の戦が、どの遊び方でもほぼ必ず勝てて攻め込みも薄かったので上げた */
+var BANME_BAI={1:1.4};
 /* 修羅の戦ごとの合わせ(試走 tools/sim.js の SAWASE で探し、SEME で測って手で直した倍)。勝つたびに修羅も勝つまで遊ぶ人(ユーザーの遊び方)で、1回目で勝てるのが第1〜6戦で3〜5割、第7〜9戦で7〜9割、殿まで攻め込まれる戦が多い位。2026-12-11 */
 var SHURA_HOSEI={1:1.8,2:1.7,3:2.4,4:1.9,5:1,6:1.05,7:1.15,8:1.05,9:1.1,10:1};
 function shouBan(n){return Math.ceil(n/5);}   /* 章の番号(1〜20)。章の中身(軍・背景)を返す shouOf とは別(2026-12-11 同じ名前で上書きして、軍の絵と背景を壊していた誤りの直し) */
-function hoseiOf(n){return (HOSEI[n]||1)*(n>1?(SHOU_BAI[shouBan(n)]||1):1);}
+function hoseiOf(n){return (HOSEI[n]||1)*(n>1?(SHOU_BAI[shouBan(n)]||1):1)*(n>10?(BANME_BAI[(n-1)%5+1]||1):1);}
 function shuraM(n){return (SHURA_SHOU[shouBan(n)]||1)*(SHURA_HOSEI[n]||1);}
 function shuraHp(n){return +(SHURA.hp*shuraM(n)).toFixed(2);}
 function shuraAtk(n){return +(SHURA.atk*shuraM(n)).toFixed(2);}
@@ -6390,7 +6394,7 @@ $('ovRoul').addEventListener('click',function(ev){if(!roulStop)return;var b=$('b
 /* 負けても育つ(ユーザーの答え 2026-12-01)。負けたとき、戦場にいた殿と家来に経験を渡す。
    量は Lv の何割か: base + step×(続けて負けた回数-1)(cap 回まで)。その戦をどこまで進めたか(出た敵の割合)で半分〜全部 */
 function sodatsu(win){
-  var base=win?(G.shura?SODACHI.shura:SODACHI.kachi):SODACHI.make,top=0,out=[],L=[],i,tn=null;
+  var base=win?(G.shura?(G.st.n<=10?SODACHI.shura:SODACHI.shuraAto):SODACHI.kachi):SODACHI.make,top=0,out=[],L=[],i,tn=null;
   for(i=0;i<NSLOT;i++){var u=G.units[i];if(!u)continue;L.push(u);if(u.type==='tono')tn=u;top=Math.max(top,u.hata||0);}
   L.sort(function(a,b){return (a.type==='tono'?0:1)-(b.type==='tono'?0:1);});   /* 殿を先に(追いつきは育った後の殿の段まで) */
   if(tn)base*=mawariK(G.st.n,tn.lvl);
