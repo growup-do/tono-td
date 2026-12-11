@@ -2,14 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
 <title>殿、敵襲でござる！</title>
 <style>
 /* ゴシックの字体(字体と筆文字/ の手順)。iPhone・Mac はヒラギノ角ゴシック(W3〜W9 の太さがそろう)、Android は Noto Sans。数字は幅をそろえる */
 :root{--min:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP","Source Han Serif JP",serif;--go:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}
-html,body{margin:0;height:100%;background:#14110f;color:#f3ead8;font-family:var(--go);font-variant-numeric:tabular-nums;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* iPhone の Safari は user-scalable=no を守らない。2回続けて押した時の拡大を止める(縦・横に送る所は manipulation のまま効く)。2026-12-11 ユーザーの iPhone でホームが拡大されて切れた */
-#wrap{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
-#stage{position:relative;overflow:hidden;background:#14110f;touch-action:manipulation}
+html,body{margin:0;height:100%;background:#14110f;color:#f3ead8;font-family:var(--go);font-variant-numeric:tabular-nums;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* iPhone の Safari は user-scalable=no を守らない。2回続けて押した時の拡大を止める(縦・横に送る所は manipulation のまま効く)。2026-12-11 ユーザーの iPhone でホームが拡大されて切れた */
+body{position:fixed;top:0;left:0;right:0;bottom:0;width:100%}   /* iPhone の Safari は body の overflow:hidden を守らず、はみ出した物の分だけ画面を広げて「動かせる・縮められる」にする。body を画面に留めて、はみ出しを切る(2026-12-11 ユーザーの声「縦横スライド、縮小できてしまう」) */
+#wrap{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;touch-action:pan-x pan-y}   /* pan-x pan-y は、つまむ拡大と2回押しの拡大を止め、中の巻物などを指で送るのは残す(manipulation は、つまむ拡大を許してしまう) */
+#stage{position:relative;overflow:hidden;background:#14110f;touch-action:pan-x pan-y}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 .ov{position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 28%,#1c2747 0%,#0d1326 62%,#070a14 100%);display:none;flex-direction:column;align-items:stretch;padding:.9em;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ov.on{display:flex}
@@ -1910,9 +1911,12 @@ var GO='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJ
 var W=360,H=640,K=1;
 function $(id){return document.getElementById(id);}
 var stage=$('stage'),cv=$('cv'),ctx=cv.getContext('2d');
-function madoOokisa(){var de=document.documentElement,w=window.innerWidth,h=window.innerHeight;   /* 幅と高さは innerWidth と clientWidth の小さい方(iPhone の Safari は、向きが戻った直後などに古い大きい値を返す事がある。2026-12-11) */
-  if(de&&de.clientWidth>0)w=Math.min(w,de.clientWidth);if(de&&de.clientHeight>0)h=Math.min(h,de.clientHeight);return {w:Math.max(1,w),h:Math.max(1,h)};}
+function madoOokisa(){var de=document.documentElement,w=de&&de.clientWidth||window.innerWidth,h=de&&de.clientHeight||window.innerHeight;   /* 寸法は拡大に左右されない clientWidth/Height を主にする(innerWidth は、拡大中は見えている範囲の幅になる)。下の帯が出入りした時の高さだけ、innerHeight の小さい方を採る。2026-12-11 */
+  if(kakudaiChu()===false&&window.innerHeight>0)h=Math.min(h,window.innerHeight);return {w:Math.max(1,w),h:Math.max(1,h)};}
+/* 拡大・縮小されている最中か。visualViewport が無い時は分からない(null) */
+function kakudaiChu(){var vv=window.visualViewport;if(!vv||!vv.scale)return null;return Math.abs(vv.scale-1)>.01;}
 function resize(){
+  if(kakudaiChu())return;   /* 拡大・縮小の最中は測り直さない(ずれた大きさで #stage を作り直すと、画面より大きい中身ができて、さらに動かせるようになる) */
   var mo=madoOokisa(),ratio=mo.h/mo.w;
   H=Math.max(560,Math.min(900,Math.round(W*ratio)));
   var s=Math.min(mo.w/W,mo.h/H);
@@ -1975,15 +1979,27 @@ window.addEventListener('resize',resize);resize();
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();},{passive:false});});
 document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
 document.addEventListener('dblclick',function(e){e.preventDefault();},{passive:false});
-/* 拡大されてしまった時や、下の帯が出入りして高さが変わった時に、描き直す。拡大は viewport を書き直して元へ戻す */
-function kakudaiModosu(){var vv=window.visualViewport,m=document.querySelector('meta[name=viewport]');
-  if(vv&&vv.scale>1.01&&m){var c=m.getAttribute('content');m.setAttribute('content',c.replace(/,?maximum-scale=[\d.]+/,'')+',maximum-scale=1.0');setTimeout(function(){m.setAttribute('content',c);},60);}
+/* 下の帯が出入りして高さが変わった時や、画面に戻った時に、測り直して描き直す。viewport の meta は書き換えない(iPhone の Safari は書き換えると拡大率を作り直し、かえって動かせる・縮められる状態を呼ぶ。2026-12-11 ユーザーの声で外した)。拡大の最中は resize の側で測らない */
+function kakudaiModosu(){if(window.scrollX||window.scrollY)window.scrollTo(0,0);   /* 画面ごと送られてしまっていたら、左上へ戻す */
   resize();setTimeout(resize,100);setTimeout(resize,400);}   /* 古い大きさのまま決めないよう、少し遅らせてもう2度測り直す */
 if(window.visualViewport)window.visualViewport.addEventListener('resize',kakudaiModosu);
 window.addEventListener('pageshow',kakudaiModosu);
 window.addEventListener('orientationchange',function(){setTimeout(kakudaiModosu,250);});
 window.addEventListener('focus',kakudaiModosu);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)kakudaiModosu();});   /* 電話を寝かせて戻った時・ほかのアプリから戻った時(夜に起きやすい)も測り直す */
+/* 診断の表示(?shindan=1 の時だけ)。iPhone で崩れた時に、写しを1枚撮ってもらえば寸法が分かるように、左上に小さく出す。押しても下へ通す */
+if(/[?&]shindan=1/.test(window.location?window.location.search:''))(function(){var d=document.createElement('div');
+  d.style.cssText='position:fixed;left:2px;top:2px;z-index:99999;pointer-events:none;background:rgba(0,0,0,.72);color:#7fff7f;font:10px/1.35 monospace;padding:3px 5px;white-space:pre;border-radius:3px';
+  document.body.appendChild(d);
+  function r(v){return Math.round(v*100)/100;}
+  function kaku(){var de=document.documentElement,vv=window.visualViewport,sr=stage.getBoundingClientRect();
+    d.textContent='inner '+window.innerWidth+'×'+window.innerHeight+'\nclient '+de.clientWidth+'×'+de.clientHeight+
+      '\nvv '+(vv?r(vv.width)+'×'+r(vv.height)+' scale '+r(vv.scale)+' off '+r(vv.offsetLeft)+','+r(vv.offsetTop):'なし')+
+      '\nstage '+r(sr.width)+'×'+r(sr.height)+' @'+r(sr.left)+','+r(sr.top)+
+      '\nscroll '+window.scrollX+','+window.scrollY+' 中身 '+de.scrollWidth+'×'+de.scrollHeight+
+      '\ndpr '+(window.devicePixelRatio||1);}
+  kaku();setInterval(kaku,500);window.addEventListener('resize',kaku);if(window.visualViewport){window.visualViewport.addEventListener('resize',kaku);window.visualViewport.addEventListener('scroll',kaku);}
+})();
 
 /* ================= データ ================= */
 /* range は射程。殿の列から敵が出てくる所までの距離を1とした割合(1より大きければ、昼の晴れなら出てきた敵にすぐ届く)。実際の長さは rangeOf(u) */
