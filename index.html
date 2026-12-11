@@ -2077,7 +2077,7 @@ var SE={
  botan:{g:'画面',n:'ボタンを押す',d:.08,f:function(t){oTon(t,950,.05,{k:'triangle',v:.16,to:620});oNoi(t,.03,{f:2600,q:3,v:.1});}},
  modoru:{g:'画面',n:'戻る・閉じる',d:.1,f:function(t){oTon(t,620,.07,{k:'triangle',v:.14,to:380});oNoi(t,.03,{f:1800,q:3,v:.08});}},
  dame:{g:'画面',n:'選べない',d:.25,f:function(t){oTon(t,150,.12,{k:'square',v:.07,lp:500});oTon(t+.08,115,.14,{k:'square',v:.07,lp:500});}},
- koban:{g:'画面',n:'小判(入る・買う)',d:.4,f:function(t){oTon(t,2100,.25,{v:.1});oTon(t+.06,2800,.35,{v:.09});oTon(t+.06,4200,.2,{v:.035});}},
+ koban:{g:'画面',n:'小判(入る・買う)',d:.4,f:function(t){oTon(t,2100,.25,{v:.25});oTon(t+.06,2800,.35,{v:.22});oTon(t+.06,4200,.2,{v:.09});}},   /* 素材の画面の音と並ぶよう、前の音の2.5倍(音色は同じ) */
  kura:{g:'画面',n:'蔵開き',d:1,sage:1,f:function(t){oNarabi(t,[784,880,1047,1319,1568],.09,.5,{k:'triangle',v:.1});oNoi(t+.3,.6,{f:6000,q:.7,v:.05});oTaiko(t,.3,110);}},
  hanko:{g:'画面',n:'判子を押す',d:.2,f:function(t){oNoi(t,.09,{ty:'lowpass',f:450,v:.5});oTon(t,130,.14,{v:.35,to:70});}},
  danUp:{g:'画面',n:'家来の段が上がる',d:.6,f:function(t){oNarabi(t,[523,659,784,1047],.07,.3,{k:'triangle',v:.1});oTon(t+.28,2093,.4,{v:.04});}},
@@ -2181,7 +2181,9 @@ function bgmKake(k,force,gousei){if(BGMS.k===k&&!force&&(BGMS.id||BGMS.src||!OTO
 var OTO_BGM_F={shiro:'bgm_shiro',ikusa:'bgm_ikusa',busho:'bgm_bushou',sokai:'bgm_taigun'};   /* bgm_taigun が無ければ、爽快な戦は bgm_ikusa をそのままの速さで(速めると音が高くなるため) */
 var OTO_EXT='.m4a';
 /* oto/ に置いてある音の名前の表。ここにある物だけを読む(無いファイルを探しに行かない)。素材を置く時は、この表に名前を足す(例 'se_kiri','bgm_ikusa') */
-var OTO_ARU=['se_botan','se_modoru','se_dame','se_koban','se_kura','se_hanko','se_danUp','se_shutsujin','se_nami','se_bushoRaishu','se_taigunRaishu','se_kachi','se_make','se_kiri','se_tsuki','se_ya','se_teppo','se_oozutsu','se_horoku','se_shuriken','se_kusari','se_waza','se_wazaDai','se_ougi','se_kaifuku','se_shibire','se_fudaDeru','se_fudaErabu','se_tekiTaore','se_bossTaore','se_sakuKezuru','se_sakuKowa','se_sakuDan','se_hajiki','se_tonoItade','se_keraiTaore','se_keraiOkiru','se_dogu_herb','se_dogu_bomb','se_dogu_trap','se_dogu_taiko','se_dogu_noroshi','se_dogu_hyakusho','se_dogu_revive'];
+/* 音の版の印。同じ名前のファイルを置き換えたら、ここでその名の数を1つ上げる(読む時の URL に ?v=数 が付き、ブラウザに残った古い音を読まない)。表に無い名は 1 */
+var OTO_HAN={se_teppo:2};
+var OTO_ARU=['se_botan','se_modoru','se_dame','se_kura','se_hanko','se_danUp','se_shutsujin','se_nami','se_bushoRaishu','se_taigunRaishu','se_kachi','se_make','se_kiri','se_tsuki','se_ya','se_teppo','se_oozutsu','se_horoku','se_shuriken','se_kusari','se_waza','se_wazaDai','se_ougi','se_kaifuku','se_shibire','se_fudaDeru','se_fudaErabu','se_tekiTaore','se_bossTaore','se_sakuKezuru','se_sakuKowa','se_sakuDan','se_hajiki','se_tonoItade','se_keraiTaore','se_keraiOkiru','se_dogu_herb','se_dogu_bomb','se_dogu_trap','se_dogu_taiko','se_dogu_noroshi','se_dogu_hyakusho','se_dogu_revive'];
 OTO.raw={};OTO.buf={};OTO.kind={};OTO.loop={};
 var OTO_JUN=(function(){var sen=['tekiTaore','kiri','tsuki','ya','teppo','oozutsu','horoku','shuriken','kusari','nami','shutsujin','waza','wazaDai','fudaDeru','fudaErabu','sakuKezuru','sakuKowa','sakuDan','hajiki','tonoItade','keraiTaore','keraiOkiru','bushoRaishu','taigunRaishu','bossTaore','ougi','kaifuku','shibire','kachi','make'];
   var a=sen.map(function(k){return 'se_'+k;}).concat(['bgm_ikusa','bgm_bushou','bgm_taigun']);
@@ -2196,14 +2198,14 @@ function otoLoopMiru(n,b){var d=b.getChannelData(0),sr=b.sampleRate,i=0,j=d.leng
 function otoYomu(){if(typeof fetch!=='function'||typeof location==='undefined'||!(window.AudioContext||window.webkitAudioContext))return;
   var q=OTO_JUN.filter(function(n){return OTO_ARU.indexOf(n)>=0;});q.forEach(function(n){OTO.kind[n]='yomi';});
   var hiku=function(){var n=q.shift();if(!n)return;
-    fetch('oto/'+n+OTO_EXT).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){OTO.raw[n]=ab;OTO.kind[n]='yomi';otoNaosu(n);},function(){OTO.kind[n]='gousei';}).then(hiku,hiku);};
+    fetch('oto/'+n+OTO_EXT+'?v='+(OTO_HAN[n]||1)).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){OTO.raw[n]=ab;OTO.kind[n]='yomi';otoNaosu(n);},function(){OTO.kind[n]='gousei';}).then(hiku,hiku);};
   hiku();hiku();}
 /* ファイルの効果音を鳴らす。鳴らした長さ(秒)を返す */
 /* ファイルの効果音の大きさ(0〜1)。素材はどれも山を −3dB にそろえてあるので、ここで釣り合いを取る。直す時はこの表だけ
    よく鳴る音(攻め・敵が倒れる・柵が削られる・殿の痛手)は小さめ、たまに鳴る演出(来襲・奥義・勝ち負け・出陣)は大きめ、画面の音は控えめ */
-var OTO_VOL={botan:.4,modoru:.4,dame:.45,koban:.5,kura:.6,hanko:.55,danUp:.6,shutsujin:.9,nami:.75,bushoRaishu:1,taigunRaishu:1,kachi:.9,make:.85,kiri:.4,tsuki:.4,ya:.4,teppo:.45,oozutsu:.55,horoku:.5,shuriken:.35,kusari:.4,waza:.7,wazaDai:.8,ougi:.95,kaifuku:.55,shibire:.65,fudaDeru:.6,fudaErabu:.5,tekiTaore:.35,bossTaore:.8,sakuKezuru:.45,sakuKowa:.8,sakuDan:.55,hajiki:.4,tonoItade:.5,keraiTaore:.6,keraiOkiru:.6,dogu_herb:.7,dogu_bomb:.7,dogu_trap:.7,dogu_taiko:.7,dogu_noroshi:.7,dogu_hyakusho:.7,dogu_revive:.7};
+var OTO_VOL={botan:.4,modoru:.4,dame:.45,koban:.5,kura:.6,hanko:.55,danUp:.6,shutsujin:.9,nami:.75,bushoRaishu:1,taigunRaishu:1,kachi:.9,make:.85,kiri:.4,tsuki:.4,ya:.4,teppo:.5,oozutsu:.55,horoku:.5,shuriken:.35,kusari:.4,waza:.7,wazaDai:.8,ougi:.95,kaifuku:.55,shibire:.65,fudaDeru:.6,fudaErabu:.5,tekiTaore:.35,bossTaore:.8,sakuKezuru:.45,sakuKowa:.8,sakuDan:.55,hajiki:.4,tonoItade:.5,keraiTaore:.6,keraiOkiru:.6,dogu_herb:.7,dogu_bomb:.7,dogu_trap:.7,dogu_taiko:.7,dogu_noroshi:.7,dogu_hyakusho:.7,dogu_revive:.7};
 /* よく鳴る音は、素材の頭からこの秒だけ鳴らして絞る(長い音が重なって濁らないように)。表に無い音は終わりまで */
-var OTO_KIRU={kiri:.3,tsuki:.3,ya:.3,shuriken:.3,kusari:.35,teppo:.4,tekiTaore:.28,sakuKezuru:.35,hajiki:.3,oozutsu:.9,horoku:.8,sakuDan:.5,keraiTaore:.6};
+var OTO_KIRU={kiri:.3,tsuki:.3,ya:.3,shuriken:.3,kusari:.35,tekiTaore:.28,sakuKezuru:.35,hajiki:.3,oozutsu:.9,horoku:.8,sakuDan:.5,keraiTaore:.6};
 function otoFile(n,t){var b=OTO.buf[n];if(!b)return 0;var c=OTO.ctx,k=n.slice(3),s=c.createBufferSource(),g=c.createGain(),v=OTO_VOL[k]!=null?OTO_VOL[k]:.6,L=OTO_KIRU[k],d=b.duration;
   s.buffer=b;g.gain.setValueAtTime(v,t);s.connect(g);g.connect(OTO.se);s.start(t);
   if(L&&L<d){g.gain.setValueAtTime(v,t+L-.06);g.gain.linearRampToValueAtTime(0,t+L);s.stop(t+L+.02);d=L;}
