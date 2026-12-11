@@ -1896,6 +1896,36 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 #ovMusubi.hikui .kao{width:2.35em;height:2.35em;margin:-1.175em 0 0 -1.175em}
 #ovMusubi.hikui .kotoba{margin-top:.3em}
 #ovMusubi.hikui button.tojiru{font-size:1.35em}
+/* 世界戦の予告(結びの巻物を閉じた直後に1度だけ。案A: 夜の海、急使と影が3つ。見本は UI指示/参考/70_世界戦の予告 2026-12-11) */
+#ovYokoku{background:#07050a;flex-direction:column;align-items:center;overflow:hidden;font-family:var(--go);padding:0}
+#ovYokoku.on{display:flex}
+#ovYokoku .umi{position:absolute;inset:0;background:linear-gradient(#05040a 0%,#1a0a14 30%,#6a1a12 47%,#c8502a 50%,#2a0e10 50.3%,#120810 70%,#05040a 100%)}
+#ovYokoku .umi::after{content:"";position:absolute;left:0;right:0;top:50.3%;height:12%;background:repeating-linear-gradient(transparent 0 .55em,rgba(255,140,80,.12) .55em .62em);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+#ovYokoku .sen{position:absolute;left:50%;top:50%;width:60em;height:60em;margin:-30em 0 0 -30em;opacity:.22;pointer-events:none;background:repeating-conic-gradient(rgba(255,120,80,.7) 0 3deg,transparent 3deg 13deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%)}
+#ovYokoku .sakebi{position:relative;margin:.8em 0 0;width:15em;max-width:calc(100% - 1.2em);filter:drop-shadow(0 0 .3em rgba(220,40,20,.85)) drop-shadow(0 .2em .3em rgba(0,0,0,.7))}   /* 題名の筆文字の絵(img/ui/daiji.png) */
+#ovYokoku .sakebi img{display:block;width:100%;height:auto}
+#ovYokoku .kage3{position:relative;margin:auto 0 0;width:100%;height:13em;flex-shrink:0}
+#ovYokoku .kage{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;animation:ykUku .55s ease-out .35s both}
+#ovYokoku .kage img{display:block;width:auto;filter:brightness(0) drop-shadow(0 0 .18em rgba(255,90,50,.9)) drop-shadow(0 0 .7em rgba(255,60,30,.55))}
+#ovYokoku .kage .na{margin-top:.2em;font:800 .82em var(--go);letter-spacing:.3em;color:#ffb8a0;text-shadow:0 0 .3em #000}
+#ovYokoku .k1{left:.6em}#ovYokoku .k1 img{height:8.8em}
+#ovYokoku .k2{left:50%;margin-left:-6em;width:12em}#ovYokoku .k2 img{height:11.5em;max-width:12em;object-fit:contain}
+#ovYokoku .k3{right:.4em}#ovYokoku .k3 img{height:9.2em}
+#ovYokoku .tsukai{position:relative;width:100%;height:9.5em;flex-shrink:0;margin:.4em 0 0}
+#ovYokoku .tsukai img{position:absolute;left:.2em;bottom:0;height:9.5em;width:auto;filter:drop-shadow(0 .3em .4em rgba(0,0,0,.7));animation:ykKakekomu .45s ease-out both}
+#ovYokoku .tsukai .kotoba{position:absolute;left:9.4em;right:1em;top:50%;transform:translateY(-50%);font:700 1.06em/1.7 var(--min);color:#fff6df;text-shadow:0 0 .3em #000,0 0 .6em #000;animation:ykDeru .35s ease-out .2s both}
+#ovYokoku .shime{position:relative;margin:1em 0 0;font:400 1.75em/1.2 "Yuji Syuku",var(--min);color:#ffd56a;letter-spacing:.08em;padding-left:.08em;white-space:nowrap;text-shadow:0 0 .3em rgba(255,190,80,.7),0 .05em 0 #000;animation:ykDeru .4s ease-out 1.05s both}
+#ovYokoku button.susumu{position:relative;margin:1.1em 0 1.6em;font-size:1.5em;width:9.17em;height:2.75em;padding:0 0 0 .4em;flex-shrink:0;font-family:var(--min);font-weight:900;letter-spacing:.4em;color:#3a1d0a;filter:drop-shadow(0 0 .6em rgba(255,200,90,.6));text-shadow:0 .04em 0 rgba(255,240,205,.55);border-width:0 1.27em 0 1.37em}
+#ovYokoku.sugu *{animation:none!important}   /* 押したら動きを飛ばす */
+#ovYokoku.hikui .sakebi{width:12.5em;margin-top:.5em}
+#ovYokoku.hikui .kage3{height:10.5em}
+#ovYokoku.hikui .k1 img{height:7.2em}#ovYokoku.hikui .k2 img{height:9.4em}#ovYokoku.hikui .k3 img{height:7.5em}
+#ovYokoku.hikui .tsukai{height:7.6em}#ovYokoku.hikui .tsukai img{height:7.6em}#ovYokoku.hikui .tsukai .kotoba{left:7.8em}
+#ovYokoku.hikui .shime{margin-top:.6em}
+#ovYokoku.hikui button.susumu{margin:.8em 0 1em;font-size:1.35em}
+@keyframes ykKakekomu{from{transform:translateX(-120%)}to{transform:none}}
+@keyframes ykUku{from{transform:translateY(2.5em);opacity:0}to{transform:none;opacity:1}}
+@keyframes ykDeru{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -1932,6 +1962,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 <div class="ov aratate" id="ovAratate"></div>
 <div class="ov" id="ovEmaki"></div>
 <div class="ov" id="ovMusubi"></div>
+<div class="ov" id="ovYokoku"></div>
 </div></div>
 
 <script>
@@ -1954,6 +1985,7 @@ function resize(){
   var s=Math.min(mo.w/W,mo.h/H);
   stage.style.width=(W*s)+'px';stage.style.height=(H*s)+'px';stage.style.fontSize=(16*s)+'px';
   var d=window.devicePixelRatio||1;cv.width=Math.round(W*s*d);cv.height=Math.round(H*s*d);K=s*d;layout();
+  if(typeof hikuiAwase==='function')hikuiAwase();   /* 結びの巻物・世界戦の予告が出ている時は、背の低い形を測り直す */
 }
 var SLOT_X=[44,112,180,248,316,78,282,180],UY=478,FENCE_Y=410,MOAT_Y=346,MOAT_H=34,BY=530;
 /* 後ろで支える役(第4弾の注文6)。前の4枠(0,1,3,4。2は殿)とは別に、後ろの2枠(5,6)に立つ。1戦で後ろに出せるのは2人まで。
@@ -6136,14 +6168,15 @@ function musubiKao(k){var d=el('div','kao'),nm=(BOSS[k]&&BOSS[k].name)||'',ji=nm
   var im=el('img');im.alt=nm;im.onerror=mada;im.src='img/face_'+k+'.png';d.appendChild(im);return d;}
 function musubiIchi(){var best=null;(S.owned||[]).forEach(function(t){if(!UT[t]||t==='tono')return;var v=lvOf(t);if(!best||v.l>best.l||(v.l===best.l&&v.x>best.x))best={t:t,l:v.l,x:v.x};});return best;}
 function musubiKazu(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
-var musubiFudeYonda=false;
-function musubiFude(){if(musubiFudeYonda)return;musubiFudeYonda=true;try{var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Yuji+Syuku&text='+encodeURIComponent('天下泰平')+'&display=swap';document.head.appendChild(l);}catch(e){}}
+var fudeYonda={};
+function fudeYomu(ji){if(fudeYonda[ji])return;fudeYonda[ji]=1;try{var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Yuji+Syuku&text='+encodeURIComponent(ji)+'&display=swap';document.head.appendChild(l);}catch(e){}}   /* 仮の筆文字(Yuji Syuku)を、要る字だけ読む。作字が届いたら外す */
+function musubiFude(){fudeYomu('天下泰平');}
 function showMusubi(next){var o=$('ovMusubi');o.innerHTML='';
   o.appendChild(el('div','sen'));
   var wa=el('div','wa'),h=el('h1');h.setAttribute('aria-label','天下泰平');
   var kari=function(){h.innerHTML='';h.className='kari';h.appendChild(document.createTextNode('天下'));h.appendChild(el('br'));h.appendChild(document.createTextNode('泰平'));musubiFude();};
   var mi=el('img','moji');mi.alt='天下泰平';mi.onerror=kari;mi.src='img/moji/daiji_tenkataihei.png';h.appendChild(mi);wa.appendChild(h);
-  var bs=musubiBusho(),R=8.6;
+  var bs=musubiBusho();
   bs.forEach(function(k,i){var d=musubiKao(k),a=(i/bs.length)*Math.PI*2-Math.PI/2;d.setAttribute('data-a',a.toFixed(4));wa.appendChild(d);});
   o.appendChild(wa);
   var kt=el('p','kotoba');kt.appendChild(document.createTextNode('百の戦を越え、国に静けさが戻った。'));kt.appendChild(el('br'));kt.appendChild(document.createTextNode('殿、まことに大儀でござった。'));o.appendChild(kt);
@@ -6155,16 +6188,36 @@ function showMusubi(next){var o=$('ovMusubi');o.innerHTML='';
     var n=el('span','n',UT[ic.t].name);n.appendChild(el('b',null,'Lv'+ic.l));ke.appendChild(n);c.appendChild(ke);kr.appendChild(c);}
   o.appendChild(kr);
   var b=el('button','kettei tojiru','閉じる');b.onclick=function(){o.classList.remove('on');if(next)next();};o.appendChild(b);   /* 閉じるのはこのボタンだけ(Esc や外側では閉じない) */
-  o.classList.add('on');
-  var fs=parseFloat(getComputedStyle(o).fontSize)||16;o.classList.toggle('hikui',!!o.clientHeight&&o.clientHeight/fs<38);   /* 背の低い画面では輪を小さく */
-  var r=o.classList.contains('hikui')?R*17.6/20:R;
-  [].forEach.call(wa.querySelectorAll('.kao'),function(d){var a=+d.getAttribute('data-a');d.style.transform='translate('+(Math.cos(a)*r).toFixed(2)+'em,'+(Math.sin(a)*r).toFixed(2)+'em)';});
+  o.classList.add('on');hikuiAwase();
+}
+/* 背の低い画面では詰めた形に(結びの巻物は輪を小さく)。出した時と、画面の大きさが変わった時に測る */
+function hikuiAwase(){['ovMusubi','ovYokoku'].forEach(function(id){var o=$(id);if(!o||!o.classList.contains('on'))return;
+  var fs=parseFloat(getComputedStyle(o).fontSize)||16;o.classList.toggle('hikui',!!o.clientHeight&&o.clientHeight/fs<38);
+  if(id==='ovMusubi'){var r=o.classList.contains('hikui')?8.6*17.6/20:8.6;
+    [].forEach.call(o.querySelectorAll('.wa .kao'),function(d){var a=+d.getAttribute('data-a');d.style.transform='translate('+(Math.cos(a)*r).toFixed(2)+'em,'+(Math.sin(a)*r).toFixed(2)+'em)';});}});}
+/* ================= 世界戦の予告(結びの巻物を閉じた直後に1度だけ。案A 2026-12-11) =================
+   夜の海、上に題名の筆文字の絵、海の向こうに黒い影3つ(名は伏せる)、急使(忍びの絵)の口上、金の字、「進む」。
+   影の本番の絵は img/kage_napoleon.png・img/kage_chingisu.png(騎馬で横に広い。真ん中)・img/kage_ryubi.png(透明の地の黒一色)。届くまでは今ある絵を黒く塗った仮。
+   動き(約1.5秒): 急使が左から → 影が水平線から浮かぶ → 金の字。画面を押すと飛ばす。閉じるのは「進む」だけ */
+var YOKOKU_KAGE=[{k:'k1',f:'napoleon',kari:'masamune'},{k:'k3',f:'ryubi',kari:'shingen'},{k:'k2',f:'chingisu',kari:'kiba'}];
+function showYokoku(next){var o=$('ovYokoku');o.innerHTML='';o.className='ov';
+  o.appendChild(el('div','umi'));o.appendChild(el('div','sen'));
+  var sk=el('div','sakebi'),si=el('img');si.alt='殿、敵襲でござる！';si.src='img/ui/daiji.png';sk.appendChild(si);o.appendChild(sk);
+  var k3=el('div','kage3');
+  YOKOKU_KAGE.forEach(function(q){var d=el('div','kage '+q.k),im=el('img');im.alt='';im.onerror=function(){im.onerror=null;im.src='img/'+q.kari+'.png';};im.src='img/kage_'+q.f+'.png';d.appendChild(im);d.appendChild(el('span','na','？？？'));k3.appendChild(d);});
+  o.appendChild(k3);
+  var ts=el('div','tsukai'),ti=el('img');ti.alt='';ti.src='img/ninja.png';ts.appendChild(ti);
+  var kt=el('div','kotoba');['「海の向こうより、','世界の英雄が','攻めてまいりました！」'].forEach(function(x,i){if(i)kt.appendChild(el('br'));kt.appendChild(document.createTextNode(x));});ts.appendChild(kt);o.appendChild(ts);
+  o.appendChild(el('div','shime','世界から強敵が来襲！'));fudeYomu('世界から強敵が来襲！');
+  var b=el('button','kettei susumu','進む');b.onclick=function(e){e.stopPropagation();o.classList.remove('on');if(next)next();};o.appendChild(b);   /* 閉じるのはこのボタンだけ */
+  o.onclick=function(){o.classList.add('sugu');};   /* 画面のどこかを押すと、動きを飛ばす(閉じはしない) */
+  o.classList.add('on');hikuiAwase();
 }
 /* 勝ったあとに出す紹介(新しい家来、ショップ、お助け武将、城の建築)を、順に1つずつ出す。出し終えたら結果の画面 */
 function nextDebut(){
   var d=G&&G.debuts&&G.debuts.shift();
   if(!d){hideAll();$('ovEnd').classList.add('on');if(G&&G.tsutoTr){tsutoShirase(G.tsutoTr);G.tsutoTr=null;}return;}
-  if(d.k==='musubi'){S.musubiMita=1;save();hideAll();showMusubi(nextDebut);return;}
+  if(d.k==='musubi'){S.musubiMita=1;save();hideAll();showMusubi(function(){showYokoku(nextDebut);});return;}   /* 結びの巻物を閉じたら、世界戦の予告(同じ1度きりの印 musubiMita) */
   if(d.k==='luck'){hideAll();showLuck(d.list,nextDebut);return;}
   if(d.k==='unit')showDebut(d.t);else if(d.k==='helper')showHelperDebut(d.h||'yoshimoto');else showGuide(d.k);
 }
@@ -6220,7 +6273,7 @@ function showDebut(t){
 /* 戦の名前の字体: 武将の戦(城と武将の名前)は楷書、ほかは行書 */
 function ikusaFont(st){return st.boss?'fude_a':'fude_b';}
 
-function hideAll(){$('ovIntro').classList.remove('bushoov');$('ovShop').classList.remove('keraiov');['ovHome','ovIntro','ovCastle','ovShop','ovPick','ovTut','ovRoul','ovKura','ovLuck','ovEnd','ovEmaki','ovAratate','ovMusubi'].forEach(function(id){$(id).classList.remove('on');});tutPlain();}
+function hideAll(){$('ovIntro').classList.remove('bushoov');$('ovShop').classList.remove('keraiov');['ovHome','ovIntro','ovCastle','ovShop','ovPick','ovTut','ovRoul','ovKura','ovLuck','ovEnd','ovEmaki','ovAratate','ovMusubi','ovYokoku'].forEach(function(id){$(id).classList.remove('on');});tutPlain();}
 /* 加勢の型の後ろの光の筋。大きな絵が送れる範囲を広げないよう、画面の大きさの箱(.haikei)で切り取る */
 /* 51章: 加勢の紹介を、戦の前の画面(46章)と同じ武将の大きな絵でそろえる。絵が読めた時だけ大きな絵に替える(無い武将は前の立ち絵 h.pic のまま) */
 function kaseiOki(be,im,k){
@@ -8184,7 +8237,8 @@ function emakiTsuita(t){return Math.max(0,emakiN(t)-emakiMachiSu(t));}   /* 届�
 function emakiMieru(){return emakiMada().filter(function(x){return !emakiMachi(x);});}   /* 赤い点を付ける、届いてまだ読んでいない話 */
 
 showHome();
-if(DEV&&/[?&]musubi=1/.test(window.location?window.location.search:'')){hideAll();showMusubi(showHome);}   /* 試しに結びの巻物を開く入口(?musubi=1。DEV の時だけ。記録は今の保存のまま、見た印は付けない) */
+if(DEV&&/[?&]musubi=1/.test(window.location?window.location.search:'')){hideAll();showMusubi(function(){showYokoku(showHome);});}
+if(DEV&&/[?&]yokoku=1/.test(window.location?window.location.search:'')){hideAll();showYokoku(showHome);}   /* 試しに世界戦の予告だけを開く入口(?yokoku=1) */   /* 試しに結びの巻物を開く入口(?musubi=1。DEV の時だけ。記録は今の保存のまま、見た印は付けない) */
 window.requestAnimationFrame(loop);
 })();
 </script>
