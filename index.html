@@ -1865,6 +1865,37 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .kerai .tsuyosa .su.bg{color:#ffd56a}
 /* まだ加わっていない家来の成長の札: 箱の頭に、小さく「加わると始まる」(枠は付けない) */
 .kerai .fudanaka.p2 .kuwa{margin:0 0 .3em;text-align:right;font:700 .78em var(--go);letter-spacing:.08em;color:#9aa7c0}
+/* 結びの巻物(第100戦に初めて勝った時に1度だけ。案B: 武将の顔を輪に並べ、真ん中に「天下静謐」。見本は UI指示/参考/69_結びの巻物 2026-12-11) */
+#ovMusubi{background:radial-gradient(ellipse at 50% 34%,#6a3c12 0%,#2a1608 45%,#07050a 100%);flex-direction:column;align-items:center;padding:1.6em 0 1.4em;box-sizing:border-box;overflow:hidden;font-family:var(--go)}
+#ovMusubi.on{display:flex}
+#ovMusubi .sen{position:absolute;left:50%;top:34%;width:56em;height:56em;margin:-28em 0 0 -28em;opacity:.3;pointer-events:none;background:repeating-conic-gradient(rgba(255,220,140,.6) 0 3deg,transparent 3deg 14deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%)}
+#ovMusubi .wa{position:relative;width:20em;height:20em;flex-shrink:0}
+#ovMusubi .kao{position:absolute;left:50%;top:50%;width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#5a4020,#22140a);box-shadow:0 0 0 .12em #ffd56a,0 0 .6em rgba(255,200,90,.45)}
+#ovMusubi .kao img{display:block;width:100%;height:100%;object-fit:cover}
+#ovMusubi .kao.mada{display:flex;align-items:center;justify-content:center;font:700 1.05em var(--min);color:#e8d3a0;background:radial-gradient(circle at 50% 40%,#4a3a2a,#1e140c)}
+#ovMusubi .wa h1{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50%,-50%);font-weight:400;white-space:nowrap}
+#ovMusubi .wa h1.kari{writing-mode:vertical-rl;font:400 3.6em/1.2 "Yuji Syuku",var(--min);color:#fff6df;letter-spacing:.04em;text-shadow:0 0 .25em rgba(255,190,80,.7),0 .04em 0 #000}
+#ovMusubi .wa h1 img.moji{display:block;height:9.5em;width:auto;filter:drop-shadow(0 0 .25em rgba(255,190,80,.7))}   /* 作字 daiji_tenkaseihitsu が届いた時(縦書き2行の絵を想定。高さで合わせる) */
+#ovMusubi .kotoba{position:relative;margin:.6em 0 0;font:600 .94em/1.75 var(--min);color:#ffe9b8;text-align:center;letter-spacing:.06em;text-shadow:0 0 .4em rgba(0,0,0,.8)}
+#ovMusubi .kiroku{position:relative;margin:auto 0 0;width:calc(100% - 2.4em);display:flex;justify-content:center;color:#fff6df}
+#ovMusubi .kiroku>div{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+#ovMusubi .kiroku>div+div{border-left:1px solid rgba(168,135,63,.55)}
+#ovMusubi .kiroku .la{font:700 .69em var(--go);letter-spacing:.12em;color:#cdbf9f}
+#ovMusubi .kiroku .su{font:800 1.3em/1.3 var(--go);white-space:nowrap;color:#fff6df}
+#ovMusubi .kiroku .su small{font-size:.5em;font-weight:700;margin-left:.15em}
+#ovMusubi .kiroku .kara{font:600 .56em var(--go);color:#cdbf9f;white-space:nowrap}   /* 数え始めが第1戦でない時だけ(前の記録には数えが無かった) */
+#ovMusubi .kiroku .ke{display:flex;align-items:center;gap:.3em;margin-top:.15em}
+#ovMusubi .kiroku .ke .kao{position:relative;left:auto;top:auto;margin:0;width:2.1em;height:2.1em;flex-shrink:0;box-shadow:0 0 0 .12em #c9a14a}
+#ovMusubi .kiroku .ke .n{font:700 .94em/1.15 var(--min);text-align:left;white-space:nowrap}
+#ovMusubi .kiroku .ke .n b{display:block;font:800 .72em var(--go);color:#ffd56a}
+#ovMusubi button.tojiru{position:relative;margin:auto auto 0;font-size:1.5em;width:9.17em;height:2.75em;padding:0 0 0 .4em;font-family:var(--min);font-weight:900;letter-spacing:.4em;color:#3a1d0a;filter:drop-shadow(0 0 .6em rgba(255,200,90,.6));text-shadow:0 .04em 0 rgba(255,240,205,.55);border-width:0 1.27em 0 1.37em}
+#ovMusubi.hikui{padding:1em 0 1em}
+#ovMusubi.hikui .wa{width:17.6em;height:17.6em}
+#ovMusubi.hikui .wa h1.kari{font-size:3.2em}
+#ovMusubi.hikui .wa h1 img.moji{height:8.4em}
+#ovMusubi.hikui .kao{width:2.35em;height:2.35em;margin:-1.175em 0 0 -1.175em}
+#ovMusubi.hikui .kotoba{margin-top:.3em}
+#ovMusubi.hikui button.tojiru{font-size:1.35em}
 </style>
 </head>
 <body>
@@ -1900,6 +1931,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 <div class="ov mid" id="ovEnd"></div>
 <div class="ov aratate" id="ovAratate"></div>
 <div class="ov" id="ovEmaki"></div>
+<div class="ov" id="ovMusubi"></div>
 </div></div>
 
 <script>
@@ -3500,9 +3532,9 @@ function poseKey(u){
 
 /* ================= 保存 ================= */
 var KEY=TAIKEN?'tonoTD_taiken_v1':'tonoTD_proto_v2';   /* 体験版は作業場と同じドメインに置くので、記録が混ざらないよう別の鍵 */
-function fresh(){return {tonoSkill:false,cleared:0,koban:0,owned:[],lv:{tono:{l:1,x:0}},fence:0,moat:0,helpers:[],helper:null,helperUsed:false,helpTut:0,swapTut:false,navTut:'',seenSide:{},mute:false,lastLost:null,fast:false,paid:false,items:{}};}
+function fresh(){return {tonoSkill:false,cleared:0,koban:0,owned:[],lv:{tono:{l:1,x:0}},fence:0,moat:0,helpers:[],helper:null,helperUsed:false,helpTut:0,swapTut:false,navTut:'',seenSide:{},mute:false,lastLost:null,fast:false,paid:false,items:{},kiroku:{sen:0,uchi:0,kara:0}};}
 S=fresh();
-function load(){try{var t=window.localStorage.getItem(KEY);if(t){var o=JSON.parse(t);if(o&&o.lv&&o.lv.tono){S=o;if(!S.items)S.items={};if(S.cleared>=1)S.tonoSkill=true;if(!S.helpers)S.helpers=[];S.helpers=S.helpers.filter(function(k){return HELPERS[k];});STAGES.forEach(function(q){var hk=q.boss===true?'yoshimoto':q.boss;if(hk&&HELPERS[hk]&&q.n<=(S.cleared||0)&&S.helpers.indexOf(hk)<0)S.helpers.push(hk);});   /* 後からお助けに加わった武将(孫市・久秀など 2026-12-11)を、もう勝っている人にも渡す */if(S.helpTut==null)S.helpTut=S.helperUsed?2:0;STAGES.forEach(function(q){var hk=q.boss===true?'yoshimoto':q.boss;if(hk&&HELPERS[hk]&&q.n<=S.cleared&&S.helpers.indexOf(hk)<0)S.helpers.push(hk);if(q.reward&&q.n<=S.cleared&&S.owned.indexOf(q.reward)<0){S.owned.push(q.reward);if(!S.lv[q.reward])S.lv[q.reward]={l:joinLv(),x:0};}});   /* 新しい家来が増える前に先へ進んでいた人にも、勝った戦の家来を加える */}}}catch(e){}}
+function load(){try{var t=window.localStorage.getItem(KEY);if(t){var o=JSON.parse(t);if(o&&o.lv&&o.lv.tono){S=o;if(!S.items)S.items={};if(!S.kiroku)S.kiroku={sen:0,uchi:0,kara:S.cleared||0};   /* 結びの巻物の記録。前の記録には数えが無いので、今の所(kara)から数え始める(2026-12-11) */if(S.cleared>=1)S.tonoSkill=true;if(!S.helpers)S.helpers=[];S.helpers=S.helpers.filter(function(k){return HELPERS[k];});STAGES.forEach(function(q){var hk=q.boss===true?'yoshimoto':q.boss;if(hk&&HELPERS[hk]&&q.n<=(S.cleared||0)&&S.helpers.indexOf(hk)<0)S.helpers.push(hk);});   /* 後からお助けに加わった武将(孫市・久秀など 2026-12-11)を、もう勝っている人にも渡す */if(S.helpTut==null)S.helpTut=S.helperUsed?2:0;STAGES.forEach(function(q){var hk=q.boss===true?'yoshimoto':q.boss;if(hk&&HELPERS[hk]&&q.n<=S.cleared&&S.helpers.indexOf(hk)<0)S.helpers.push(hk);if(q.reward&&q.n<=S.cleared&&S.owned.indexOf(q.reward)<0){S.owned.push(q.reward);if(!S.lv[q.reward])S.lv[q.reward]={l:joinLv(),x:0};}});   /* 新しい家来が増える前に先へ進んでいた人にも、勝った戦の家来を加える */}}}catch(e){}}
 var TRIAL=false;
 function save(){if(TRIAL)return;try{window.localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 load();
@@ -5996,7 +6028,8 @@ function loseGrow(){
 }
 function finish(win){
   gaOkuru(win?'stage_clear':'stage_lose',{stage:G.st.n});
-  S.senKazu=(S.senKazu||0)+1;   /* 【3】終えた戦の数(絵巻の話の解け方に使う。途中で退いた戦は quitBattle なので数えない) */
+  S.senKazu=(S.senKazu||0)+1;
+  if(!S.kiroku)S.kiroku={sen:0,uchi:0,kara:S.cleared||0};S.kiroku.sen++;S.kiroku.uchi+=G.kills||0;   /* 結びの巻物の「戦った数」「討った敵」。終えた戦だけ(途中で退いた戦は数えない。senKazu と同じ) */   /* 【3】終えた戦の数(絵巻の話の解け方に使う。途中で退いた戦は quitBattle なので数えない) */
   G.mode='cheer';G.win=win;G.cheerT=0;G.newUnit=null;G.newHelper=null;G.debuts=[];
   var grow=win?null:loseGrow();
   for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u)S.lv[u.type]={l:u.lvl,x:u.xp};}
@@ -6029,7 +6062,8 @@ function finish(win){
       if(st.n===KIWA.open){G.debuts.push({k:'kiwa'});}   /* 型の極みが開く(戦を止めて、新たに開いた画面で1回だけ) */
       if(st.n===ISHIGAKI_OPEN)lines.push({kind:'ishi'});   /* 第24戦に初めて勝つと、城に石垣ができる */
     }
-    if(luckK.length)G.debuts.unshift({k:'luck',list:luckK});   /* 幸運の札は、紹介より先に出す */
+    if(luckK.length)G.debuts.unshift({k:'luck',list:luckK});
+    if(first&&st.n===MUSUBI_N&&!S.musubiMita)G.debuts.unshift({k:'musubi'});   /* 第100戦に初めて勝った時: 勝ちの帯の後、何より先に結びの巻物。閉じると、幸運・紹介・結果の画面(褒美)へいつもどおり進む */   /* 幸運の札は、紹介より先に出す */
   }else{gain=loseKoban();S.koban+=gain;if(gain>0)lines.push({kind:'koban',n:gain});if(grow&&grow.length)lines.push({kind:'grow',list:grow});}
   /* 神頼みのための数え: 同じ戦いに続けて負けた回数。勝つと消える */
   if(win)S.ls=null;else if(!G.shura){if(S.ls&&S.ls.n===st.n)S.ls.c++;else S.ls={n:st.n,c:1};}   /* 修羅の負けは数えない */
@@ -6090,10 +6124,47 @@ function cheerNext(){
   G.mode='end';
   nextDebut();
 }
+/* ================= 結びの巻物(第100戦に初めて勝った時に1度だけ。案B 2026-12-11) =================
+   顔は第5戦ごとの武将を戦の順に(信長=第100戦の相手は入れない)。今川義元が真上、右回り。顔の絵がまだ無い武将は、暗い丸に名の一字(絵が届いて BIMG_KARI から外れれば顔に替わる)。
+   真ん中の「天下静謐」は作字 img/moji/daiji_tenkaseihitsu.png が届けばその絵、無い間は仮の字(Yuji Syuku をその4字だけ読む。読めない時は明朝)。
+   記録: 戦った数・討った敵は S.kiroku(終えた戦の数と、そこで討った数)。数え始めが第1戦でない時は「第n戦から」と添える(前の記録には数えが無いため、うその数は出さない) */
+var MUSUBI_N=100;
+function musubiBusho(){var o=[];STAGES.forEach(function(q){if(q.n>=MUSUBI_N||q.n%5||!q.boss)return;var k=q.boss===true?'yoshimoto':q.boss;if(BOSS[k]&&o.indexOf(k)<0)o.push(k);});return o;}
+function musubiKao(k){var d=el('div','kao'),nm=(BOSS[k]&&BOSS[k].name)||'',ji=nm.length>=3?nm.charAt(nm.length-2):(BOSS[k]&&BOSS[k].ch)||'';
+  var mada=function(){d.classList.add('mada');d.innerHTML='';d.textContent=ji;};
+  if(bimg(k)!==k&&!FACE_ARI[k]){mada();return d;}
+  var im=el('img');im.alt=nm;im.onerror=mada;im.src='img/face_'+k+'.png';d.appendChild(im);return d;}
+function musubiIchi(){var best=null;(S.owned||[]).forEach(function(t){if(!UT[t]||t==='tono')return;var v=lvOf(t);if(!best||v.l>best.l||(v.l===best.l&&v.x>best.x))best={t:t,l:v.l,x:v.x};});return best;}
+function musubiKazu(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+var musubiFudeYonda=false;
+function musubiFude(){if(musubiFudeYonda)return;musubiFudeYonda=true;try{var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Yuji+Syuku&text='+encodeURIComponent('天下静謐')+'&display=swap';document.head.appendChild(l);}catch(e){}}
+function showMusubi(next){var o=$('ovMusubi');o.innerHTML='';
+  o.appendChild(el('div','sen'));
+  var wa=el('div','wa'),h=el('h1');h.setAttribute('aria-label','天下静謐');
+  var kari=function(){h.innerHTML='';h.className='kari';h.appendChild(document.createTextNode('天下'));h.appendChild(el('br'));h.appendChild(document.createTextNode('静謐'));musubiFude();};
+  var mi=el('img','moji');mi.alt='天下静謐';mi.onerror=kari;mi.src='img/moji/daiji_tenkaseihitsu.png';h.appendChild(mi);wa.appendChild(h);
+  var bs=musubiBusho(),R=8.6;
+  bs.forEach(function(k,i){var d=musubiKao(k),a=(i/bs.length)*Math.PI*2-Math.PI/2;d.setAttribute('data-a',a.toFixed(4));wa.appendChild(d);});
+  o.appendChild(wa);
+  var kt=el('p','kotoba');kt.appendChild(document.createTextNode('百の戦を越え、国に静けさが戻った。'));kt.appendChild(el('br'));kt.appendChild(document.createTextNode('殿、まことに大儀でござった。'));o.appendChild(kt);
+  var KR=S.kiroku||{sen:0,uchi:0,kara:0},kr=el('div','kiroku');
+  var koma=function(la,su,tan){var c=el('div');c.appendChild(el('span','la',la));var sp=el('span','su',musubiKazu(su));sp.appendChild(el('small',null,tan));c.appendChild(sp);
+    if(KR.kara>0)c.appendChild(el('span','kara','第'+(KR.kara+1)+'戦から'));kr.appendChild(c);};
+  koma('戦った数',KR.sen,'戦');koma('討った敵',KR.uchi,'人');
+  var ic=musubiIchi();if(ic){var c=el('div');c.appendChild(el('span','la','一の家来'));var ke=el('span','ke'),kk=el('span','kao'),ki=el('img');ki.alt='';ki.src='img/ui/icon_'+ic.t+'.png';kk.appendChild(ki);ke.appendChild(kk);
+    var n=el('span','n',UT[ic.t].name);n.appendChild(el('b',null,'Lv'+ic.l));ke.appendChild(n);c.appendChild(ke);kr.appendChild(c);}
+  o.appendChild(kr);
+  var b=el('button','kettei tojiru','閉じる');b.onclick=function(){o.classList.remove('on');if(next)next();};o.appendChild(b);   /* 閉じるのはこのボタンだけ(Esc や外側では閉じない) */
+  o.classList.add('on');
+  var fs=parseFloat(getComputedStyle(o).fontSize)||16;o.classList.toggle('hikui',!!o.clientHeight&&o.clientHeight/fs<38);   /* 背の低い画面では輪を小さく */
+  var r=o.classList.contains('hikui')?R*17.6/20:R;
+  [].forEach.call(wa.querySelectorAll('.kao'),function(d){var a=+d.getAttribute('data-a');d.style.transform='translate('+(Math.cos(a)*r).toFixed(2)+'em,'+(Math.sin(a)*r).toFixed(2)+'em)';});
+}
 /* 勝ったあとに出す紹介(新しい家来、ショップ、お助け武将、城の建築)を、順に1つずつ出す。出し終えたら結果の画面 */
 function nextDebut(){
   var d=G&&G.debuts&&G.debuts.shift();
   if(!d){hideAll();$('ovEnd').classList.add('on');if(G&&G.tsutoTr){tsutoShirase(G.tsutoTr);G.tsutoTr=null;}return;}
+  if(d.k==='musubi'){S.musubiMita=1;save();hideAll();showMusubi(nextDebut);return;}
   if(d.k==='luck'){hideAll();showLuck(d.list,nextDebut);return;}
   if(d.k==='unit')showDebut(d.t);else if(d.k==='helper')showHelperDebut(d.h||'yoshimoto');else showGuide(d.k);
 }
@@ -6149,7 +6220,7 @@ function showDebut(t){
 /* 戦の名前の字体: 武将の戦(城と武将の名前)は楷書、ほかは行書 */
 function ikusaFont(st){return st.boss?'fude_a':'fude_b';}
 
-function hideAll(){$('ovIntro').classList.remove('bushoov');$('ovShop').classList.remove('keraiov');['ovHome','ovIntro','ovCastle','ovShop','ovPick','ovTut','ovRoul','ovKura','ovLuck','ovEnd','ovEmaki','ovAratate'].forEach(function(id){$(id).classList.remove('on');});tutPlain();}
+function hideAll(){$('ovIntro').classList.remove('bushoov');$('ovShop').classList.remove('keraiov');['ovHome','ovIntro','ovCastle','ovShop','ovPick','ovTut','ovRoul','ovKura','ovLuck','ovEnd','ovEmaki','ovAratate','ovMusubi'].forEach(function(id){$(id).classList.remove('on');});tutPlain();}
 /* 加勢の型の後ろの光の筋。大きな絵が送れる範囲を広げないよう、画面の大きさの箱(.haikei)で切り取る */
 /* 51章: 加勢の紹介を、戦の前の画面(46章)と同じ武将の大きな絵でそろえる。絵が読めた時だけ大きな絵に替える(無い武将は前の立ち絵 h.pic のまま) */
 function kaseiOki(be,im,k){
@@ -8113,6 +8184,7 @@ function emakiTsuita(t){return Math.max(0,emakiN(t)-emakiMachiSu(t));}   /* 届�
 function emakiMieru(){return emakiMada().filter(function(x){return !emakiMachi(x);});}   /* 赤い点を付ける、届いてまだ読んでいない話 */
 
 showHome();
+if(DEV&&/[?&]musubi=1/.test(window.location?window.location.search:'')){hideAll();showMusubi(showHome);}   /* 試しに結びの巻物を開く入口(?musubi=1。DEV の時だけ。記録は今の保存のまま、見た印は付けない) */
 window.requestAnimationFrame(loop);
 })();
 </script>
