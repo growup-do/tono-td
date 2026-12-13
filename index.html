@@ -1286,8 +1286,11 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .hito .maki5.futa .w .ph{left:.72em;right:2em}.hito .maki5.futa .w .dai{left:.72em;right:2em;font-size:.88em;padding:.3em .6em}
 .hito .maki5.futa .w.mada .lk{font-size:1em}
 /* 5. 武将の巻 */
-.busho .kaor{flex:0 0 3.6em;display:flex;gap:.63em;justify-content:center;align-items:center}
-.busho .kaor button{width:2.75em;height:2.75em;margin:0;padding:0;border:0;border-radius:50%;overflow:hidden;background:#1a1222;box-shadow:0 0 0 .13em #6a5a7a}
+/* 顔の列(2026-12-13 ユーザーの声「武将の巻、今川義元しか読めない」)。武将が増えると画面からはみ出すので、左から並べて指で横に流す。前後の余白は両端の空の箱で持つ(少ない時はこれが伸びて真ん中に寄る。justify-content:center だと左にはみ出した分へ手が届かない) */
+.busho .kaor{position:relative;flex:0 0 3.6em;display:flex;gap:.63em;align-items:center;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none}
+.busho .kaor::-webkit-scrollbar{display:none}
+.busho .kaor::before,.busho .kaor::after{content:"";flex:1 0 .25em}
+.busho .kaor button{flex:0 0 auto;width:2.75em;height:2.75em;margin:0;padding:0;border:0;border-radius:50%;overflow:hidden;background:#1a1222;box-shadow:0 0 0 .13em #6a5a7a}
 .busho .kaor button img{width:100%;height:100%;object-fit:cover}
 .busho .kaor button.on{box-shadow:0 0 0 .16em var(--kin),0 0 .63em rgba(255,213,106,.7)}
 .busho .kaor button.mada img{filter:brightness(0) opacity(.5)}
@@ -2255,6 +2258,7 @@ document.title='殿、敵襲でござる！ '+(TAIKEN?'体験版':'試作版'); 
 var FAST={x:W-88,y:6,w:40,h:40};
 /* 一時停止のボタン(右上の端)。速度のボタンはその左 */
 var PAUSE={x:W-46,y:6,w:40,h:40};
+var OTOM={x:W-46,y:70,w:40,h:40};   /* 戦の中の音の丸(2026-12-12 ユーザーの声「プレイ中の音声オン・オフボタンが無くなってる」)。上の段は札・波の帯・2倍速・一時停止で埋まっているので、一時停止の下に置く(y=52〜66 は武将の体力の帯なので、その下)。押すとその場で切り替わり、時は止めない */
 /* 2倍速は課金者だけ。課金したら保存データの paid を true にする(決済の仕組みはまだ無い)。テスト期間中(DEV)は全員を課金者として扱う。?paid=0 を付けると無課金の見え方を試せる */
 var PAID_TEST=DEV&&!/[?&]paid=0/.test(window.location?window.location.search:'');
 function isPaid(){return PAID_TEST||!!(S&&S.paid);}
@@ -3030,7 +3034,7 @@ var IMG={};
 /* 背景。bg1=村の道(第1〜5戦)、bg2=陣(第6戦〜)。_ame=雨、_yuki=雪の描き分け(ある分だけ。無い組み合わせは晴れの絵に色を重ねる) */
 ['bg1','bg2','bg1_ame','bg2_ame','bg2_yuki'].forEach(function(k){var im=new Image();im.src='img/'+k+'.jpg';IMG[k]=im;});
 /* UI部品(UI指示/組み込み手順.md)。HTML の部品(4択、ボタン、ショップ)は CSS から読む */
-['jokyo_fuda','kofuda','maru_btn','maru_btn_on','waza_fuda','boss_waku','kikyo','otasuke','otasuke_full',
+['jokyo_fuda','kofuda','maru_btn','maru_btn_on','oto_ari','oto_nashi','waza_fuda','boss_waku','kikyo','otasuke','otasuke_full',
  'dodai','dodai_waza','dodai_oku','shirase_obi','obi_shori','obi_haiboku','obi_busho','item_btn','item_btn_off','koban',
  'item_herb','item_bomb','item_trap','item_revive','item_hyakusho','item_taiko','item_noroshi'
  ,'shurui_shu','shurui_midori','shirushi_hiru','shirushi_yoru','shirushi_ame','shirushi_yuki','shirushi_kiri','shirushi_hori'
@@ -5948,7 +5952,9 @@ var quitArmed=false;
 function otoBtnNaosu(){if(typeof document==='undefined'||!document.querySelectorAll)return;var bs=document.querySelectorAll('button.oto');for(var i=0;i<bs.length;i++){var im=bs[i].querySelector('img');if(im)im.src='img/ui/'+(S.mute?'oto_nashi':'oto_ari')+'.png';if(bs[i].setAttribute)bs[i].setAttribute('aria-label',S.mute?'音を出す':'音を消す');}}
 function otoBtn(){var b=el('button','oto'),im=el('img');im.alt='';b.appendChild(im);
   function hyoji(){im.src='img/ui/'+(S.mute?'oto_nashi':'oto_ari')+'.png';if(b.setAttribute)b.setAttribute('aria-label',S.mute?'音を出す':'音を消す');}
-  b.addEventListener('click',function(e){if(e&&e.stopPropagation)e.stopPropagation();S.mute=!S.mute;save();hyoji();otoMute();});hyoji();return b;}
+  b.addEventListener('click',function(e){if(e&&e.stopPropagation)e.stopPropagation();otoKirikae();});hyoji();return b;}
+/* 音のあり・なしを切り替える(城の帯・一時停止の幕・戦の中の丸の、どれから押しても同じ)。音ありにした時は鳴らす支度もする(音なしで始めた人が、後から音ありにしても鳴るように) */
+function otoKirikae(){S.mute=!S.mute;save();if(!S.mute)otoHajime();otoMute();otoBtnNaosu();}
 function showPause(){
   if(!G||G.mode!=='play')return;
   holdEnd(false);G.mode='pause';quitArmed=false;
@@ -7507,18 +7513,21 @@ function emakiHito(t){var F=emakiFrame('hito','kerai'),w=EMAKI[t]||[],l=lvOf(t).
 /* 5. 武将の巻。今遊べる戦に出る武将を並べ、倒した武将だけ読める。出すのは「人」と「話」(戦い方は出さない) */
 function emakiBushoList(){var a=[];STAGES.slice(0,PLAY_N).forEach(function(st){if(st.boss){var k=st.boss===true?'yoshimoto':st.boss;if(BOSS[k]&&a.indexOf(k)<0)a.push(k);}});return a;}
 function emakiTaoshita(k){for(var i=0;i<STAGES.length;i++){var st=STAGES[i],b=st.boss===true?'yoshimoto':st.boss;if(b===k)return S.cleared>=st.n||S.helpers.indexOf(k)>=0;}return false;}
-function emakiBusho(k){var L=emakiBushoList();if(!k)k=L.filter(emakiTaoshita)[0]||L[0];
+function emakiBusho(k){var mk=$('ovEmaki').querySelector('.kaor'),mx=mk&&$('ovEmaki').classList.contains('on')?mk.scrollLeft:-1,L=emakiBushoList();if(!k)k=L.filter(emakiTaoshita)[0]||L[0];
   var F=emakiFrame('busho','busho'),bo=BOSS[k],bt=butaiOf(k),ok=emakiTaoshita(k);
   F.o.style.setProperty('--c1',bt.c1);F.o.style.setProperty('--c2',bt.c2);F.nk.remove();
   var kr=el('div','kaor');L.forEach(function(q){var on=emakiTaoshita(q),b=btn((q===k?'on ':'')+(on?'':'mada'),'',function(){emakiBusho(q);});var im=el('img');im.alt='';im.src=bface(q);b.appendChild(im);b.setAttribute('aria-label',on?BOSS[q].name:'まだ倒していない武将');kr.appendChild(b);});F.o.appendChild(kr);
   var bu=el('div','butai'),km=el('div','kamon');km.innerHTML=KAMON_KARI[bt.kamon]||KAMON_KARI.maru;var ki=el('img');ki.alt='';ki.onload=function(){km.innerHTML='';km.appendChild(ki);};ki.src='img/ui/kamon_'+bt.ie+'.png';bu.appendChild(km);
-  var ta=el('img','tachi');ta.alt='';ta.src='img/'+bimg(bo.img)+'.png';if(!ok)ta.style.filter='brightness(0) opacity(.6)';bu.appendChild(ta);
+  var ta=el('img','tachi');ta.alt='';ta.src=bstand(bo.img);if(!ok)ta.style.filter='brightness(0) opacity(.6)';bu.appendChild(ta);
   var nm=el('div','namae');if(ok){nm.appendChild(el('span','futa',bt.futa));nm.appendChild(BUSHO_MOJI[bo.name]?moji(BUSHO_MOJI[bo.name],bo.name):el('b','fude_a',bo.name));if(bo.years)nm.appendChild(el('div','toshi',bo.years));}
   else nm.appendChild(el('span','futa','？'));bu.appendChild(nm);F.o.appendChild(bu);
   var yo=el('div','yomi'+(ok?'':' kage'));
   if(ok){[['人',bo.bio],['話',(bo.trivia||'').replace(/^豆知識:\s*/,'')]].forEach(function(r){if(!r[1])return;var p=el('p');p.appendChild(el('i',null,r[0]));p.appendChild(el('span',null,r[1]));yo.appendChild(p);});}
   else yo.appendChild(document.createTextNode('倒すと、この武将の巻が読める'));
-  F.o.appendChild(yo);F.fin();}
+  F.o.appendChild(yo);F.fin();
+  /* 顔の列の位置。開いた時は選んでいる顔を真ん中へ。顔を押して替えた時は位置を保ち、端の顔なら、となりの顔も見える所まで送る */
+  var im=kr.querySelector('button.on');if(im){var iw=im.offsetWidth,ix=im.offsetLeft,kw=kr.clientWidth;
+    kr.scrollLeft=mx<0?ix-(kw-iw)/2:Math.max(ix+iw*2-kw,Math.min(ix-iw,mx));}}
 /* 家来の画面の入口の札。押すとその家来の巻 */
 function emakiFuda(t){var aru=!!EMAKI[t],b=btn('emakifuda','',function(){if(aru)emakiOpen('kerai',t,function(){showKerai(t);});else emakiOpen('kerai',null,function(){showKerai(t);});});
   var im=el('img');im.alt='';im.src='img/ui/shirushi_emaki.png';b.appendChild(im);b.appendChild(el('span',null,'絵巻'));b.appendChild(emakiHishi(emakiTsuita(t),aru?emakiMakiSu(t):5));
@@ -7624,6 +7633,7 @@ cv.addEventListener('pointerdown',function(ev){
   if(G.mode==='tutskill'){var tu=G.tutUnit;if(Math.abs(x-tu.x)<40&&Math.abs(y-(tu.y-10))<56)tutSkillTap();return;}
   if(G.mode!=='play')return;
   if(x>=PAUSE.x-2&&x<=PAUSE.x+PAUSE.w+6&&y>=PAUSE.y-6&&y<=PAUSE.y+PAUSE.h+6){showPause();return;}
+  if(x>=OTOM.x-2&&x<=OTOM.x+OTOM.w+6&&y>=OTOM.y-4&&y<=OTOM.y+OTOM.h+6){otoKirikae();return;}   /* 戦の中の音の丸 */
   if(x>=FAST.x-6&&x<=FAST.x+FAST.w+1&&y>=FAST.y-6&&y<=FAST.y+FAST.h+6){if(canFast()){S.fast=!S.fast;save();}else txt(W/2,120,'2倍速は課金した方だけが使えます','#f3ead8',true);return;}
   if(S.helper&&x>=HELP.x&&x<=HELP.x+HELP.w&&y>=HELP.y&&y<=HELP.y+HELP.h){useHelper();return;}
   var ibs=itemButtons();for(i=0;i<ibs.length;i++)if(x>=ibs[i].hx&&x<=ibs[i].hx+ibs[i].hw&&y>=ibs[i].hy&&y<ibs[i].hy+ibs[i].hh){if(!ITEMS[ibs[i].k].auto)useItem(ibs[i].k);return;}
@@ -8118,6 +8128,9 @@ function draw(){
     var fcx=FAST.x+MARU_C[0],fcy=FAST.y+MARU_C[1];
     if(cf)otNaka(fo?'×2':'×1',fcx,fcy,'bold 13px '+GO,'#fff');
     else{ctx.fillStyle='rgba(8,12,28,.45)';ctx.beginPath();ctx.arc(fcx,fcy,15,0,6.283);ctx.fill();otNaka('×2',fcx,fcy,'bold 13px '+GO,'#9a8f78');lockMark(FAST.x+31,FAST.y+31);}}
+    /* 音の丸(一時停止の下、武将の体力の帯のさらに下)。印は城の帯・一時停止の幕のボタンと同じ絵 */
+    if(!uimg('maru_btn',OTOM.x,OTOM.y,40,42)){rr(OTOM.x,OTOM.y,OTOM.w,OTOM.h,7);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.stroke();}
+    var ocx=OTOM.x+MARU_C[0],ocy=OTOM.y+MARU_C[1];if(!uimg(S.mute?'oto_nashi':'oto_ari',ocx-12.5,ocy-12.5,25,25))otNaka(S.mute?'消':'音',ocx,ocy,'bold 13px '+GO,'#fff');
   }
   drawShirase(now);drawHashiS();matoTip();
   if(G.mode==='cheer'){
