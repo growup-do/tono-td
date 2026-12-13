@@ -219,7 +219,8 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .waku{display:inline-block;position:relative;width:2.75em;height:2.75em;vertical-align:top;
   background:url(img/ui/e_waku.png) center/100% 100% no-repeat}
 .waku img{position:absolute;left:.24em;top:.24em;width:2.27em;height:2.27em;object-fit:contain}
-.waku .n{position:absolute;right:-.1em;bottom:-.15em;font-size:.62em;font-weight:700;color:#ffe2a0;
+.waku .n{position:absolute;right:.38em;bottom:.14em;   /* 金の縁の内側(縁に重なると、細い「1」が縁の金に溶けて欠けて見えた) */
+  font-size:.62em;font-weight:700;color:#ffe2a0;
   text-shadow:0 0 .2em #000,0 0 .2em #000}
 .waku.off{opacity:.55}
 .wakuname{display:block;width:4.6em;margin-top:.1em;font-size:.6em;text-align:center;color:#e8dfc8}
@@ -897,7 +898,8 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .tenki .e img.w{left:12%;top:12%;width:76%;height:76%;object-fit:contain}                    /* 天気の印 */
 .tenki .e img.ei{left:0;top:0;width:100%;height:100%;object-fit:cover}                       /* 敵の印 */
 .tenki .w2{margin-top:.2em;font:800 .62em/1.1 var(--go);color:#f3ead8;white-space:nowrap;text-align:center}
-.tenki .w2 i{font-style:normal;color:#ffd56a}
+#luckKiki .sankaku{text-shadow:0 0 .06em #120c04,.05em 0 0 #120c04,-.05em 0 0 #120c04,0 .05em 0 #120c04,0 -.05em 0 #120c04}   /* 和紙の上でも読めるよう、戦の中と同じに暗く縁取る */
+.sankaku{font-style:normal}   /* 色は sankakuIro(SANKAKU) */
 /* 幸運の札(25章)。裏(家紋)から表(和紙)へめくれる */
 .ov.kouun{padding:0 0 .75em;align-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(60,40,12,.94) 0%,rgba(14,10,6,.96) 60%,rgba(4,3,2,.98) 100%)}
 .ov.kouun.sen{background:rgba(8,6,4,.72)}
@@ -3955,6 +3957,12 @@ function fogMiss(u,e){
 }
 /* 天気の効き目を、敵と味方に分けた絵の一覧にする(23章)。has(種類) は、その家来を持っているか
    1つ = {p:絵, c:'w'(天気の印)/'ei'(敵の印)/''(家来の立ち絵), ws:[短い言葉…]} */
+/* 上がる・下がるの三角の色。戦の中の足元の三角の決まり(上がる=緑、下がる=赤。敵の行でも味方の行でも、得か損かでなく向きで決める)。
+   三角を出す所は、すべてここから取る(2026-12-13 ユーザーの声「三角に色がついてないから分かりづらい。戦中の三角と同じ色にして」)。
+   canvas は sankakuIro('▲')、HTML は sankakuHtml(文) */
+var SANKAKU={age:'#7fe07a',sage:'#ff7a6a'};
+function sankakuIro(c){return c.charAt(0)==='▲'?SANKAKU.age:SANKAKU.sage;}
+function sankakuHtml(t){return t.replace(/▲+|▼+/g,function(m){return '<i class="sankaku" style="color:'+sankakuIro(m)+'">'+m+'</i>';});}
 function wxIcons(tm,wx,has){
   var T=[],M=[];
   function W(k){return {p:'img/ui/shirushi_'+k+'.png',c:'w'};}
@@ -6451,7 +6459,7 @@ function luckMiseru(){var x=luckQ.shift(),o=$('ovLuck'),f=luckNaiyo(x),w=$('luck
   var im=el('img','m');im.alt='';im.src='img/ui/'+LUCK_E[x.k]+'.png';w.appendChild(im);
   if(x.k==='akindo'){var it=el('img','it');it.alt='';it.src='img/ui/item_'+x.it+'.png';w.appendChild(it);}
   if(x.k==='omajinai')w.appendChild(el('b','mamori',CHARM[x.c].name.charAt(0)));
-  $('luckNa').textContent=f.na;var kk=$('luckKiki'),kt=f.kiki,ue='';['次の戦だけ ','浪人が左右で'].forEach(function(p){if(!ue&&kt.indexOf(p)===0){ue=p.trim();kt=kt.slice(p.length);}});kk.textContent='';if(ue)kk.appendChild(el('small',null,ue));kk.appendChild(document.createTextNode(kt));if(kk.style.setProperty)kk.style.setProperty('--n',Math.max(ue?6.5:4.5,Array.from(kt).length));   /* 長い効き目は、前置き(「次の戦だけ」「浪人が左右で」)を上に小さく添え、効き目を大きく */$('btnLuck').textContent=f.go;
+  $('luckNa').textContent=f.na;var kk=$('luckKiki'),kt=f.kiki,ue='';['次の戦だけ ','浪人が左右で'].forEach(function(p){if(!ue&&kt.indexOf(p)===0){ue=p.trim();kt=kt.slice(p.length);}});kk.textContent='';if(ue)kk.appendChild(el('small',null,ue));var ks=el('span');ks.innerHTML=sankakuHtml(kt);kk.appendChild(ks);if(kk.style.setProperty)kk.style.setProperty('--n',Math.max(ue?6.5:4.5,Array.from(kt).length));   /* 長い効き目は、前置き(「次の戦だけ」「浪人が左右で」)を上に小さく添え、効き目を大きく */$('btnLuck').textContent=f.go;
   o.offsetWidth;o.classList.add('hiraku');}
 /* list は [{k:'otoshimono'}|{k:'akindo',it:'trap'}|{k:'omajinai',c:'oikaze'}|{k:'nagaremono'}]。1つずつ順に見せ、最後を閉じたら done() */
 function showLuck(list,done,sen){var o=$('ovLuck');o.classList.toggle('sen',!!sen);luckQ=list.slice();luckDone=done;o.classList.add('on');luckMiseru();}
@@ -6531,7 +6539,7 @@ function finish(win){bgmKake(null);oto(win?'kachi':'make');
     if(x.kind==='koban'){setTimeout(function(){oto('koban');},900);var kr=el('div','box kobanrow'),kn=el('b',null,'+'+x.n);kr.appendChild(el('span','koban'));kr.appendChild(kn);kr.appendChild(document.createTextNode('所持 '+S.koban+' 枚'));pn.appendChild(kr);countUp(kn,x.n);}
     else if(x.kind==='unit'){var ub=el('div','box withpic');ub.appendChild(wakuOf('img/ui/icon_'+x.t+'.png',UT[x.t].name,null,'img/'+x.t+'.png'));ub.appendChild(el('div',null,x.s));pn.appendChild(ub);}
     else if(x.kind==='grow'){if(x.list.some(function(q){return q.l1>q.l0;}))setTimeout(function(){oto('danUp');},1300);var gr=el('div','box growrow');x.list.forEach(function(q){var up=q.l1>q.l0,g=el('div','g'+(up?' up':''));g.appendChild(el('span','ag'+(up?'':' nashi'),'+'+Math.max(1,q.l1-q.l0)+'段'));
-        g.appendChild(wakuOf('img/ui/icon_'+q.t+'.png','',null,'img/'+q.t+'.png').firstChild);g.appendChild(el('span','lv','Lv'+q.l1+(up?'▲':'')));
+        g.appendChild(wakuOf('img/ui/icon_'+q.t+'.png','',null,'img/'+q.t+'.png').firstChild);var lv=el('span','lv');lv.innerHTML='Lv'+q.l1+(up?sankakuHtml('▲'):'');g.appendChild(lv);
         var xb=el('div','xb'),xi=el('i');xi.style.width=(up?0:q.x0*100)+'%';xb.appendChild(xi);g.appendChild(xb);gr.appendChild(g);
         setTimeout(function(){xi.style.width=Math.min(100,q.x1*100)+'%';},60);});pn.appendChild(gr);}
     else if(x.kind==='ishi'){var ib=el('div','box');ib.appendChild(el('span','chip midori','石垣'));ib.appendChild(document.createTextNode('城に石垣ができた。柵が破城槌から受ける痛手が半分になる'));pn.appendChild(ib);}
@@ -7262,7 +7270,7 @@ function tenkiBlock(tm,wx){
     var n=el('div','narabi');
     a.forEach(function(o){
       var k=el('div','ko'),e=el('div','e'),im=el('img',o.c||null);im.src=o.p;im.alt='';e.appendChild(im);k.appendChild(e);
-      var w=el('div','w2');w.innerHTML=o.ws.join('<br>').replace(/([▲▼]+)/g,'<i>$1</i>');k.appendChild(w);n.appendChild(k);});
+      var w=el('div','w2');w.innerHTML=sankakuHtml(o.ws.join('<br>'));k.appendChild(w);n.appendChild(k);});
     g.appendChild(n);box.appendChild(g);});
   return box;
 }
@@ -8057,7 +8065,7 @@ function draw(){
     var ue=i===2&&!!G.units[7];
     var ly=ue?top+4:Math.min(UY+20,H-14),lx=ue?u.x-28-(u.wm.sign?10:0):u.x-(u.wm.sign?6:0);if(ue)ctx.textAlign='right';
     var lab='Lv'+u.lvl;ctx.strokeText(lab,lx,ly);ctx.fillText(lab,lx,ly);ctx.textAlign='center';
-    if(u.wm.sign){ctx.fillStyle=u.wm.sign>0?'#7fe07a':'#ff7a6a';ctx.fillText(u.wm.sign>0?'▲':'▼',ue?u.x-32:u.x+14,ly);}
+    if(u.wm.sign){var smk=u.wm.sign>0?'▲':'▼';ctx.fillStyle=sankakuIro(smk);ctx.fillText(smk,ue?u.x-32:u.x+14,ly);}
     if(u.dan>0)drawDan(u);   /* この戦いで受けた強化の数を、足もとに金の星で並べる */
     if(!down&&hasSkill(u)){
       /* 技が使える印: 頭の上に「技」の札を浮かべる(手順書 2-7b)。溜まった瞬間は大きく出て縮む。溜まる途中は足元の細いバー */
@@ -8143,7 +8151,7 @@ function draw(){
     if(!nine(r[0],tgx,40,ww,13,[0,14,0,15],[0,3.8,0,4.1])){ctx.fillStyle=r[0]==='shurui_shu'?'rgba(150,40,24,.85)':'rgba(40,110,40,.85)';ctx.fillRect(tgx,40,ww,13);}
     uimg(o.p.replace(/^img\/ui\//,'').replace(/\.png$/,''),tgx+4,41.5,10,10);
     ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff3d6';ctx.fillText(r[1]+' ',tgx+16,46.8);
-    var ax=tgx+16+lw;w.split(/([▲▼]+)/).forEach(function(p){if(!p)return;ctx.fillStyle=/[▲▼]/.test(p)?'#ffd56a':'#fff3d6';ctx.fillText(p,ax,46.8);ax+=ctx.measureText(p).width;});
+    var ax=tgx+16+lw;w.split(/([▲▼]+)/).forEach(function(p){if(!p)return;if(/[▲▼]/.test(p)){ctx.lineWidth=2;ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(p,ax,46.8);ctx.fillStyle=sankakuIro(p);}else ctx.fillStyle='#fff3d6';ctx.fillText(p,ax,46.8);ax+=ctx.measureText(p).width;});
     ctx.restore();tgx+=ww+4;});});
   var bossE=null;for(i=0;i<G.enemies.length;i++)if(G.enemies[i].type==='boss'||G.enemies[i].type==='mid')bossE=G.enemies[i];
   if(bossE){var bp=Math.max(0,Math.min(1,bossE.hp/bossE.max)),bcol=bossE.type==='boss'?'#c0408a':'#d06a3a';
