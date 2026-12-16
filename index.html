@@ -4549,9 +4549,29 @@ var HORO={fl:.55,r:70,mawari:.5,ame:.8};
    mikata の割合で家来の列に落ち、ひとりに体力の1割の傷 */
 var RAI={every:7,yure:3,r:55,teki:.12,big:.03,stun:1,mikata:.2,kega:.1};
 /* 長柄足軽: osu=ふだんの押し返し、ushiro=二段叩きで後ろの敵を探す幅、技の壁は mae(前の列からの距離)・secs 秒・当たるたび kizu 倍の痛手と stun 秒の足止め(同じ敵には ma 秒おき) */
-var NAGAE={osu:8,ushiro:40,mae:70,secs:9,kizu:1.2,stun:.7,ma:1};
-function kabeTick(){var k=G.kabe,j;if(G.t>k.t||!alive(k.u)){if(k.osu)for(j=0;j<G.enemies.length;j++){var q0=G.enemies[j];if(q0.hp>0&&notBig(q0)&&q0.y>k.y-90){q0.y-=50;q0.stun=Math.max(q0.stun,.8);}}G.kabe=null;return;}
-  for(j=0;j<G.enemies.length;j++){var q=G.enemies[j];if(q.hp<=0||q.y+q.r<k.y||q.y-q.r>k.y+30||q.kabeT>G.t)continue;q.kabeT=G.t+NAGAE.ma;var o=atkOf(k.u,q);thrust(q.x,q.y,-Math.PI/2);hit(q,o.a*NAGAE.kizu*k.m,k.u,o.good);if(notBig(q))q.stun=Math.max(q.stun,NAGAE.stun);}}
+var NAGAE={osu:8,ushiro:40,mae:70,saku:34,secs:9,kizu:1.2,stun:.7,ma:1};
+/* 長柄の壁の穂先の高さ。柵が無事な間は柵の少し手前(敵の側、FENCE_Y-saku)。柵が無い時・破られた後は前の列の前(UY-mae)。
+   ユーザーの声「長柄槍兵のスキル、柵があると意味なくない？ 柵の少し手前に穂先が置かれるようにして」(2026-12-16)。
+   当たりは穂先から下へ30。柵に取り付いた敵(足元が FENCE_Y)にも、寄ってくる敵にも当たる */
+function kabeY(){return G.fence&&G.fence.hp>0?FENCE_Y-NAGAE.saku:UY-NAGAE.mae;}
+/* 長柄の壁の絵。槍の高さは移る時に0.2秒で滑らせる */
+function kabeDrawY(k){if(k.mvT==null)return k.y;var a=Math.min(1,(G.t-k.mvT)/.2);return k.y0+(k.y-k.y0)*a;}
+/* 長い柄と大きな穂先(図形で描く)。出る時は下から突き出し、消える時は引っ込む(0.22秒)。柵がある時は、柄の根元を柵の後ろ(味方の側)に置く */
+function drawKabe(){var k=G.kabe,ky=kabeDrawY(k),de=Math.min(1,(G.t-(k.t0==null?G.t-1:k.t0))/.22),ki=Math.max(0,Math.min(1,(k.t-G.t)/.22)),s=Math.min(de,ki),i,n=0;if(s<=0)return;
+  s=1-(1-s)*(1-s);var saku=G.fence&&G.fence.hp>0,ne=saku?FENCE_Y+26:ky+62;
+  ctx.save();ctx.lineCap='round';
+  for(var kx=12;kx<W;kx+=20,n++){var ty=ky-14+(n%2?4:0)+(1-s)*(ne-ky)*.8,bx=kx+(n%2?-5:5),by=ne+(1-s)*20,dx=kx-bx,dy=ty-by,dl=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/dl,uy=dy/dl,px=-uy,py=ux;
+    ctx.globalAlpha=Math.min(1,s*1.5);
+    ctx.strokeStyle='#3a2410';ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(kx-ux*19,ty-uy*19);ctx.stroke();   /* 柄(濃い縁取り) */
+    ctx.strokeStyle='#a5713c';ctx.lineWidth=2.8;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(kx-ux*19,ty-uy*19);ctx.stroke();
+    ctx.fillStyle='#8c1c12';ctx.beginPath();ctx.arc(kx-ux*20,ty-uy*20,3.3,0,6.283);ctx.fill();   /* 穂先の根元の朱の飾り */
+    ctx.fillStyle='#eef3f8';ctx.strokeStyle='#22262c';ctx.lineWidth=1.5;ctx.beginPath();   /* 穂先(笹の葉の形) */
+    ctx.moveTo(kx,ty);ctx.lineTo(kx-ux*9+px*5.5,ty-uy*9+py*5.5);ctx.lineTo(kx-ux*19,ty-uy*19);ctx.lineTo(kx-ux*9-px*5.5,ty-uy*9-py*5.5);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle='rgba(150,165,185,.9)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(kx-ux*3,ty-uy*3);ctx.lineTo(kx-ux*16,ty-uy*16);ctx.stroke();}
+  ctx.restore();}
+function kabeTick(){var k=G.kabe,j,ky=kabeY();if(ky!==k.y){k.y0=kabeDrawY(k);k.y=ky;k.mvT=G.t;}   /* 技の途中で柵が破られた・建て直された時は、その場で移る(絵は0.2秒で滑らせる) */
+  if(G.t>k.t||!alive(k.u)){if(k.osu)for(j=0;j<G.enemies.length;j++){var q0=G.enemies[j];if(q0.hp>0&&notBig(q0)&&q0.y>k.y-90){q0.y-=50;q0.stun=Math.max(q0.stun,.8);}}G.kabe=null;return;}
+  for(j=0;j<G.enemies.length;j++){var q=G.enemies[j];if(q.hp<=0||q.y+q.r<k.y||q.y-q.r>k.y+30||q.kabeT>G.t)continue;q.kabeT=G.t+NAGAE.ma;var o=atkOf(k.u,q);thrust(q.x,k.y-2,-Math.PI/2);hit(q,o.a*NAGAE.kizu*k.m,k.u,o.good);if(notBig(q))q.stun=Math.max(q.stun,NAGAE.stun);}}
 function raiTick(dt){if(G.raiT==null)G.raiT=RAI.every*.6;if(G.rai){G.rai.t-=dt;if(G.rai.t<=0)G.rai=null;}G.raiT-=dt;if(G.raiT>0)return;G.raiT=RAI.every+(Math.random()*2-1)*RAI.yure;
   var x,y,j,fr=[];for(j=0;j<5;j++)if(alive(G.units[j]))fr.push(G.units[j]);
   if(fr.length&&Math.random()<RAI.mikata){var u=fr[Math.floor(Math.random()*fr.length)];x=u.x;y=u.y;hurtUnit(u,u.max*RAI.kega);txt(u.x,u.y-80,'落雷','#fff6b0',true);}
@@ -5251,7 +5271,7 @@ function useSkill(u){
     else for(i=0;i<l.length;i++){var ne=l[i].e;if(notBig(ne)){ne.y-=wz(u)>=2?60:40;ne.stun=Math.max(ne.stun,.8);}thud(ne.x,ne.y-ne.r*.4,Math.min(.3,i*.02));}
     niouHiku(u);
   }else if(u.type==='nagae'){   /* 長柄の壁: 前の列の前(NAGAE.mae)に穂先をそろえ、secs 秒のあいだ踏み込んだ敵を止めて傷を負わせる */
-    u.atkT=.5;G.kabe={u:u,t:G.t+(wz(u)>=1?12:NAGAE.secs),y:UY-NAGAE.mae,m:wz(u)>=2?1.3:1,osu:wz(u)>=3};ring(u.x,UY-NAGAE.mae,60,'#f0d8b0');
+    u.atkT=.5;var ky0=kabeY();G.kabe={u:u,t0:G.t,t:G.t+(wz(u)>=1?12:NAGAE.secs),y:ky0,m:wz(u)>=2?1.3:1,osu:wz(u)>=3};ring(u.x,ky0,60,'#f0d8b0');
   }else if(u.type==='takajo'){   /* 鷹の群れ: 戦場の敵へ鷹が襲いかかり、あらぬ方へ迷わせる */
     var tkn=wz(u)>=1?8:6,tkm=wz(u)>=2?1.3:1,tks=wz(u)>=2?3:2;
     var tmure=function(sc){var tl=shuffle(inRange(u.x,u.y,900).filter(function(z){return z.e.y>=0;})).slice(0,tkn);
@@ -8258,6 +8278,7 @@ function draw(){
     sprite(dk,dd.x,dd.y+dh0*.42-(da<.18?Math.sin(da/.18*3.14)*5:0),dh,db||dd.oki?1:Math.min(1,(.7-da)/.3),dd.flip&&!db);
   }
   drawZones(now);
+  if(G.kabe)drawKabe();   /* 長柄の壁の槍は、敵と柵より奥に描く(柵の後ろから突き出て見え、敵の顔も隠さない) */
   var es=G.enemies.slice().sort(function(a,b){return a.y-b.y;}),sakuDone=false;
   for(i=0;i<es.length;i++){e=es[i];
     if(!sakuDone&&e.y>FENCE_Y){drawSaku(now);sakuDone=true;ctx.textAlign='center';ctx.textBaseline='middle';}   /* 柵は、柵より奥の敵の手前、柵を越えた敵の奥に描く */
@@ -8391,7 +8412,6 @@ function draw(){
   sakuBar();   /* 柵の耐久の棒は、爆ぜる火や火花より手前(2026-12-13。敵が柵に群がると、棒が火の下に隠れた) */
   // 天気の演出
   if(isAme(st.wx)){ctx.strokeStyle='rgba(190,215,255,.45)';ctx.lineWidth=1;ctx.beginPath();for(i=0;i<46;i++){var rx=(i*83+now*.09)%W,ry=(i*131+now*.75)%H;ctx.moveTo(rx,ry);ctx.lineTo(rx-3,ry+12);}ctx.stroke();}
-  if(G.kabe){ctx.save();ctx.strokeStyle='#d8c8a0';ctx.lineWidth=2;for(var kx=14;kx<W;kx+=16){ctx.beginPath();ctx.moveTo(kx,G.kabe.y+26);ctx.lineTo(kx+5,G.kabe.y-4);ctx.stroke();ctx.fillStyle='#eef2f6';ctx.beginPath();ctx.moveTo(kx+5,G.kabe.y-4);ctx.lineTo(kx+2,G.kabe.y+2);ctx.lineTo(kx+8,G.kabe.y+1);ctx.fill();}ctx.restore();}   /* 長柄の壁の穂先 */
   if(G.rai){var ra=Math.min(1,G.rai.t/.35);ctx.fillStyle='rgba(235,240,255,'+(.28*ra)+')';ctx.fillRect(0,0,W,H);   /* 嵐の雷: 画面が白く光り、上から稲妻 */
     ctx.strokeStyle='rgba(255,250,200,'+ra+')';ctx.lineWidth=3.5;ctx.beginPath();var lx=G.rai.x+30,ly=-10,sg=7;ctx.moveTo(lx,ly);
     for(i=1;i<=sg;i++){var fq=i/sg;lx=G.rai.x+(1-fq)*30+(i<sg?Math.sin(G.rai.sd+i*2.3)*16:0);ly=-10+(G.rai.y+10)*fq;ctx.lineTo(lx,ly);}ctx.stroke();}
