@@ -792,13 +792,39 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .sgrid.oo .desc{min-height:0;margin:.15em 0 .5em;white-space:nowrap}
 .sgrid.oo button.kau.en{min-width:0;width:100%;max-width:6.2em}
 button.kau.en{min-width:6em;font-weight:800}
-.honfuda,.kaeru{position:relative;margin:0;padding:.5em .5em .75em}
-.honfuda::after,.kaeru::after{content:'';position:absolute;left:.5em;right:.5em;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(168,135,63,.7),transparent)}
-.honfuda{display:flex;align-items:center;gap:.6em}
-.honfuda .hidari{flex:1;min-width:0;text-align:left}
-.honfuda .na{font:900 1.05em var(--min);letter-spacing:.15em;color:#ffe2a0}
-.honfuda .desc{margin-top:.2em;font:700 .68em/1.45 var(--go);color:#cfc4ad}
-.honfuda .zumi{font:800 .8em var(--go);color:#9fdc8a}
+.kaeru{position:relative;margin:0;padding:.5em .5em .75em}
+.kaeru::after{content:'';position:absolute;left:.5em;right:.5em;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(168,135,63,.7),transparent)}
+/* 本編の巻の売り場(2026-12-17 案B): いちばん上に、巻物を斜めに左、名と中身と値段の札を右。買った後は1行に畳む。
+   Safari のため、絵は % 幅の img にせず背景で置き、回すのは transform だけ(動きは付けない) */
+.honmise{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 .55em;margin:.5em 0 .7em;padding:.2em .1em .3em;text-align:left}
+.honmise::after{content:'';position:absolute;left:.5em;right:.5em;bottom:-.35em;height:1px;background:linear-gradient(90deg,transparent,rgba(168,135,63,.7),transparent)}
+.honmise .makiw{flex:0 0 9.2em;height:9em;position:relative}
+.honmise .maki{position:absolute;left:50%;top:50%;width:13em;height:3.6em;margin:-1.8em 0 0 -6.5em;transform:rotate(-58deg);filter:drop-shadow(0 .5em .7em rgba(0,0,0,.7))}
+.honmise .maki::before{content:"";position:absolute;left:-14%;right:-14%;top:-80%;bottom:-80%;background:radial-gradient(ellipse,rgba(255,200,90,.42) 0%,rgba(255,170,60,.14) 42%,transparent 70%);pointer-events:none}
+.honmise .maki i{position:absolute;display:block;background:center/100% 100% no-repeat;pointer-events:none}
+.honmise .maki .hon{left:0;top:0;right:0;bottom:0;background-image:url(img/ui/maki_hon.png)}
+.honmise .maki .himo{left:50%;top:-1.1em;width:3.46em;height:4.8em;margin-left:-1.73em;background-image:url(img/ui/maki_himo.png)}
+.honmise .migi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.honmise .na{font:900 1.55em/1.1 var(--min);letter-spacing:.2em;color:#ffe2a0;text-shadow:0 0 .4em rgba(255,190,80,.6)}
+.honmise .omo{margin:.4em 0 0;font:800 1em/1.35 var(--min);color:#fff6df;letter-spacing:.05em;text-shadow:0 0 .5em rgba(255,190,80,.45)}
+.honmise .soe{margin:.35em 0 0;display:flex;flex-wrap:wrap;gap:0 .2em;font:700 .72em/1.6 var(--go);color:#e8d9b4}
+.honmise .soe span+span::before{content:"・";color:#a8873f;margin-right:.2em}
+.honmise .soe span:nth-child(3){flex-basis:100%}
+.honmise .soe span:nth-child(3)::before{content:none}
+#ovShop .honmise button.honkau{margin:.55em 0 0;width:9.17em;height:2.75em;min-width:0;padding:0 0 0 .1em;border:0;border-image:none;border-radius:0;background:url(img/ui/btn_kettei.png) center/100% 100% no-repeat;box-shadow:none;font:900 1.2em var(--go);letter-spacing:.06em;color:#3a1d0a;text-shadow:0 .04em 0 rgba(255,240,205,.55);white-space:nowrap;filter:drop-shadow(0 0 .6em rgba(255,200,90,.6))}
+#ovShop .honmise button.honkau:disabled{filter:grayscale(.5) brightness(.75);opacity:1}
+.honmise.mochi{justify-content:center;gap:.45em;margin:.45em 0 .55em;padding:.1em 0 .4em}
+.honmise.mochi .ko{width:3.3em;height:.92em;background:url(img/ui/maki_hon.png) center/100% 100% no-repeat;flex-shrink:0}
+.honmise.mochi .t{font:700 .82em var(--go);color:#cfc4ad}
+.honmise.mochi .t b{font:900 1.12em var(--min);color:#ffe2a0;letter-spacing:.12em;margin-right:.35em}
+/* 買えなかった時・許し待ちの1行。押した買い物の下に出て、次に何かを押すと消える */
+.urikotae{flex-basis:100%;margin:.35em .5em 1.4em;font:700 .75em/1.45 var(--go);text-align:center;color:#e9a58f}
+.urikotae.machi{color:#ffd56a}
+.honmise .urikotae{margin:.4em 0 .1em}
+.urimado .kotae.machi{color:#ffd56a}
+/* 文書の入口(殻がある時だけ)。購入の復元の下に小さな下線の字 */
+.bunsho{display:flex;justify-content:center;flex-wrap:wrap;gap:.2em 1em;margin:0 0 1em}
+#ovShop .bunsho button{width:auto;height:auto;min-width:0;margin:0;padding:.2em 0;border:0;border-image:none;border-radius:0;background:none;box-shadow:none;filter:none;font:700 .68em var(--go);color:#a99d86;text-decoration:underline;text-underline-offset:.2em;text-shadow:none}
 .kaeru .kazu{display:flex;align-items:center;justify-content:center;gap:.7em;margin:.5em 0 .3em}
 #ovShop .kaeru .kazu button{margin:0;width:2.3em;height:2.3em;padding:0 0 .1em;border:0;border-image:none;background:url(img/ui/maru_btn.png) center/contain no-repeat;color:#ffe2a0;font:900 1.25em/1 var(--go);display:flex;align-items:center;justify-content:center}
 #ovShop .kaeru .kazu button:disabled{filter:grayscale(1) brightness(.6);opacity:1}
@@ -4165,15 +4191,15 @@ if(DEV){var tmq=/[?&]tameshi=(\d+)/.exec(window.location?window.location.search:
 /* ===== アプリの殻との口 Hashi(2026-12-16。画面はまだ使わない) =====
    ゲームから頼むのはここだけ: kau(商品)・fukugen()・kokoku(戦)・yomu()・kaku()・nedan()。どれも Promise で {ok,...} を返す。
    殻(iOS の WebView)へは window.webkit.messageHandlers.tono.postMessage({id,k,p})、答えは殻が window.tonoKotae(id,結果) を呼ぶ。
-   殻が無い時は Hashi=null(売り場も広告も出さない)。DEV だけ ?hashi=kari(いつも成功)・ng(失敗)・yame(途中でやめた)の仮の橋で試せる。体験版は作らない。
+   殻が無い時は Hashi=null(売り場も広告も出さない)。DEV だけ ?hashi=kari(いつも成功)・ng(失敗)・yame(途中でやめた)・machi(買う時だけ保護者の許し待ち)の仮の橋で試せる。体験版は作らない。
    買えた時の結果 {ok,tori:取引の番号,kan:'hon'|'sekai'|'tenka',kai:買う通貨の枚数}。商品の名は仮に hon・sekai・tenka・kai3・kai10・kai25。同じ取引の番号は2度数えない(S.hashiTori) */
 var Hashi=(function(){
   if(TAIKEN)return null;
-  var w=window,mh=w.webkit&&w.webkit.messageHandlers&&w.webkit.messageHandlers.tono,q=w.location?w.location.search:'',kari=DEV&&((/[?&]hashi=(kari|ng|yame)/.exec(q)||[])[1]);
+  var w=window,mh=w.webkit&&w.webkit.messageHandlers&&w.webkit.messageHandlers.tono,q=w.location?w.location.search:'',kari=DEV&&((/[?&]hashi=(kari|ng|yame|machi)/.exec(q)||[])[1]);
   if(!mh&&!kari)return null;
   var ban=0,machi={};
   w.tonoKotae=function(id,r){var f=machi[id];if(!f)return;delete machi[id];f(r||{ok:false});};
-  function kariKotae(k,p){if(kari==='ng')return {ok:false,err:'kari'};if(kari==='yame')return {ok:false,yame:true};
+  function kariKotae(k,p){if(k!=='nedan'){if(kari==='ng')return {ok:false,err:'kari'};if(kari==='machi'&&k==='kau')return {ok:false,machi:true};if(kari==='yame')return {ok:false,yame:true};}   /* 値段はどの仮の橋でも届く(売り場を試せるように) */
     if(k==='kau'){var m=/^kai(\d+)$/.exec(p.id);return {ok:true,tori:'kari_'+Date.now()+'_'+ban,kai:m?+m[1]:0,kan:m?null:p.id};}
     if(k==='fukugen')return {ok:true,kan:{hon:kanOf().hon,sekai:kanOf().sekai}};
     if(k==='yomu')return {ok:true,hozon:null};
@@ -4197,7 +4223,7 @@ var Hashi=(function(){
    kai: 遅れて届いた買い物(同じ取引は kauUke が二度数えない)。開いている売り場を描き直す。torikeshi: 払い戻しで巻を取り消す。
    ura: 画面を離れる・広告の前(音を止め、まとめ待ちの保存をすぐ送る)。mae: 画面に戻った・広告の後(音をまた鳴らす) */
 if(Hashi)window.tonoShirase=function(k,r){r=r||{};
-  if(k==='kai'){kauUke(r);if(r.ok&&!r.nidome){var so=$('ovShop');if(so&&so.classList.contains('on'))showShop();}}
+  if(k==='kai'){kauUke(r);if(r.ok&&!r.nidome){uriKotae=null;var so=$('ovShop');if(so&&so.classList.contains('on'))showShop();}}
   else if(k==='torikeshi'){var kn=kanOf();if(r.kan==='hon'||r.kan==='tenka')kn.hon=0;if(r.kan==='sekai'||r.kan==='tenka')kn.sekai=0;save();var so2=$('ovShop');if(so2&&so2.classList.contains('on'))showShop();}
   else if(k==='ura'){hozonSugu();if(OTO.ctx&&OTO.ctx.state==='running'&&OTO.ctx.suspend)OTO.ctx.suspend();}
   else if(k==='mae'){if(OTO.ctx&&OTO.ctx.state!=='running'&&!document.hidden&&OTO.ctx.resume)OTO.ctx.resume();}};
@@ -4231,14 +4257,15 @@ function michiEl(n,modoru){var m=el('div','michi'),st=el('div','setsu');st.appen
       st.className='setsu kotae';st.lastChild.textContent=r&&r.yame?'広告を最後まで見ると、出陣できます':'広告を読めませんでした。少し待って、もう一度お試しくだされ';});});
   f.appendChild(ab);f.appendChild(hb);m.appendChild(f);return m;}
 /* 本編の巻の板。閉じるのは × だけ(外側を押しても Esc でも閉じない) */
-function honIta(sumi){var ov=document.querySelector('.ov.on')||$('ovHome'),c=el('div','urimado'),bx=el('div','bx');
+function honIta(sumi,soto){var ov=document.querySelector('.ov.on')||$('ovHome'),c=el('div','urimado'),bx=el('div','bx');
   var x=maruShirushi(btn('tojiru','×',function(){if(c.parentNode)c.parentNode.removeChild(c);}));if(x.setAttribute)x.setAttribute('aria-label','閉じる');bx.appendChild(x);
   bx.appendChild(el('h3',null,'本編の巻'));var ul=el('ul');
   ['第11〜100戦が、すべて遊べる','広告が出なくなる','2倍速と、蔵のただ開け1日2回'].forEach(function(t){ul.appendChild(el('li',null,t));});bx.appendChild(ul);
   var ne=el('div','ne',nedanJi('hon'));bx.appendChild(ne);
   var kt=el('div','kotae'),bs=el('div','btns'),kb=btn('go','買う',function(){if(kb.disabled||!NEDAN)return;kb.disabled=true;kt.textContent='';
     Hashi.kau('hon').then(function(r){kb.disabled=false;if(r&&r.ok){oto('koban');if(c.parentNode)c.parentNode.removeChild(c);if(sumi)sumi();return;}
-      if(!(r&&r.yame))kt.textContent='買えませんでした。もう一度お試しくだされ';});});
+      var kj=uriKotaeJi(r);if(soto){if(kj){if(c.parentNode)c.parentNode.removeChild(c);soto(kj);}return;}
+      kt.textContent=kj?kj.t:'';kt.className='kotae'+(kj&&kj.c==='machi'?' machi':'');});});
   kb.disabled=!NEDAN;nedanYomu(function(){ne.textContent=nedanJi('hon');kb.disabled=false;});   /* 値段が見えるまで買えない */
   bs.appendChild(kb);bx.appendChild(bs);bx.appendChild(kt);c.appendChild(bx);ov.appendChild(c);}
 /* 替える前の確かめ。替えた後は戻せないので、一押し挟む。閉じるのは「やめる」「替える」だけ */
@@ -4249,19 +4276,29 @@ function kaeruKakunin(n,sumi){var o=$('ovShop'),c=el('div','urimado'),bx=el('div
   bs.appendChild(btn('go','替える',function(){if(c.parentNode)c.parentNode.removeChild(c);if(kaiKaeru(n)){oto('koban');}if(sumi)sumi();}));
   bx.appendChild(bs);c.appendChild(bx);o.appendChild(c);}
 var kaeruN=1;
-/* よろず屋の売り場: 本編の巻の札、大判の売り物3つ、大判を小判に替える口、購入の復元 */
+/* 買えなかった時の言葉(2026-12-17 ユーザーの了承)。やめた時は何も出さない。uriKotae は売り場に出している1行 {k:'hon'|'kai',t,c} */
+var uriKotae=null;
+function uriKotaeJi(r){if(r&&r.ok)return null;if(r&&r.yame)return null;
+  if(r&&r.machi)return {t:'保護者の許しを待っております。許しが出ると届きます',c:'machi'};
+  return {t:'買えませんでした。少し置いて、もう一度お試しくだされ',c:'ng'};}
+function uriKotaeEl(p,k){if(uriKotae&&uriKotae.k===k)p.appendChild(el('div','urikotae '+uriKotae.c,uriKotae.t));}
+/* 本編の巻の売り場(案B)。値段はストアから届いた物を出し、届くまでは押せない。札を押すと本編の巻の板(honIta) */
+function honMise(nk){var d;
+  if(kanOf().hon){d=el('div','honmise mochi');d.appendChild(el('i','ko'));var t=el('div','t');t.appendChild(el('b',null,'本編の巻'));t.appendChild(document.createTextNode('お持ちです'));d.appendChild(t);nk.appendChild(d);return;}
+  d=el('div','honmise');var w=el('div','makiw'),mk=el('div','maki');mk.appendChild(el('i','hon'));mk.appendChild(el('i','himo'));w.appendChild(mk);d.appendChild(w);
+  var m=el('div','migi');m.appendChild(el('div','na','本編の巻'));m.appendChild(el('div','omo','第11〜100戦が、すべて遊べる'));
+  var so=el('div','soe');['広告なし','2倍速','蔵のただ開け 1日2回'].forEach(function(x){so.appendChild(el('span',null,x));});m.appendChild(so);
+  var hb=btn('honkau',nedanJi('hon'),function(){if(hb.disabled||!NEDAN)return;honIta(showShop,function(kj){uriKotae={k:'hon',t:kj.t,c:kj.c};showShop();});});
+  var na=function(){hb.textContent=nedanJi('hon');hb.setAttribute('aria-label','本編の巻 '+nedanJi('hon'));};na();hb.disabled=!NEDAN;nedanYomu(function(){na();hb.disabled=false;});
+  m.appendChild(hb);d.appendChild(m);uriKotaeEl(d,'hon');nk.appendChild(d);}
+/* よろず屋の売り場(下の方): 大判の売り物3つ、大判を小判に替える口、購入の復元、文書の入口。本編の巻はいちばん上(honMise) */
 function uribaShop(nk){
-  var kan=kanOf();nk.appendChild(el('div','shmi','本編の巻'));var hf=el('div','honfuda'),hl=el('div','hidari');
-  hl.appendChild(el('div','desc','第11〜100戦がすべて遊べる。広告なし。2倍速と、蔵のただ開け1日2回'));hf.appendChild(hl);
-  if(kan.hon)hf.appendChild(el('div','zumi','持っています'));
-  else{var hb=btn('kau en',nedanJi('hon'),function(){if(NEDAN)honIta(showShop);});hb.disabled=!NEDAN;hf.appendChild(hb);nedanYomu(function(){hb.textContent=nedanJi('hon');hb.disabled=false;});}
-  nk.appendChild(hf);
   nk.appendChild(el('div','shmi','大判'));var g=el('div','sgrid oo');
   [3,10,25].forEach(function(m){var id='kai'+m,c=el('div','it'),pc=el('div','pic'),im=el('img');im.alt='';im.src='img/ui/ooban_'+m+'.png';pc.appendChild(im);pc.appendChild(el('b',null,'×'+m));c.appendChild(pc);
     c.appendChild(el('div','na','大判 '+m+'枚'));c.appendChild(el('div','desc','→ 小判 '+kanmaU(m*KAI_BAI)+'枚'));
-    var b=btn('kau en',nedanJi(id),function(){if(b.disabled||!NEDAN)return;b.disabled=true;Hashi.kau(id).then(function(r){b.disabled=false;if(r&&r.ok){oto('koban');showShop();}});});
+    var b=btn('kau en',nedanJi(id),function(){if(b.disabled||!NEDAN)return;b.disabled=true;Hashi.kau(id).then(function(r){b.disabled=false;if(r&&r.ok){oto('koban');showShop();return;}var kj=uriKotaeJi(r);if(kj){uriKotae={k:'kai',t:kj.t,c:kj.c};showShop();}});});
     b.disabled=!NEDAN;nedanYomu(function(){b.textContent=nedanJi(id);b.disabled=false;});c.appendChild(b);g.appendChild(c);});
-  nk.appendChild(g);
+  nk.appendChild(g);uriKotaeEl(nk,'kai');
   var ar=S.kai||0;kaeruN=Math.max(1,Math.min(kaeruN,ar||1));
   nk.appendChild(el('div','shmi','大判を小判に替える'));var kr=el('div','kaeru');var kz=el('div','kazu'),nn=el('div','n',String(ar?kaeruN:0)),kw=el('div','kawari');
   function kaku(){nn.textContent=String(ar?kaeruN:0);kw.innerHTML='';kw.appendChild(document.createTextNode('大判 '));kw.appendChild(el('b',null,(ar?kaeruN:0)+'枚'));kw.appendChild(document.createTextNode(' → 小判 '));kw.appendChild(el('b',null,kanmaU((ar?kaeruN:0)*KAI_BAI)+'枚'));
@@ -4271,7 +4308,8 @@ function uribaShop(nk){
   var kb=btn('kau','替える',function(){if(ar)kaeruKakunin(kaeruN,showShop);});kr.appendChild(kb);kaku();nk.appendChild(kr);
   var fk=el('div','fukugen'),ft=el('div','kotae'),fb=btn('sm','購入の復元',function(){if(fb.disabled)return;fb.disabled=true;ft.textContent='';
     Hashi.fukugen().then(function(r){fb.disabled=false;if(r&&r.ok){var had=kanOf().hon;showShop();var t=$('ovShop').querySelector('.fukugen .kotae');if(t)t.textContent=had?'買った巻を戻しました':'戻す物はありませんでした';}else ft.textContent='戻せませんでした。もう一度お試しくだされ';});});
-  fk.appendChild(fb);fk.appendChild(ft);nk.appendChild(fk);}
+  fk.appendChild(fb);fk.appendChild(ft);nk.appendChild(fk);
+  var bs=el('div','bunsho');[['privacy','プライバシーポリシー'],['kiyaku','利用規約'],['tokushou','特定商取引法の表記']].forEach(function(x){bs.appendChild(btn('',x[1],function(){Hashi.hiraku(x[0]);}));});nk.appendChild(bs);}
 /* 保存データが決まったら、いる家来の絵を読む */
 S.owned.forEach(loadUnit);
 
@@ -8021,6 +8059,9 @@ function showShop(){
   var kn=el('div','kane');kn.appendChild(el('i'));kn.appendChild(document.createTextNode(String(S.koban).replace(/\B(?=(\d{3})+$)/g,',')));kn.appendChild(el('small',null,'枚'));
   if(uriba()){var kns=el('div','kanes'),ko=el('div','kane oo');ko.appendChild(el('i'));ko.appendChild(document.createTextNode(String(S.kai||0)));ko.appendChild(el('small',null,'枚'));ko.setAttribute('aria-label','大判 '+(S.kai||0)+'枚');kns.appendChild(kn);kns.appendChild(ko);ue.appendChild(kns);}else ue.appendChild(kn);o.appendChild(ue);
   var nk=el('div','naka'),g=el('div','sgrid');o.appendChild(nk);
+  if(uriba())honMise(nk);
+  /* 買えなかった時の1行は、次に何かを押すと消す(押した物の答えはその後に出し直す) */
+  if(!o.__uriKesu){o.__uriKesu=function(){if(!uriKotae)return;uriKotae=null;[].forEach.call(o.querySelectorAll('.urikotae'),function(x){if(x.parentNode)x.parentNode.removeChild(x);});};o.addEventListener('click',o.__uriKesu,true);}
   /* 家来の札(第KERAI_OPEN戦に勝ってから)。買った家来は消える。初めて並んだときは、僧兵の「召し抱える」に指さしの印 */
   var keraiTb=null,kk=Object.keys(KERAI_KAU).filter(function(t){return S.owned.indexOf(t)<0&&keraiNarabu(t);});
   if(keraiKaeru()&&kk.length){nk.appendChild(el('div','shmi','家来を召し抱える'));var kg=el('div','sgrid kerai-kau');
