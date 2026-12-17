@@ -2144,11 +2144,20 @@ var OTO={ctx:null,shu:null,se:null,bgm:null,noi:null,last:{},nNow:0,MAX:10,KAN:.
    数は、戦の中で曲が効果音の束より 0〜4dB 小さくなるよう、測って合わせた(2026-12-17) */
 var OTO_BGM_V={ikusa:.6,ikusa2:.6,shura:.6,sekai:.6,busho:.6,nobunaga:.6,sokai:.6};
 var OTO_SE_V={sen:.45,hoka:1};
+/* 戦の中の効果音を、音ごとにさらに下げる倍率(2026-12-17 ユーザーの声「まだ効果音が大きい」)。戦の間だけ、OTO_VOL に掛けて鳴らす(城の画面の音は変えない)。
+   1発ずつ、遊びの中と同じつなぎ(親 .8 → 圧縮 → 戦の下げ .45 → 歯止め)で鳴らし、0.04秒ごとの平均のいちばん大きい所を、戦の曲(ikusa .6)の平均に対して測って合わせた。
+   壱の組(何度も鳴る音: 攻め・技・敵が倒れる・柵が削られる・弾ける・守りの兵・札・起きる・小判)は曲より 5.5dB 小さく、矢と手裏剣は消えないよう 4.5dB 小さく。
+   弐の組(大筒・焙烙・道具・痺れ薬・柵が壊れる・殿や家来の痛手・波の太鼓)は曲より 1.5dB 小さく。参の組(節目: 出陣・来襲・奥義・中ボスや武将が倒れる・勝ち・負け)は曲より 1.5dB 大きく。
+   下げた音は圧縮のしきいより下に入るので、倍率の通りに下がる(圧縮は重なった時の束だけを丸める) */
+var OTO_SEN_BAI={kiri:.298,tsuki:.318,teppo:.286,kusari:.36,tekiTaore:.419,sakuKezuru:.357,sakuDan:.229,hajiki:.486,waza:.223,wazaDai:.219,kaifuku:.357,fudaDeru:.254,fudaErabu:.417,keraiOkiru:1,koban:.28,ya:.493,shuriken:.646,
+ oozutsu:.27,horoku:.262,dogu_bomb:.208,dogu_herb:.295,dogu_trap:.457,dogu_taiko:.201,dogu_noroshi:.2,dogu_hyakusho:.365,dogu_revive:.396,shibire:.238,sakuKowa:.271,tonoItade:.368,keraiTaore:.305,nami:.221,
+ shutsujin:.272,bushoRaishu:.346,taigunRaishu:.37,ougi:.5,bossTaore:.357,kachi:.427,make:.336};
+function otoSenNaka(){return OTO.seV===OTO_SE_V.sen;}
 /* 曲を下げるのは、この音だけ(技や柵・道具では下げない)。下げ幅は OTO_SAGE_W(曲をこの割合に) */
 var OTO_SAGERU={shutsujin:1,bushoRaishu:1,taigunRaishu:1,ougi:1,bossTaore:1,kachi:1,make:1,kura:1};
 var OTO_SAGE_W=.65;
-function otoBasho(k){if(!k)return;var sen=OTO_BGM_V[k]!=null;OTO.bgmV=sen?OTO_BGM_V[k]:OTO.BGM_V;OTO.seV=sen?OTO_SE_V.sen:OTO_SE_V.hoka;
-  if(!OTO.ctx)return;var t=OTO.ctx.currentTime;[[OTO.bgm,OTO.bgmV],[OTO.seAto,OTO.seV]].forEach(function(a){var g=a[0].gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(a[1],t,.15);});}
+function otoBasho(k){if(!k)return;var sen=OTO_BGM_V[k]!=null,hairu=sen&&!otoSenNaka();OTO.bgmV=sen?OTO_BGM_V[k]:OTO.BGM_V;OTO.seV=sen?OTO_SE_V.sen:OTO_SE_V.hoka;
+  if(!OTO.ctx)return;var t=OTO.ctx.currentTime;[[OTO.bgm,OTO.bgmV,.15],[OTO.seAto,OTO.seV,hairu?.01:.15]].forEach(function(a){var g=a[0].gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(a[1],t,a[2]);});}   /* 戦に入る時は効果音の下げをすぐ効かせる(出陣の法螺貝が城の大きさで鳴らないように) */
 function otoSeV(sen){OTO.seV=sen?OTO_SE_V.sen:OTO_SE_V.hoka;if(OTO.seAto){var t=OTO.ctx.currentTime,g=OTO.seAto.gain;g.cancelScheduledValues(t);g.setValueAtTime(OTO.seV,t);}}
 var OTO_MACHI=false;   /* 起動の画面で音のあり・なしを選ぶまでは true。その間は音の箱を開かない(音を1つも鳴らさない)。音のファイルの読み込みは先に進める */
 function otoHajime(){
@@ -2377,7 +2386,7 @@ function otoYomu(){if(typeof fetch!=='function'||typeof location==='undefined'||
 var OTO_VOL={botan:.4,modoru:.4,dame:.45,koban:.5,kura:.6,hanko:.55,danUp:.6,shutsujin:.9,nami:.75,bushoRaishu:1,taigunRaishu:1,kachi:.9,make:.85,kiri:.4,tsuki:.4,ya:.4,teppo:.5,oozutsu:.55,horoku:.5,shuriken:.35,kusari:.4,waza:.7,wazaDai:.8,ougi:.95,kaifuku:.55,shibire:.65,fudaDeru:.6,fudaErabu:.5,tekiTaore:.35,bossTaore:.8,sakuKezuru:.45,sakuKowa:.8,sakuDan:.55,hajiki:.4,tonoItade:.5,keraiTaore:.6,keraiOkiru:.6,dogu_herb:.7,dogu_bomb:.7,dogu_trap:.7,dogu_taiko:.7,dogu_noroshi:.7,dogu_hyakusho:.7,dogu_revive:.7};
 /* よく鳴る音は、素材の頭からこの秒だけ鳴らして絞る(長い音が重なって濁らないように)。表に無い音は終わりまで */
 var OTO_KIRU={kiri:.3,tsuki:.3,ya:.3,shuriken:.3,kusari:.35,tekiTaore:.28,sakuKezuru:.35,hajiki:.3,oozutsu:.9,horoku:.8,sakuDan:.5,keraiTaore:.6};
-function otoFile(n,t){var b=OTO.buf[n];if(!b)return 0;var c=OTO.ctx,k=n.slice(3),s=c.createBufferSource(),g=c.createGain(),v=OTO_VOL[k]!=null?OTO_VOL[k]:.6,L=OTO_KIRU[k],d=b.duration;
+function otoFile(n,t){var b=OTO.buf[n];if(!b)return 0;var c=OTO.ctx,k=n.slice(3),s=c.createBufferSource(),g=c.createGain(),v=(OTO_VOL[k]!=null?OTO_VOL[k]:.6)*(otoSenNaka()&&OTO_SEN_BAI[k]!=null?OTO_SEN_BAI[k]:1),L=OTO_KIRU[k],d=b.duration;
   s.buffer=b;g.gain.setValueAtTime(v,t);s.connect(g);g.connect(OTO.se);s.start(t);
   if(L&&L<d){g.gain.setValueAtTime(v,t+L-.06);g.gain.linearRampToValueAtTime(0,t+L);s.stop(t+L+.02);d=L;}
   s.onended=function(){try{g.disconnect();}catch(er){}};return d;}
@@ -4411,7 +4420,7 @@ function homeShura(n,ik){var k=el('div','hsk'),ok=shuraDekiru(n);
   k.appendChild(fu);k.appendChild(sh);k.nuri=nuri;return k;}
 function homeShuraWake(ik,s){var h=ik.querySelector('.hskw');if(!h){h=el('div','hskw');ik.appendChild(h);}h.textContent=s;h.classList.add('on');
   clearTimeout(h._t);h._t=setTimeout(function(){h.classList.remove('on');},2400);}
-function startBattle(n,shura){oto('shutsujin');bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));
+function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('shutsujin');   /* 曲を先に(戦の大きさにしてから法螺貝) */
   gaOkuru('stage_start',{stage:n});
   emakiInit();var st=sokaiOf(n)?sokaiSt(STAGES[n-1]):STAGES[n-1];G=null;layout();Object.keys(SIDE).forEach(loadSide);S.owned.forEach(loadUnit);if(n===1)loadUnit('ashigaru');loadArmy(armyOf(n));ieYomu();loadBg(st);ougiYomu(S.helper);ET.boss=bossOf(st)||BOSS.yoshimoto;if(st.boss)loadBoss(bimg(ET.boss.img));
   G={st:st,shura:!!shura&&shuraDekiru(n),mode:'play',units:[null,null,null,null,null,null,null,null],enemies:[],fx:[],dead:[],kills:0,kt:{all:0,fz:0,br:0,u:0,fp:0,at:0,ky:0,kn:0,tt:0,mt:0,uc:0,mk:0,mf:0},nextPick:10,pickGap:14,later:[],ougi:null,gauge:0,gmax:helperNeed(0),helpN:0,
