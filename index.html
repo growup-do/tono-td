@@ -2458,7 +2458,13 @@ var MURYO_N=10;
 function kanOf(){return S.kan||(S.kan={hon:0,sekai:0});}
 function senAku(n){if(n<=MURYO_N||PAID_TEST)return true;var k=kanOf();if(n<=HONPEN_N?k.hon:k.sekai)return true;return !!(S.kokoku&&S.kokoku[n]);}
 var KAI_BAI=100;
-function kaiKaeru(n){n=Math.floor(n);if(!(n>0)||(S.kai||0)<n)return false;S.kai-=n;S.koban+=n*KAI_BAI;save();return true;}
+function kaiKaeru(n){n=Math.floor(n);kaiChou();if(!(n>0)||(S.kai||0)<n)return false;var b=kaiTanmatsu();S.kaiKaeta[b]=(S.kaiKaeta[b]||0)+n;kaiChou();S.koban+=n*KAI_BAI;save();return true;}
+/* 大判の帳面(2026-12-17 iPhone アプリの設計 4章)。S.kaiKatta={取引の番号:買った枚数}、S.kaiKaeta={端末の印:替えた枚数の累計}。
+   持っている大判 S.kai は「買った合計 − 替えた合計」(0 を下回らない)。2台の記録を合わせる時、殻は帳面を足し合わせて数え直す(払った物が消えない)。
+   帳面の無い前の記録は、その時の S.kai を「前から持っていた分」(mae)として帳面に入れる(枚数は減らない) */
+function kaiTanmatsu(){var k=window.TONO_KARA&&window.TONO_KARA.tanmatsu;return k?String(k):'web';}
+function kaiChou(){if(!S)return;if(!S.kaiKatta||typeof S.kaiKatta!=='object'){S.kaiKatta={};if((S.kai||0)>0)S.kaiKatta.mae=Math.floor(S.kai);}if(!S.kaiKaeta||typeof S.kaiKaeta!=='object')S.kaiKaeta={};
+  var a=0,b=0;Object.keys(S.kaiKatta).forEach(function(x){a+=Math.max(0,+S.kaiKatta[x]||0);});Object.keys(S.kaiKaeta).forEach(function(x){b+=Math.max(0,+S.kaiKaeta[x]||0);});S.kai=Math.max(0,a-b);}
 function canFast(){return !!G&&(TAIKEN||isPaid());}   /* 体験版は、だれでも2倍速を使える(錠前なし。2026-12-11 ユーザーの決め直し「体験版は2倍速使えるようにしたい」) */
 function isFast(){return canFast()&&!!S.fast;}
 var S=null,G=null;
@@ -4130,10 +4136,14 @@ S=fresh();
 /* 保存の入れ物の版 v(2026-12-16 売り場の土台で 3)。前の記録は読む時にここで移す。前の物は消さない(paid は残して見ない)。
    v3: 買った巻 kan、広告で開いた戦 kokoku(作業場で第11戦より先まで勝っていた戦は、開いたままにする。ディレクションの決め)、買う通貨 kai(遊んで得る小判 koban とは別の持ち物。名前は未定)、殻の取引の番号 hashiTori */
 function hozonUtsusu(o){if((o.v||0)>=3)return o;if(!o.kan)o.kan={hon:o.paid?1:0,sekai:0};if(!o.kokoku)o.kokoku={};for(var n=MURYO_N+1;n<=(o.cleared||0);n++)o.kokoku[n]=1;if(!(o.kai>=0))o.kai=0;if(!o.hashiTori)o.hashiTori=[];o.v=3;return o;}
-function load(){try{var t=window.localStorage.getItem(KEY);if(t){var o=JSON.parse(t);if(o&&o.lv&&o.lv.tono){S=hozonUtsusu(o);if(!S.items)S.items={};if(!S.kiroku)S.kiroku={sen:0,uchi:0,kara:S.cleared||0};   /* 結びの巻物の記録。前の記録には数えが無いので、今の所(kara)から数え始める(2026-12-11) */if(S.cleared>=1)S.tonoSkill=true;if(!S.helpers)S.helpers=[];S.helpers=S.helpers.filter(function(k){return HELPERS[k];});STAGES.forEach(function(q){var hk=q.boss===true?'yoshimoto':q.boss;if(hk&&HELPERS[hk]&&q.n<=(S.cleared||0)&&S.helpers.indexOf(hk)<0)S.helpers.push(hk);});   /* 後からお助けに加わった武将(孫市・久秀など 2026-12-11)を、もう勝っている人にも渡す */if(S.helpTut==null)S.helpTut=S.helperUsed?2:0;STAGES.forEach(function(q){var hk=q.boss===true?'yoshimoto':q.boss;if(hk&&HELPERS[hk]&&q.n<=S.cleared&&S.helpers.indexOf(hk)<0)S.helpers.push(hk);if(q.reward&&q.n<=S.cleared&&S.owned.indexOf(q.reward)<0){S.owned.push(q.reward);if(!S.lv[q.reward])S.lv[q.reward]={l:joinLv(),x:0};}});   /* 新しい家来が増える前に先へ進んでいた人にも、勝った戦の家来を加える */}}}catch(e){}}
+function load(){try{var t=window.localStorage.getItem(KEY);if(t){var o=JSON.parse(t);if(o&&o.lv&&o.lv.tono){S=hozonUtsusu(o);kaiChou();if(!S.items)S.items={};if(!S.kiroku)S.kiroku={sen:0,uchi:0,kara:S.cleared||0};   /* 結びの巻物の記録。前の記録には数えが無いので、今の所(kara)から数え始める(2026-12-11) */if(S.cleared>=1)S.tonoSkill=true;if(!S.helpers)S.helpers=[];S.helpers=S.helpers.filter(function(k){return HELPERS[k];});STAGES.forEach(function(q){var hk=q.boss===true?'yoshimoto':q.boss;if(hk&&HELPERS[hk]&&q.n<=(S.cleared||0)&&S.helpers.indexOf(hk)<0)S.helpers.push(hk);});   /* 後からお助けに加わった武将(孫市・久秀など 2026-12-11)を、もう勝っている人にも渡す */if(S.helpTut==null)S.helpTut=S.helperUsed?2:0;STAGES.forEach(function(q){var hk=q.boss===true?'yoshimoto':q.boss;if(hk&&HELPERS[hk]&&q.n<=S.cleared&&S.helpers.indexOf(hk)<0)S.helpers.push(hk);if(q.reward&&q.n<=S.cleared&&S.owned.indexOf(q.reward)<0){S.owned.push(q.reward);if(!S.lv[q.reward])S.lv[q.reward]={l:joinLv(),x:0};}});   /* 新しい家来が増える前に先へ進んでいた人にも、勝った戦の家来を加える */}}}catch(e){}}
 var TRIAL=false;
-function save(){if(TRIAL)return;try{window.localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-load();
+function save(){if(TRIAL)return;try{window.localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}hozonYoyaku();}
+/* 殻へ保存を送る(2026-12-17 iPhone アプリの設計 2章の1)。1秒まとめて Hashi.kaku()。殻から ura(画面を離れる)が来たら、待たずにすぐ送る。殻が無い時(Web)は何もしない */
+var HOZON_T=null;
+function hozonYoyaku(){if(typeof Hashi==='undefined'||!Hashi||HOZON_T)return;HOZON_T=setTimeout(function(){HOZON_T=null;Hashi.kaku();},1000);}
+function hozonSugu(){if(!Hashi)return;if(HOZON_T){clearTimeout(HOZON_T);HOZON_T=null;}if(!TRIAL)Hashi.kaku();}
+load();kaiChou();   /* 帳面の無い新しい記録にも、空の帳面を持たせる */
 /* 開発用: アドレスに ?all=1 を付けると、全コマ所持・全ステージ解放で始まる(記録は保存しない) */
 if(DEV&&/[?&]all=1/.test(window.location?window.location.search:'')){TRIAL=true;S=fresh();S.tonoSkill=true;S.cleared=PLAY_N;S.koban=500;if(!/[?&]coach=1/.test(window.location.search)){S.helpTut=2;S.swapTut=true;S.seenSide={hyakusho:true,yagura:true,ronin:true};S.buguSeen=1;S.tsutoSeen=1;S.tsutoIntro=1;}   /* 案内は ?all=1&coach=1 のときだけ出す */
   
@@ -4178,10 +4188,25 @@ var Hashi=(function(){
     kokoku:function(n){return tanomu('kokoku',{n:n}).then(function(r){if(r&&r.ok){(S.kokoku=S.kokoku||{})[n]=1;save();}return r;});},
     yomu:function(){return tanomu('yomu');},
     kaku:function(){return tanomu('kaku',{hozon:JSON.stringify(hozonSoto())});},
-    nedan:function(){return tanomu('nedan');}};
+    nedan:function(){return tanomu('nedan');},
+    furue:function(k){return tanomu('furue',{k:k});},
+    okiteru:function(on){return tanomu('okiteru',{on:!!on});},
+    hiraku:function(k){return tanomu('hiraku',{k:k});}};
 })();
+/* 殻から本体への知らせ(2026-12-17 iPhone アプリの設計 2章)。殻か仮の橋がある時だけ作る。
+   kai: 遅れて届いた買い物(同じ取引は kauUke が二度数えない)。開いている売り場を描き直す。torikeshi: 払い戻しで巻を取り消す。
+   ura: 画面を離れる・広告の前(音を止め、まとめ待ちの保存をすぐ送る)。mae: 画面に戻った・広告の後(音をまた鳴らす) */
+if(Hashi)window.tonoShirase=function(k,r){r=r||{};
+  if(k==='kai'){kauUke(r);if(r.ok&&!r.nidome){var so=$('ovShop');if(so&&so.classList.contains('on'))showShop();}}
+  else if(k==='torikeshi'){var kn=kanOf();if(r.kan==='hon'||r.kan==='tenka')kn.hon=0;if(r.kan==='sekai'||r.kan==='tenka')kn.sekai=0;save();var so2=$('ovShop');if(so2&&so2.classList.contains('on'))showShop();}
+  else if(k==='ura'){hozonSugu();if(OTO.ctx&&OTO.ctx.state==='running'&&OTO.ctx.suspend)OTO.ctx.suspend();}
+  else if(k==='mae'){if(OTO.ctx&&OTO.ctx.state!=='running'&&!document.hidden&&OTO.ctx.resume)OTO.ctx.resume();}};
+/* 振動(furue)と、戦の間だけ画面を消さない(okiteru)。殻が無い時は何もしない */
+function furue(k){if(Hashi)Hashi.furue(k);}
+var OKITERU=false;
+function okiteru(on){on=!!on;if(!Hashi||OKITERU===on)return;OKITERU=on;Hashi.okiteru(on);}
 function kauUke(r){if(!r||!r.ok)return r;var T=S.hashiTori||(S.hashiTori=[]);if(r.tori){if(T.indexOf(r.tori)>=0){r.nidome=true;return r;}T.push(r.tori);}
-  var k=kanOf();if(r.kan==='hon'||r.kan==='tenka')k.hon=1;if(r.kan==='sekai'||r.kan==='tenka')k.sekai=1;if(r.kai>0)S.kai=(S.kai||0)+r.kai;save();return r;}
+  var k=kanOf();if(r.kan==='hon'||r.kan==='tenka')k.hon=1;if(r.kan==='sekai'||r.kan==='tenka')k.sekai=1;if(r.kai>0){kaiChou();S.kaiKatta[r.tori||('nashi_'+Date.now())]=r.kai;kaiChou();}save();return r;}
 function fukugenUke(r){if(r&&r.ok&&r.kan){var k=kanOf();if(r.kan.hon)k.hon=1;if(r.kan.sekai)k.sekai=1;save();}return r;}
 /* 端末の外へ出す保存。音のあり・なしと2倍速の入り切りは端末ごとの物なので除く */
 var HOZON_TANMATSU=['mute','fast'];
@@ -4420,7 +4445,7 @@ function homeShura(n,ik){var k=el('div','hsk'),ok=shuraDekiru(n);
   k.appendChild(fu);k.appendChild(sh);k.nuri=nuri;return k;}
 function homeShuraWake(ik,s){var h=ik.querySelector('.hskw');if(!h){h=el('div','hskw');ik.appendChild(h);}h.textContent=s;h.classList.add('on');
   clearTimeout(h._t);h._t=setTimeout(function(){h.classList.remove('on');},2400);}
-function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('shutsujin');   /* 曲を先に(戦の大きさにしてから法螺貝) */
+function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('shutsujin');furue('karui');okiteru(true);   /* 曲を先に(戦の大きさにしてから法螺貝) */
   gaOkuru('stage_start',{stage:n});
   emakiInit();var st=sokaiOf(n)?sokaiSt(STAGES[n-1]):STAGES[n-1];G=null;layout();Object.keys(SIDE).forEach(loadSide);S.owned.forEach(loadUnit);if(n===1)loadUnit('ashigaru');loadArmy(armyOf(n));ieYomu();loadBg(st);ougiYomu(S.helper);ET.boss=bossOf(st)||BOSS.yoshimoto;if(st.boss)loadBoss(bimg(ET.boss.img));
   G={st:st,shura:!!shura&&shuraDekiru(n),mode:'play',units:[null,null,null,null,null,null,null,null],enemies:[],fx:[],dead:[],kills:0,kt:{all:0,fz:0,br:0,u:0,fp:0,at:0,ky:0,kn:0,tt:0,mt:0,uc:0,mk:0,mf:0},nextPick:10,pickGap:14,later:[],ougi:null,gauge:0,gmax:helperNeed(0),helpN:0,
@@ -5415,7 +5440,7 @@ function useSkill(u){
 function useHelper(){
   if(!S.helper||G.gauge<G.gmax||G.ougi)return;
   if(!S.helperUsed){S.helperUsed=true;save();}else G.helpN++;
-  G.gmax=helperNeed(G.helpN);G.gauge=0;oto('ougi');G.ougi=ougiHajime(S.helper);
+  G.gmax=helperNeed(G.helpN);G.gauge=0;oto('ougi');furue('omoi');G.ougi=ougiHajime(S.helper);
 }
 function helperHit(hk){
   var i,e;G.shake=.45;
@@ -6869,7 +6894,7 @@ function sodatsu(win){
     xpTasu(u,v,maxL);out.push({t:u.type,l0:l0,x0:x0,l1:u.lvl,x1:u.xp/need(u.lvl)});});
   return out;
 }
-function finish(win){bgmKake(null);oto(win?'kachi':'make');
+function finish(win){bgmKake(null);oto(win?'kachi':'make');furue(win?'kachi':'make');okiteru(false);
   gaOkuru(win?'stage_clear':'stage_lose',{stage:G.st.n});
   S.senKazu=(S.senKazu||0)+1;
   if(!S.kiroku)S.kiroku={sen:0,uchi:0,kara:S.cleared||0};S.kiroku.sen++;S.kiroku.uchi+=G.kills||0;   /* 結びの巻物の「戦った数」「討った敵」。終えた戦だけ(途中で退いた戦は数えない。senKazu と同じ) */   /* 【3】終えた戦の数(絵巻の話の解け方に使う。途中で退いた戦は quitBattle なので数えない) */
@@ -7478,7 +7503,7 @@ function tenshuBossen(o,st,ik,e){
 function showHome(){bgmKake('shiro');var kidoNow=bootTitle;   /* 起動の画面(音のあり・なし)を出している間は、務めの説明や案内の吹き出しを出さない。選んだ後に showHome を組み直して出す(2026-12-11 務めの札が起動の画面の後ろに透けていた) */
   if(!bootTitle&&keraiOld()){G=null;showGuide('kerai',showHome);return;}
   if(!bootTitle&&buguOld()){G=null;showGuide('bugu',showHome);return;}
-  G=null;hideAll();resetArmed=false;emakiOiTsuki();
+  G=null;okiteru(false);hideAll();resetArmed=false;emakiOiTsuki();
   if(TAIKEN&&S.cleared>=PLAY_N&&!S.taikenMita&&!bootTitle)setTimeout(taikenMadaMiseru,700);
   var o=$('ovHome');o.innerHTML='';o.classList.remove('yoru','bossen');o.classList.add('tenshu');
   /* 作業場だけ: 城の画面の隅に、読んでいる版(置き場がこの index.html を最後に替えた日時)を薄い字で出す。遊んだ版をディレクションが確かめるため(2026-12-11)。体験版とアプリの中(http でない所)には出さない */
@@ -7637,10 +7662,10 @@ function showStageList(){
     if(open&&ikusaJo(st.n)){sm.appendChild(joShirushi());b.classList.add('jomae');}   /* 売り場: 広告か本編の巻で開く戦に錠の印 */
     if(!open)b.disabled=true;b.addEventListener('click',function(){homeSel=st.n;homeQuiet=true;showHome();});g.appendChild(b);if(st.n===homeSel)selB=b;});
   /* 表の終わりまで遊べる時も、次の章(5戦)を「支度中」で見せる。名前と戦場はまだ無いので、戦場は最後の戦のものを暗くして使い、名は「？」 */
-  if(PLAY_N>=STAGES.length){var n0=STAGES.length,lb=bgFileOf(STAGES[n0-1]);nk.appendChild(el('div','shou','まだ見ぬ敵 第'+(n0+1)+'〜'+(n0+5)+'戦'));g=el('div','grid');nk.appendChild(g);
+  if(PLAY_N>=STAGES.length&&(DEV||TAIKEN)){var n0=STAGES.length,lb=bgFileOf(STAGES[n0-1]);nk.appendChild(el('div','shou','まだ見ぬ敵 第'+(n0+1)+'〜'+(n0+5)+'戦'));g=el('div','grid');nk.appendChild(g);
     for(var si=n0+1;si<=n0+5;si++){var sb=el('button','shitaku'),ss=el('span','sam');ss.style.backgroundImage='url(img/'+lb+'.jpg)';ss.appendChild(el('span','shitaku_mi','支度中'));sb.appendChild(ss);
       sb.appendChild(el('span','no','第'+si+'戦'));sb.appendChild(el('span','nm','？'));sb.disabled=true;g.appendChild(sb);}}
-  nk.appendChild(el('p','sub',TAIKEN?'体験版(第1〜'+PLAY_N+'戦。第'+(PLAY_N+1)+'戦から先は iPhone アプリで・制作中)':'試作版(第1〜'+PLAY_N+'戦。第'+(PLAY_N+1)+'戦から先は支度中)'));
+  if(DEV||TAIKEN)nk.appendChild(el('p','sub',TAIKEN?'体験版(第1〜'+PLAY_N+'戦。第'+(PLAY_N+1)+'戦から先は iPhone アプリで・制作中)':'試作版(第1〜'+PLAY_N+'戦。第'+(PLAY_N+1)+'戦から先は支度中)'));
   if(YARINAOSHI){var rs=btn('sm','最初からやり直す',function(){if(!resetArmed){resetArmed=true;rs.textContent='もう一度押すと記録を消します';return;}S=fresh();save();homeSel=0;showHome();});
   rs.style.marginTop='.4em';nk.appendChild(rs);}   /* 試作版だけ(YARINAOSHI) */
   o.appendChild(m);
