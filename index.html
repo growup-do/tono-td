@@ -7597,13 +7597,19 @@ function showHome(){bgmKake('shiro');var kidoNow=bootTitle;   /* 起動の画面
 }
 /* 城の画面の案内。札 nb だけ明るく残し、吹き出しで言う。暗い所は押しを素通しにして、下の札をそのまま押せる。fn は吹き出しを押したときに開く画面 */
 function coachHome(o,nb,build,done,fn){
-  if(!nb.getBoundingClientRect||!o.getBoundingClientRect)return;var c=el('div','coach');if(!c.style||!c.style.setProperty)return;
+  if(!nb.getBoundingClientRect||!o.getBoundingClientRect)return;
+  /* 日々の務めの説明(.tsutohajime)が出ている間は待つ。重ねると吹き出しが「承知」を隠していた(2026-12-17) */
+  if(o.querySelector&&o.querySelector('.tsutohajime')){setTimeout(function(){if(o.classList.contains('on')&&document.body.contains(nb)&&!o.querySelector('.coach'))coachHome(o,nb,build,done,fn);},500);return;}
+  var c=el('div','coach');if(!c.style||!c.style.setProperty)return;
   var r=nb.getBoundingClientRect(),rs=o.getBoundingClientRect();
   c.style.setProperty('--cx',(r.left+r.width/2-rs.left)+'px');c.style.setProperty('--cy',(r.top+r.height/2-rs.top)+'px');
   c.appendChild(el('div','yami'));c.appendChild(el('div','wa'));
   var f=el('div','fukidashi');build(f);c.appendChild(f);
   f.addEventListener('click',function(){done();if(c.parentNode)c.parentNode.removeChild(c);fn();});
-  nb.addEventListener('click',done);
+  /* 札そのものを押した時も、旗(done)を立ててから画面を開く。札の元の押し口より先に走るよう、親 o の捕まえの段で受ける(2026-12-17 札を押すと、開いた画面に光が出なかった) */
+  if(o.__coachCap)o.removeEventListener('click',o.__coachCap,true);
+  o.__coachCap=function(e){if(!nb.contains(e.target))return;o.removeEventListener('click',o.__coachCap,true);o.__coachCap=null;done();};
+  o.addEventListener('click',o.__coachCap,true);
   c.style.pointerEvents='none';f.style.pointerEvents='auto';o.appendChild(c);
   /* 吹き出しを札の真上に寄せ、三角を札の真ん中に合わせる */
   var mid=r.left+r.width/2-rs.left,fw=f.offsetWidth||220,fl=Math.max(8,Math.min(rs.width-fw-8,mid-fw*.72));
@@ -8016,13 +8022,13 @@ function showShop(){
   if(uriba()){var kns=el('div','kanes'),ko=el('div','kane oo');ko.appendChild(el('i'));ko.appendChild(document.createTextNode(String(S.kai||0)));ko.appendChild(el('small',null,'枚'));ko.setAttribute('aria-label','大判 '+(S.kai||0)+'枚');kns.appendChild(kn);kns.appendChild(ko);ue.appendChild(kns);}else ue.appendChild(kn);o.appendChild(ue);
   var nk=el('div','naka'),g=el('div','sgrid');o.appendChild(nk);
   /* 家来の札(第KERAI_OPEN戦に勝ってから)。買った家来は消える。初めて並んだときは、僧兵の「召し抱える」に指さしの印 */
-  var kk=Object.keys(KERAI_KAU).filter(function(t){return S.owned.indexOf(t)<0&&keraiNarabu(t);});
+  var keraiTb=null,kk=Object.keys(KERAI_KAU).filter(function(t){return S.owned.indexOf(t)<0&&keraiNarabu(t);});
   if(keraiKaeru()&&kk.length){nk.appendChild(el('div','shmi','家来を召し抱える'));var kg=el('div','sgrid kerai-kau');
     kk.forEach(function(t){var b0=UT[t],c=el('div','it'),pc=el('div','pic'),im=el('img');im.alt='';im.src='img/ui/icon_'+t+'.png';pc.appendChild(im);c.appendChild(pc);
       c.appendChild(el('div','na',b0.name));c.appendChild(el('div','desc',b0.desc.split('。')[0]));
       var b=btn('kau','',function(){if(buyKerai(t)){var tut=S.keraiTut===1;if(tut){S.keraiTut=2;save();}showShop();var tdk=function(){emakiKaiTodoke(t,showShop);};if(tut)kaiTutBox(t,tdk);else tdk();}});b.appendChild(el('i'));b.appendChild(document.createTextNode(KERAI_KAU[t]+' で雇う'));
       if(S.koban<KERAI_KAU[t])b.disabled=true;
-      if(S.keraiTut===1&&t===keraiMe()){b.classList.add('hikaru');c.appendChild(el('span','yubi','▶'));}
+      if(S.keraiTut===1&&t===keraiMe())keraiTb=b;
       c.appendChild(b);kg.appendChild(c);});
     nk.appendChild(kg);nk.appendChild(el('div','shmi','道具'));}
   nk.appendChild(g);
@@ -8035,7 +8041,14 @@ function showShop(){
   if(uriba())uribaShop(nk);
   var sh=el('div','shita');sh.appendChild(btn('','戻る',showHome));o.appendChild(sh);
   o.classList.add('on');shopNaka=nk;nk.scrollTop=st0;
+  if(keraiTb)keraiHikari(o,nk,keraiTb);
 }
+/* 初めて家来が並んだ時: 雇う家来の「雇う」を、柵と同じ形(まわりを暗くして押す所だけ光らせる)で示す。札が見えない所にあれば見える所まで送ってから。送られたら光も付いて動く(2026-12-17 小さな ▶ をやめた) */
+function keraiHikari(o,nk,b){var nr=nk.getBoundingClientRect(),br=b.getBoundingClientRect();
+  if(br.top<nr.top+8||br.bottom>nr.bottom-8)nk.scrollTop+=br.top-nr.top-Math.max(8,(nr.height-br.height)/3);
+  var c=coachIn(o,b);if(!c)return;
+  var awase=function(){if(!c.parentNode){nk.removeEventListener('scroll',awase);return;}var r=b.getBoundingClientRect(),rs=o.getBoundingClientRect();c.style.setProperty('--cx',(r.left+r.width/2-rs.left)+'px');c.style.setProperty('--cy',(r.top+r.height/2-rs.top)+'px');};
+  nk.addEventListener('scroll',awase);}
 /* 初めて家来を買ったときの案内。次の戦の出陣の札に出ることを、札の形で見せる。閉じるのは「わかった」だけ */
 function kaiTutBox(t,then){var o=$('ovShop'),c=el('div','kaitut'),bx=el('div','bx');   /* 説明と「出陣」の囲みはやめ、絵と名前だけ(ユーザーの注文) */
   var f=el('div','kao'),im=el('img');im.alt='';im.src='img/ui/icon_'+t+'.png';f.appendChild(im);f.appendChild(el('b',null,UT[t].name+'を召し抱えた'));bx.appendChild(f);
@@ -8093,10 +8106,10 @@ function coachIn(o,target,title,body){   /* title と body を渡さなければ
   c.style.setProperty('--cx',(r.left+r.width/2-rs.left)+'px');c.style.setProperty('--cy',(r.top+r.height/2-rs.top)+'px');
   var y=el('div','yami');y.style.background='radial-gradient(ellipse '+(r.width/2+14)+'px '+(r.height/2+14)+'px at var(--cx) var(--cy),rgba(0,0,0,0) 80%,rgba(5,6,12,.8) 100%)';c.appendChild(y);
   var w=el('div','wa');w.style.width=(r.width+30)+'px';w.style.height=(r.height+20)+'px';w.style.margin='-'+(r.height/2+10)+'px 0 0 -'+(r.width/2+15)+'px';c.appendChild(w);
-  c.style.pointerEvents='none';o.appendChild(c);if(!body)return;
+  c.style.pointerEvents='none';o.appendChild(c);if(!body)return c;
   var f=el('div','fukidashi');f.appendChild(el('span','mi',title));var p=el('div');p.innerHTML=body;f.appendChild(p);c.appendChild(f);
   var mid=r.left+r.width/2-rs.left,fw=f.offsetWidth||220,fh=f.offsetHeight||90,fl=Math.max(8,Math.min(rs.width-fw-8,mid-fw*.72));
-  f.style.right='auto';f.style.left=fl+'px';f.style.bottom='auto';f.style.top=Math.max(8,r.top-rs.top-fh-22)+'px';f.style.setProperty('--sx',Math.max(16,Math.min(fw-16,mid-fl))+'px');
+  f.style.right='auto';f.style.left=fl+'px';f.style.bottom='auto';f.style.top=Math.max(8,r.top-rs.top-fh-22)+'px';f.style.setProperty('--sx',Math.max(16,Math.min(fw-16,mid-fl))+'px');return c;
 }
 
 /* ================= 入力 ================= */
