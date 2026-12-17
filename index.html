@@ -4225,7 +4225,7 @@ var Hashi=(function(){
 if(Hashi)window.tonoShirase=function(k,r){r=r||{};
   if(k==='kai'){kauUke(r);if(r.ok&&!r.nidome){uriKotae=null;var so=$('ovShop');if(so&&so.classList.contains('on'))showShop();}}
   else if(k==='torikeshi'){var kn=kanOf();if(r.kan==='hon'||r.kan==='tenka')kn.hon=0;if(r.kan==='sekai'||r.kan==='tenka')kn.sekai=0;save();var so2=$('ovShop');if(so2&&so2.classList.contains('on'))showShop();}
-  else if(k==='ura'){hozonSugu();if(OTO.ctx&&OTO.ctx.state==='running'&&OTO.ctx.suspend)OTO.ctx.suspend();}
+  else if(k==='ura'){hozonSugu();uraTeishi();if(OTO.ctx&&OTO.ctx.state==='running'&&OTO.ctx.suspend)OTO.ctx.suspend();}
   else if(k==='mae'){if(OTO.ctx&&OTO.ctx.state!=='running'&&!document.hidden&&OTO.ctx.resume)OTO.ctx.resume();}};
 /* 振動(furue)と、戦の間だけ画面を消さない(okiteru)。殻が無い時は何もしない */
 function furue(k){if(Hashi)Hashi.furue(k);}
@@ -5887,6 +5887,7 @@ function enshutsuTick(dt){
   if(G.ougi){G.ougi.t-=dt;if(G.ougi.e&&G.ougiB)G.ougiB.e=.9-G.ougi.t;if(!G.ougi.hit&&G.ougi.t<=(G.ougi.e?0:.3)){G.ougi.hit=1;helperHit(G.ougi.k);}tickFx(dt);if(G.shake>0)G.shake-=dt;if(G.ougi.t<=0)G.ougi=null;else return true;}
   return false;}
 function update(dt){
+  if(G.uraTeishi&&!G.ougi&&!G.bossIn&&!G.coach){showPause();return;}   /* 離れていた間の場面が終わったら、一時停止の幕を出して待つ */
   if(G.fence){var fh=G.fence.hp;if(G.fhO!=null&&fh<G.fhO){if(fh<=0)oto('sakuKowa');else if(G.sakuTata)oto('sakuKezuru');}G.fhO=fh;G.sakuTata=false;}   /* 柵の音 */
   G.nukaY=nukaOn(G.st)?nukaAt():null;   /* ぬかるみの当たり(背景の泥の帯) */
   /* 奥義の場面の間は戦いを止める(エフェクトだけ進める)。終わりぎわに効き目を出す */
@@ -6435,8 +6436,14 @@ function otoBtn(){var b=el('button','oto'),im=el('img');im.alt='';b.appendChild(
   b.addEventListener('click',function(e){if(e&&e.stopPropagation)e.stopPropagation();otoKirikae();});hyoji();return b;}
 /* 音のあり・なしを切り替える(城の帯・一時停止の幕・戦の中の丸の、どれから押しても同じ)。音ありにした時は鳴らす支度もする(音なしで始めた人が、後から音ありにしても鳴るように) */
 function otoKirikae(){S.mute=!S.mute;save();if(!S.mute)otoHajime();otoMute();otoBtnNaosu();if(!S.mute&&BGMS.k&&!BGMS.src&&!BGMS.id)bgmKake(BGMS.k,true);}   /* 音なしの間は曲を読まないので、音を出すに替えた時に読む */
+/* 画面を離れた時(アプリを裏に回す・Safari でほかのタブへ移る)は、戻った時にすぐ戦が動かないよう、一時停止の幕を出しておく(2026-12-17)。
+   「次の一手」・置き場所選び・説明・案内(G.coach)の間は、もともと時計が止まっているので出さない。勝敗が決まった後(cheer・end)も出さない。
+   奥義や武将の登場の場面の間に離れた時は、その場面が終わってから出す(G.uraTeishi)。広告と買う窓は戦の外で開くので、ここには来ない */
+function uraTeishi(){if(!G||G.mode!=='play'||G.coach)return;if(G.ougi||G.bossIn){G.uraTeishi=true;return;}showPause();}
+document.addEventListener('visibilitychange',function(){if(document.hidden)uraTeishi();});
 function showPause(){
   if(!G||G.mode!=='play')return;
+  G.uraTeishi=false;
   holdEnd(false);G.mode='pause';quitArmed=false;
   var o=$('ovTut'),st=G.st;o.innerHTML='';
   var pn=panel(o,'一時停止');pn.classList.add('teishi');sakujiNi(pn.querySelector('h2'),'daiji_ichiji');
