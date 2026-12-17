@@ -2144,7 +2144,7 @@ function otoHajime(){
   if(c){if(c.state!=='running'&&!document.hidden&&c.resume)c.resume();return;}
   var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{c=OTO.ctx=new AC();}catch(er){OTO.ctx=null;return;}
-  OTO.shu=c.createGain();OTO.shu.gain.value=(typeof S!=='undefined'&&S&&S.mute)?0:1;
+  OTO.shu=c.createGain();OTO.shu.gain.value=otoKesu()?0:1;
   var cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=10;cp.ratio.value=8;cp.attack.value=.003;cp.release.value=.2;
   OTO.shu.connect(cp);cp.connect(c.destination);
   OTO.se=c.createGain();OTO.se.gain.value=.8;OTO.se.connect(OTO.shu);
@@ -2157,8 +2157,10 @@ function otoHajime(){
 }
 ['touchend','click','keydown'].forEach(function(t){document.addEventListener(t,otoHajime,true);});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&OTO.ctx&&OTO.ctx.state==='running'&&OTO.ctx.suspend)OTO.ctx.suspend();});
-function otoMute(){if(OTO.shu)OTO.shu.gain.setTargetAtTime(S.mute?0:1,OTO.ctx.currentTime,.02);}
-function otoOk(){return !!(OTO.ctx&&OTO.ctx.state==='running'&&!(S&&S.mute));}
+/* 音を消しているか。音の一覧(?oto=1)を開いている間は、保存の音なし(S.mute)に関わらず鳴らす(S.mute は書き換えない) */
+function otoKesu(){return !OTO.ichiran&&typeof S!=='undefined'&&!!S&&!!S.mute;}
+function otoMute(){if(OTO.shu)OTO.shu.gain.setTargetAtTime(otoKesu()?0:1,OTO.ctx.currentTime,.02);}
+function otoOk(){return !!(OTO.ctx&&OTO.ctx.state==='running'&&!otoKesu());}
 /* 技や来襲の音が鳴る間は、BGM を少し下げる */
 function otoSage(sec){if(!OTO.bgm)return;var t=OTO.ctx.currentTime,g=OTO.bgm.gain;g.cancelScheduledValues(t);g.setTargetAtTime(OTO.BGM_V*.4,t,.05);g.setTargetAtTime(OTO.BGM_V,t+sec,.3);}
 /* 部品: 音の高さ(f)の音と、ざらざらの音 */
@@ -2290,17 +2292,17 @@ function bgmKake(k,force,gousei){if(BGMS.k===k&&!force&&(BGMS.id||BGMS.src||!OTO
 OTO.bgmRaw={};OTO.bgmYomi={};
 function bgmYomu(fn){if(OTO.buf[fn]||OTO.bgmYomi[fn]||OTO_ARU.indexOf(fn)<0)return;
   if(OTO.bgmRaw[fn]){bgmNaosu(fn);return;}
-  if(OTO_MACHI||(typeof S!=='undefined'&&S&&S.mute))return;   /* 起動の画面で音のあり・なしを選ぶまでと、音なしの間は読まない */
+  if(OTO_MACHI||otoKesu()||(typeof bootTitle!=='undefined'&&bootTitle))return;   /* 起動の画面で音のあり・なしを選ぶまで(起動の画面を組む前の showHome の分も)と、音なしの間は読まない */
   if(typeof fetch!=='function'||typeof location==='undefined')return;
   OTO.bgmYomi[fn]='yomi';OTO.kind[fn]='yomi';
-  fetch('oto/'+fn+OTO_EXT+'?v='+(OTO_HAN[fn]||1)).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){OTO.bgmYomi[fn]=null;OTO.bgmRaw[fn]=ab;bgmNaosu(fn);},function(){OTO.bgmYomi[fn]=null;OTO.kind[fn]='gousei';});}
+  fetch('oto/'+fn+OTO_EXT+'?v='+(OTO_HAN[fn]||1)).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){OTO.bgmYomi[fn]=null;OTO.bgmRaw[fn]=ab;bgmNaosu(fn);},function(){OTO.bgmYomi[fn]=null;OTO.kind[fn]='shippai';});}   /* 読めない時は「失敗」(一覧に出す) */
 function bgmNaosu(fn){var c=OTO.ctx,ab=OTO.bgmRaw[fn];if(!c||!ab||OTO.buf[fn]||OTO.bgmYomi[fn])return;
   if(!BGMS.k||bgmFileMei(BGMS.k)!==fn)return;   /* もう別の場面。直さない */
   OTO.bgmYomi[fn]='naoshi';
   var ok=function(b){OTO.bgmYomi[fn]=null;OTO.kind[fn]='file';
         if(!BGMS.k||bgmFileMei(BGMS.k)!==fn)return;   /* 直している間に場面が替わった。鳴らさず手放す */
         OTO.buf[fn]=b;var kr=OTO_BGM_KURI[fn];if(kr&&kr[1]<=b.duration+.01)OTO.loop[fn]={s:kr[0],e:Math.min(kr[1],b.duration),atama:0};else otoLoopMiru(fn,b);bgmKake(BGMS.k,true);},
-      ng=function(){OTO.bgmYomi[fn]=null;OTO.kind[fn]='gousei';};
+      ng=function(){OTO.bgmYomi[fn]=null;OTO.kind[fn]='shippai';};   /* 音の形に直せない時も「失敗」 */
   try{var p=c.decodeAudioData(ab.slice(0),ok,ng);if(p&&p.catch)p.catch(ng);}catch(er){ng();}}   /* slice: 直すと元の入れ物が空になるので、写しを渡す */
 function bgmTebanasu(keep){Object.keys(OTO.buf).forEach(function(n){if(n.indexOf('bgm_')===0&&n!==keep&&OTO.buf[n]){OTO.buf[n]=null;}});}
 /* 曲の終わりと頭を重ねる秒(曲ごと)。0・無しは、頭と終わりの無音を除いた間をそのままくり返す。曲が届いて、切れ目が目立つ時にだけ入れる */
@@ -2376,17 +2378,38 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
   var tx=(b.textContent||'')+(b.getAttribute('aria-label')||'');oto(/戻る|閉じる|やめる/.test(tx)||b.classList.contains('tojiru')?'modoru':'botan');},true);
 document.addEventListener('pointerdown',function(e){var b=e.target&&e.target.closest&&e.target.closest('button');if(b&&(b.disabled||b.classList.contains('dame'))){otoHajime();oto('dame');}},true);
 /* 音の一覧の画面(DEV の時だけ、アドレスに ?oto=1)。1つずつ押して聞ける。閉じるのは「閉じる」のボタンだけ */
-function otoShirushi(n){var x=OTO.kind[n];return x==='file'?' [ファイル]':(x==='yomi'?(OTO.ctx?' [読み中]':' [タップ待ち]'):' [合成]');}
+function otoShirushi(n){var x=OTO.kind[n];if(x==='shippai')return ' [失敗]';if(!x&&n&&n.indexOf('bgm_')===0&&OTO_ARU.indexOf(n)>=0)return OTO.buf[n]===null?' [手放した。押すと直す]':' [押すと読む]';return x==='file'?' [ファイル]':(x==='yomi'?(OTO.ctx?' [読み中]':' [タップ待ち]'):' [合成]');}
 function otoIchiran(){var o=document.getElementById('otoIchiran');if(o)o.remove();o=el('div','otoichi');o.id='otoIchiran';
-  var p=el('div','otoban');p.appendChild(el('h2',null,'音の一覧(試し)'));p.appendChild(el('p','sub','押すと鳴る。初めの1回は音を始めるため、もう一度押す事がある。[ファイル] は oto/ の音、[合成] はコードで作った音'));var ko=el('button','otob','印を新しくする');ko.addEventListener('click',function(ev){ev.stopPropagation();otoIchiran();});p.appendChild(ko);
+  /* 開いている間は、起動の画面を隠して音の箱を開けるようにし、音なしの保存でも鳴らす。開いた時の城の曲は止め、押した物だけを鳴らす(2026-12-17 ユーザーの声: 一覧のどれを押しても鳴らない) */
+  if(!OTO.ichiran){OTO.ichiranMachi=OTO_MACHI;OTO_MACHI=false;OTO.ichiran=true;var kd=document.querySelector('.kido');if(kd)kd.style.display='none';}
+  bgmKake(null);otoMute();
+  var p=el('div','otoban');p.appendChild(el('h2',null,'音の一覧(試し)'));p.appendChild(el('p','sub','押すと鳴る。[ファイル] は oto/ の音、[合成] はコードで作った音。曲は押してから読むので、鳴り出すまで少し間があく'));
+  var jo=el('p','sub','');jo.style.fontWeight='bold';p.appendChild(jo);
+  var ko=el('button','otob','印を新しくする');ko.addEventListener('click',function(ev){ev.stopPropagation();otoIchiran();});p.appendChild(ko);
+  var kyokuBt=[],seBt=[];   /* 効果音のボタンの印も、音の箱ができたら書き替える */   /* 曲のボタン: [ボタン, 元の文, ファイル名, 合成か] */
+  var oshita=null;
+  var kyokuB=function(par,moji,fn,gousei,kakeru){var b=el('button','otob',moji+otoShirushi(fn));b.addEventListener('click',function(ev){ev.stopPropagation();otoHajime();oshita={b:b,fn:fn,gousei:gousei,t:Date.now()};setTimeout(kakeru,30);mieru();});par.appendChild(b);kyokuBt.push([b,moji,fn]);};
+  var mieru=function(){if(!document.getElementById('otoIchiran')){clearInterval(o.tid);return;}
+    var c=OTO.ctx,st=!c?'まだ(音の箱が無い。どれかを押すと開く)':(c.state==='running'?'動いている':(c.state==='suspended'?'止まっている':c.state));
+    var naru=BGMS.src&&BGMS.src.buffer?(Object.keys(OTO.buf).filter(function(n){return OTO.buf[n]===BGMS.src.buffer;})[0]||'?'):(BGMS.id?'合成の曲':'なし');
+    jo.textContent='音: '+st+' / 鳴っている曲: '+naru+(S&&S.mute?' / 保存は音なし(一覧の間は鳴らす)':'');
+    kyokuBt.forEach(function(a){var b=a[0],x=a[1]+otoShirushi(a[2]);if(oshita&&oshita.b===b){
+        if(OTO.kind[a[2]]==='shippai')x=a[1]+' [失敗]';
+        else if((oshita.gousei&&BGMS.id&&!BGMS.src)||(BGMS.src&&BGMS.src.buffer&&OTO.buf[a[2]]===BGMS.src.buffer))x=a[1]+' [鳴っている]';
+        else if(BGMS.k)x=a[1]+(c&&c.state!=='running'?' [音の箱が止まっている]':' [読み中]');}
+      if(b.textContent!==x)b.textContent=x;});
+    seBt.forEach(function(a){var x=a[1]+otoShirushi(a[2]);if(a[0].textContent!==x)a[0].textContent=x;});};
   var gs={};Object.keys(SE).forEach(function(k){var g=SE[k].g;if(!gs[g]){gs[g]=el('div','otogumi');p.appendChild(el('h3',null,g));p.appendChild(gs[g]);}
-    var b=el('button','otob',SE[k].n+otoShirushi('se_'+k));b.addEventListener('click',function(ev){ev.stopPropagation();otoHajime();setTimeout(function(){OTO.last[k]=null;oto(k);},30);});gs[g].appendChild(b);});
-  if(typeof BGM!=='undefined'){p.appendChild(el('h3',null,'BGM'));var bg=el('div','otogumi');p.appendChild(bg);Object.keys(BGM).forEach(function(k){var b=el('button','otob',BGM[k].n+otoShirushi(bgmFileMei(k)));b.addEventListener('click',function(ev){ev.stopPropagation();otoHajime();setTimeout(function(){bgmKake(k,true,true);},30);});bg.appendChild(b);});
+    var b=el('button','otob',SE[k].n+otoShirushi('se_'+k));b.addEventListener('click',function(ev){ev.stopPropagation();otoHajime();setTimeout(function(){OTO.last[k]=null;oto(k);},30);});gs[g].appendChild(b);seBt.push([b,SE[k].n,'se_'+k]);});
+  if(typeof BGM!=='undefined'){p.appendChild(el('h3',null,'BGM'));var bg=el('div','otogumi');p.appendChild(bg);
+    Object.keys(OTO_BGM_F).forEach(function(k){var fn=OTO_BGM_F[k];if(OTO_ARU.indexOf(fn)<0)return;kyokuB(bg,fn.slice(4),fn,false,function(){bgmKake(k,true);});});
     p.appendChild(el('h3',null,'BGM のつなぎ目(くり返しの切れ目の5秒前から)'));var tg=el('div','otogumi');p.appendChild(tg);
-    Object.keys(OTO_BGM_F).forEach(function(k){var fn=OTO_BGM_F[k];if(OTO_ARU.indexOf(fn)<0)return;var b=el('button','otob',fn.slice(4)+' のつなぎ目');b.addEventListener('click',function(ev){ev.stopPropagation();otoHajime();setTimeout(function(){BGMS.k=null;BGMS.tsunagi=fn;bgmKake(k,true);},30);});tg.appendChild(b);});
-    var st=el('button','otob','BGM を止める');st.addEventListener('click',function(ev){ev.stopPropagation();bgmKake(null);});bg.appendChild(st);}
-  var cl=el('button','otoclose','閉じる');cl.addEventListener('click',function(ev){ev.stopPropagation();if(typeof bgmKake==='function')bgmKake(null);o.remove();});p.appendChild(cl);
-  o.appendChild(p);document.body.appendChild(o);}
+    Object.keys(OTO_BGM_F).forEach(function(k){var fn=OTO_BGM_F[k];if(OTO_ARU.indexOf(fn)<0)return;kyokuB(tg,fn.slice(4)+' のつなぎ目',fn,false,function(){BGMS.k=null;BGMS.tsunagi=fn;bgmKake(k,true);});});
+    var st=el('button','otob','BGM を止める');st.addEventListener('click',function(ev){ev.stopPropagation();oshita=null;bgmKake(null);mieru();});bg.appendChild(st);}
+  var cl=el('button','otoclose','閉じる');cl.addEventListener('click',function(ev){ev.stopPropagation();clearInterval(o.tid);bgmKake(null);o.remove();
+    /* 閉じたら元に戻す: 起動の画面が残っていれば、音のあり・なしの選びに戻す。もう城の画面なら、保存の音あり・なしに戻して城の曲 */
+    OTO.ichiran=false;otoMute();var kd=document.querySelector('.kido');if(kd){kd.style.display='';OTO_MACHI=!!OTO.ichiranMachi;}else showHome();});p.appendChild(cl);
+  o.appendChild(p);document.body.appendChild(o);o.tid=setInterval(mieru,250);mieru();}
 /* 遊んだ人数を知るための Google アナリティクス(GA4)。体験版の時だけ使う。測定の番号(G-…)が空の間は、何も読み込まず何も送らない */
 var GA_ID='G-ENBHCBTB08';
 var GA_ON=TAIKEN&&/^G-[A-Z0-9]+$/.test(GA_ID);
