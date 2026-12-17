@@ -3025,7 +3025,7 @@ var SEN=[
  ['赤備えの原','昼晴れ',67,'keiso3 juso2 kiba2 enkyori1 akazona1 hata.4',{ev:[[2,'retsu',4,'akazona'],[4,'retsu',5,'akazona'],[6,'wall',10,'juso']],kazu:[1.5,1],hh:1.65,hs:1.28,ha:1.62}],
  ['雨の釜無川','昼雨',61,'keiso4 juso2 kiba2 enkyori1 nerai.5 akazona.6',{ev:[[3,'retsu',4,'akazona'],[4,'flank',10,'kiba'],[6,'wall',10,'juso']],kazu:[1.5,1],hh:1.9,hs:1.1,ha:1.67}],
  ['躑躅ヶ崎の夜','夜晴れ',59,'keiso4 juso3 kiba1 shinobi1 enkyori1 akazona.8 siege.4',{ev:[[3,'retsu',5,'akazona'],[5,'flank',12,'shinobi'],[6,'wall',12,'juso']],mid:'山県昌景',midImg:'yamagata',midSk:'akayobi',pace:{int:.62,gap:13},kazu:[1.5,1],hh:2.42,hs:1.3,ha:1.06}],
- ['三方ヶ原 武田信玄','昼雪',71,'keiso4 juso3 kiba2 enkyori1 akazona1 hata.4 siege.4',{ev:[[3,'retsu',5,'akazona'],[4,'flank',12,'kiba'],[5,'retsu',5,'akazona'],[6,'wall',12,'juso']],mid:'武田の旗本',pace:{int:.7,gap:12},boss:'shingen',kazu:[1.8,1],hh:1.64,hs:1.21,ha:2.33}],
+ ['三方ヶ原 武田信玄','昼雪',71,'keiso4 juso3 kiba2 enkyori1 akazona1 hata.4 siege.4',{ev:[[3,'retsu',3,'akazona'],[4,'flank',12,'kiba'],[5,'retsu',5,'akazona'],[6,'wall',12,'juso']],mid:'武田の旗本',pace:{int:.7,gap:12},namiAka:{3:0},boss:'shingen',kazu:[1.8,1],hh:1.64,hs:1.21,ha:2.33}],
  /* 第56〜60戦 上杉軍(2026-12-10 仮組み)。車懸り(kuruma: 波ごとに敵の出る筋が左→真ん中→右と回る)は第58戦から。第59戦に名のある中ボス「直江兼続」(忍びを左右に呼ぶ)。第60戦は上杉謙信(殿へ斬り込む)。まだ DEV の ?upto=60 でだけ遊べる */
  ['越後の雪道','昼雪',62,'keiso4 juso3 kiba2 enkyori1 shinobi1 hata.4',{ev:[[3,'flank',10,'shinobi'],[5,'wall',12,'juso']],kazu:[1.5,1],hh:2.05,hs:1.13,ha:1.79}],
  ['春日山の霧','昼霧',62,'keiso4.5 juso2 kiba1.6 enkyori1.2 shinobi1 siege.3',{ev:[[3,'flank',12,'shinobi'],[5,'rush',8,'kiba']],kazu:[1.5,1],hh:2.1,hs:1.55,ha:1.79}],
@@ -4143,7 +4143,7 @@ function save(){if(TRIAL)return;try{window.localStorage.setItem(KEY,JSON.stringi
 var HOZON_T=null;
 function hozonYoyaku(){if(typeof Hashi==='undefined'||!Hashi||HOZON_T)return;HOZON_T=setTimeout(function(){HOZON_T=null;Hashi.kaku();},1000);}
 function hozonSugu(){if(!Hashi)return;if(HOZON_T){clearTimeout(HOZON_T);HOZON_T=null;}if(!TRIAL)Hashi.kaku();}
-load();kaiChou();   /* 帳面の無い新しい記録にも、空の帳面を持たせる */
+load();kaiChou();lsOf();   /* 帳面の無い新しい記録にも、空の帳面を持たせる */
 /* 開発用: アドレスに ?all=1 を付けると、全コマ所持・全ステージ解放で始まる(記録は保存しない) */
 if(DEV&&/[?&]all=1/.test(window.location?window.location.search:'')){TRIAL=true;S=fresh();S.tonoSkill=true;S.cleared=PLAY_N;S.koban=500;if(!/[?&]coach=1/.test(window.location.search)){S.helpTut=2;S.swapTut=true;S.seenSide={hyakusho:true,yagura:true,ronin:true};S.buguSeen=1;S.tsutoSeen=1;S.tsutoIntro=1;}   /* 案内は ?all=1&coach=1 のときだけ出す */
   
@@ -4475,13 +4475,21 @@ function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('
   if(n>=2&&lucky('nagaremono')){addSides('ronin',UY-240);if(!S.seenSide)S.seenSide={};S.seenSide.ronin=true;   /* 流れ者は幸運の札が説明を兼ねる(初めての加勢の説明は出さない)。札の間は G.mode='luck' で戦いが止まる */
     later(.6,function(){if(G&&G.mode==='play'){G.mode='luck';showLuck([{k:'nagaremono'}],function(){if(G&&G.mode==='luck')G.mode='play';},true);}});}
   /* 神頼み: 同じ戦いに3回続けて負けていたら、この挑戦だけ殿の体力が2割増し。5回続けて負けていたら4割5分増し(後半で何度も崩されて先へ進めなくなるのを防ぐ) */
-  if(!G.shura&&S.ls&&S.ls.n===n&&S.ls.c>=kamiKai(n)){var kt=tono();if(kt){kt.max*=S.ls.c>=KAMI2?1.45:1.2;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(S.ls.c>=KAMI2?'4割5分':'2割')+'上がった',kt?[kt]:null,1);}
-  if(!G.shura&&S.ls&&S.ls.n===n&&S.ls.c>=3){var yw=KAMI_YOWA[Math.min(KAMI_YOWA.length,S.ls.c-2)-1];G.hardH*=yw;G.hardA*=yw;G.totalHP*=yw;}   /* 2026-12-11 強さの波: 同じ戦に3回を越えて負け続けないように、3回続けて負けたら敵の体力と攻撃を 0.8 倍、4回で 0.6 倍、5回から 0.45 倍(知らせは神頼みの帯だけ) */
+  var mk=makeKazu(n,G.shura),mBai=G.shura?1.2:(mk>=KAMI2?1.45:1.2);
+  if(kamiAri(n,G.shura)){var kt=tono();if(kt){kt.max*=mBai;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(mBai>1.3?'4割5分':'2割')+'上がった',kt?[kt]:null,1);}
+  if(mk>=3){var YW=G.shura?SHURA_YOWA:KAMI_YOWA,yw=YW[Math.min(YW.length,mk-2)-1];G.hardH*=yw;G.hardA*=yw;G.totalHP*=yw;}   /* 2026-12-11 強さの波: 同じ戦に3回を越えて負け続けないように、3回続けて負けたら敵の体力と攻撃を 0.8 倍、4回で 0.6 倍、5回から 0.45 倍(知らせは神頼みの帯だけ) */
   if(st.sokai){G.nextPick=SOKAI.pick0;G.pickGap=st.kazu[0]>SOKAI.kazu?SOKAI.gap:SOKAI.gap1;G.banner={s:'大軍来襲！',t:2.8,iro:'#ff9a6a'};setTimeout(function(){oto('taigunRaishu');},900);   /* 字は戦の前の画面の「大軍」の印と同じ朱 */}   /* 爽快な戦: 強化の間を詰め、戦の初めに帯を1回だけ */
   if(S.helper&&(S.helpTut||0)<1)later(1,function(){if(G.mode==='play')coachTateru({k:'dai1'});});   /* お助けを連れた最初の戦い: 始まって1秒で台の案内 */
   hideAll();
 }
 var KAMI2=5;var KAMI_YOWA=[.8,.6,.45];
+/* 2026-12-17 負けの数えを戦ごとに(ディレクションの決め): S.lsK={f:{戦:続けた負け},s:{戦:修羅で続けた負け}}。その戦に勝つまで消さず、ほかの戦の勝ち負けでは動かさない。
+   前の記録の S.ls={n,c}(ひとつだけの数え)は、読む時に f へ移す。修羅にも、ふつうより弱い神頼み: 2回負けたら殿の体力+2割、3回で敵の体力と攻撃 SHURA_YOWA[0]、4回で[1]、5回から[2]。殿が目安より4段低い人で、修羅第35戦の5回の後の勝ちが8割台になる値(ふつうの KAMI_YOWA より弱い) */
+var SHURA_KAMI=2;var SHURA_YOWA=[.85,.7,.55];
+function lsOf(){var o=S.lsK;if(!o||typeof o!=='object')o=S.lsK={};if(!o.f||typeof o.f!=='object')o.f={};if(!o.s||typeof o.s!=='object')o.s={};
+  if(S.ls){if(S.ls.n>0&&S.ls.c>0)o.f[S.ls.n]=Math.max(o.f[S.ls.n]||0,S.ls.c);delete S.ls;}else if('ls' in S)delete S.ls;return o;}
+function makeKazu(n,shura){return lsOf()[shura?'s':'f'][n]||0;}
+function kamiAri(n,shura){return makeKazu(n,shura)>=(shura?SHURA_KAMI:kamiKai(n));}
 /* 姫の勧め(詰まり対策 2026-12-11): 第41戦から先で負けた時、姫を出していない、または姫の段が殿の段より6段以上低いなら、負けの画面で1行勧める。1つの戦で1回、合わせて3回まで */
 var HIME_SUSUME={max:3,sa:6};   /* sa: 姫の段が殿の段より sa 段以上低い時に勧める(2026-12-11 育ちの直しに合わせて、半分より下から替えた) */
 function himeSusume(n){var hs=S.himeS||(S.himeS=[]);if(hs.length>=HIME_SUSUME.max||hs.indexOf(n)>=0)return false;
@@ -4982,6 +4990,7 @@ function buildQueue(st,shura){
       if(t==='siege'&&w<(st.n===17?3:2))t='juso';
       if(t==='kiba'&&w<1&&!tutor)t='keiso';
       if(t==='akazona'&&w<2)t=w<1?'keiso':'kiba';
+      if(t==='akazona'&&st.namiAka&&st.namiAka[w+1]!=null&&Math.random()>=st.namiAka[w+1])t='kiba';   /* namiAka:{波:残す割合}: その波の、列でない赤備えを騎馬に替える。2026-12-17 第55戦の第3波(赤備えの列の波)で負けが多く、ユーザーが詰まった: 列5→3と、列でない赤備え0で、試走の第3波の負けが 115→67(300回)、殿35の1回目の勝ち 48→60%。出る間を広げても変わらなかった */
       if(t==='bateppo'&&w<1)t='keiso';   /* 騎馬鉄砲は第2波から */
       if(st.n>=HAJIME.n&&w<1&&(t==='enkyori'||t==='nerai')){if(i<per*HAJIME.osoi||tooN>=HAJIME.too1)t='keiso';else tooN++;}   /* 初めの守り: 第41戦から、第1波の遠くを撃つ兵は HAJIME.too1 人まで(超えた分は歩兵に。頭数は変えない) */
       if(st.sokai&&SOKAI.omoi[t]&&Math.random()<SOKAI.omoi[t])t='keiso';   /* 爽快な戦: 重い兵は多くを歩兵に */
@@ -5579,7 +5588,7 @@ function showBushoIntro(n){
   var tk=el('div','tatakai'),ti=el('i');ti.innerHTML=SHI_WAZA[t.waza[0]]||'';tk.appendChild(ti);tk.appendChild(document.createTextNode(t.waza[1]));o.appendChild(tk);
   var kz=[];   /* おまじない・神頼みは、あるときだけ1行で */
   if(S.charm&&CHARM[S.charm])kz.push('おまじない「'+CHARM[S.charm].name+'」');
-  if(S.ls&&S.ls.n===n&&S.ls.c>=kamiKai(n)&&!shuraIku(n))kz.push('神頼み 殿の体力+2割');
+  if(kamiAri(n,shuraIku(n)))kz.push('神頼み 殿の体力+2割');
   if(kz.length)o.appendChild(el('div','kago',kz.join('　')));
   var tr=el('div','teki');
   Object.keys(tekiWari(st)).forEach(function(k){var im=el('img');im.onerror=function(){this.onerror=null;this.src=jiIcon(ET[k].ch);};im.src='img/ui/eicon_'+k+'.png';im.alt=ET[k].name;tr.appendChild(im);});
@@ -6936,7 +6945,7 @@ function finish(win){bgmKake(null);oto(win?'kachi':'make');furue(win?'kachi':'ma
   }else{gain=loseKoban();S.koban+=gain;if(gain>0)lines.push({kind:'koban',n:gain});if(grow&&grow.length)lines.push({kind:'grow',list:grow});}
   if(win&&grow&&grow.length)lines.push({kind:'grow',list:grow});   /* 勝った時も、育ちの行を出す(経験は戦の終わりにまとめて入るため) */
   /* 神頼みのための数え: 同じ戦いに続けて負けた回数。勝つと消える */
-  if(win&&!G.shura)S.ls=null;else if(!win&&!G.shura){if(S.ls&&S.ls.n===st.n)S.ls.c++;else S.ls={n:st.n,c:1};}   /* 修羅の負けは数えない */
+  var lk=lsOf()[G.shura?'s':'f'];if(win)delete lk[st.n];else lk[st.n]=(lk[st.n]||0)+1;   /* 戦ごと・ふつうと修羅は別に数える(2026-12-17) */
   if(tOk){var tr=tsutoAdd({de:1,uchi:Math.round(G.kz||0),waza:G.tWaza||0,fuda:G.tFuda||0,kachi:win?1:0,sho:win&&(st.boss||st.mid)?1:0});if(tr)G.tsutoTr=tr;}   /* 42章: 結果の文の行はやめ、結果の画面が出た時に知らせる(tsutoShirase) */
   S.lastLost=win?null:st.n;homeSel=(win&&G.shura)?st.n+1:0;   /* 修羅で勝った時は、修羅を選んだまま次の戦(第n+1戦)を出す(ユーザーの注文 2026-12-09)。修羅で選べない戦ならふつうで出る */
   emakiCheck();   /* 絵巻: Lv の区切りを越えた家来の話を開く(出すのは結果の画面を閉じたあと) */
@@ -6968,7 +6977,7 @@ function finish(win){bgmKake(null);oto(win?'kachi':'make');furue(win?'kachi':'ma
     gyo('構成','',aT.map(function(t){return {src:'img/ui/icon_'+t+'.png'};}),hi.army);
     gyo('道具',/使わなかった/.test(hi.item)?'shu':'',iK.map(function(k){return {src:'img/ui/item_'+k+'.png',nai:itemCount(k)<=0};}),hi.item);
     gyo('一言','midori',null,hi.word);
-    if(!G.shura&&shuraOpen()&&S.ls&&S.ls.n===st.n&&S.ls.c>=2)gyo('修羅','shura',null,'勝った戦の修羅で鍛えて、また挑もう');   /* 2026-12-11 ディレクションの決め: ふつうの戦で同じ戦に2回目から負けた時。ほかの3行と同じ形。修羅を勝手に選ぶ事はしない */
+    if(!G.shura&&shuraOpen()&&makeKazu(st.n,false)>=2)gyo('修羅','shura',null,'勝った戦の修羅で鍛えて、また挑もう');   /* 2026-12-11 ディレクションの決め: ふつうの戦で同じ戦に2回目から負けた時。ほかの3行と同じ形。修羅を勝手に選ぶ事はしない */
     G.hint=hi;pn.appendChild(kk);}
   if(!win&&!G.shura&&st.n>40&&himeSusume(st.n)){var hb=el('div','box withpic');hb.appendChild(wakuOf('img/ui/icon_hime.png',UT.hime.name,null,'img/hime.png'));
     var hDashi=G.units.some(function(q){return q&&q.type==='hime';});   /* 姫がいない時・連れて行かなかった時・段が低い時で言葉を分ける(2026-12-11 ディレクションの決め) */
@@ -7715,7 +7724,7 @@ function showIntro(n){
   p.appendChild(el('div','kofuda','出てくる敵'));p.appendChild(er);
   if(st.side){var sb=el('div','box');sb.appendChild(el('b',null,'地の利: '));sb.appendChild(document.createTextNode(st.sideText));p.appendChild(sb);}
   if(S.charm&&CHARM[S.charm]){var cb=el('div','box');cb.appendChild(el('span','chip midori','おまじない'));cb.appendChild(document.createTextNode('「'+CHARM[S.charm].name+'」 この戦いだけ、'+CHARM[S.charm].d));p.appendChild(cb);}
-  if(S.ls&&S.ls.n===n&&S.ls.c>=kamiKai(n)&&!shuraIku(n)){var kb2=el('div','box');kb2.appendChild(el('span','chip midori','神頼み'));kb2.appendChild(document.createTextNode('続けて負けたので、この挑戦だけ殿の体力が2割増し'));p.appendChild(kb2);}
+  if(kamiAri(n,shuraIku(n))){var kb2=el('div','box');kb2.appendChild(el('span','chip midori','神頼み'));kb2.appendChild(document.createTextNode('続けて負けたので、この挑戦だけ殿の体力が2割増し'));p.appendChild(kb2);}
   if(S.cleared>=SHOP_OPEN){
     var bag=ITEM_KEYS.filter(function(k){return itemCount(k)>0;}),ir=el('div','row');
     if(bag.length)p.appendChild(el('div','kofuda','道具'));   /* 58章: 道具が無い時は、見出しも「なし」も出さない */
