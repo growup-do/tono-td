@@ -2136,7 +2136,20 @@ var YARINAOSHI=DEV;
    消音: S.mute の時は主の音量を0にし、鳴らす手も止める。音のボタンは1つのまま(BGM と効果音を別に消す設定は無い)。
    倍速でも音の高さは変えない(時は AudioContext の時計で測るので、戦の速さに引かれない)。
    同じ音は OTO.KAN 秒の内に重ねない。同時に鳴る音は OTO.MAX まで。主の出口に圧縮をかけて、大勢倒れても耳に痛くしない */
-var OTO={ctx:null,shu:null,se:null,bgm:null,noi:null,last:{},nNow:0,MAX:10,KAN:.05,BGM_V:.22,sageT:0};
+var OTO={ctx:null,shu:null,se:null,bgm:null,noi:null,last:{},nNow:0,MAX:10,KAN:.05,BGM_V:.22,sageT:0,bgmV:.22,seV:1};
+/* 曲と効果音の釣り合い(2026-12-17 ユーザーの声「戦中、効果音が大きくてBGMがあまり聞こえない」)
+   曲の大きさは場面で決める(OTO_BGM_V。表に無い曲は OTO.BGM_V)。戦の曲は大きめ、城と天下泰平は前のまま。今の値は OTO.bgmV に持ち、otoSage もそこへ戻す。
+   効果音は、戦の間だけ圧縮の後ろで下げる(OTO_SE_V。圧縮は自動で音を持ち上げるので、前で下げても効きが鈍い)。戦の曲をかけた時に戦の大きさにし、城・天下泰平の曲をかけた時に戻す(勝ち負けの画面の間は戦のまま)。
+   つなぎ: 効果音(親 .8) → 圧縮(束を丸める) → 戦の下げ(OTO.seAto) → 主の音量 ← 曲(圧縮を通さない)。主の音量 → 軽い歯止め(割れ止め) → 出口
+   数は、戦の中で曲が効果音の束より 0〜4dB 小さくなるよう、測って合わせた(2026-12-17) */
+var OTO_BGM_V={ikusa:.6,ikusa2:.6,shura:.6,sekai:.6,busho:.6,nobunaga:.6,sokai:.6};
+var OTO_SE_V={sen:.45,hoka:1};
+/* 曲を下げるのは、この音だけ(技や柵・道具では下げない)。下げ幅は OTO_SAGE_W(曲をこの割合に) */
+var OTO_SAGERU={shutsujin:1,bushoRaishu:1,taigunRaishu:1,ougi:1,bossTaore:1,kachi:1,make:1,kura:1};
+var OTO_SAGE_W=.65;
+function otoBasho(k){if(!k)return;var sen=OTO_BGM_V[k]!=null;OTO.bgmV=sen?OTO_BGM_V[k]:OTO.BGM_V;OTO.seV=sen?OTO_SE_V.sen:OTO_SE_V.hoka;
+  if(!OTO.ctx)return;var t=OTO.ctx.currentTime;[[OTO.bgm,OTO.bgmV],[OTO.seAto,OTO.seV]].forEach(function(a){var g=a[0].gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(a[1],t,.15);});}
+function otoSeV(sen){OTO.seV=sen?OTO_SE_V.sen:OTO_SE_V.hoka;if(OTO.seAto){var t=OTO.ctx.currentTime,g=OTO.seAto.gain;g.cancelScheduledValues(t);g.setValueAtTime(OTO.seV,t);}}
 var OTO_MACHI=false;   /* 起動の画面で音のあり・なしを選ぶまでは true。その間は音の箱を開かない(音を1つも鳴らさない)。音のファイルの読み込みは先に進める */
 function otoHajime(){
   if(OTO_MACHI)return;
@@ -2145,10 +2158,11 @@ function otoHajime(){
   var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{c=OTO.ctx=new AC();}catch(er){OTO.ctx=null;return;}
   OTO.shu=c.createGain();OTO.shu.gain.value=otoKesu()?0:1;
-  var cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=10;cp.ratio.value=8;cp.attack.value=.003;cp.release.value=.2;
-  OTO.shu.connect(cp);cp.connect(c.destination);
-  OTO.se=c.createGain();OTO.se.gain.value=.8;OTO.se.connect(OTO.shu);
-  OTO.bgm=c.createGain();OTO.bgm.gain.value=OTO.BGM_V;OTO.bgm.connect(OTO.shu);
+  var cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=10;cp.ratio.value=8;cp.attack.value=.003;cp.release.value=.2;   /* 効果音だけに掛ける */
+  var ha=c.createDynamicsCompressor();ha.threshold.value=-3;ha.knee.value=0;ha.ratio.value=20;ha.attack.value=.001;ha.release.value=.1;   /* 最後の歯止め(重なった時に割れないように) */
+  OTO.shu.connect(ha);ha.connect(c.destination);OTO.deguchi=ha;OTO.seCp=cp;
+  OTO.se=c.createGain();OTO.se.gain.value=.8;OTO.seAto=c.createGain();OTO.seAto.gain.value=OTO.seV;OTO.se.connect(cp);cp.connect(OTO.seAto);OTO.seAto.connect(OTO.shu);
+  OTO.bgm=c.createGain();OTO.bgm.gain.value=OTO.bgmV;OTO.bgm.connect(OTO.shu);
   var n=c.sampleRate,b=c.createBuffer(1,n,n),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;OTO.noi=b;
   try{var s0=c.createBufferSource();s0.buffer=c.createBuffer(1,1,22050);s0.connect(c.destination);s0.start(0);}catch(er){}   /* iPhone の鍵開け(無音を1つ鳴らす) */
   if(c.state!=='running'&&c.resume)c.resume();
@@ -2162,7 +2176,7 @@ function otoKesu(){return !OTO.ichiran&&typeof S!=='undefined'&&!!S&&!!S.mute;}
 function otoMute(){if(OTO.shu)OTO.shu.gain.setTargetAtTime(otoKesu()?0:1,OTO.ctx.currentTime,.02);}
 function otoOk(){return !!(OTO.ctx&&OTO.ctx.state==='running'&&!otoKesu());}
 /* 技や来襲の音が鳴る間は、BGM を少し下げる */
-function otoSage(sec){if(!OTO.bgm)return;var t=OTO.ctx.currentTime,g=OTO.bgm.gain;g.cancelScheduledValues(t);g.setTargetAtTime(OTO.BGM_V*.4,t,.05);g.setTargetAtTime(OTO.BGM_V,t+sec,.3);}
+function otoSage(sec){if(!OTO.bgm)return;var t=OTO.ctx.currentTime,g=OTO.bgm.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(OTO.bgmV*OTO_SAGE_W,t,.05);g.setTargetAtTime(OTO.bgmV,t+sec,.3);}
 /* 部品: 音の高さ(f)の音と、ざらざらの音 */
 function oTon(t,f,dur,o){o=o||{};var c=OTO.ctx,os=c.createOscillator(),g=c.createGain(),v=o.v==null?.3:o.v,a=o.a||.005;
   os.type=o.k||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+(o.toT||dur));
@@ -2230,7 +2244,7 @@ function oto(k){
   if(OTO.nNow>=OTO.MAX&&!s.sage)return;   /* 大きな音(来襲・技など)は数の上限でも鳴らす */
   OTO.last[k]=t;var fd=0;try{fd=otoFile('se_'+k,t+.005);if(!fd)s.f(t+.005);}catch(er){}
   OTO.nNow++;setTimeout(function(){OTO.nNow--;},Math.min(2,fd||s.d||.3)*1000+40);
-  if(s.sage)otoSage(s.sage);
+  if(s.sage&&OTO_SAGERU[k])otoSage(s.sage);   /* sage はほかに「数の上限でも鳴らす」印も兼ねる */
 }
 /* ================= BGM(仮。2026-12-11) =================
    和の音階で、太鼓・琴風・三味線風・笛風を合成する。4小節(16分音符で64こま)を切れ目なくくり返す。
@@ -2272,7 +2286,7 @@ function bgmTick(){var c=OTO.ctx;if(!c||!BGMS.k)return;var b=BGM[BGMS.k],kt=BGM[
   if(!otoOk()){BGMS.next=now+.05;return;}
   while(BGMS.next<now+.35){try{bgmKoma(b,BGMS.step%len,BGMS.next,sp);}catch(er){}BGMS.step++;BGMS.next+=sp;}}
 /* k: 曲の名(null で止める)。同じ曲がかかっていれば何もしない(force で頭から) */
-function bgmKake(k,force,gousei){if(BGMS.k===k&&!force&&(BGMS.id||BGMS.src||!OTO.ctx))return;BGMS.k=k||null;
+function bgmKake(k,force,gousei){if(BGMS.k===k&&!force&&(BGMS.id||BGMS.src||!OTO.ctx))return;BGMS.k=k||null;otoBasho(k);
   if(BGMS.id){clearInterval(BGMS.id);BGMS.id=null;}
   bgmTomeru();
   var fn=BGMS.k?bgmFileMei(BGMS.k):null;bgmTebanasu(fn);   /* 今の場面の曲のほかは、音の形を手放す(iPhone で重くならないように) */
@@ -2400,7 +2414,7 @@ function otoIchiran(){var o=document.getElementById('otoIchiran');if(o)o.remove(
       if(b.textContent!==x)b.textContent=x;});
     seBt.forEach(function(a){var x=a[1]+otoShirushi(a[2]);if(a[0].textContent!==x)a[0].textContent=x;});};
   var gs={};Object.keys(SE).forEach(function(k){var g=SE[k].g;if(!gs[g]){gs[g]=el('div','otogumi');p.appendChild(el('h3',null,g));p.appendChild(gs[g]);}
-    var b=el('button','otob',SE[k].n+otoShirushi('se_'+k));b.addEventListener('click',function(ev){ev.stopPropagation();otoHajime();setTimeout(function(){OTO.last[k]=null;oto(k);},30);});gs[g].appendChild(b);seBt.push([b,SE[k].n,'se_'+k]);});
+    var b=el('button','otob',SE[k].n+otoShirushi('se_'+k));b.addEventListener('click',function(ev){ev.stopPropagation();otoHajime();setTimeout(function(){OTO.last[k]=null;otoSeV(g!=='画面');oto(k);},30);});gs[g].appendChild(b);seBt.push([b,SE[k].n,'se_'+k]);});
   if(typeof BGM!=='undefined'){p.appendChild(el('h3',null,'BGM'));var bg=el('div','otogumi');p.appendChild(bg);
     Object.keys(OTO_BGM_F).forEach(function(k){var fn=OTO_BGM_F[k];if(OTO_ARU.indexOf(fn)<0)return;kyokuB(bg,fn.slice(4),fn,false,function(){bgmKake(k,true);});});
     p.appendChild(el('h3',null,'BGM のつなぎ目(くり返しの切れ目の5秒前から)'));var tg=el('div','otogumi');p.appendChild(tg);
