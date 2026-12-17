@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="tono-zenmen" content="1">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
 <title>殿、敵襲でござる！</title>
 <style>
@@ -10,6 +11,13 @@
 html,body{margin:0;height:100%;background:#14110f;color:#f3ead8;font-family:var(--go);font-variant-numeric:tabular-nums;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* iPhone の Safari は user-scalable=no を守らない。2回続けて押した時の拡大を止める(縦・横に送る所は manipulation のまま効く)。2026-12-11 ユーザーの iPhone でホームが拡大されて切れた */
 body{position:fixed;top:0;left:0;right:0;bottom:0;width:100%}   /* iPhone の Safari は body の overflow:hidden を守らず、はみ出した物の分だけ画面を広げて「動かせる・縮められる」にする。body を画面に留めて、はみ出しを切る(2026-12-11 ユーザーの声「縦横スライド、縮小できてしまう」) */
 #wrap{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;touch-action:pan-x pan-y}   /* pan-x pan-y は、つまむ拡大と2回押しの拡大を止め、中の巻物などを指で送るのは残す(manipulation は、つまむ拡大を許してしまう) */
+#wrap{box-sizing:border-box;padding:var(--ue,0px) 0 var(--shita,0px)}
+.hashiobi{position:absolute;overflow:hidden;pointer-events:none;background:#14110f}
+.hashiobi .kagami{position:absolute;left:0;right:0;transform:scaleY(-1)}
+.hashiobi.ue .kagami{top:100%;transform-origin:50% 0;transform:scaleY(-4)}   /* 上は、幕のいちばん上だけを4倍に伸ばす(月や木が逆さに映らないように) */
+.hashiobi.ue.sonomama .kagami{transform:scaleY(-1)}
+.hashiobi.shita .kagami{bottom:100%;transform-origin:50% 100%}
+.hashiobi .kagami>*{position:absolute;inset:0}
 #stage{position:relative;overflow:hidden;background:#14110f;touch-action:pan-x pan-y}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 .ov{position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 28%,#1c2747 0%,#0d1326 62%,#070a14 100%);display:none;flex-direction:column;align-items:stretch;padding:.9em;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -2128,11 +2136,14 @@ var W=360,H=640,K=1;
 function $(id){return document.getElementById(id);}
 var stage=$('stage'),cv=$('cv'),ctx=cv.getContext('2d');
 function madoOokisa(){var de=document.documentElement,w=de&&de.clientWidth||window.innerWidth,h=de&&de.clientHeight||window.innerHeight;   /* 寸法は拡大に左右されない clientWidth/Height を主にする(innerWidth は、拡大中は見えている範囲の幅になる)。下の帯が出入りした時の高さだけ、innerHeight の小さい方を採る。2026-12-11 */
-  if(kakudaiChu()===false&&window.innerHeight>0)h=Math.min(h,window.innerHeight);return {w:Math.max(1,w),h:Math.max(1,h)};}
+  if(kakudaiChu()===false&&window.innerHeight>0)h=Math.min(h,window.innerHeight);var yo=yohaku();return {w:Math.max(1,w),h:Math.max(1,h-yo.ue-yo.shita)};}
+/* 画面の上下の余白(カメラの欠け・下の棒)。殻が教える。殻が無い時は 0 */
+function yohaku(){var t=window.TONO_KARA||{};return {ue:Math.max(0,+t.ue||0),shita:Math.max(0,+t.shita||0)};}
 /* 拡大・縮小されている最中か。visualViewport が無い時は分からない(null) */
 function kakudaiChu(){var vv=window.visualViewport;if(!vv||!vv.scale)return null;return Math.abs(vv.scale-1)>.01;}
 function resize(){
   if(kakudaiChu())return;   /* 拡大・縮小の最中は測り直さない(ずれた大きさで #stage を作り直すと、画面より大きい中身ができて、さらに動かせるようになる) */
+  var yo=yohaku(),de=document.documentElement;if(de&&de.style){de.style.setProperty('--ue',yo.ue+'px');de.style.setProperty('--shita',yo.shita+'px');}
   var mo=madoOokisa(),ratio=mo.h/mo.w;
   H=Math.max(560,Math.min(900,Math.round(W*ratio)));
   var s=Math.min(mo.w/W,mo.h/H);
@@ -4222,7 +4233,7 @@ var Hashi=(function(){
 /* 殻から本体への知らせ(2026-12-17 iPhone アプリの設計 2章)。殻か仮の橋がある時だけ作る。
    kai: 遅れて届いた買い物(同じ取引は kauUke が二度数えない)。開いている売り場を描き直す。torikeshi: 払い戻しで巻を取り消す。
    ura: 画面を離れる・広告の前(音を止め、まとめ待ちの保存をすぐ送る)。mae: 画面に戻った・広告の後(音をまた鳴らす) */
-if(Hashi)window.tonoShirase=function(k,r){r=r||{};
+if(Hashi)window.tonoShirase=function(k,r){r=r||{};if(k==='yohaku'){resize();obiYobu();return;}
   if(k==='kai'){kauUke(r);if(r.ok&&!r.nidome){uriKotae=null;var so=$('ovShop');if(so&&so.classList.contains('on'))showShop();}}
   else if(k==='torikeshi'){var kn=kanOf();if(r.kan==='hon'||r.kan==='tenka')kn.hon=0;if(r.kan==='sekai'||r.kan==='tenka')kn.sekai=0;save();var so2=$('ovShop');if(so2&&so2.classList.contains('on'))showShop();}
   else if(k==='ura'){hozonSugu();uraTeishi();if(OTO.ctx&&OTO.ctx.state==='running'&&OTO.ctx.suspend)OTO.ctx.suspend();}
@@ -5747,7 +5758,7 @@ function drawCoach(now){
   var c=G.coach;if(!c)return;
   if(c.k==='side'){   /* 初めて見る加勢: 暗くして加勢だけ明るく残し、和紙の帯で言う。どこを押しても続く */
     var ys=G.sides.filter(function(q){return q.kind===c.kind;});
-    ctx.save();ctx.fillStyle='rgba(5,6,12,.72)';ctx.beginPath();ctx.rect(0,0,W,H);
+    ctx.save();ctx.fillStyle='rgba(5,6,12,.72)';if(obiTori)obiMaku.push([0,0,W,H,ctx.fillStyle,1]);ctx.beginPath();ctx.rect(0,0,W,H);
     ys.forEach(function(q){ctx.moveTo(q.x+34,q.y-16);ctx.ellipse(q.x,q.y-16,34,44,0,0,6.283,true);});ctx.fill('evenodd');ctx.restore();
     ys.forEach(function(q){ctx.save();ctx.strokeStyle='rgba(255,214,110,.9)';ctx.lineWidth=2;ctx.shadowColor='rgba(255,214,110,.8)';ctx.shadowBlur=12;
       ctx.beginPath();ctx.ellipse(q.x,q.y-16,34,44,0,0,6.283);ctx.stroke();ctx.restore();sideTag(q);});
@@ -5762,7 +5773,7 @@ function drawCoach(now){
   var cx=HELP.x+HELP.w/2,cy=HELP.y+HELP.h/2,full=c.k==='dai2';
   ctx.save();
   var gr=ctx.createRadialGradient(cx,cy,30,cx,cy,120);gr.addColorStop(0,'rgba(5,6,12,0)');gr.addColorStop(.55,'rgba(5,6,12,0)');gr.addColorStop(1,'rgba(5,6,12,.78)');
-  ctx.save();ctx.translate(cx,cy);ctx.scale(.47,1);ctx.translate(-cx,-cy);ctx.fillStyle=gr;ctx.fillRect(-W*2,-H,W*5,H*3);ctx.restore();   /* 台のまわりだけ明るく残す(縦長の穴) */
+  ctx.save();ctx.translate(cx,cy);ctx.scale(.47,1);ctx.translate(-cx,-cy);ctx.fillStyle=gr;ctx.fillRect(-W*2,-H,W*5,H*3);ctx.restore();if(obiTori)obiMaku.push([0,0,W,H,'rgba(5,6,12,.78)',1]);   /* 台のまわりだけ明るく残す(縦長の穴) */
   var pp=1+.05*Math.sin(now/175);ctx.beginPath();ctx.ellipse(cx,cy,42*pp,100*pp,0,0,6.283);
   ctx.lineWidth=2;ctx.strokeStyle='rgba(255,214,110,.9)';ctx.shadowColor='rgba(255,214,110,.8)';ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0;
   /* 吹き出し(台の左)。和紙色の角丸の箱と、台へ向く三角 */
@@ -8436,6 +8447,7 @@ function draw(){
     else{g.addColorStop(0,night?'#151d2b':'#566b3c');g.addColorStop(1,night?'#1f2a35':'#73894d');}
     ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   }
+  if(window.TONO_KARA)obiHajime();
   if(G.gusokuT>G.t)drawGusoku(now);
   if(G.kurumaT>G.t)drawKuruma();
   if(G.sogeH)drawSogeH();
@@ -9200,6 +9212,61 @@ function emakiMieru(){return emakiMada().filter(function(x){return !emakiMachi(x
 showHome();
 if(DEV&&/[?&]musubi=1/.test(window.location?window.location.search:'')){hideAll();showMusubi(function(){showYokoku(showHome);});}
 if(DEV&&/[?&]yokoku=1/.test(window.location?window.location.search:'')){hideAll();showYokoku(showHome);}   /* 試しに世界戦の予告だけを開く入口(?yokoku=1) */   /* 試しに結びの巻物を開く入口(?musubi=1。DEV の時だけ。記録は今の保存のまま、見た印は付けない) */
+/* ===== 上下の帯: #stage の端を鏡のように折り返して映す。遊びの広さ(W・H)は変えない =====
+   見えている幕(#stage の下と、開いている .ov の下で、全面を覆う物)の背景だけを、下から順に同じ大きさで写し、上下に裏返して置く */
+var OBI_HASHI='.kerai>.shita';   /* 端に付いた飾りのうち、中に押す物があっても地の絵は帯へ続ける物 */
+var OBI=null,obiMatsu=false,obiMae='';
+function obiYobu(){if(obiMatsu)return;obiMatsu=true;window.requestAnimationFrame(function(){obiMatsu=false;obiTate();});}
+function obiSou(){var L=[],sr=stage.getBoundingClientRect();
+  function zen(e){var r=e.getBoundingClientRect();return r.width>=sr.width-2&&r.top<=sr.top+2&&r.bottom>=sr.bottom-2&&r.height<sr.height*1.5;}
+  function utsusu(e,g,tsuke){var c=getComputedStyle(e,g||null);if(g&&(c.content==='none'||c.position!=='absolute'||parseFloat(c.height)<sr.height-2))return;
+    if(c.display==='none'||(tsuke&&+c.opacity===0)||(c.backgroundImage==='none'&&/, 0\)$|^transparent$/.test(c.backgroundColor)))return;
+    L.push('background-color:'+c.backgroundColor+';background-image:'+c.backgroundImage+';background-position:'+c.backgroundPosition+';background-size:'+c.backgroundSize+';background-repeat:'+c.backgroundRepeat+';filter:'+c.filter+';mix-blend-mode:'+c.mixBlendMode+';opacity:'+(g?c.opacity:(parseFloat(c.opacity)||1))+(tsuke||''));}
+  /* 上か下の端に付いた、幅いっぱいの色の重ね(武将来襲の空の赤みなど)。全面でなくても写す。場所と高さも同じにする */
+  function hashi(e){var r=e.getBoundingClientRect(),c=getComputedStyle(e);if(c.display==='none'||(!e.matches(OBI_HASHI)&&(c.pointerEvents!=='none'||e.childNodes.length||!/gradient/.test(c.backgroundImage)))||r.width<sr.width-2||(r.top>sr.top+1&&r.bottom<sr.bottom-1))return;
+    utsusu(e,null,';top:'+(r.top-sr.top)+'px;bottom:auto;height:'+r.height+'px');}
+  function miru(e,f){if(getComputedStyle(e).display==='none')return;if(!zen(e)){if(f)hashi(e);return;}utsusu(e);utsusu(e,'::before');utsusu(e,'::after');if(f<3)[].forEach.call(e.children,function(x){miru(x,f+1);});}
+  [].forEach.call(stage.children,function(e){if(e!==cv)miru(e,0);});return L;}
+function obiTate(){var yo=yohaku(),dp=window.devicePixelRatio||1;stage.style.top='';var t0=stage.getBoundingClientRect().top;if(yo.ue||yo.shita)stage.style.top=(Math.floor(t0*dp+.01)/dp-t0)+'px';   /* #stage の端を端末の点に揃える(点の途中だと、半透明の幕の時に境目の線が見える) */
+  var sr=stage.getBoundingClientRect(),mh=document.documentElement.clientHeight,ue=sr.top,shita=mh-sr.bottom;
+  if(!yo.ue&&!yo.shita){if(OBI){OBI.forEach(function(o){o.parentNode.removeChild(o);});OBI=null;}return;}
+  if(!OBI)OBI=['ue','shita'].map(function(k){var o=document.createElement('div');o.className='hashiobi '+k;$('wrap').appendChild(o);return o;});
+  var L=obiSou(),b=G?bgWxKey():'',mi=[sr.width,sr.height,ue,shita,b,G&&G.st.n,G&&G.st.tm,G&&ready(b)].join()+L.join('|');if(mi===obiMae)return;obiMae=mi;
+  OBI.forEach(function(o,i){var d=window.devicePixelRatio||1,h=Math.round((i?shita:ue)*d)/d;   /* 端末の点にちょうど乗せる。切り上げると、境目に明るい線が出る */
+    o.style.cssText='left:'+sr.left+'px;width:'+sr.width+'px;height:'+h+'px;'+(i?'bottom:0':'top:0');o.innerHTML='';if(h<1)return;
+    var k=document.createElement('div');k.className='kagami';k.style.height=Math.round(sr.height*d)/d+'px';   /* 鏡の箱の高さも端末の点に揃える(半端だと、帯の境目に地の色の線が1本出る) */k.style.fontSize=stage.style.fontSize;o.appendChild(k);
+    o._x=null;var sk=i?'':obiSoraKata(),nb=!i&&sk==='nobasu';o.classList.toggle('sonomama',!i&&!!G&&!nb);o._sk=sk;o._hg=h*W/sr.width;   /* 上の帯の形は戦場ごと(OBI_SORA)。伸ばす形だけ、絵のいちばん上を4倍に */
+    if(G){var c=document.createElement('canvas');c.width=cv.width;c.height=Math.ceil(h*(nb?.25:1)*cv.width/sr.width);
+      c.style.cssText='width:100%;height:'+(nb?h/4:h)+'px;'+(i?'top:auto;bottom:0':'bottom:auto');k.appendChild(c);o._x=c.getContext('2d');o._y=i?c.height-cv.height:0;}
+    L.forEach(function(t){var d=document.createElement('div');d.style.cssText=t;k.appendChild(d);});});obiNuru();}
+function obiNuru(){if(G&&OBI)OBI.forEach(function(o,i){if(!o._x)return;o._x.setTransform(K,0,0,K,0,o._y);haikeiNuru(o._x,o._sk==='nuri'?o._hg:0);if(i)daiNuru(o._x);obiMaku.forEach(function(m){o._x.globalAlpha=m[5];o._x.fillStyle=m[4];o._x.fillRect(m[0],m[1],m[2],m[3]);o._x.globalAlpha=1;});});}
+/* 戦の絵の中で、幅いっぱいに端まで塗る幕を、そのこまの分だけ覚える(draw の地の絵を塗った後から) */
+var obiMaku=[],obiTori=false,obiAto='';
+function obiHajime(){obiMaku=[];obiTori=true;}
+function obiOwari(){obiTori=false;if(!OBI)return;var a=obiMaku.map(function(m){return m.slice(0,4)+(typeof m[4]==='string'?m[4]:Math.random())+m[5];}).join()+daiMi();if(a!==obiAto){obiAto=a;obiNuru();}}
+if(Hashi){var nuri0=ctx.fillRect;ctx.fillRect=function(x,y,w,h){if(obiTori&&x<=0&&x+w>=W&&(y<=0||y+h>=H)&&h>0&&Math.abs(ctx.getTransform().a-K)<.01)obiMaku.push([x,y,w,h,ctx.fillStyle,ctx.globalAlpha]);nuri0.call(ctx,x,y,w,h);};
+  var draw0=draw;draw=function(){draw0();obiOwari();};}
+/* 上の帯の形(戦場ごと)。kaeshi: そのまま1倍で折り返す(空が余白より広い戦場)。nobasu: 絵のいちばん上を4倍に伸ばして折り返す(木や山が逆さに映る戦場)。
+   nuri: 見えている絵の上の端の色を、横にぼかして塗る(どちらも変に見える戦場)。全16の戦場を余白 47・62 で見比べ、伸ばす形はどの戦場も雲や城がつららになり、
+   折り返す形は山・鳥居・城・家が逆さに映るため、上の端が木の葉で埋まる第1戦だけを kaeshi、他は nuri にした。名の無い戦場(これから描く物)も nuri。天気の絵は晴れの絵と同じ形 */
+var OBI_SORA={bg1:'kaeshi'};
+function obiSoraKata(){return G?(OBI_SORA[bgKey()]||'nuri'):'';}
+var obiKo=null;
+/* 後ろの列の丸い台のうち、#stage の下の端で切れた分を、下の帯へ続けて描く(帯は上下に裏返して映すので、H を軸に裏返して描く)。技の光は描かない */
+function daiNuru(x){var bko=S.owned.some(isBack);x.save();x.translate(0,2*H);x.scale(1,-1);
+  for(var i=5;i<NSLOT;i++){var bu=G.units[i],bw=65.6*BACK_SC,bh=28.5*BACK_SC,bc=bu&&dodaiIro(bu.type),y=BY+BACK_DY;x.globalAlpha=bu||bko?1:.45;
+    var im=bc||IMG.ui_dodai||IMG.dodai;if(im&&(bc||(im.complete&&im.naturalWidth)))x.drawImage(im,SLOT_X[i]-bw/2,y+2-bh*.484,bw,bh);}
+  x.restore();}
+function daiMi(){var s='';for(var i=5;i<NSLOT;i++){var u=G&&G.units[i];s+=(u?u.type:'-');}return s+(G&&S.owned.some(isBack)?1:0);}
+/* 戦場の地の絵だけを塗る(draw の初めと同じ物) */
+function haikeiNuru(x,hg){var bg=IMG[bgWxKey()],wx=bgWxKey()!==bgKey(),st=G.st;x.fillStyle='#14110f';x.fillRect(0,0,W,H);if(!bg||!bg.complete||!bg.naturalWidth){setTimeout(obiYobu,200);return;}
+  var r=bgRect();x.drawImage(bg,r.x,r.y,r.w,r.h);
+  if(hg>0){var nk=bgWxKey()+'|'+r.w+'|'+r.h,ko=obiKo;   /* 塗る形: 見えている絵のいちばん上の色を横にぼかして伸ばし、上へ行くほど空全体の色に寄せる(雲や城の端が筋にならないように) */
+    if(!ko||ko._k!==nk){ko=obiKo=document.createElement('canvas');ko.width=12;ko.height=1;ko._k=nk;var sc=bg.naturalHeight/r.h,sy=Math.max(0,-r.y*sc),sx=Math.max(0,-r.x*sc),kx=ko.getContext('2d');
+      kx.imageSmoothingEnabled=true;kx.drawImage(bg,sx,sy,bg.naturalWidth-2*sx,Math.max(1,3*sc),0,0,12,1);var d=kx.getImageData(0,0,12,1).data,c=[0,0,0];for(var j=0;j<48;j+=4){c[0]+=d[j];c[1]+=d[j+1];c[2]+=d[j+2];}
+      ko._iro='rgba('+Math.round(c[0]/12)+','+Math.round(c[1]/12)+','+Math.round(c[2]/12)+',';}
+    x.save();x.imageSmoothingEnabled=true;x.drawImage(ko,0,0,12,1,0,0,W,hg+1);var gr=x.createLinearGradient(0,0,0,hg);gr.addColorStop(0,ko._iro+'0)');gr.addColorStop(.65,ko._iro+'.85)');gr.addColorStop(1,ko._iro+'1)');   /* 帯は上下を返して映すので、0 が #stage との境目、hg が画面の上の端 */x.fillStyle=gr;x.fillRect(0,0,W,hg+1);x.restore();}if(!wx&&st.wx==='雪'){x.fillStyle='rgba(236,241,246,.6)';x.fillRect(0,0,W,H);}if(!wx&&isAme(st.wx)){x.fillStyle='rgba(40,58,78,.3)';x.fillRect(0,0,W,H);}if(st.tm==='夜'){x.fillStyle='rgba(8,16,48,.58)';x.fillRect(0,0,W,H);}}
+if(yohaku().ue||yohaku().shita||Hashi){new MutationObserver(obiYobu).observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});window.addEventListener('resize',obiYobu);stage.addEventListener('animationend',obiYobu);resize();obiYobu();}
 window.requestAnimationFrame(loop);
 otoYomu();   /* 音のファイル(oto/)を、戦の音から順に読む */
 if(DEV&&typeof location!=='undefined'&&/[?&]oto=1/.test(location.search||''))setTimeout(otoIchiran,700);   /* 音の一覧(試し) */
