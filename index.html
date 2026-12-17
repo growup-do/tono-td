@@ -18,6 +18,8 @@ body{position:fixed;top:0;left:0;right:0;bottom:0;width:100%}   /* iPhone の Sa
 .hashiobi.ue.sonomama .kagami{transform:scaleY(-1)}
 .hashiobi.shita .kagami{bottom:100%;transform-origin:50% 100%}
 .hashiobi .kagami>*{position:absolute;inset:0}
+.hashiobi .sugu{position:absolute;left:0;right:0}   /* 鏡に入れない層。原点を #stage の左上に合わせ、#stage からはみ出した分がそのまま帯に見える */
+.hashiobi .sugu>*{position:absolute}
 #stage{position:relative;overflow:hidden;background:#14110f;touch-action:pan-x pan-y}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 .ov{position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 28%,#1c2747 0%,#0d1326 62%,#070a14 100%);display:none;flex-direction:column;align-items:stretch;padding:.9em;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -5691,9 +5693,9 @@ function drawBossIn(now){
   ctx.globalAlpha=v;var gr=ctx.createRadialGradient(cx,cy,W*.2,cx,cy,H*.75);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,.92)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
   /* 集中線(武将の色) */
   var op=Math.min(1,p/.3),r0=70,r1=(150+H*.6)*(.4+.6*(1-Math.pow(1-op,3)));
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(p*.05);ctx.fillStyle='rgba('+hk+',.2)';ctx.beginPath();
-  for(var i=0;i<40;i++){var a=i/40*6.283,da=.028;ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);ctx.lineTo(Math.cos(a-da)*r1,Math.sin(a-da)*r1);ctx.lineTo(Math.cos(a+da)*r1,Math.sin(a+da)*r1);ctx.closePath();}
-  ctx.fill();ctx.restore();
+  var suji=function(q){q.save();q.globalAlpha=v;q.translate(cx,cy);q.rotate(p*.05);q.fillStyle='rgba('+hk+',.2)';q.beginPath();
+  for(var i=0;i<40;i++){var a=i/40*6.283,da=.028;q.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);q.lineTo(Math.cos(a-da)*r1,Math.sin(a-da)*r1);q.lineTo(Math.cos(a+da)*r1,Math.sin(a+da)*r1);q.closePath();}
+  q.fill();q.restore();};suji(ctx);if(obiTori)obiMaku.push([0,0,W,H,suji,1]);
   /* 家紋(ゆっくり回る)と後光 */
   var km=kamonImg(t),ks=W*1.05;
   if(km){ctx.save();ctx.globalAlpha=v*.3;ctx.translate(cx,cy);ctx.rotate(p*.35);ctx.shadowColor='rgba(255,214,106,.9)';ctx.shadowBlur=18;ctx.drawImage(km,-ks/2,-ks/2,ks,ks);ctx.restore();}
@@ -8502,8 +8504,9 @@ function draw(){
       /* 足元の影。体が浮くと小さく薄くなる */
       ctx.globalAlpha=ea*(.28-(wm?wst*.1:0));ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(e.x,efoot-1,e.r*(ebig>1?ebig*.8:1)*(1.15-(wm?wst*.2:0)),e.r*(ebig>1?ebig*.8:1)*.34,0,0,6.283);ctx.fill();ctx.globalAlpha=1;
       if(stt)statusBack(stt,e.x,efoot,sh,sh*.36,now,esd);
-      drawn=sprite(ek,e.x+(e.hitT>0?Math.sin(e.hitT*70)*1.5:0),efy-bob+lunge,sh,ea,e.flip&&e.type!=='boss',wm?Math.cos(wph)*wk.rot:0,wm?1+Math.cos(wph*2)*wk.sq:0,
-        stt?{col:STC[stt].col,a:STC[stt].a*(stt==='fire'?.8+.2*Math.sin(now/90+esd*9):1)}:(ougiYami(e)?{col:'#141838',a:.55}:null));
+      var spa=[ek,e.x+(e.hitT>0?Math.sin(e.hitT*70)*1.5:0),efy-bob+lunge,sh,ea,e.flip&&e.type!=='boss',wm?Math.cos(wph)*wk.rot:0,wm?1+Math.cos(wph*2)*wk.sq:0,
+        stt?{col:STC[stt].col,a:STC[stt].a*(stt==='fire'?.8+.2*Math.sin(now/90+esd*9):1)}:(ougiYami(e)?{col:'#141838',a:.55}:null)];
+      drawn=sprite.apply(null,spa);if(drawn&&OBI&&spa[2]-sh*1.3<0)obiAtama.push(spa);   /* 上の端からはみ出した絵(武将の頭など)は、上の帯にも描く(帯の無い時は集めない) */
       if(drawn){ecy=efoot-sh/2;etop=efoot-sh;e.topY=etop;if(e.type==='hata')hataWa(e.x,efoot,ea);if(e.type!==eKari(e.type)&&(e.type==='hata'||e.type==='ichiryo'||e.type==='nerai'||e.type==='haze'||e.type==='akazona'||e.type==='bateppo'))kariShirushi(e,etop,ea);if(e.type==='takeba'&&eKari('takeba')!=='takeba')takeKari(e.x,efy-bob+lunge,sh,ea);}
     }
     if(!drawn){
@@ -9220,11 +9223,13 @@ function obiYobu(){if(obiMatsu)return;obiMatsu=true;window.requestAnimationFrame
 function obiSou(){var L=[],sr=stage.getBoundingClientRect();
   function zen(e){var r=e.getBoundingClientRect();return r.width>=sr.width-2&&r.top<=sr.top+2&&r.bottom>=sr.bottom-2&&r.height<sr.height*1.5;}
   function utsusu(e,g,tsuke){var c=getComputedStyle(e,g||null);if(g&&(c.content==='none'||c.position!=='absolute'||parseFloat(c.height)<sr.height-2))return;
-    if(c.display==='none'||(tsuke&&+c.opacity===0)||(c.backgroundImage==='none'&&/, 0\)$|^transparent$/.test(c.backgroundColor)))return;
-    L.push('background-color:'+c.backgroundColor+';background-image:'+c.backgroundImage+';background-position:'+c.backgroundPosition+';background-size:'+c.backgroundSize+';background-repeat:'+c.backgroundRepeat+';filter:'+c.filter+';mix-blend-mode:'+c.mixBlendMode+';opacity:'+(g?c.opacity:(parseFloat(c.opacity)||1))+(tsuke||''));}
+    if(c.display==='none'||(!g&&c.animationIterationCount==='infinite')||(tsuke&&+c.opacity===0)||(c.backgroundImage==='none'&&/, 0\)$|^transparent$/.test(c.backgroundColor)))return;
+    var ob=g?'':okiba(e,c);   /* 切り抜き(mask)のある物(後光の筋)は、場所と大きさを写し、鏡に入れずに帯へまっすぐ続ける(S|)。鏡に映すと境目で「く」の字に折れる */
+    L.push((ob?'S|':'')+'background-color:'+c.backgroundColor+';background-image:'+c.backgroundImage+';background-position:'+c.backgroundPosition+';background-size:'+c.backgroundSize+';background-repeat:'+c.backgroundRepeat+';filter:'+c.filter+';mix-blend-mode:'+c.mixBlendMode+';opacity:'+(g?c.opacity:(parseFloat(c.opacity)||1))+(tsuke||ob));}
+  function okiba(e,c){var r=e.getBoundingClientRect(),m=c.webkitMaskImage||c.maskImage;return m&&m!=='none'?';inset:auto;left:'+(r.left-sr.left)+'px;top:'+(r.top-sr.top)+'px;width:'+r.width+'px;height:'+r.height+'px;-webkit-mask:'+m+';mask:'+m:'';}
   /* 上か下の端に付いた、幅いっぱいの色の重ね(武将来襲の空の赤みなど)。全面でなくても写す。場所と高さも同じにする */
   function hashi(e){var r=e.getBoundingClientRect(),c=getComputedStyle(e);if(c.display==='none'||(!e.matches(OBI_HASHI)&&(c.pointerEvents!=='none'||e.childNodes.length||!/gradient/.test(c.backgroundImage)))||r.width<sr.width-2||(r.top>sr.top+1&&r.bottom<sr.bottom-1))return;
-    utsusu(e,null,';top:'+(r.top-sr.top)+'px;bottom:auto;height:'+r.height+'px');}
+    utsusu(e,null,';top:'+(r.top-sr.top)+'px;bottom:auto;height:'+r.height+'px'+okiba(e,c));}
   function miru(e,f){if(getComputedStyle(e).display==='none')return;if(!zen(e)){if(f)hashi(e);return;}utsusu(e);utsusu(e,'::before');utsusu(e,'::after');if(f<3)[].forEach.call(e.children,function(x){miru(x,f+1);});}
   [].forEach.call(stage.children,function(e){if(e!==cv)miru(e,0);});return L;}
 function obiTate(){var yo=yohaku(),dp=window.devicePixelRatio||1;stage.style.top='';var t0=stage.getBoundingClientRect().top;if(yo.ue||yo.shita)stage.style.top=(Math.floor(t0*dp+.01)/dp-t0)+'px';   /* #stage の端を端末の点に揃える(点の途中だと、半透明の幕の時に境目の線が見える) */
@@ -9238,19 +9243,21 @@ function obiTate(){var yo=yohaku(),dp=window.devicePixelRatio||1;stage.style.top
     o._x=null;var sk=i?'':obiSoraKata(),nb=!i&&sk==='nobasu';o.classList.toggle('sonomama',!i&&!!G&&!nb);o._sk=sk;o._hg=h*W/sr.width;   /* 上の帯の形は戦場ごと(OBI_SORA)。伸ばす形だけ、絵のいちばん上を4倍に */
     if(G){var c=document.createElement('canvas');c.width=cv.width;c.height=Math.ceil(h*(nb?.25:1)*cv.width/sr.width);
       c.style.cssText='width:100%;height:'+(nb?h/4:h)+'px;'+(i?'top:auto;bottom:0':'bottom:auto');k.appendChild(c);o._x=c.getContext('2d');o._y=i?c.height-cv.height:0;}
-    L.forEach(function(t){var d=document.createElement('div');d.style.cssText=t;k.appendChild(d);});});obiNuru();}
-function obiNuru(){if(G&&OBI)OBI.forEach(function(o,i){if(!o._x)return;o._x.setTransform(K,0,0,K,0,o._y);haikeiNuru(o._x,o._sk==='nuri'?o._hg:0);if(i)daiNuru(o._x);obiMaku.forEach(function(m){o._x.globalAlpha=m[5];o._x.fillStyle=m[4];o._x.fillRect(m[0],m[1],m[2],m[3]);o._x.globalAlpha=1;});});}
+    var sg=null;L.forEach(function(t){var d=document.createElement('div');if(t.slice(0,2)==='S|'){if(!sg){sg=document.createElement('div');sg.className='sugu';sg.style.cssText='height:'+sr.height+'px;top:'+(i?-sr.height:h)+'px';o.appendChild(sg);}d.style.cssText=t.slice(2);sg.appendChild(d);}else{d.style.cssText=t;k.appendChild(d);}});});obiNuru();}
+function obiNuru(){if(G&&OBI)OBI.forEach(function(o,i){if(!o._x)return;o._x.setTransform(K,0,0,K,0,o._y);haikeiNuru(o._x,(o._sk==='nuri'||o._sk==='tokasu')?o._hg:0);if(i)daiNuru(o._x);else if(obiAtama.length){var c0=ctx;o._x.save();o._x.scale(1,-1);ctx=o._x;try{obiAtama.forEach(function(a){sprite.apply(null,a);});}finally{ctx=c0;o._x.restore();}}obiMaku.forEach(function(m){if(typeof m[4]==='function'){o._x.save();o._x.translate(0,i?2*H:0);o._x.scale(1,-1);m[4](o._x);o._x.restore();return;}o._x.globalAlpha=m[5];o._x.fillStyle=m[4];o._x.fillRect(m[0],m[1],m[2],m[3]);o._x.globalAlpha=1;});});}
 /* 戦の絵の中で、幅いっぱいに端まで塗る幕を、そのこまの分だけ覚える(draw の地の絵を塗った後から) */
 var obiMaku=[],obiTori=false,obiAto='';
 function obiHajime(){obiMaku=[];obiTori=true;}
-function obiOwari(){obiTori=false;if(!OBI)return;var a=obiMaku.map(function(m){return m.slice(0,4)+(typeof m[4]==='string'?m[4]:Math.random())+m[5];}).join()+daiMi();if(a!==obiAto){obiAto=a;obiNuru();}}
+var obiAtama=[];   /* そのこまで #stage の上の端からはみ出して描いた敵の絵(sprite の引数)。上の帯にも続けて描く */
+function obiOwari(){obiTori=false;if(!OBI)return;var a=obiMaku.map(function(m){return m.slice(0,4)+(typeof m[4]==='string'?m[4]:Math.random())+m[5];}).join()+daiMi()+obiAtama.map(function(a){return a.join(';');}).join('|');if(a!==obiAto){obiAto=a;obiNuru();}}
 if(Hashi){var nuri0=ctx.fillRect;ctx.fillRect=function(x,y,w,h){if(obiTori&&x<=0&&x+w>=W&&(y<=0||y+h>=H)&&h>0&&Math.abs(ctx.getTransform().a-K)<.01)obiMaku.push([x,y,w,h,ctx.fillStyle,ctx.globalAlpha]);nuri0.call(ctx,x,y,w,h);};
-  var draw0=draw;draw=function(){draw0();obiOwari();};}
+  var draw0=draw;draw=function(){obiAtama=[];draw0();obiOwari();};}
 /* 上の帯の形(戦場ごと)。kaeshi: そのまま1倍で折り返す(空が余白より広い戦場)。nobasu: 絵のいちばん上を4倍に伸ばして折り返す(木や山が逆さに映る戦場)。
    nuri: 見えている絵の上の端の色を、横にぼかして塗る(どちらも変に見える戦場)。全16の戦場を余白 47・62 で見比べ、伸ばす形はどの戦場も雲や城がつららになり、
    折り返す形は山・鳥居・城・家が逆さに映るため、上の端が木の葉で埋まる第1戦だけを kaeshi、他は nuri にした。名の無い戦場(これから描く物)も nuri。天気の絵は晴れの絵と同じ形 */
-var OBI_SORA={bg1:'kaeshi'};
-function obiSoraKata(){return G?(OBI_SORA[bgKey()]||'nuri'):'';}
+var OBI_SORA={bg1:'kaeshi',bg2_ame:'tokasu',umibe_ame:'tokasu'};   /* 天気の絵の名(bg2_ame など)があればそちらを先に見る。tokasu: 境目の 8 の間を、折り返した絵から塗りへ溶かす。
+   雨の陣幕と雨の海辺は、塗りだけだと境目に段や縦の筋が出るので tokasu。晴れの陣幕・晴れの海辺は、溶かすと雲の白いかけらが境目に出るので nuri のまま。雪の陣幕は差が無いので nuri */
+function obiSoraKata(){return G?(OBI_SORA[bgWxKey()]||OBI_SORA[bgKey()]||'nuri'):'';}
 var obiKo=null;
 /* 後ろの列の丸い台のうち、#stage の下の端で切れた分を、下の帯へ続けて描く(帯は上下に裏返して映すので、H を軸に裏返して描く)。技の光は描かない */
 function daiNuru(x){var bko=S.owned.some(isBack);x.save();x.translate(0,2*H);x.scale(1,-1);
@@ -9265,7 +9272,11 @@ function haikeiNuru(x,hg){var bg=IMG[bgWxKey()],wx=bgWxKey()!==bgKey(),st=G.st;x
     if(!ko||ko._k!==nk){ko=obiKo=document.createElement('canvas');ko.width=12;ko.height=1;ko._k=nk;var sc=bg.naturalHeight/r.h,sy=Math.max(0,-r.y*sc),sx=Math.max(0,-r.x*sc),kx=ko.getContext('2d');
       kx.imageSmoothingEnabled=true;kx.drawImage(bg,sx,sy,bg.naturalWidth-2*sx,Math.max(1,3*sc),0,0,12,1);var d=kx.getImageData(0,0,12,1).data,c=[0,0,0];for(var j=0;j<48;j+=4){c[0]+=d[j];c[1]+=d[j+1];c[2]+=d[j+2];}
       ko._iro='rgba('+Math.round(c[0]/12)+','+Math.round(c[1]/12)+','+Math.round(c[2]/12)+',';}
-    x.save();x.imageSmoothingEnabled=true;x.drawImage(ko,0,0,12,1,0,0,W,hg+1);var gr=x.createLinearGradient(0,0,0,hg);gr.addColorStop(0,ko._iro+'0)');gr.addColorStop(.65,ko._iro+'.85)');gr.addColorStop(1,ko._iro+'1)');   /* 帯は上下を返して映すので、0 が #stage との境目、hg が画面の上の端 */x.fillStyle=gr;x.fillRect(0,0,W,hg+1);x.restore();}if(!wx&&st.wx==='雪'){x.fillStyle='rgba(236,241,246,.6)';x.fillRect(0,0,W,H);}if(!wx&&isAme(st.wx)){x.fillStyle='rgba(40,58,78,.3)';x.fillRect(0,0,W,H);}if(st.tm==='夜'){x.fillStyle='rgba(8,16,48,.58)';x.fillRect(0,0,W,H);}}
+    var tkf=obiSoraKata()==='tokasu',nu=ko._nu;if(!nu||nu._h!==hg||nu._t!==tkf||nu.width!==cv.width){nu=ko._nu=document.createElement('canvas');nu._h=hg;nu._t=tkf;nu.width=cv.width;nu.height=Math.ceil((hg+1)*K);var y=nu.getContext('2d');y.setTransform(K,0,0,K,0,0);
+      y.imageSmoothingEnabled=true;y.drawImage(ko,0,0,12,1,0,0,W,hg+1);var gr=y.createLinearGradient(0,0,0,hg);gr.addColorStop(0,ko._iro+'0)');gr.addColorStop(.65,ko._iro+'.85)');gr.addColorStop(1,ko._iro+'1)');y.fillStyle=gr;y.fillRect(0,0,W,hg+1);
+      if(tkf){y.globalCompositeOperation='destination-in';var tk=y.createLinearGradient(0,0,0,8);tk.addColorStop(0,'rgba(0,0,0,0)');tk.addColorStop(1,'#000');y.fillStyle=tk;y.fillRect(0,0,W,hg+1);}}
+    x.drawImage(nu,0,0,W,nu.height/K);}
+  if(!wx&&st.wx==='雪'){x.fillStyle='rgba(236,241,246,.6)';x.fillRect(0,0,W,H);}if(!wx&&isAme(st.wx)){x.fillStyle='rgba(40,58,78,.3)';x.fillRect(0,0,W,H);}if(st.tm==='夜'){x.fillStyle='rgba(8,16,48,.58)';x.fillRect(0,0,W,H);}}
 if(yohaku().ue||yohaku().shita||Hashi){new MutationObserver(obiYobu).observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});window.addEventListener('resize',obiYobu);stage.addEventListener('animationend',obiYobu);resize();obiYobu();}
 window.requestAnimationFrame(loop);
 otoYomu();   /* 音のファイル(oto/)を、戦の音から順に読む */
