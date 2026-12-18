@@ -4212,9 +4212,10 @@ var Hashi=(function(){
   if(TAIKEN)return null;
   var w=window,mh=w.webkit&&w.webkit.messageHandlers&&w.webkit.messageHandlers.tono,q=w.location?w.location.search:'',kari=DEV&&((/[?&]hashi=(kari|ng|yame|machi|nai|tsushin|hoka|matsu|dasu)/.exec(q)||[])[1]);
   if(!mh&&!kari)return null;
-  var ban=0,machi={};
+  var ban=0,machi={},kariYame=0;   /* kariYame: 仮の橋で、取り消された広告の答えを殻と同じく yame にする(取り消した数) */
   w.tonoKotae=function(id,r){var f=machi[id];if(!f)return;delete machi[id];f(r||{ok:false});};
-  function kariKotae(k,p){if(k==='kokoku'&&(kari==='nai'||kari==='tsushin'||kari==='hoka'))return {ok:false,err:kari};   /* 広告が無い時の仮の橋。matsu=4秒待って出せる・dasu=1秒で「出す」の知らせ、3秒で出せる */
+  function kariKotae(k,p){if(k==='kokoku'&&kariYame>0){kariYame--;return {ok:false,yame:true};}
+    if(k==='kokoku'&&(kari==='nai'||kari==='tsushin'||kari==='hoka'))return {ok:false,err:kari};   /* 広告が無い時の仮の橋。matsu=4秒待って出せる・dasu=1秒で「出す」の知らせ、3秒で出せる */
     if(k!=='nedan'){if(kari==='ng')return {ok:false,err:'kari'};if(kari==='machi'&&k==='kau')return {ok:false,machi:true};if(kari==='yame')return {ok:false,yame:true};}   /* 値段はどの仮の橋でも届く(売り場を試せるように) */
     if(k==='kau'){var m=/^kai(\d+)$/.exec(p.id);return {ok:true,tori:'kari_'+Date.now()+'_'+ban,kai:m?+m[1]:0,kan:m?null:p.id};}
     if(k==='fukugen')return {ok:true,kan:{hon:kanOf().hon,sekai:kanOf().sekai}};
@@ -4225,13 +4226,14 @@ var Hashi=(function(){
     if(mh){try{mh.postMessage({id:id,k:k,p:p||null});}catch(e){delete machi[id];ok({ok:false,err:'okurenai'});}}
     else{var mt=k==='kokoku'&&kari==='matsu'?4000:(k==='kokoku'&&kari==='dasu'?3000:300);if(k==='kokoku'&&kari==='dasu')setTimeout(function(){if(w.tonoShirase)w.tonoShirase('kokokuDasu');},1000);
       setTimeout(function(){w.tonoKotae(id,kariKotae(k,p||{}));},mt);}});}
-  return {kari:!!kari,
+  return {kari:!!kari,yameKazu:function(){return YAME_KAZU;},
     kau:function(id){return tanomu('kau',{id:id}).then(kauUke);},
     fukugen:function(){return tanomu('fukugen').then(fukugenUke);},
     kokoku:function(n){return tanomu('kokoku',{n:n}).then(function(r){if(r&&r.ok){(S.kokoku=S.kokoku||{})[n]=1;save();}return r;});},
     yomu:function(){return tanomu('yomu');},
     kaku:function(){return tanomu('kaku',{hozon:JSON.stringify(hozonSoto())});},
     nedan:function(){return tanomu('nedan');},
+    kokokuYame:function(){if(kari){YAME_KAZU++;kariYame++;}return tanomu('kokokuYame');},   /* 広告を待つのをやめた(2026-12-18 設計5章)。答えは待たない */
     furue:function(k){return tanomu('furue',{k:k});},
     okiteru:function(on){return tanomu('okiteru',{on:!!on});},
     hiraku:function(k){return tanomu('hiraku',{k:k});}};
@@ -4243,7 +4245,7 @@ if(Hashi)window.tonoShirase=function(k,r){r=r||{};if(k==='yohaku'){resize();obiY
   if(k==='kai'){kauUke(r);if(r.ok&&!r.nidome){uriKotae=null;var so=$('ovShop');if(so&&so.classList.contains('on'))showShop();}}
   else if(k==='torikeshi'){var kn=kanOf();if(r.kan==='hon'||r.kan==='tenka')kn.hon=0;if(r.kan==='sekai'||r.kan==='tenka')kn.sekai=0;save();var so2=$('ovShop');if(so2&&so2.classList.contains('on'))showShop();}
   else if(k==='ura'){hozonSugu();uraTeishi();if(OTO.ctx&&OTO.ctx.state==='running'&&OTO.ctx.suspend)OTO.ctx.suspend();}
-  else if(k==='kokokuDasu'){if(KOKOKU_MACHI&&KOKOKU_MACHI.m)michiModoru(KOKOKU_MACHI.m,false);}   /* 広告が画面に出る直前: 戻るも押せなくする(答えが届いたら戻す) */
+  else if(k==='kokokuDasu'){if(KOKOKU_MACHI&&KOKOKU_MACHI.m){KOKOKU_MACHI.dasu=true;michiModoru(KOKOKU_MACHI.m,false);}}   /* 広告が画面に出る直前: 戻るも押せなくする(答えが届いたら戻す) */
   else if(k==='mae'){if(OTO.ctx&&OTO.ctx.state!=='running'&&!document.hidden&&OTO.ctx.resume)OTO.ctx.resume();}};
 /* 振動(furue)と、戦の間だけ画面を消さない(okiteru)。殻が無い時は何もしない */
 function furue(k){if(Hashi)Hashi.furue(k);}
@@ -4279,7 +4281,9 @@ var KOKOKU_JI={
   hoka:['広告を読めませんでした。','少し待って、もう一度お試しくだされ'],
   matsu:['広告を支度しております。少しお待ちくだされ'],
   yame:['広告を最後まで見ると、出陣できます']};
-var KOKOKU_MACHI=null;
+var KOKOKU_MACHI=null,YAME_KAZU=0;   /* YAME_KAZU: 仮の橋で kokokuYame を送った数(試し用) */
+/* 待つ間に戦の前の画面が閉じた(戻る): 待ちを取り消し、殻へ kokokuYame を送る。広告が出る直前(kokokuDasu)の後は戻れないので送らない。後から届く答えは KOKOKU_MACHI が替わったので捨てる */
+function kokokuTorikesu(){var k=KOKOKU_MACHI;if(!k||k.dasu)return;KOKOKU_MACHI=null;if(Hashi)Hashi.kokokuYame();}
 function kokokuNashiAru(){return S.kokokuNashiHi!==buguHi();}   /* 今日の「広告なしで出陣」がまだ残っているか(日付は端末の時計) */
 function michiModoru(m,on){var ov=m.closest&&m.closest('.ov');if(!ov)return;[].forEach.call(ov.querySelectorAll('button'),function(b){if(b.textContent==='戻る')b.disabled=!on;});}
 function michiEl(n,modoru){var m=el('div','michi'),st=el('div','setsu');st.appendChild(joShirushi());st.appendChild(el('span',null,'この戦は、広告を1回見るか「本編の巻」で開きます'));m.appendChild(st);
@@ -7610,7 +7614,7 @@ function tenshuBossen(o,st,ik,e){
   ik.classList.add('bossen');ik.insertBefore(raishuEl(),ik.firstChild);
   e.classList.add('bossen');
 }
-function showHome(){bgmKake('shiro');var kidoNow=bootTitle;   /* 起動の画面(音のあり・なし)を出している間は、務めの説明や案内の吹き出しを出さない。選んだ後に showHome を組み直して出す(2026-12-11 務めの札が起動の画面の後ろに透けていた) */
+function showHome(){kokokuTorikesu();bgmKake('shiro');var kidoNow=bootTitle;   /* 起動の画面(音のあり・なし)を出している間は、務めの説明や案内の吹き出しを出さない。選んだ後に showHome を組み直して出す(2026-12-11 務めの札が起動の画面の後ろに透けていた) */
   if(!bootTitle&&keraiOld()){G=null;showGuide('kerai',showHome);return;}
   if(!bootTitle&&buguOld()){G=null;showGuide('bugu',showHome);return;}
   G=null;okiteru(false);hideAll();resetArmed=false;emakiOiTsuki();
