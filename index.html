@@ -2602,7 +2602,7 @@ var UT={
  horoku:{name:'焙烙組',h:62,hp:150,atk:22,cd:1.9,range:0.95,skill:'焙烙火矢',scd:45,strong:'keiso',desc:'焙烙玉を投げ、敵の固まりをまとめて焼く。歩兵に強い'},
  kusarigama:{name:'鎖鎌使い',h:62,hp:200,atk:14,cd:.75,range:0.6,skill:'鎖分銅',scd:40,strong:'shinobi',desc:'分銅を当てた敵の足を鈍らせる。技で近くの敵をまとめて縛る。忍びに強い'},
  kabuki:{name:'傾奇者',h:64,hp:230,atk:25,cd:.85,range:0.36,skill:'大見得',scd:45,strong:'juso',desc:'時々、敵を見惚れさせて止め、弱らせる。重装兵に強い'},
- nagae:{name:'長柄足軽',h:64,hp:260,atk:19,cd:1.05,range:0.62,skill:'長柄の壁',scd:45,strong:'takeba',desc:'長い槍で上から叩き、敵を押し返す。技で穂先の壁を立てる。竹束兵に強い'},   /* 第30戦に勝つと城で雇える(2026-12-02。数字は仮) */
+ nagae:{name:'長柄足軽',h:64,hp:260,atk:19,cd:1.05,range:1.0,skill:'長柄の壁',scd:45,strong:'takeba',desc:'長い槍で上から叩き、敵を押し返す。技で穂先の壁を立てる。竹束兵に強い'},   /* 第30戦に勝つと城で雇える(2026-12-02。数字は仮) */
  yamabushi:{name:'山伏',h:62,hp:150,atk:0,cd:3,range:0,skill:'法螺貝',scd:50,strong:null,desc:'後ろで支える。味方みんなの攻撃が少し上がり、毒や弱りを払う'},
  kusushi:{name:'薬師',h:62,hp:130,atk:0,cd:1.3,range:0,skill:'痺れ薬',scd:45,strong:null,desc:'後ろで支える。傷の深い味方を回復する。技で、敵の固まった所を痺れさせて止める'}   /* 2026-12-11 ユーザーの決めで役目替え(いつもは姫と同じく回復、技は敵を痺れさせる)。第45戦に勝つと城で求められる */
 };
@@ -4733,7 +4733,7 @@ var HORO={fl:.55,r:70,mawari:.5,ame:.8};
    mikata の割合で家来の列に落ち、ひとりに体力の1割の傷 */
 var RAI={every:7,yure:3,r:55,teki:.12,big:.03,stun:1,mikata:.2,kega:.1};
 /* 長柄足軽: osu=ふだんの押し返し、ushiro=二段叩きで後ろの敵を探す幅、技の壁は mae(前の列からの距離)・secs 秒・当たるたび kizu 倍の痛手と stun 秒の足止め(同じ敵には ma 秒おき) */
-var NAGAE={osu:8,ushiro:40,mae:70,saku:34,secs:9,kizu:1.2,stun:.7,ma:1};
+var NAGAE={osu:8,ushiro:40,mae:70,saku:34,secs:9,kizu:1.2,stun:.7,ma:1,tooku:.62};   /* tooku: 届く広さを 0.62 から 1.0 にした時(2026-12-18 ユーザー「長柄足軽は遠距離も攻撃できるようにして」)の、前の届く所。これより遠い敵を叩く時は、穂先が敵まで伸びる絵を出す */
 /* 長柄の壁の穂先の高さ。柵が無事な間は柵の少し手前(敵の側、FENCE_Y-saku)。柵が無い時・破られた後は前の列の前(UY-mae)。
    ユーザーの声「長柄槍兵のスキル、柵があると意味なくない？ 柵の少し手前に穂先が置かれるようにして」(2026-12-16)。
    当たりは穂先から下へ30。柵に取り付いた敵(足元が FENCE_Y)にも、寄ってくる敵にも当たる */
@@ -4967,6 +4967,12 @@ function drawKataFx(f,a){var q=1-a,im;
       ctx.fillStyle=wf%2?'#f2e2c0':'#b07c40';ctx.strokeStyle='#3a2410';ctx.beginPath();ctx.moveTo(0,-8);ctx.quadraticCurveTo(3.2,-2,0,7);ctx.quadraticCurveTo(-3.2,-2,0,-8);ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(0,9);ctx.stroke();ctx.restore();}
     ctx.restore();return true;}
+  if(f.k==='nagaeYari'){var ye=q<.27?q/.27:(q<.5?1:1-(q-.5)/.5),ydx=f.x2-f.x1,ydy=f.y2-f.y1,yL=Math.sqrt(ydx*ydx+ydy*ydy)*ye;im=kimg('fx_zanzou_yari');   /* 長柄の遠い叩き: 槍が敵まで伸びて戻る。絵の穂先(上の3割)はそのままの大きさで先に、柄は伸ばして描く */
+    if(yL>2){ctx.save();ctx.globalAlpha=q<.5?1:Math.max(0,1-(q-.5)/.5)*.9+.1;ctx.translate(f.x1,f.y1);ctx.rotate(Math.atan2(ydy,ydx)+Math.PI/2);
+      var yw=34,yh=im?Math.min(yL,yw*im.naturalHeight/im.naturalWidth*.3):0;ctx.lineCap='round';   /* 柄: 長柄足軽の槍と同じ黒と朱の柄。その上に残像の光を薄く重ね、先に光る穂先 */
+      ctx.strokeStyle='#1a0e08';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-yL+yh*.6);ctx.stroke();ctx.strokeStyle='#a8402a';ctx.lineWidth=2.4;ctx.stroke();ctx.lineCap='butt';
+      if(im){var ys=im.naturalHeight*.3;if(yL>yh){ctx.save();ctx.globalAlpha*=.55;ctx.drawImage(im,0,ys,im.naturalWidth,im.naturalHeight-ys,-yw/2,-yL+yh,yw,yL-yh);ctx.restore();}ctx.drawImage(im,0,0,im.naturalWidth,ys,-yw/2,-yL,yw,yh);}
+      ctx.restore();}return true;}
   if(f.k==='Q'){var qe=q<.42?q/.42:(q<.55?1:1-(q-.55)/.45),qdx=(f.x2-f.x1)*qe,qdy=(f.y2-f.y1)*qe,qL=Math.sqrt(qdx*qdx+qdy*qdy);im=kimg('kusari');   /* 鎖鎌のふだんの攻撃: 鎖が伸びて戻る。先に分銅 */
     ctx.save();ctx.globalAlpha=1;ctx.translate(f.x1,f.y1);ctx.rotate(Math.atan2(f.y2-f.y1,f.x2-f.x1));
     if(im&&qL>1){var qh=kih(im,72);for(var qs=0;qs<qL;qs+=72){var qw=Math.min(72,qL-qs);ctx.drawImage(im,0,0,im.naturalWidth*qw/72,im.naturalHeight,qs,-qh/2,qw,qh);}}
@@ -5223,6 +5229,7 @@ function atkFx(u,e,col){
   else if(t==='takajo')takaTobu(u,e,ey);   /* 鷹が腕から飛び立ち、弧を描いて敵へ襲いかかる。着いた所で爪の跡と羽の散り(線だけに見えると言われた 2026-12-09) */
   else if(t==='kusarigama'){fxAdd({k:'Q',x1:u.x+d*8,y1:y,x2:e.x,y2:ey,t:.26,m:.26});thud(e.x,ey,.1);}   /* 分銅の鎖: 鎖(fx_kusari)が伸びて分銅が当たり、手元へ戻る。打撃は届いた時に出す */
   else if(t==='gunshi'||t==='daiku')thud(e.x,e.y-e.r*.4);
+  else if(t==='nagae'&&Math.sqrt((e.x-u.x)*(e.x-u.x)+(e.y-u.y)*(e.y-u.y))>rangeOf(u)*NAGAE.tooku/u.b.range){fxAdd({k:'nagaeYari',x1:u.x+d*6,y1:u.y-u.b.h*.72,x2:e.x,y2:ey,t:.26,m:.26});slash(e.x,e.y-e.r*.3,col,d,false,.07);}   /* 遠くの敵: 穂先(fx_zanzou_yari)が敵まで伸びて叩き、手元へ戻る。叩きの光は届いた時に出す */
   else if(u.b.tate){if(!(u.tate>0))thrust(e.x,ey,-Math.PI/2);}   /* 足軽のふだんの攻撃は突き通し(エフェクトは突き通しの所で出す) */
   else if(u.b.yoko){if(!(u.yoko>0))slash(e.x,e.y-e.r*.3,col,d,t==='samurai');}   /* 侍のふだんの攻撃は横薙ぎ(エフェクトは横薙ぎの所で出す) */
   else{slash(e.x,e.y-e.r*.3,col,d,t==='samurai'||t==='tono');}   /* 刀(殿・侍)は斬撃だけ。線は出さない */
