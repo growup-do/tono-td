@@ -9283,7 +9283,7 @@ function obiTate(){var yo=yohaku(),dp=window.devicePixelRatio||1;stage.style.top
   var sr=stage.getBoundingClientRect(),mh=document.documentElement.clientHeight,ue=sr.top,shita=mh-sr.bottom;
   if(!yo.ue&&!yo.shita){if(OBI){OBI.forEach(function(o){o.parentNode.removeChild(o);});OBI=null;}return;}
   if(!OBI)OBI=['ue','shita'].map(function(k){var o=document.createElement('div');o.className='hashiobi '+k;$('wrap').appendChild(o);return o;});
-  var L=obiSou(),b=G?bgWxKey():'',mi=[sr.width,sr.height,ue,shita,b,G&&G.st.n,G&&G.st.tm,G&&ready(b)].join()+L.join('|');if(mi===obiMae)return;obiMae=mi;
+  var L=obiSou(),b=G?bgWxKey():'',mi=[sr.left,sr.width,sr.height,ue,shita,b,G&&G.st.n,G&&G.st.tm,G&&ready(b)].join()+L.join('|');if(mi===obiMae)return;obiMae=mi;   /* 左の位置も見比べる(折りたたみの開閉の途中で一瞬広くなり、同じ幅に戻った時に帯が横にずれたまま残った) */
   OBI.forEach(function(o,i){var d=window.devicePixelRatio||1,h=Math.round((i?shita:ue)*d)/d;   /* 端末の点にちょうど乗せる。切り上げると、境目に明るい線が出る */
     o.style.cssText='left:'+sr.left+'px;width:'+sr.width+'px;height:'+h+'px;'+(i?'bottom:0':'top:0');o.innerHTML='';if(h<1)return;
     var k=document.createElement('div');k.className='kagami';k.style.height=Math.round(sr.height*d)/d+'px';   /* 鏡の箱の高さも端末の点に揃える(半端だと、帯の境目に地の色の線が1本出る) */k.style.fontSize=stage.style.fontSize;o.appendChild(k);
