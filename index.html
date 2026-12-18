@@ -2708,7 +2708,7 @@ var HELPERS={
  hideyoshi:{name:'豊臣秀吉',title:'浪速の太閤',pic:'img/hideyoshi.png',line:'「天下の兵糧、わしが断ってやろう」',always:'味方の受ける痛手が10%減る',ougi:'兵糧攻め',short:'兵糧攻め',alwaysS:'味方の受ける痛手/-10%',odescS:'10秒、敵の攻めを半分/足も鈍らせる',odesc:'10秒のあいだ、敵すべての攻めが半分になり、足も鈍る(武将は攻め -25%、足は少しだけ)'},
  /* 第41戦から先の武将(2026-12-11 ディレクションの決め。絵がそろった武将から入れる) */
  shingen:{name:'武田信玄',title:'甲斐の虎',pic:'img/shingen.png',line:'「疾きこと風の如し。力を貸そう」',always:'家来の攻めの間が8%速くなる',ougi:'風林火山',short:'風林火山',alwaysS:'家来の攻めの間/8%速い',odescS:'足を5秒止め/痛手 +30%',odesc:'すべての敵の足を5秒止め(武将は半分)、その間、敵が受ける痛手が30%上がる'},
- kenshin:{name:'上杉謙信',title:'越後の龍',pic:'img/kenshin.png',line:'「義によって、太刀を貸そう」',always:'殿の攻撃が40%上がる',ougi:'車懸り',short:'車懸り',alwaysS:'殿の攻撃 +40%',odescS:'兵が輪になって回り/8秒斬り続ける',odesc:'味方の騎馬が輪になって道を回り、8秒のあいだ、触れた敵に続けて傷を負わせる(武将は半分)'},
+ kenshin:{name:'上杉謙信',title:'越後の龍',pic:'img/kenshin.png',line:'「義によって、太刀を貸そう」',always:'殿の攻撃が40%上がる',ougi:'車懸り',short:'車懸り',alwaysS:'殿の攻撃 +40%',odescS:'柵の前を輪で回り/8秒斬って押し返す',odesc:'味方の騎馬が輪になって柵の前から道を回り、8秒のあいだ、触れた敵を斬って押し返す(武将は傷が半分で、押し返せない)'},
  yoshihiro:{name:'島津義弘',title:'鬼島津',pic:'img/yoshihiro.png',line:'「薩摩の意地、貸してやろう」',always:'殿の体力が3割を切ると、1回だけ10秒のあいだ殿の受ける痛手が半分になる',ougi:'釣り野伏せ',short:'野伏せ',alwaysS:'殿が危うい時/痛手が半分',odescS:'敵を引き戻し/伏兵が撃つ',odesc:'すべての敵を少し後ろへ引き戻し、左右から伏兵が2度撃って傷を負わせる(武将は引き戻さず、傷は半分)'}
 };
 var ITEM_KEYS=Object.keys(ITEMS),BAG_MAX=3,SHOP_OPEN=5;
@@ -2833,7 +2833,7 @@ var NAGA={hashi:1.3,tome:3,fuku:Object.assign({},SIDE.fukuhei,{atk:22})};
 var CHIKA={oki:.3,mae:78,secs:12,kizu:45,x0:70};   /* mae: 列は柵の mae 手前(画面の高さが変わっても柵に付いて動く) */   /* x0: 列の両端。左の道具の列と右の奥義の札に隠れない幅 */
 /* 柴田勝家(お助け): 殿の体力が tete を切ると、殿と家来の攻撃が atk 倍。奥義「瓶割り」: 家来の技がすべて溜まり、殿の体力が kaifuku 戻る */
 var KATSU={tete:.5,atk:1.3,kaifuku:.2};
-var KEN_H={tono:1.4,secs:8,n:6,shu:2.6,rx:.36,ry:105,ue:235,fure:30,kizu:45,ma:.8};   /* お助けの上杉謙信: いつもは殿の攻撃 +40%。奥義「車懸り」は騎馬 n 騎が輪(横 rx×W・縦 ry、柵の ue 上が真ん中)を shu 秒で1周し、触れた敵に ma 秒ごとに kizu の傷(武将は半分。元親の一領具足と同じ段) */
+var KEN_H={tono:1.4,secs:8,n:6,shu:2.6,rx:.36,ry:135,ue:155,fure:30,kizu:45,ma:.8,oshi:10,oshiT:.15};   /* 2026-12-19 ユーザーの声「敵が上の方にいないと役に立たない」: 前は ue235・ry105・rx.36 で、輪が柵の 130〜340px 上だけを回り、柵を叩く敵に触れなかった。輪の下の端を柵の 20px 上に下げ、触れた敵を oshi px 押し返す(oshiT 秒で滑らかに。武将は押さない)。試走の第56〜60戦で、奥義1回の当たりが前の1.2〜1.7倍、傷は元親・義弘と並ぶ所(ディレクションの決め p4。横の幅 .40 は右の奥義の札に騎馬がかかったので .36 のまま。当たりは同じ位) */   /* お助けの上杉謙信: いつもは殿の攻撃 +40%。奥義「車懸り」は騎馬 n 騎が輪(横 rx×W・縦 ry、柵の ue 上が真ん中)を shu 秒で1周し、触れた敵に ma 秒ごとに kizu の傷(武将は半分。元親の一領具足と同じ段) */
 function kurumaPos(j){var a=(G.t-(G.kurumaT-KEN_H.secs))*2*Math.PI/KEN_H.shu+j*2*Math.PI/KEN_H.n;return {x:W/2+Math.cos(a)*W*KEN_H.rx,y:FENCE_Y-KEN_H.ue+Math.sin(a)*KEN_H.ry,a:a};}
 function drawKuruma(){var left=G.kurumaT-G.t,al=Math.min(1,left/.5),im=IMG['kiba'],sn=ougiImg('img/ui/ougi/tobi_kenshin.png'),j;ctx.save();ctx.globalAlpha=.35*al;ctx.strokeStyle='#9fc0ff';ctx.lineWidth=3;ctx.setLineDash([10,8]);ctx.beginPath();ctx.ellipse(W/2,FENCE_Y-KEN_H.ue,W*KEN_H.rx,KEN_H.ry,0,0,6.283);ctx.stroke();ctx.setLineDash([]);
   for(j=0;j<KEN_H.n;j++){var p=kurumaPos(j),fw=Math.cos(p.a+Math.PI/2)<0;ctx.globalAlpha=al;ctx.fillStyle='rgba(44,79,158,.35)';ctx.beginPath();ctx.ellipse(p.x,p.y,24,9,0,0,6.283);ctx.fill();
@@ -4525,7 +4525,7 @@ var HOSEI={2:0.542,3:0.85,4:0.92,5:0.65,6:0.85,7:0.91,8:0.75,9:1.45,10:0.59,11:0
 /* 2026-12-12 第41〜100戦: 「戻って鍛える人」(SHIRO=1)で測ると、ふつうは前の数のまま3〜6割だった。第1波の負けが2割を超えた爽快な戦と修羅第47・50・60・77戦にだけ TACHI を掛け(tachiOn)、軽くなりすぎた爽快な第64・69・84戦を少し上げた */
 /* 2026-12-19 ふつうの第41〜60戦を軽く(ディレクションの決め。第59戦で詰まった人の声)。人に近い試走(城無し)で1回目 0〜15% だったため、敵の体力と攻撃に ×0.8。
    第46・47戦は章の1・2番目なのに重かったので ×0.7。HOSEI は修羅にも掛かるので表は書き換えず、ふつうの戦だけに掛ける(karukuOf)。第61〜100戦はまだ触らない */
-var HOSEI_KARUKU={bai:.8,omo:{46:.7,47:.7},kara:41,made:60};
+var HOSEI_KARUKU={bai:.8,omo:{46:.6,47:.7,50:.7,57:.7},kara:41,made:60};   /* 2026-12-19 a0e7c3f の後も重かった第50・57戦を ×0.7 に(人に近い試走で 10%・3%)、第46戦を ×0.6 に(まだ前後より重かった) */
 function karukuOf(n){var k=HOSEI_KARUKU;return n>=k.kara&&n<=k.made?(k.omo[n]||k.bai):1;}
 var SHOU_BAI={1:3.7,2:3.7,3:3.0,4:3.0,5:2.0,6:2.0,7:2.0,8:2.0,9:1,10:1,11:1,12:1,13:1,14:1,15:1,16:1,17:1,18:1,19:1,20:1};
 var SHURA_SHOU={3:1.15,4:1.15};   /* 2026-12-11 修羅の第11〜20戦は、勝つまで挑む人で勝ち100%・殿の痛手ほぼ0の戦が多かった。第21戦から先は前から十分厳しい(1回の勝ち2〜16%) */
@@ -5607,7 +5607,7 @@ function helperHit(hk){
   var i,e;G.shake=.45;
   if(hk==='dosan'){   /* 蝮の毒: 全部の敵に8秒の毒(毎秒、最大体力の3%。武将は半分)と鈍足 */
     for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;var bs=e.type==='boss';e.poison=Math.max(e.poison||0,8);e.pdps=Math.max(e.pdps||0,e.max*(bs?.015:.03));e.psrc=null;e.dosanG=1;if(!bs)e.slowT=Math.max(e.slowT,8);ring(e.x,e.y,30,'#b060ff');}
-  }else if(hk==='kenshin'){   /* 車懸り: 騎馬が輪になって8秒回り、触れた敵に続けて傷 */
+  }else if(hk==='kenshin'){   /* 車懸り: 騎馬が輪になって柵の前から8秒回り、触れた敵を斬って押し返す */
     G.kurumaT=G.t+KEN_H.secs;G.shake=.3;for(i=0;i<KEN_H.n;i++){var kp=kurumaPos(i);ring(kp.x,kp.y,24,'#9fc0ff');}
   }else if(hk==='yoshihiro'){   /* 釣り野伏せ: 敵を少し引き戻し(釣り)、左右の伏兵が撃つ(野伏せ) */
     var tl=[];for(i=0;i<G.enemies.length;i++){e=G.enemies[i];if(e.hp<=0)continue;tl.push(e);if(e.type!=='boss'){e.oshiV=-Math.min(YOSHI_H.modosu,e.y-10)/.3;e.oshiT=.3;}ring(e.x,e.y,26,'#ffb070');}
@@ -6267,7 +6267,7 @@ function update(dt){
       if(slow>0&&e.y>MOAT_Y&&e.y<MOAT_Y+MOAT_H)sp*=(1-slow);
       if(e.hataB)sp*=HATA.spd;if(e.ikioT>G.t)sp*=KAKARE.ikio;if(e.kak)sp*=1+KAKARE.spd*e.kak;
       if(G.nukaY&&e.type!=='ichiryo'&&e.y>G.nukaY.y&&e.y<G.nukaY.y2)sp*=e.type==='kiba'?NUKA.kiba:NUKA.m;   /* ぬかるみの田 */
-      if(G.kurumaT>G.t&&!(e.kuruT>G.t)){for(var kj=0;kj<KEN_H.n;kj++){var kq=kurumaPos(kj),kdx=e.x-kq.x,kdy=e.y-kq.y,kr=KEN_H.fure+e.r;if(kdx*kdx+kdy*kdy<kr*kr){e.kuruT=G.t+KEN_H.ma;hit(e,KEN_H.kizu*(e.type==='boss'?.5:1),null,false);spark(e.x,e.y-e.r*.4,'#cfe0ff',false);break;}}}   /* 謙信の車懸り */
+      if(G.kurumaT>G.t&&!(e.kuruT>G.t)){for(var kj=0;kj<KEN_H.n;kj++){var kq=kurumaPos(kj),kdx=e.x-kq.x,kdy=e.y-kq.y,kr=KEN_H.fure+e.r;if(kdx*kdx+kdy*kdy<kr*kr){e.kuruT=G.t+KEN_H.ma;hit(e,KEN_H.kizu*(e.type==='boss'?.5:1),null,false);if(e.type!=='boss'&&e.hp>0){e.oshiV=-Math.min(KEN_H.oshi,e.y-10)/KEN_H.oshiT;e.oshiT=KEN_H.oshiT;}spark(e.x,e.y-e.r*.4,'#cfe0ff',false);break;}}}   /* 謙信の車懸り */
       if(G.gusokuT>G.t&&e.type!=='boss'&&e.y+e.r>(FENCE_Y-CHIKA.mae)-10&&e.y<(FENCE_Y-CHIKA.mae)+10){e.y=Math.min(e.y,(FENCE_Y-CHIKA.mae)-10-e.r);if(!(e.gusoT>G.t)){e.gusoT=G.t+1;hit(e,CHIKA.kizu,null,false);slash(e.x,e.y,'#ffb070',1,false);}}   /* 元親の奥義の列 */
       var ey0=e.y;e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt;e.mv=true;
       if(ey0+e.r<=FENCE_Y+1&&e.y+e.r>FENCE_Y&&fudouOn()){e.y=FENCE_Y-e.r;e.mv=false;}   /* 不動: 1人も通さない */
