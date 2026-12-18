@@ -1352,7 +1352,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .emaki-hishi i.on{background:var(--kin,#ffd56a);box-shadow:0 0 .25em rgba(255,213,106,.9)}
 .emaki-hishi.ni{display:grid;grid-template-columns:repeat(5,auto);gap:.2em .13em;justify-content:center}   /* 6話より多い時は5こずつ2段(1列だと隣の家来の菱と繋がる) */
 .hito .mei .emaki-hishi.ni{justify-content:start;gap:.5em .45em}
-.emaki-hishi.hkazu{align-items:center;gap:.25em;font:800 .69em/1 var(--go);color:#8a8070;white-space:nowrap}.emaki-hishi.hkazu b{color:var(--kin,#ffd56a)}.emaki-hishi.hkazu i{width:.6em;height:.6em}   /* 試しの別案(?hishi=kazu): 菱1つと「開いた数/話の数」 */
+.emaki-hishi.hkazu{align-items:center;gap:.25em;font:800 .69em/1 var(--go);color:#8a8070;white-space:nowrap}.emaki-hishi.hkazu b{color:var(--kin,#ffd56a)}.emaki-hishi.hkazu i{width:.6em;height:.6em}   /* 家来の巻の一覧: 菱1つと「開いた数/話の数」(2026-12-19 本番に) */
 .hito .mei .emaki-hishi.hkazu{font-size:1.1em}.hito .mei .emaki-hishi.hkazu i{width:.75em;height:.75em}
 .ichi .f .pt{position:absolute;right:.38em;top:0;width:.75em;height:.75em;border-radius:50%;background:#ff4a3a;box-shadow:0 0 0 .13em #1b1222,0 0 .5em #ff4a3a}
 .ichi .emaki-sumi{grid-column:1/6;margin-top:.4em;text-align:center;font:600 .69em var(--go);color:#8a8070}
@@ -8145,9 +8145,8 @@ function emakiFrame(cls,tab){var o=emakiOv('maki3 '+cls),ue=el('div','ue');ue.ap
   return {o:o,nk:nk,sh:sh,fin:function(){o.appendChild(sh);}};}
 function emakiMakiSu(t){return Math.min(EMAKI_MAX,(EMAKI[t]||[]).length);}
 function emakiMieSu(t){return Math.min(emakiMakiSu(t),Math.max(EMAKI_DERU,emakiTsuita(t)));}   /* 見せる巻の数: 届けてよい巻まで(もう届いた話がそれより多ければ、その数)。巻の棚・菱・上の分母はこの数(届かない巻を空で見せない。2026-12-18 ディレクションの決め) */   /* 台本のある話の数。巻の棚・菱はこの数だけ出す(話の無い巻は出さない。台本が足されると増える) */
-var EMAKI_HISHI=DEV&&/[?&]hishi=kazu/.test(window.location?window.location.search:'')?'kazu':'ni';   /* 家来の巻の一覧だけの別案「開いた数/話の数」を見る入口(DEV の時だけ。菱か数かはユーザーの答え待ち) */
-function emakiHishi(n,m,ichi){if(m==null)m=EMAKI_MAX;var h=el('div','emaki-hishi');   /* ichi: 家来の巻の一覧の菱(数の別案はここだけ) */
-  if(ichi&&EMAKI_HISHI==='kazu'){h.classList.add('hkazu');h.appendChild(el('i',n?'on':null));var b=el('b',null,String(n));h.appendChild(b);h.appendChild(document.createTextNode('/'+m));return h;}
+function emakiHishi(n,m,ichi){if(m==null)m=EMAKI_MAX;var h=el('div','emaki-hishi');   /* ichi: 家来の巻の一覧は、菱1つと「開いた数/話の数」(2026-12-19 ユーザーの答え「数字で見せるにして」)。家来の札と棚の名の下は菱のまま */
+  if(ichi){h.classList.add('hkazu');h.appendChild(el('i',n?'on':null));var b=el('b',null,String(n));h.appendChild(b);h.appendChild(document.createTextNode('/'+m));return h;}
   if(m>5)h.classList.add('ni');for(var i=0;i<m;i++)h.appendChild(el('i',i<n?'on':null));return h;}
 function emakiPt(t){return emakiMieru().some(function(x){return x.indexOf(t+':')===0;});}
 function emakiIchi(){var F=emakiFrame('ichiov','kerai'),g=el('div','ichi');F.nk.appendChild(g);
