@@ -4523,6 +4523,10 @@ var HOSEI={2:0.542,3:0.85,4:0.92,5:0.65,6:0.85,7:0.91,8:0.75,9:1.45,10:0.59,11:0
 /* 2026-12-12 第11〜20戦: TACHI を第20戦まで広げ、修羅の第1・2波も抑えた(TACHI.s)。試走は、第10戦の後の「戻って鍛える人」の記録から、同じ人で合わせ直した(ふつう4〜5割・爽快7〜9割) */
 /* 2026-12-12 第21〜40戦: TACHI を第40戦まで広げ、同じ「戻って鍛える人」で合わせ直した。第1波は敵の出る間も TACHI.ma 倍に、爽快な戦は TACHI.sk でさらに軽く(頭数の多い第1波で押し切られていた) */
 /* 2026-12-12 第41〜100戦: 「戻って鍛える人」(SHIRO=1)で測ると、ふつうは前の数のまま3〜6割だった。第1波の負けが2割を超えた爽快な戦と修羅第47・50・60・77戦にだけ TACHI を掛け(tachiOn)、軽くなりすぎた爽快な第64・69・84戦を少し上げた */
+/* 2026-12-19 ふつうの第41〜60戦を軽く(ディレクションの決め。第59戦で詰まった人の声)。人に近い試走(城無し)で1回目 0〜15% だったため、敵の体力と攻撃に ×0.8。
+   第46・47戦は章の1・2番目なのに重かったので ×0.7。HOSEI は修羅にも掛かるので表は書き換えず、ふつうの戦だけに掛ける(karukuOf)。第61〜100戦はまだ触らない */
+var HOSEI_KARUKU={bai:.8,omo:{46:.7,47:.7},kara:41,made:60};
+function karukuOf(n){var k=HOSEI_KARUKU;return n>=k.kara&&n<=k.made?(k.omo[n]||k.bai):1;}
 var SHOU_BAI={1:3.7,2:3.7,3:3.0,4:3.0,5:2.0,6:2.0,7:2.0,8:2.0,9:1,10:1,11:1,12:1,13:1,14:1,15:1,16:1,17:1,18:1,19:1,20:1};
 var SHURA_SHOU={3:1.15,4:1.15};   /* 2026-12-11 修羅の第11〜20戦は、勝つまで挑む人で勝ち100%・殿の痛手ほぼ0の戦が多かった。第21戦から先は前から十分厳しい(1回の勝ち2〜16%) */
 /* 章の中の何番目の戦か(1〜5)の倍。第11戦から先だけ(ふつうにも修羅にも掛かる)。4番目は爽快な戦、5番目は武将の戦。
@@ -4585,7 +4589,7 @@ function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('
   for(qi=0;qi<G.queue.length;qi++){var qt=G.queue[qi];
     if(qt==='gap'){wv++;continue;}if(qt==='fuse')continue;
     qt=qType(qt);th+=ET[qt].hp*(qt==='boss'?ET.boss.hm:(qt==='mid'?(1+(st.n-1)*.12):G.hpMul*waveMul(st.n,wv)/(st.kazu?st.kazu[0]:1)));}
-  G.hardH=hardHP(st.n)*namiOf(st.n)*hoseiOf(st.n)*(G.shura?shuraHp(st.n):1);G.hardA=hardATK(st.n)*namiOf(st.n)*hoseiOf(st.n)*(G.shura?shuraAtk(st.n):1);G.totalHP=th*G.hardH;
+  G.hardH=hardHP(st.n)*namiOf(st.n)*hoseiOf(st.n)*(G.shura?shuraHp(st.n):karukuOf(st.n));G.hardA=hardATK(st.n)*namiOf(st.n)*hoseiOf(st.n)*(G.shura?shuraAtk(st.n):karukuOf(st.n));G.totalHP=th*G.hardH;
   if(S.helper==='ujiyasu'&&G.fence.max>0){G.fence.max*=UJI.saku;G.fence.hp=G.fence.max;}   /* 北条氏康: 柵の耐久 +30% */
   G.sakuMoto=G.fence.max;   /* 戦の初めの柵。戦の途中に固めた分・補強した分は入れない(sakuIta) */
   G.units[2]=makeUnit('tono',2);
@@ -4606,12 +4610,13 @@ function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('
   /* 神頼み: 同じ戦いに3回続けて負けていたら、この挑戦だけ殿の体力が2割増し。5回続けて負けていたら4割5分増し(後半で何度も崩されて先へ進めなくなるのを防ぐ) */
   var mk=makeKazu(n,G.shura),mBai=G.shura?1.2:(mk>=KAMI2?1.45:1.2);
   if(kamiAri(n,G.shura)){var kt=tono();if(kt){kt.max*=mBai;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(mBai>1.3?'4割5分':'2割')+'上がった',kt?[kt]:null,1);}
-  if(mk>=3){var YW=G.shura?SHURA_YOWA:KAMI_YOWA,yw=YW[Math.min(YW.length,mk-2)-1];G.hardH*=yw;G.hardA*=yw;G.totalHP*=yw;}   /* 2026-12-11 強さの波: 同じ戦に3回を越えて負け続けないように、3回続けて負けたら敵の体力と攻撃を 0.8 倍、4回で 0.6 倍、5回から 0.45 倍(知らせは神頼みの帯だけ) */
+  if(mk>=(G.shura?3:KAMI_YOWA_KAI)){var YW=G.shura?SHURA_YOWA:KAMI_YOWA,yw=YW[Math.min(YW.length,mk-(G.shura?3:KAMI_YOWA_KAI)+1)-1];G.hardH*=yw;G.hardA*=yw;G.totalHP*=yw;}   /* 2026-12-11 強さの波: 同じ戦に3回を越えて負け続けないように、3回続けて負けたら敵の体力と攻撃を 0.8 倍、4回で 0.6 倍、5回から 0.45 倍(知らせは神頼みの帯だけ) */
   if(st.sokai){G.nextPick=SOKAI.pick0;G.pickGap=st.kazu[0]>SOKAI.kazu?SOKAI.gap:SOKAI.gap1;G.banner={s:'大軍来襲！',t:2.8,iro:'#ff9a6a'};setTimeout(function(){oto('taigunRaishu');},900);   /* 字は戦の前の画面の「大軍」の印と同じ朱 */}   /* 爽快な戦: 強化の間を詰め、戦の初めに帯を1回だけ */
   if(S.helper&&(S.helpTut||0)<1)later(1,function(){if(G.mode==='play')coachTateru({k:'dai1'});});   /* お助けを連れた最初の戦い: 始まって1秒で台の案内 */
   hideAll();
 }
 var KAMI2=5;var KAMI_YOWA=[.8,.6,.45];
+var KAMI_YOWA_KAI=2;   /* 2026-12-19 ふつうの戦は、2回続けて負けたら敵の体力と攻撃 ×0.8、3回で ×0.6、4回から ×0.45(前は3回から)。殿の体力だけの神頼みでは、人に近い試走で第59戦の2回負けた後が 13%(0回 12%)と効いていなかった(ディレクションの決め)。修羅は今のまま3回から */
 /* 2026-12-17 負けの数えを戦ごとに(ディレクションの決め): S.lsK={f:{戦:続けた負け},s:{戦:修羅で続けた負け}}。その戦に勝つまで消さず、ほかの戦の勝ち負けでは動かさない。
    前の記録の S.ls={n,c}(ひとつだけの数え)は、読む時に f へ移す。修羅にも、ふつうより弱い神頼み: 2回負けたら殿の体力+2割、3回で敵の体力と攻撃 SHURA_YOWA[0]、4回で[1]、5回から[2]。殿が目安より4段低い人で、修羅第35戦の5回の後の勝ちが8割台になる値(ふつうの KAMI_YOWA より弱い) */
 var SHURA_KAMI=2;var SHURA_YOWA=[.85,.7,.55];
