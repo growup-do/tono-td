@@ -3245,7 +3245,7 @@ var KILL_HINT={bateppo:'騎馬鉄砲に、駆けながら撃たれた。足が�
 /* 出てくる敵の割合(mix と同じ尺)。st.mix のほか、戦の途中の出来事(ev)でだけ出る敵(第26戦の水軍兵など)も入れる。
    ev の敵は、その波の歩兵と入れ換えて出る(buildQueue)ので、その数だけ歩兵から移す。敵将(mid)は別に出すので入れない */
 function tekiWari(st){var tot=0,k,o={};for(k in st.mix){o[k]=st.mix[k];tot+=st.mix[k];}if(!st.ev)return o;
-  var waves=waveCount(st),Q=Math.round(st.count*(st.n<=5?1.45:2.8)/waves)*waves;
+  var waves=waveCount(st),Q=Math.round(st.count*(st.n<=5?1.45:2.8)/waveMoto(st))*waves;
   st.ev.forEach(function(v){var g=v[1]==='pair'?[['enkyori',Math.ceil(v[2]/2)],['shinobi',Math.floor(v[2]/2)]]:[[v[3],v[2]]];
     g.forEach(function(x){if(!x[0]||x[0]==='mid'||!x[1])return;var d=x[1]/Q*tot;o[x[0]]=(o[x[0]]||0)+d;if(o.keiso)o.keiso=Math.max(0,o.keiso-d);});});
   return o;}
@@ -3955,7 +3955,7 @@ function batFire(e,mul){var tg=null,bd=BATEPPO.r*BATEPPO.r;for(var i=0;i<NSLOT;i
      tate=壊れてから建て直すまでの秒、tateW=建て直した時の耐久の割合(2026-12-13 に 10秒・半分 から 5秒・8割 へ。大工を出さない人の方がよく勝っていたため)、
      ue=[第何戦から, 大工がいる間に柵が1秒に受ける痛手の上限(最大耐久の割合)]。敵の塊が来ても一息には壊れない。きつくするほど「絶対に壊れない」に近づくので、第40戦までは付けない */
 var SAKU_UKE={wari:.2,horo:1.5,tsuchi:3,totsu:10,haze:20,nami:[[1,.12,.3,.75,1,1.25,1.5],[41,.05,.12,.5,1.2,1.8,2.4]],oo:.5,ooS:.8,oo0:200,ooN:7,nao:1,kata:200,kataL:.05,tate:5,tateW:.8,ue:[[41,.15]]};
-function sakuNami(){var r=1;SAKU_UKE.nami.forEach(function(q){if(G.st.n>=q[0])r=q[G.wave]||1;});return r;}
+function sakuNami(){var r=1;SAKU_UKE.nami.forEach(function(q){if(G.st.n>=q[0])r=q[Math.min(G.wave,q.length-1)]||1;});return r;}   /* 長い戦の7〜9波は、6波目の強さのまま */
 /* 僧兵の仁王立ちと不動(2026-12-14 ユーザーの声「僧兵のスキル、柵があるとあんま意味ない」→「い、ろ、両方で」)。
    仁王立ち(技): 柵が無事な間は、数珠の輪が柵の前に出て、柵の受ける痛手を niouW 倍(5割。磨くと3割)に。念仏(Lv3)があればさらに 8割。柵に取り付いた敵を ma 秒ごとに押し返す。
      大工の技を磨いた守り(sakuHalf)とは重ねず、強い方だけ。柵が無い・破られた後は、前からの形(敵を引きつけ、自分の受ける痛手を減らす)。技の途中で破られたら、その場で移る(形は柵の残りで決まるので、覚えておく物は無い)
@@ -4525,7 +4525,7 @@ var HOSEI={2:0.542,3:0.85,4:0.92,5:0.65,6:0.85,7:0.91,8:0.75,9:1.45,10:0.59,11:0
 /* 2026-12-12 第41〜100戦: 「戻って鍛える人」(SHIRO=1)で測ると、ふつうは前の数のまま3〜6割だった。第1波の負けが2割を超えた爽快な戦と修羅第47・50・60・77戦にだけ TACHI を掛け(tachiOn)、軽くなりすぎた爽快な第64・69・84戦を少し上げた */
 /* 2026-12-19 ふつうの第41〜60戦を軽く(ディレクションの決め。第59戦で詰まった人の声)。人に近い試走(城無し)で1回目 0〜15% だったため、敵の体力と攻撃に ×0.8。
    第46・47戦は章の1・2番目なのに重かったので ×0.7。HOSEI は修羅にも掛かるので表は書き換えず、ふつうの戦だけに掛ける(karukuOf)。第61〜100戦はまだ触らない */
-var HOSEI_KARUKU={bai:.8,omo:{46:.6,47:.7,50:.7,57:.7,67:.7,82:.7,93:.7,97:.7},kara:41,made:100};   /* 2026-12-19 a0e7c3f の後も重かった第50・57戦を ×0.7 に(人に近い試走で 10%・3%)、第46戦を ×0.6 に(まだ前後より重かった) */   /* 2026-12-19 第61〜100戦にも延ばす(城の人の1回目 平均19%→35%)。軽くしても低かった第67・82・93・97戦は ×0.7 */
+var HOSEI_KARUKU={bai:.8,omo:{46:.6,47:.7,50:.7,57:.7,67:.7,70:.7,82:.7,85:.7,92:.7,93:.7,97:.7},kara:41,made:100};   /* 2026-12-19 a0e7c3f の後も重かった第50・57戦を ×0.7 に(人に近い試走で 10%・3%)、第46戦を ×0.6 に(まだ前後より重かった) */   /* 2026-12-19 第61〜100戦にも延ばす(城の人の1回目 平均19%→35%)。軽くしても低かった第67・82・93・97戦は ×0.7 */   /* 2026-12-19 第51戦から9波に(NAGAI)した後の測り: 人 17%・城 37%・2敗の後 59%。人も城も低かった第70・85・92戦を ×0.7 に */
 function karukuOf(n){var k=HOSEI_KARUKU;return n>=k.kara&&n<=k.made?(k.omo[n]||k.bai):1;}
 var SHOU_BAI={1:3.7,2:3.7,3:3.0,4:3.0,5:2.0,6:2.0,7:2.0,8:2.0,9:1,10:1,11:1,12:1,13:1,14:1,15:1,16:1,17:1,18:1,19:1,20:1};
 var SHURA_SHOU={3:1.15,4:1.15};   /* 2026-12-11 修羅の第11〜20戦は、勝つまで挑む人で勝ち100%・殿の痛手ほぼ0の戦が多かった。第21戦から先は前から十分厳しい(1回の勝ち2〜16%) */
@@ -5114,9 +5114,15 @@ function useItem(k){
   }
   S.items[k]--;G.used++;save();oto('dogu_'+k);txt(W/2,120,it.short+'！','#ffe27a',true);return true;
 }
-function waveCount(st){return st.n<=5?3:(st.n<=7?5:6);}
+/* 長い戦(2026-12-19 ユーザーの声「1戦あたりもっと時間長くなってもいいから戦中にスキルを上げる楽しみをもっと味わえるようにしたい。50ステージ以降からでもいい」)。
+   第51戦から先のふつうの戦(修羅は変えない)は 9波。足す3波は終わりの側で、1波の厚みは6波の時のまま(敵の数は1.5倍)。「どうする？」はいつも14討ちごと(間を伸ばさない)。
+   3枚に技か型の札が無い時は1枚を技の札に。勝ちの小判は1.5倍(1分あたりの入りを今と同じに)。負けた時の経験は進んだ波の割合 */
+var NAGAI={kara:51,nami:9,kb:1.5};
+function nagaiOn(st,sh){return !sh&&st.n>=NAGAI.kara;}
+function waveMoto(st){return st.n<=5?3:(st.n<=7?5:6);}   /* 1波の厚みを決める波の数(長い戦でも6波の時の厚み) */
+function waveCount(st,sh){return nagaiOn(st,sh)?NAGAI.nami:waveMoto(st);}
 function buildQueue(st,shura){
-  var waves=waveCount(st),per=Math.round(st.count*(st.n<=5?1.45:2.8)/waves*(st.kazu?st.kazu[0]:1)*(shura?SHURA.kazu:1)),q=[],keys=Object.keys(st.mix),tot=0,i,j,w,idx=0;
+  var waves=waveCount(st,shura),per=Math.round(st.count*(st.n<=5?1.45:2.8)/waveMoto(st)*(st.kazu?st.kazu[0]:1)*(shura?SHURA.kazu:1)),q=[],keys=Object.keys(st.mix),tot=0,i,j,w,idx=0;
   for(i=0;i<keys.length;i++)tot+=st.mix[keys[i]];
   var tutor=(st.n===1&&S.owned.indexOf('ashigaru')<0),midW=Math.ceil(waves*.6)-1;
   for(w=0;w<waves;w++){
@@ -6303,7 +6309,7 @@ function update(dt){
   /* 最初の「どうする？」は早めに出す(ユーザーの注文: 選ぶ前に負けるのは面白くない)。倒した数が FIRST_PICK.k、始まって FIRST_PICK.t 秒、殿の体力が FIRST_PICK.hp を切った、のいちばん早いとき。そのあとは前のまま間を空ける */
   if(!G.pick1&&G.tut>=0&&G.tut<4)G.pick1=true;   /* 第1戦の手ほどきの間は、手ほどきの流れに任せる */
   if(!G.pick1){var tn1=tono();if((G.kz||0)>=FIRST_PICK.k||G.t>=FIRST_PICK.t||(tn1&&tn1.hp<tn1.max*FIRST_PICK.hp)){G.pick1=true;G.nextPick=Math.max(G.nextPick,(G.kz||0)+10);openPick();}return;}
-  if((G.kz||0)>=G.nextPick){G.nextPick+=G.pickGap;if(!G.st.sokai)G.pickGap+=4;openPick();}   /* 爽快な戦は、間が増えない */
+  if((G.kz||0)>=G.nextPick){G.nextPick+=G.pickGap;if(!G.st.sokai&&!nagaiOn(G.st,G.shura))G.pickGap+=4;openPick();}   /* 爽快な戦は、間が増えない */
 }
 
 /* ================= 4択 ================= */
@@ -6375,6 +6381,8 @@ function genOptions(){
   while(out.length<PICK_N&&rest.length)out.push(rest.shift());
   /* 型の札(攻撃の型)は多くて1枚。出るときは、いちばん後ろの強化の札と入れ替える */
   if(kcd&&Math.random()<KATA_P){for(i=out.length-1;i>=0;i--)if(!out[i].place){out[i]=kcd;break;}}
+  if(nagaiOn(G.st,G.shura)&&!out.some(function(x){return x.kind==='waza'||x.kind==='kata';})){var wc=pool.filter(function(x){return x.kind==='waza';});if(!wc.length&&kcd)wc=[kcd];   /* 長い戦: 技か型の札が無ければ、1枚を技の札に */
+    if(wc.length)for(i=out.length-1;i>=0;i--)if(!out[i].place){out[i]=wc[Math.floor(Math.random()*wc.length)];break;}}
   out.forEach(function(op){if(!op.kind)op.kind=op.place?'shutsujin':'kyoka';});
   return out;
 }
@@ -6578,7 +6586,7 @@ function showPause(){
 /* 戦いを途中でやめる。経験値(Lv)は残し、小判は入らない。負けと同じく、城の画面では「再挑戦」になる */
 /* 負けたとき・やめたときにも、少しだけ小判が入る(勝てない戦いで道具も買えずに詰まるのを防ぐ)。2+n/2 枚が上限で、
    その戦いの敵の3割を倒すまでは、倒した数に比べて減らす(始めてすぐやめても増えない) */
-function loseKoban(){var st=G.st;return Math.round((2+st.n/2)*Math.min(1,(G.kz||0)/(st.count*.3)));}
+function loseKoban(){var st=G.st,nb=nagaiOn(st,G.shura)?NAGAI.kb:1;return Math.round((2+st.n/2)*nb*Math.min(1,(G.kz||0)/(st.count*.3*nb)));}   /* 長い戦は、上限も上限に届く討ち取りの数も1.5倍 */
 function quitBattle(){
   if(!G)return;S.koban+=loseKoban();
   if(G.wave>=2){sodatsu(false);var lk=lsOf()[G.shura?'s':'f'];lk[G.st.n]=(lk[G.st.n]||0)+1;}   /* 2026-12-18 1波目を越えてからやめたら、負けと同じに数える(経験と、神頼みの「続けて負けた数」)。1波目の内のやめる(並べ直し)は数えない */
@@ -7065,6 +7073,7 @@ function sodatsu(win){
   if(!win&&G.st.n===(G.shura?shuraSaki():(S.cleared||0))+1)base=Math.min(SODACHI.makeMax,SODACHI.make+SODACHI.makeU*makeKazu(G.st.n,G.shura));   /* 壁の戦の負け(この負けの前に続けて負けた数で上乗せ) */
   for(i=0;i<NSLOT;i++){var u=G.units[i];if(!u)continue;L.push(u);if(u.type==='tono')tn=u;top=Math.max(top,u.hata||0);}
   L.sort(function(a,b){return (a.type==='tono'?0:1)-(b.type==='tono'?0:1);});   /* 殿を先に(追いつきは育った後の殿の段まで) */
+  if(!win&&nagaiOn(G.st,G.shura))base=Math.max(base,SODACHI.kachi*Math.max(0,G.wave-1)/waveCount(G.st,G.shura));   /* 長い戦の負け: 終えた波の割合の経験(上乗せと多い方) */
   if(tn)base*=mawariK(G.st.n,tn.lvl,G.shura);
   L.forEach(function(u){var l0=u.lvl,x0=u.xp/need(u.lvl),v=base,maxL=0;
     if(win&&top>0)v+=base*SODACHI.ue*(u.hata||0)/top;
@@ -7082,7 +7091,7 @@ function finish(win){bgmKake(null);oto(win?'kachi':'make');furue(win?'kachi':'ma
   for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u)S.lv[u.type]={l:u.lvl,x:u.xp};}
   var st=G.st,first=win&&S.cleared<st.n,lines=[],gain=0,tOk=tsutoOpen();   /* 務めは、開いたあとの戦から数える */
   if(win){
-    gain=first?(12+st.n*3):(4+st.n);   /* 初めて勝ったとき 12+3n、もう勝った戦いは 4+n */
+    gain=first?(12+st.n*3):(4+st.n);if(nagaiOn(st,G.shura))gain=Math.round(gain*NAGAI.kb);   /* 初めて勝ったとき 12+3n、もう勝った戦いは 4+n */
     var shuraLuck=null;if(G.shura){gain=Math.round(gain*shuraKbOf(st.n));if(!shuraKachi(st.n)){var hk=shuraHatsuKb(st.n);gain+=hk;if(!S.shuraKachi)S.shuraKachi=[];S.shuraKachi.push(st.n);if(hk)shuraLuck='修羅の戦に初めて勝った。小判が増えた';}}
     var luck=[],luckK=[];
     if(G.charm==='fuku'){gain=Math.round(gain*1.5);luck.push('おまじない「福」で、小判が1.5倍になった');}
@@ -8769,7 +8778,7 @@ function draw(){
  ot(wlab,wx0+wks.length*13+1+ctx.measureText(wlab).width/2,35.5,'bold 10px '+GO,'#fff');}   /* ot は真ん中そろえなので、字の中心を渡す */
   else{ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,30);ctx.font='12px '+GO;ctx.fillStyle='#f3ead8';ctx.textAlign='left';ctx.fillText('第'+st.n+'戦 '+st.tm+'・'+st.wx,8,15);ctx.textAlign='center';}
   if(!nine('kofuda',108,12,146,26,[0,73,0,77],[0,24.3,0,25.7])){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(108,15,146,20);}
-  ot((G.shura?'修羅・':'')+G.wave+'/'+waveCount(st)+'波・残りの敵 '+(queueLeft()+G.enemies.length),181,25,'bold 10px '+GO,G.shura?'#ffb4a0':'#fff',112);
+  ot((G.shura?'修羅・':'')+G.wave+'/'+waveCount(st,G.shura)+'波・残りの敵 '+(queueLeft()+G.enemies.length),181,25,'bold 10px '+GO,G.shura?'#ffb4a0':'#fff',112);
   /* 小札の下: 敵と味方の全体にかかる天気の効き目(23章)。家来ごとの効き目は足元の ▲▼ で出している */
   if(!G.wxTag||G.wxMoat!==(G.moat>0)){G.wxMoat=G.moat>0;var wd=wxIcons(st.tm,st.wx,function(k){return k!=='hori'||G.moat>0;}),onlyW=function(a){return a.filter(function(o){return o.c==='w';});};
     G.wxTag=[['shurui_shu','敵',onlyW(wd.teki)],['shurui_midori','味方',onlyW(wd.mikata)]];}
