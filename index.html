@@ -763,6 +763,8 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .michi{display:flex;flex-direction:column;align-items:center;gap:.35em;padding:.4em .5em .2em;box-sizing:border-box;width:100%}
 .michi .setsu{display:flex;align-items:center;gap:.35em;font:700 .78em/1.35 var(--go);color:#f3ead8;text-align:left;text-shadow:0 .06em .2em #000}
 .michi .setsu.kotae{color:#ffd56a}
+.michi .setsu.mise>span>span{display:block}.michi .setsu.mise.ichi .urijo{display:none}.michi .setsu.mise .ni{font-size:.92em;color:#f3ead8}   /* 広告が無い時の2行(1行目を言い切り、2行目は少し小さく白) */
+#ovIntro .michi .futatsu button.go.kurai{opacity:1;filter:grayscale(1) brightness(.6)}   /* 押せない「広告を見て出陣」 */
 .michi .futatsu{display:flex;align-items:center;justify-content:center;gap:.5em;width:100%}
 .michi button{margin:0}
 #ovIntro .michi .futatsu button.go,#ovIntro .michi .futatsu button.hon{flex:1 1 0;width:auto;min-width:0;max-width:11em;height:4em;margin:0;padding:0;font-size:.95em;line-height:1;white-space:nowrap}
@@ -4208,11 +4210,12 @@ if(DEV){var tmq=/[?&]tameshi=(\d+)/.exec(window.location?window.location.search:
    買えた時の結果 {ok,tori:取引の番号,kan:'hon'|'sekai'|'tenka',kai:買う通貨の枚数}。商品の名は仮に hon・sekai・tenka・kai3・kai10・kai25。同じ取引の番号は2度数えない(S.hashiTori) */
 var Hashi=(function(){
   if(TAIKEN)return null;
-  var w=window,mh=w.webkit&&w.webkit.messageHandlers&&w.webkit.messageHandlers.tono,q=w.location?w.location.search:'',kari=DEV&&((/[?&]hashi=(kari|ng|yame|machi)/.exec(q)||[])[1]);
+  var w=window,mh=w.webkit&&w.webkit.messageHandlers&&w.webkit.messageHandlers.tono,q=w.location?w.location.search:'',kari=DEV&&((/[?&]hashi=(kari|ng|yame|machi|nai|tsushin|hoka|matsu|dasu)/.exec(q)||[])[1]);
   if(!mh&&!kari)return null;
   var ban=0,machi={};
   w.tonoKotae=function(id,r){var f=machi[id];if(!f)return;delete machi[id];f(r||{ok:false});};
-  function kariKotae(k,p){if(k!=='nedan'){if(kari==='ng')return {ok:false,err:'kari'};if(kari==='machi'&&k==='kau')return {ok:false,machi:true};if(kari==='yame')return {ok:false,yame:true};}   /* 値段はどの仮の橋でも届く(売り場を試せるように) */
+  function kariKotae(k,p){if(k==='kokoku'&&(kari==='nai'||kari==='tsushin'||kari==='hoka'))return {ok:false,err:kari};   /* 広告が無い時の仮の橋。matsu=4秒待って出せる・dasu=1秒で「出す」の知らせ、3秒で出せる */
+    if(k!=='nedan'){if(kari==='ng')return {ok:false,err:'kari'};if(kari==='machi'&&k==='kau')return {ok:false,machi:true};if(kari==='yame')return {ok:false,yame:true};}   /* 値段はどの仮の橋でも届く(売り場を試せるように) */
     if(k==='kau'){var m=/^kai(\d+)$/.exec(p.id);return {ok:true,tori:'kari_'+Date.now()+'_'+ban,kai:m?+m[1]:0,kan:m?null:p.id};}
     if(k==='fukugen')return {ok:true,kan:{hon:kanOf().hon,sekai:kanOf().sekai}};
     if(k==='yomu')return {ok:true,hozon:null};
@@ -4220,7 +4223,8 @@ var Hashi=(function(){
     return {ok:true};}
   function tanomu(k,p){return new Promise(function(ok){var id=++ban;machi[id]=ok;
     if(mh){try{mh.postMessage({id:id,k:k,p:p||null});}catch(e){delete machi[id];ok({ok:false,err:'okurenai'});}}
-    else setTimeout(function(){w.tonoKotae(id,kariKotae(k,p||{}));},300);});}
+    else{var mt=k==='kokoku'&&kari==='matsu'?4000:(k==='kokoku'&&kari==='dasu'?3000:300);if(k==='kokoku'&&kari==='dasu')setTimeout(function(){if(w.tonoShirase)w.tonoShirase('kokokuDasu');},1000);
+      setTimeout(function(){w.tonoKotae(id,kariKotae(k,p||{}));},mt);}});}
   return {kari:!!kari,
     kau:function(id){return tanomu('kau',{id:id}).then(kauUke);},
     fukugen:function(){return tanomu('fukugen').then(fukugenUke);},
@@ -4239,6 +4243,7 @@ if(Hashi)window.tonoShirase=function(k,r){r=r||{};if(k==='yohaku'){resize();obiY
   if(k==='kai'){kauUke(r);if(r.ok&&!r.nidome){uriKotae=null;var so=$('ovShop');if(so&&so.classList.contains('on'))showShop();}}
   else if(k==='torikeshi'){var kn=kanOf();if(r.kan==='hon'||r.kan==='tenka')kn.hon=0;if(r.kan==='sekai'||r.kan==='tenka')kn.sekai=0;save();var so2=$('ovShop');if(so2&&so2.classList.contains('on'))showShop();}
   else if(k==='ura'){hozonSugu();uraTeishi();if(OTO.ctx&&OTO.ctx.state==='running'&&OTO.ctx.suspend)OTO.ctx.suspend();}
+  else if(k==='kokokuDasu'){if(KOKOKU_MACHI&&KOKOKU_MACHI.m)michiModoru(KOKOKU_MACHI.m,false);}   /* 広告が画面に出る直前: 戻るも押せなくする(答えが届いたら戻す) */
   else if(k==='mae'){if(OTO.ctx&&OTO.ctx.state!=='running'&&!document.hidden&&OTO.ctx.resume)OTO.ctx.resume();}};
 /* 振動(furue)と、戦の間だけ画面を消さない(okiteru)。殻が無い時は何もしない */
 function furue(k){if(Hashi)Hashi.furue(k);}
@@ -4262,12 +4267,43 @@ function nedanJi(k){return NEDAN&&NEDAN[k]?NEDAN[k]:'…';}
 function joShirushi(){var s=el('span','urijo');s.setAttribute('aria-label','錠');
   s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5V7.4a4.5 4.5 0 0 1 9 0v3.1" fill="none" stroke="#3a2410" stroke-width="3.6"/><path d="M7.5 10.5V7.4a4.5 4.5 0 0 1 9 0v3.1" fill="none" stroke="#f0cf78" stroke-width="2"/><rect x="4.2" y="10" width="15.6" height="11.6" rx="2.2" fill="#e0b24a" stroke="#3a2410" stroke-width="1.4"/><path d="M12 13.8v3.6" stroke="#3a2410" stroke-width="2.2" stroke-linecap="round"/></svg>';return s;}
 /* 戦の前の2つの道: 広告を見て出陣 / 本編の巻。modoru は本編の巻を買えた後に、その戦の前の画面を出し直す */
+/* 広告が無い時(2026-12-18 ユーザーの決め「左から1はOK / 2,3,4 広告を見て出陣ボタンをグレーアウト / あとはOK」。案は 進行管理/見本/広告が無い時/案.md)
+   殻の答えの err: nai(出せる広告が無い)・tsushin(電波が無い)・hoka(そのほか)。yame は途中でやめた。
+   nai でその日まだ使っていなければ(S.kokokuNashiHi が今日でない)「広告なしで出陣」に替える。押して戦が始まる時に、その日の分と S.kokoku[n] を書く(見ただけ・戻るで抜けた人の分は減らさない)。
+   nai の2回目から・tsushin は「広告を見て出陣」を暗くして押せなくする。戻すのは戦の前の画面を開き直した時(作り直すので元に戻る)。hoka は3秒だけ暗くする。
+   待つ間は2つとも押せない。戻るは押せる。戻ると、後から答えが届いても何もしない(KOKOKU_MACHI が替わる・画面が閉じている)。殻が「広告を出す」(tonoShirase kokokuDasu)と知らせた後だけ、戻るも押せない */
+var KOKOKU_JI={
+  ichi:['今は出せる広告がありません。','今日は一度だけ、広告なしで出陣できます'],
+  nidome:['現在、出せる広告がありません。','時をおいて試すか、本編の巻でお進みくだされ'],
+  tsushin:['電波が届いておりません。','つながる所で、もう一度お試しくだされ'],
+  hoka:['広告を読めませんでした。','少し待って、もう一度お試しくだされ'],
+  matsu:['広告を支度しております。少しお待ちくだされ'],
+  yame:['広告を最後まで見ると、出陣できます']};
+var KOKOKU_MACHI=null;
+function kokokuNashiAru(){return S.kokokuNashiHi!==buguHi();}   /* 今日の「広告なしで出陣」がまだ残っているか(日付は端末の時計) */
+function michiModoru(m,on){var ov=m.closest&&m.closest('.ov');if(!ov)return;[].forEach.call(ov.querySelectorAll('button'),function(b){if(b.textContent==='戻る')b.disabled=!on;});}
 function michiEl(n,modoru){var m=el('div','michi'),st=el('div','setsu');st.appendChild(joShirushi());st.appendChild(el('span',null,'この戦は、広告を1回見るか「本編の巻」で開きます'));m.appendChild(st);
-  var f=el('div','futatsu'),hb=btn('sm hon','',function(){honIta(modoru);}),hj=el('b',null,'本編の巻 '+nedanJi('hon'));hb.appendChild(hj);hb.appendChild(el('small',null,'広告なし'));
+  var f=el('div','futatsu'),hb=btn('sm hon','',function(){if(hb.disabled)return;honIta(modoru);}),hj=el('b',null,'本編の巻 '+nedanJi('hon'));hb.appendChild(hj);hb.appendChild(el('small',null,'広告なし'));
   hb.setAttribute('aria-label','本編の巻 広告なし');nedanYomu(function(){hj.textContent='本編の巻 '+nedanJi('hon');});
-  var ab=btn('go','広告を見て出陣',function(){if(ab.disabled)return;ab.disabled=true;hb.disabled=true;
-    Hashi.kokoku(n).then(function(r){ab.disabled=false;hb.disabled=false;if(r&&r.ok){startBattle(n,shuraIku(n));return;}
-      st.className='setsu kotae';st.lastChild.textContent=r&&r.yame?'広告を最後まで見ると、出陣できます':'広告を読めませんでした。少し待って、もう一度お試しくだされ';});});
+  var kata='',hokaT=null;
+  function iu(k){var j=KOKOKU_JI[k],w=el('span');st.className='setsu kotae mise '+k;st.removeChild(st.lastChild);
+    j.forEach(function(t,i){w.appendChild(el('span',i?'ni':null,t));});st.appendChild(w);}
+  function kurai(on){ab.disabled=on;ab.classList.toggle('kurai',on);}
+  var ab=btn('go','広告を見て出陣',function(){if(ab.disabled)return;
+    if(kata==='ichi'){S.kokokuNashiHi=buguHi();(S.kokoku=S.kokoku||{})[n]=1;save();startBattle(n,shuraIku(n));return;}   /* 今日の1回: 押して戦が始まる時に使った事にする */
+    if(hokaT){clearTimeout(hokaT);hokaT=null;}
+    var my={m:m};KOKOKU_MACHI=my;ab.disabled=true;hb.disabled=true;iu('matsu');
+    Hashi.kokoku(n).then(function(r){
+      if(KOKOKU_MACHI!==my)return;KOKOKU_MACHI=null;michiModoru(m,true);
+      if(!m.isConnected||!(m.closest&&m.closest('.ov.on')))return;   /* 戻るで抜けた後の答えは捨てる */
+      hb.disabled=false;ab.disabled=false;
+      if(r&&r.ok){startBattle(n,shuraIku(n));return;}
+      var e=r&&r.err;
+      if(r&&r.yame){iu('yame');return;}
+      if(e==='nai'&&kokokuNashiAru()){kata='ichi';iu('ichi');ab.textContent='広告なしで出陣';ab.setAttribute('aria-label','広告なしで出陣');return;}
+      if(e==='nai'){iu('nidome');kurai(true);return;}
+      if(e==='tsushin'){iu('tsushin');kurai(true);return;}
+      iu('hoka');kurai(true);hokaT=setTimeout(function(){hokaT=null;kurai(false);},3000);});});   /* そのほか: すぐの連打を止めるだけ */
   f.appendChild(ab);f.appendChild(hb);m.appendChild(f);return m;}
 /* 本編の巻の板。閉じるのは × だけ(外側を押しても Esc でも閉じない) */
 function honIta(sumi,soto){var ov=document.querySelector('.ov.on')||$('ovHome'),c=el('div','urimado'),bx=el('div','bx');
