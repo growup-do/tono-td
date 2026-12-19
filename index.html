@@ -4814,10 +4814,11 @@ var WAZA_D={tono:['一閃の範囲 +15%','一閃の痛手 +30%、金の斬撃','
  horoku:['焙烙玉が4か所に','爆発が広く、痛手 +30%','焼けた跡に火の床が残る'],kusarigama:['引き寄せる敵が4体に','縛りが5秒に、痛手 +30%','縛った敵への痛手 +30%'],
  kabuki:['寝返る敵が1割5分に','範囲が広く、味方でいる間が長く強く','寝返る敵が2割に'],kusushi:['痺れが6秒に','撒く範囲が広くなる','痺れた敵の受ける痛手が +40%に'],yamabushi:['続く時間が20秒に','攻撃が4割上がる','最後に敵すべてを2秒止める'],
  ishiku:['積み直す量が増える','積み直した後、しばらく柵がさらに固くなる','壊れた柵を建て直すと、柵の耐久の上限も上がる']};
-function wz(u){return Math.max(u.waza||0,u.type&&okugiAru(u.type)?OKU_START:0);}   /* 奥義書を求めた家来は、戦の初めから OKU_START 段(2026-12-19 ディレクションの案A。二段では四段目に届く戦が3〜16%だったので三段に。三段で27%) */
+function wz(u){return Math.max(u.waza||0,u.type&&okugiAru(u.type)?OKU_START:0);}   /* 奥義書を求めた家来は、戦の初めから OKU_START 段(2026-12-19 ディレクションの最後の決め。初めから三段) */
 /* 奥義書(2026-12-19 ユーザーの決め「1冊600にして」)。第OKUGI_OPEN戦に勝つと、家来の画面の「技」の札で、家来ごとに1冊 OKUGI_KAU 枚で求められる。
    求めた家来は、戦の「技を磨く」札に四段目が出る(三段まで磨いた後)。名と文は 進行管理/見本/小判の使い道/技のかぶりと奥義書の案.md の表のとおり */
-var OKUGI_OPEN=53,OKUGI_KAU=600,OKU_P=1,OKU_START=3;
+var OKUGI_OPEN=53,OKUGI_KAU=600,OKU_P=1,OKU_START=3,OKU_TAME=1.25,OKU_TAME_TONO=1;   /* 2026-12-19 ディレクションの最後の決め: 初めから三段+技が2割5分早く溜まる。殿は溜まりを早めない(早めると差が +11〜23点 と大きすぎた。三段と四段目だけで +5.6点) */
+function okuTameBun(t){return (t==='tono'?OKU_TAME_TONO:OKU_TAME)>1?'技が早く溜まり、':'';}
 var OKUGI={tono:{na:'天下一閃',d:'この戦で倒した敵が多いほど、一閃が強くなる'},ashigaru:{na:'総掛かり',d:'槍衾のあと8秒、前の列みんなの攻撃が5割上がる'},yumi:{na:'大将狙い',d:'矢の雨の終わりに、いちばん強い敵へ大矢を1本'},
  samurai:{na:'横一文字',d:'斬った敵の左右の敵も、まとめて斬り伏せる'},ninja:{na:'爆ぜ印',d:'分身が触れた敵に印。3秒後に印が爆ぜる'},hime:{na:'励まし',d:'祈りのあと10秒、いちばん育った家来の攻撃が2倍'},
  kiba:{na:'返し駆け',d:'駆け抜けたあと、同じ道をもう一度駆け戻る'},teppo:{na:'大筒並み',d:'3発目は、当たった所で爆ぜる'},daiku:{na:'陣構え',d:'突貫工事のあと15秒、柵の後ろの家来が受ける傷が3割減る'},
@@ -5559,7 +5560,7 @@ function healUnit(t,v,src){
 }
 /* 技の溜まる速さ。毛利元就をお助けに連れていると HELP_MOTO 倍 */
 var HELP_MOTO=1.15;
-function skRate(u){return (G&&G.st&&G.st.sokai?SOKAI.charge:1)*(u.bgk||1)*u.charge*nearGunshi(u)*(S.helper==='motonari'?HELP_MOTO:1);}
+function skRate(u){return (G&&G.st&&G.st.sokai?SOKAI.charge:1)*(u.bgk||1)*u.charge*nearGunshi(u)*(S.helper==='motonari'?HELP_MOTO:1)*(okugiAru(u.type)?(u.type==='tono'?OKU_TAME_TONO:OKU_TAME):1);}   /* 奥義書を求めた家来は技が早く溜まる */
 function useSkill(u){
   if(!alive(u)||!hasSkill(u)||u.sk>0||u.hakaT>0)return;
   u.sk=u.b.scd;u.atkT=.4;G.pickHold=.9;otoWaza(u.type);G.tWaza=(G.tWaza||0)+1;var i,l,o;
@@ -7223,7 +7224,7 @@ function finish(win){bgmKake(null);oto(win?'kachi':'make');furue(win?'kachi':'ma
       if(!G.shura&&st.n===KERAI_AKU.kusushi&&S.owned.indexOf('kusushi')<0&&!S.kusushiShira){S.kusushiShira=1;lines.push({kind:'unit',t:'kusushi',s:'薬師が城を訪ねてきた。城で求められる('+KERAI_KAU.kusushi+'枚)'});}   /* 第45戦に初めて勝った時に1度だけ(2026-12-11) */
       if(st.n===KIWA.open){G.debuts.push({k:'kiwa'});}   /* 型の極みが開く(戦を止めて、新たに開いた画面で1回だけ) */
       if(st.n===ISHIGAKI_OPEN)lines.push({kind:'ishi'});   /* 第24戦に初めて勝つと、城に石垣ができる */
-      if(st.n===OKUGI_OPEN)lines.push({kind:'hiraku',na:'奥義書',s:'家来の画面の「技」で奥義書を求めると、戦の初めから技が三段まで磨いてあり、技を磨く札に四段目が出る'});
+      if(st.n===OKUGI_OPEN)lines.push({kind:'hiraku',na:'奥義書',s:'家来の画面の「技」で奥義書を求めると、技が早く溜まり(殿は除く)、戦の初めから技が三段まで磨いてあり、技を磨く札に四段目が出る'});
       if(st.n===YAGURA_OPEN)lines.push({kind:'hiraku',na:'矢倉',s:'城で矢倉を建てると、柵の後ろから、いちばん前の敵に矢を射かける'});
       if(st.n===JINYA_OPEN)lines.push({kind:'hiraku',na:'陣屋',s:'城で陣屋を広げると、後ろに立てる家来が4人になる'});
       if(!G.shura&&st.n===KEIKO_OPEN)lines.push({kind:'hiraku',na:'稽古',s:'小判で稽古をつけると、家来の段が1つ上がる。殿の段までしか上げられない'});   /* 開く物は、その戦に勝った時に1度だけ結果の画面に1行(予告やくり返しはしない) */
@@ -8128,7 +8129,7 @@ function showKerai(t){
   var oku=has&&okugiAru(t);wz.appendChild(el('span','na2',b.skill));var hs=el('span','hishi');for(var i=0;i<(oku?4:3);i++)hs.appendChild(el('i'));wz.appendChild(hs);cz.appendChild(wz);   /* 奥義書を求めた家来は菱が4つ */
   var st2=el('div','setsu setsu2');function kataSetsu(na,d,dan){st2.innerHTML='';st2.appendChild(el('b',null,na));st2.appendChild(document.createTextNode(d));
     if(dan){var dd=el('div','dan');dan.forEach(function(x,i){var r=el('div');r.appendChild(el('i'));r.appendChild(document.createTextNode(['一段','二段','三段','四段'][i]+' '+x));dd.appendChild(r);});st2.appendChild(dd);}}
-  var wazaSetsu=function(){kataSetsu(b.skill,oku?'戦の初めから三段。技を磨く札で、4段まで強くなる':'技を磨く札で、3段まで強くなる',oku?WAZA_D[t].concat([OKUGI[t].na+'(奥義書): '+OKUGI[t].d]):WAZA_D[t]);};
+  var wazaSetsu=function(){kataSetsu(b.skill,oku?okuTameBun(t)+'戦の初めから三段。技を磨く札で、4段まで強くなる':'技を磨く札で、3段まで強くなる',oku?WAZA_D[t].concat([OKUGI[t].na+'(奥義書): '+OKUGI[t].d]):WAZA_D[t]);};
   wz.onclick=wazaSetsu;
   var ks=KATA_OF[t];
   if(ks){var go=ks.length>4?' go':'';cz.appendChild(el('div','eda'+go));var kt=el('div','kata'+go);
@@ -8139,7 +8140,7 @@ function showKerai(t){
   else cz.appendChild(el('div','nashi','後ろで支える家来は、技を磨いて伸ばす'));
   o.appendChild(cz);o.appendChild(st2);
   if(has&&okugiOpen()&&OKUGI[t]&&WAZA_D[t]){var og=el('div','okugi'),oi=el('div','oi');oi.appendChild(el('b',null,'奥義書'));   /* 奥義書(第53戦に勝つと)。求めると、技を磨く札に四段目が出る */
-    var on=el('div','on');on.appendChild(el('span','dan4','四段'));on.appendChild(el('b',null,OKUGI[t].na));oi.appendChild(on);oi.appendChild(el('div','od',OKUGI[t].d));oi.appendChild(el('div','os',oku?'戦の初めから技が三段まで磨いてある':'求めると、戦の初めから技が三段まで磨いてある。技を磨く札に四段目が出る'));og.appendChild(oi);
+    var on=el('div','on');on.appendChild(el('span','dan4','四段'));on.appendChild(el('b',null,OKUGI[t].na));oi.appendChild(on);oi.appendChild(el('div','od',OKUGI[t].d));oi.appendChild(el('div','os',oku?okuTameBun(t)+'戦の初めから三段':'求めると'+okuTameBun(t)+'戦の初めから三段。技を磨く札に四段目が出る'));og.appendChild(oi);
     if(oku)og.appendChild(el('div','sumi','求めた'));
     else{var ob=btn('kau','',function(){if(okugiKau(t)){oto('danUp');var x=kao.scrollLeft;showKerai(t);var k2=$('ovShop').querySelector('.kao');if(k2)k2.scrollLeft=x;}});ob.appendChild(document.createTextNode('求める'));ob.appendChild(el('i'));ob.appendChild(document.createTextNode(OKUGI_KAU));if(S.koban<OKUGI_KAU)ob.disabled=true;ob.setAttribute('aria-label','奥義書を求める '+OKUGI_KAU+'枚');og.appendChild(ob);}
     o.appendChild(og);}
