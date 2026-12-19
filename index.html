@@ -8180,7 +8180,7 @@ var EMAKI_LV=[0,5,10,20,30,33,36,39,42,45],EMAKI_KAN='壱弐参肆伍陸漆捌�
 var EMAKI_MAX=EMAKI_LV.length;   /* 1人の話の数の上限。巻の棚・菱はこの数まで */
 /* 今、届けてよい巻の数(2026-12-18 ディレクションの決め。ユーザーの声「絵が反映されていない」)。その巻の絵が19人分そろうたびに、ディレクションの頼みで 6、7…と上げる。
    この先の巻は開かず、棚では Lv の札の無い灰色の巻だけにする(先の予告はしない)。上の「読んだ数 / 全部」の分母もここまで。もう開いた話は減らさない */
-var EMAKI_DERU=8;
+var EMAKI_DERU=9;
 if(DEV){var deruQ=/[?&]deru=(\d+)/.exec(window.location?window.location.search:'');if(deruQ)EMAKI_DERU=Math.min(EMAKI_MAX,+deruQ[1]);}   /* 試しの入口(?deru=10。DEV の時だけ) */
 var EMAKI_JO='<svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4.5" y="11" width="15" height="11" rx="2" fill="currentColor"/></svg>';
 function emakiMada(){return S.emakiMada||(S.emakiMada=[]);}
