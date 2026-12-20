@@ -4653,7 +4653,7 @@ function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('
   /* 神頼み: 同じ戦いに3回続けて負けていたら、この挑戦だけ殿の体力が2割増し。5回続けて負けていたら4割5分増し(後半で何度も崩されて先へ進めなくなるのを防ぐ) */
   var mk=makeKazu(n,G.shura),mBai=G.shura?1.2:(mk>=KAMI2?1.45:1.2);
   if(kamiAri(n,G.shura)){var kt=tono();if(kt){kt.max*=mBai;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(mBai>1.3?'4割5分':'2割')+'上がった',kt?[kt]:null,1);}
-  if(mk>=(G.shura?3:KAMI_YOWA_KAI)){var YW=G.shura?SHURA_YOWA:KAMI_YOWA,yw=YW[Math.min(YW.length,mk-(G.shura?3:KAMI_YOWA_KAI)+1)-1];G.hardH*=yw;G.hardA*=yw;G.totalHP*=yw;}   /* 2026-12-11 強さの波: 同じ戦に3回を越えて負け続けないように、3回続けて負けたら敵の体力と攻撃を 0.8 倍、4回で 0.6 倍、5回から 0.45 倍(知らせは神頼みの帯だけ) */
+  if(mk>=(G.shura?SHURA_KAMI:KAMI_YOWA_KAI)){var YW=G.shura?SHURA_YOWA:KAMI_YOWA,yw=YW[Math.min(YW.length,mk-(G.shura?SHURA_KAMI:KAMI_YOWA_KAI)+1)-1];G.hardH*=yw;G.hardA*=yw;G.totalHP*=yw;}   /* 2026-12-11 強さの波: 同じ戦に3回を越えて負け続けないように、3回続けて負けたら敵の体力と攻撃を 0.8 倍、4回で 0.6 倍、5回から 0.45 倍(知らせは神頼みの帯だけ) */
   if(st.sokai){G.nextPick=SOKAI.pick0;G.pickGap=st.kazu[0]>SOKAI.kazu?SOKAI.gap:SOKAI.gap1;G.banner={s:'大軍来襲！',t:2.8,iro:'#ff9a6a'};setTimeout(function(){oto('taigunRaishu');},900);   /* 字は戦の前の画面の「大軍」の印と同じ朱 */}   /* 爽快な戦: 強化の間を詰め、戦の初めに帯を1回だけ */
   if(S.helper&&(S.helpTut||0)<1)later(1,function(){if(G.mode==='play')coachTateru({k:'dai1'});});   /* お助けを連れた最初の戦い: 始まって1秒で台の案内 */
   hideAll();
@@ -4661,7 +4661,7 @@ function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('
 var KAMI2=5;var KAMI_YOWA=[.8,.6,.45];
 var KAMI_YOWA_KAI=2;   /* 2026-12-19 ふつうの戦は、2回続けて負けたら敵の体力と攻撃 ×0.8、3回で ×0.6、4回から ×0.45(前は3回から)。殿の体力だけの神頼みでは、人に近い試走で第59戦の2回負けた後が 13%(0回 12%)と効いていなかった(ディレクションの決め)。修羅は今のまま3回から */
 /* 2026-12-17 負けの数えを戦ごとに(ディレクションの決め): S.lsK={f:{戦:続けた負け},s:{戦:修羅で続けた負け}}。その戦に勝つまで消さず、ほかの戦の勝ち負けでは動かさない。
-   前の記録の S.ls={n,c}(ひとつだけの数え)は、読む時に f へ移す。修羅にも、ふつうより弱い神頼み: 2回負けたら殿の体力+2割、3回で敵の体力と攻撃 SHURA_YOWA[0]、4回で[1]、5回から[2]。殿が目安より4段低い人で、修羅第35戦の5回の後の勝ちが8割台になる値(ふつうの KAMI_YOWA より弱い) */
+   前の記録の S.ls={n,c}(ひとつだけの数え)は、読む時に f へ移す。修羅にも、ふつうより弱い神頼み: 2回負けたら殿の体力+2割と敵の体力と攻撃 SHURA_YOWA[0]、3回で[1]、4回から[2](2026-12-20 ディレクションの決めで1回早めた。前は3回から。人に近い試走で修羅第40戦の2回負けた後が 72→85%)。殿が目安より4段低い人で、修羅第35戦の5回の後の勝ちが8割台になる値(ふつうの KAMI_YOWA より弱い) */
 var SHURA_KAMI=2;var SHURA_YOWA=[.85,.7,.55];
 function lsOf(){var o=S.lsK;if(!o||typeof o!=='object')o=S.lsK={};if(!o.f||typeof o.f!=='object')o.f={};if(!o.s||typeof o.s!=='object')o.s={};
   if(S.ls){if(S.ls.n>0&&S.ls.c>0)o.f[S.ls.n]=Math.max(o.f[S.ls.n]||0,S.ls.c);delete S.ls;}else if('ls' in S)delete S.ls;return o;}
@@ -5187,10 +5187,10 @@ function useItem(k){
   S.items[k]--;G.used++;save();oto('dogu_'+k);txt(W/2,120,it.short+'！','#ffe27a',true);return true;
 }
 /* 長い戦(2026-12-19 ユーザーの声「1戦あたりもっと時間長くなってもいいから戦中にスキルを上げる楽しみをもっと味わえるようにしたい。50ステージ以降からでもいい」)。
-   第51戦から先のふつうの戦(修羅は変えない)は 9波。足す3波は終わりの側で、1波の厚みは6波の時のまま(敵の数は1.5倍)。「どうする？」はいつも14討ちごと(間を伸ばさない)。
+   第51戦から先の戦は 9波(2026-12-20 から修羅も同じ)。足す3波は終わりの側で、1波の厚みは6波の時のまま(敵の数は1.5倍)。「どうする？」はいつも14討ちごと(間を伸ばさない)。
    3枚に技か型の札が無い時は1枚を技の札に。勝ちの小判は1.5倍(1分あたりの入りを今と同じに)。負けた時の経験は進んだ波の割合 */
 var NAGAI={kara:51,nami:9,kb:1.5};
-function nagaiOn(st,sh){return !sh&&st.n>=NAGAI.kara;}
+function nagaiOn(st,sh){return st.n>=NAGAI.kara;}   /* 2026-12-20 修羅にも第51戦から(ディレクションの決め。修羅の合わせ直しの案3、締めなし)。sh は呼ぶ所の形のため残す */
 function waveMoto(st){return st.n<=5?3:(st.n<=7?5:6);}   /* 1波の厚みを決める波の数(長い戦でも6波の時の厚み) */
 function waveCount(st,sh){return nagaiOn(st,sh)?NAGAI.nami:waveMoto(st);}
 function buildQueue(st,shura){
