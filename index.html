@@ -4722,7 +4722,7 @@ function sideTag(sd){var str=sd.b.name,y=sd.y-(sd.b.tower?56:52),a=Math.min(1,(s
 function summon(kind,y,ttl){var f=false;for(var k=0;k<G.sides.length;k++)if(G.sides[k].kind===kind&&G.sides[k].ttl>0){G.sides[k].ttl=G.sides[k].ttl0=ttl;f=true;}if(!f)addSides(kind,y,ttl);txt(W/2,y-46,SIDE[kind].name+'、参上！','#ffe27a',true);}
 function setTrap(y,t){G.trapId=(G.trapId||0)+1;G.trap={y:y,t:t,m:t,id:G.trapId};}
 function perk(u,i){var p=PERK[u.type];return !!(p&&p[i]&&u.lvl>=p[i].lv);}
-function ignite(e,u,dps,sec){if(e.hp<=0)return;if(e.type==='boss')dps*=.5;if(!(e.burn>0))e.bspread=.8;e.burn=Math.max(e.burn||0,sec);e.bdps=Math.max(e.bdps||0,dps);e.bsrc=u;}
+function ignite(e,u,dps,sec){if(e.hp<=0)return;dps*=KINB;if(e.type==='boss')dps*=.5;if(!(e.burn>0))e.bspread=.8;e.burn=Math.max(e.burn||0,sec);e.bdps=Math.max(e.bdps||0,dps);e.bsrc=u;}
 function chill(e,sec){if(e.hp<=0||e.type==='boss')return;e.slowT=Math.max(e.slowT,sec);if(e.thaw>0)return;e.chill=(e.chill||0)+1;if(e.chill>=3){e.chill=0;e.thaw=5;e.frozen=1.2;e.stun=Math.max(e.stun,1.2);}}
 function blast(u,e,a,r){boom(e.x,e.y,r);ring(e.x,e.y,r,'#ffb060');var bl=inRange(e.x,e.y,r);for(var k=0;k<bl.length;k++)if(bl[k].e!==e)hit(bl[k].e,a,u,false);}
 function burnOf(u,o){return o.a*(perk(u,2)?.9:.45);}
@@ -4853,8 +4853,9 @@ function okugiAru(t){return !!(S.okugi&&S.okugi[t]);}
 function okugiKau(t){if(!okugiOpen()||!OKUGI[t]||okugiAru(t)||S.koban<OKUGI_KAU)return false;if(t!=='tono'&&S.owned.indexOf(t)<0)return false;S.koban-=OKUGI_KAU;if(!S.okugi)S.okugi={};S.okugi[t]=1;save();return true;}
 function wazaMax(t){return okugiAru(t)&&OKUGI[t]?4:3;}
 /* 技が溜まった土台の光。土台の色は変えず、縁に明滅する水色の輪と、上へ立ちのぼる光の筋を重ねる(sc=大きさ。後ろの枠は小さく) */
-/* 溜まって WAZA_KIN 秒たっても使っていない家来は、光を金に替え、札を WAZA_HANE 秒ごとに跳ね直す(2026-12-20 本人の決め「案A 待たせると金に」)。殿も同じ */
-var WAZA_KIN=3,WAZA_HANE=1.6;
+/* 溜まって WAZA_KIN 秒たっても使っていない家来は、光を金に替え、札を WAZA_HANE 秒ごとに跳ね直す(2026-12-20 本人の決め「案A 待たせると金に」)。殿も同じ
+   金の時に使った技は KIN_BAI 倍(2026-12-20 本人「5秒経ったら1.2倍強いスキル」)。傷の技(KIN_KIZU)は、その技と技から続く一撃の傷を KINB 倍。ほかの技は useSkill の中で効きの長さ・量・割合に kb を掛ける。お助けは対象外 */
+var WAZA_KIN=5,WAZA_HANE=1.6,KIN_BAI=1.2,KINB=1,KIN_KIZU={tono:1,ashigaru:1,samurai:1,yumi:1,kiba:1,teppo:1,ozutsu:1,takajo:1,horoku:1};
 function wazaKin(u){return !!u&&u.rdyT!=null&&G.t-u.rdyT>=WAZA_KIN;}
 function wazaGlow(x,y,sc,now,sd,kin){var p=.5+.5*Math.sin(now/130+sd),rx=31*sc,ry=12.5*sc,c1=kin?'255,200,80':'120,230,255',c2=kin?'255,245,200':'220,250,255',c3=kin?'255,215,110':'140,235,255';ctx.save();
   ctx.globalCompositeOperation='lighter';ctx.shadowColor=kin?'#ffc94a':'#5fe0ff';ctx.shadowBlur=10*sc;
@@ -5319,7 +5320,7 @@ function ring(x,y,r,col){G.fx.push({k:'r',x:x,y:y,r:r,col:col,t:.45,m:.45});}
    s=斬撃の弧、b=飛ぶ弾(矢・くない)、m=銃口の火花、c=煙、x=爆発、k=当たった火花、p=技の光の柱 */
 function fxAdd(o){if(G.fx.length<260)G.fx.push(o);}
 /* sec 秒あとに fn を行う(矢の雨の痛手など)。戦いが止まっている間は進まない */
-function later(sec,fn){G.later.push({t:sec,fn:fn});}
+function later(sec,fn){if(KINB!==1){var kb0=KINB,f0=fn;fn=function(){var o=KINB;KINB=kb0;try{f0();}finally{KINB=o;}};}G.later.push({t:sec,fn:fn});}   /* 金の技の中で頼んだ後の一撃は、その時も KINB 倍 */
 /* エフェクトを進める。dl(出るまでの待ち)がある間は、まだ出さない */
 function tickFx(dt){var i,f;for(i=G.later.length-1;i>=0;i--){var lt=G.later[i];lt.t-=dt;if(lt.t<=0){G.later.splice(i,1);lt.fn();}}
   for(i=G.fx.length-1;i>=0;i--){f=G.fx[i];if(f.dl>0){f.dl-=dt;continue;}f.t-=dt;if(f.t<=0)G.fx.splice(i,1);}
@@ -5488,6 +5489,7 @@ function mamoriOf(e){if(e.type==='juso')return MAMORI.juso;
   return 1;}
 function hit(e,v,src,good,quiet){
   if(e.hp<=0)return;
+  if(KINB!==1)v*=KINB;   /* 金で使った傷の技 */
   if(e.shibiT>G.t)v*=e.shibiM||1;   /* 薬師の痺れ薬で痺れた敵 */
   if(e.atF&&src&&UT[src.type])v*=KATACHI.tame;
   if(MAMORI.on&&src&&TAKE_TOBI[src.type]&&G.st.n>=KATACHI.from&&!e.b.take){var mm=mamoriOf(e);if(mm<1){v*=mm;if(!quiet&&!(e.mamoT>G.t)){e.mamoT=G.t+.5;spark(e.x,e.y-e.r,'#e8e0c0',false);oto('hajiki');}}}   /* 矢弾に強い兵(形の試し i を兵の持ち味に限った物) */
@@ -5588,8 +5590,10 @@ var HELP_MOTO=1.15;
 function skRate(u){return (G&&G.st&&G.st.sokai?SOKAI.charge:1)*(u.bgk||1)*u.charge*nearGunshi(u)*(S.helper==='motonari'?HELP_MOTO:1)*(okugiAru(u.type)?(u.type==='tono'?OKU_TAME_TONO:OKU_TAME):1);}   /* 奥義書を求めた家来は技が早く溜まる */
 function useSkill(u){
   if(!alive(u)||!hasSkill(u)||u.sk>0||u.hakaT>0)return;
+  var kb=wazaKin(u)?KIN_BAI:1,o0=KINB;KINB=kb>1&&KIN_KIZU[u.type]?kb:1;u.rdyT=null;try{useSkill0(u,kb);}finally{KINB=o0;}}
+function useSkill0(u,kb){
   u.sk=u.b.scd;u.atkT=.4;G.pickHold=.9;otoWaza(u.type);G.tWaza=(G.tWaza||0)+1;var i,l,o;
-  txt(u.x,u.y-56,u.b.skill+'！','#9ff0ff',true);pillar(u.x,u.y+2,u.type==='tono'?'#ffd84a':'#9ff0ff');
+  txt(u.x,u.y-56,u.b.skill+'！',kb>1?'#ffe08a':'#9ff0ff',true);pillar(u.x,u.y+2,u.type==='tono'||kb>1?'#ffd84a':'#9ff0ff');   /* 金で使った技は、技の名と光の柱も金 */
   if(u.type==='tono'){
     var tr=(perk(u,2)?330:270)*(wz(u)>=1?1.15:1),tw=(wz(u)>=2?1.3:1)*(wz(u)>=4?1+Math.min(OKU4.tono.max,(G.kz||0)*OKU4.tono.per):1);ring(u.x,u.y,tr,'#ffd84a');   /* 四段 天下一閃: 倒した数ごとに強く */l=inRange(u.x,u.y,tr);
     for(i=0;i<l.length;i++){o=atkOf(u,l[i].e);slash(l[i].e.x,l[i].e.y-l[i].e.r*.3,tw>1?'#ffd84a':'#fff1c0',1,true,Math.min(.6,i*.03));hit(l[i].e,o.a*(perk(u,2)?12:9)*tw,u,o.good);}
@@ -5620,11 +5624,11 @@ function useSkill(u){
     if(wz(u)>=4)later(wz(u)>=3?1.5:.6,function(){if(!G||!alive(u))return;var bt=null;for(var j=0;j<G.enemies.length;j++){var q=G.enemies[j];if(q.hp>0&&q.y>=0&&(!bt||q.hp>bt.hp))bt=q;}if(!bt)return;   /* 四段 大将狙い: いちばん体力の多い敵へ大矢 */
       fly(u.x,u.y-u.b.h*.6,bt.x,bt.y,'fx_ya',.25,2.2);later(.25,function(){if(G&&bt.hp>0){var o2=atkOf(u,bt);ring(bt.x,bt.y,bt.r+14,'#ffe9a8');hit(bt,o2.a*OKU4.yumi.a,u,true);}});});
   }else if(u.type==='ninja'){
-    u.buffT=wz(u)>=1?15:12;u.smoke=wz(u)>=3;ring(u.x,u.y,40,'#c9a8ff');fxAdd({k:'q',x:u.x,y:u.y-20,r:40,t:.5,m:.5});if(perk(u,1))setTrap(UY-240,20);
+    u.buffT=(wz(u)>=1?15:12)*kb;u.smoke=wz(u)>=3;ring(u.x,u.y,40,'#c9a8ff');fxAdd({k:'q',x:u.x,y:u.y-20,r:40,t:.5,m:.5});if(perk(u,1))setTrap(UY-240,20);
   }else if(u.type==='hime'){
     for(i=0;i<NSLOT;i++){var t=G.units[i];if(!t)continue;
       if(t.downT>0){t.downT=0;t.hp=0;}t.weakT=0;t.hakaT=0;
-      healUnit(t,t.max*(wz(u)>=1?.75:.6),u);if(wz(u)>=2)t.regenT=8;if(wz(u)>=3)t.guardT=10;ring(t.x,t.y,34,'#ffb7d0');fxAdd({k:'v',x:t.x,y:t.y-10,t:.8,m:.8});}
+      healUnit(t,t.max*(wz(u)>=1?.75:.6)*kb,u);if(wz(u)>=2)t.regenT=8;if(wz(u)>=3)t.guardT=10;ring(t.x,t.y,34,'#ffb7d0');fxAdd({k:'v',x:t.x,y:t.y-10,t:.8,m:.8});}
     if(perk(u,1))summon('jijo',UY-250,20);
     if(wz(u)>=4){var hb4=null;for(i=0;i<NSLOT;i++){var t4=G.units[i];if(alive(t4)&&t4!==u&&t4.type!=='hime'&&t4.b.atk&&(!hb4||t4.lvl>hb4.lvl))hb4=t4;}if(hb4){hb4.hagemaT=G.t+OKU4.hime.t;ring(hb4.x,hb4.y-20,40,'#ffb7d0');txt(hb4.x,hb4.y-80,'励まし','#ffb7d0',true);}}   /* 四段 励まし */
   }else if(u.type==='kiba'){   /* 一番駆け: 敵のいちばん多い縦の道を選び、まっすぐ駆け抜けて、道の上の敵とその左右の敵を突く */
@@ -5649,7 +5653,7 @@ function useSkill(u){
       for(var q3=0;q3<best.l.length;q3++){var e3=best.l[q3];if(e3.hp<=0)continue;var o3=atkOf(u,e3);spark(e3.x,e3.y-e3.r*.3,'#ffe9a8');hit(e3,o3.a*tw3,u,o3.good);if(n3===tn3-1&&perk(u,2)&&e3.hp>0)ignite(e3,u,o3.a*.3,4);
         if(n3===2&&wz(u)>=4&&q3<OKU4.teppo.n)blast(u,e3,o3.a*tw3*OKU4.teppo.a,OKU4.teppo.r);}});})(k3);   /* 四段 大筒並み: 3発目は当たった所で爆ぜる(1発で4か所まで) */
   }else if(u.type==='daiku'){
-    var tkAdd=SAKU_UKE.kata*(wz(u)>=1?1.5:1)*(1+SAKU_UKE.kataL*u.lvl),tkM0=G.fence.max,tkH=wz(u)>=2?2:1;
+    var tkAdd=SAKU_UKE.kata*(wz(u)>=1?1.5:1)*(1+SAKU_UKE.kataL*u.lvl)*kb,tkM0=G.fence.max,tkH=wz(u)>=2?2:1;
     G.fence.max+=tkAdd;G.fence.hp+=tkAdd;u.rb=0;G.moat+=tkH;if(wz(u)>=3)G.sakuHalf=G.t+6;
     G.sakuKata=(G.sakuKata||0)+1;G.sakuNobi={t0:G.t,r:tkM0>0?tkM0/G.fence.max:0};   /* 耐久の棒が金に光って伸びる(1.2秒) */
     /* 知らせ(2026-12-10 ユーザーの指摘「大工のスキルが分かりづらい」): 強くなった事と、どれだけかを出す。効き目と数字は前のまま */
@@ -5657,18 +5661,18 @@ function useSkill(u){
     if(perk(u,1))summon('yagura',UY-400,30);
     if(wz(u)>=4){G.jingamaeT=G.t+OKU4.daiku.t;txt(W/2,FENCE_Y+40,'陣構え','#ffe08a');}   /* 四段 陣構え */
   }else if(u.type==='ishiku'){   /* 野面積み: 柵を一度に大きく積み直す。壊れていれば、その場で建て直す */
-    var nzA=G.fence.max*(ISHI.nz+ISHI.nzL*u.lvl)*u.pow*(wz(u)>=1?ISHI.mg1:1)*(daikuIru()?ISHI.daiku:1),nzM;
+    var nzA=G.fence.max*(ISHI.nz+ISHI.nzL*u.lvl)*u.pow*(wz(u)>=1?ISHI.mg1:1)*(daikuIru()?ISHI.daiku:1)*kb,nzM;
     if(G.fence.max<=0){G.fence.max=ISHI.fm;G.fence.hp=0;}
-    if(!(G.fence.hp>0)){if(wz(u)>=3&&!G.ishiMg3){G.ishiMg3=1;G.fence.max*=1+ISHI.mg3;}nzM=G.fence.max*ISHI.tate;G.fence.hp=nzM;
+    if(!(G.fence.hp>0)){if(wz(u)>=3&&!G.ishiMg3){G.ishiMg3=1;G.fence.max*=1+ISHI.mg3;}nzM=G.fence.max*Math.min(1,ISHI.tate*kb);G.fence.hp=nzM;
       for(i=0;i<NSLOT;i++){var rbU=G.units[i];if(rbU&&rbU.type==='daiku')rbU.rb=0;}   /* 建て直しは先に動いた方の1回 */
       txt(W/2,FENCE_Y-30,'野面積み 柵を建て直した','#ffe08a',true);}
-    else{var nzK=ISHI.kata*(1+ISHI.kataL*u.lvl)*(daikuIru()?ISHI.daiku:1);G.fence.max+=nzK;nzM=Math.min(G.fence.max-G.fence.hp,nzA+nzK);G.fence.hp+=nzM;txt(W/2,FENCE_Y-30,'野面積み 耐久+'+Math.round(nzM),'#ffe08a',true);}   /* kata: 積むたびに耐久の上限も増える(大工の突貫工事と同じ形の数) */
+    else{var nzK=ISHI.kata*(1+ISHI.kataL*u.lvl)*(daikuIru()?ISHI.daiku:1)*kb;G.fence.max+=nzK;nzM=Math.min(G.fence.max-G.fence.hp,nzA+nzK);G.fence.hp+=nzM;txt(W/2,FENCE_Y-30,'野面積み 耐久+'+Math.round(nzM),'#ffe08a',true);}   /* kata: 積むたびに耐久の上限も増える(大工の突貫工事と同じ形の数) */
     ishikuXp(nzM);if(wz(u)>=2)u.neT=G.t+ISHI.mg2T;
     ring(W/2,FENCE_Y,150,'#d8d0b8');for(i=0;i<5;i++)thud(W/2-88+i*44,FENCE_Y-4,i*.06);
     if(wz(u)>=4)G.kenjoT=G.t+OKU4.ishi.t;   /* 四段 堅城 */
     if(perk(u,0)){l=sakuMae();for(i=0;i<l.length;i++){o=atkOf(u,l[i]);thud(l[i].x,l[i].y-l[i].r*.4,Math.min(.3,i*.03));hit(l[i],o.a*ISHI.tsubu,u,o.good);l[i].stun=Math.max(l[i].stun,ISHI.tsubuT);}}   /* 石つぶて(Lv3) */
   }else if(u.type==='gunshi'){
-    for(i=0;i<G.enemies.length;i++){var ge=G.enemies[i];if(ge.hp<=0)continue;ge.stun=Math.max(ge.stun,ge.type==='boss'?1.5:(wz(u)>=1?4:3));if(wz(u)>=3)ge.gunW=G.t+(wz(u)>=1?4:3);ring(ge.x,ge.y,16,'#b8a8ff');}
+    for(i=0;i<G.enemies.length;i++){var ge=G.enemies[i];if(ge.hp<=0)continue;ge.stun=Math.max(ge.stun,(ge.type==='boss'?1.5:(wz(u)>=1?4:3))*kb);if(wz(u)>=3)ge.gunW=G.t+(wz(u)>=1?4:3);ring(ge.x,ge.y,16,'#b8a8ff');}
     for(i=0;i<NSLOT;i++){var gu=G.units[i];if(gu&&gu!==u&&gu.sk>0)gu.sk*=wz(u)>=2?.6:.7;}
     if(perk(u,1))summon('fukuhei',UY-350,20);
     if(perk(u,2))for(i=0;i<G.enemies.length;i++)ignite(G.enemies[i],u,8*G.hpMul/1.75*u.atkMul*u.pow,5);
@@ -5678,13 +5682,13 @@ function useSkill(u){
       if(oe){ring(oe.x,oe.y,orr,'#ff9040');boom(oe.x,oe.y,orr*.8);l=inRange(oe.x,oe.y,orr);for(i=0;i<l.length;i++){o=atkOf(u,l[i].e);if(l[i].e.type!=='boss')l[i].e.stun=Math.max(l[i].e.stun,wz(u)>=2?2.5:1.5);hit(l[i].e,o.a*7,u,o.good);if(perk(u,0))ignite(l[i].e,u,o.a*.25,4);if(wz(u)>=4)l[i].e.kudakeT=G.t+OKU4.oz.t;}}}   /* 四段 鎧砕き */
     G.shake=.4;
   }else if(u.type==='sohei'){   /* 仁王立ち: 柵があれば柵を守って敵を押し返す。無ければ、敵を引きつけて受ける痛手を減らす(NIOU) */
-    u.niouT=wz(u)>=1?13:10;u.niouW=wz(u)>=2?.3:.5;var nr=wz(u)>=2?220:170;ring(u.x,u.y,nr,'#ffd84a');l=inRange(u.x,u.y,nr);
+    u.niouT=(wz(u)>=1?13:10)*kb;u.niouW=wz(u)>=2?.3:.5;var nr=wz(u)>=2?220:170;ring(u.x,u.y,nr,'#ffd84a');l=inRange(u.x,u.y,nr);
     if(G.fence.hp>0){ring(W/2,FENCE_Y-20,150,'#ffd84a');niouOsu(u,true);}
     else for(i=0;i<l.length;i++){var ne=l[i].e;if(notBig(ne)){ne.y-=wz(u)>=2?60:40;ne.stun=Math.max(ne.stun,.8);}thud(ne.x,ne.y-ne.r*.4,Math.min(.3,i*.02));}
     niouHiku(u);
     if(wz(u)>=4)for(i=0;i<l.length;i++){l[i].e.chofukuT=G.t+u.niouT;l[i].e.hataB=false;l[i].e.ikioT=0;if(notBig(l[i].e))l[i].e.stun=Math.max(l[i].e.stun,OKU4.sohei.stun);ring(l[i].e.x,l[i].e.y,l[i].e.r+6,'#fff1c0');}   /* 四段 調伏: 押し返した敵の強めを消す */
   }else if(u.type==='nagae'){   /* 長柄の壁: 前の列の前(NAGAE.mae)に穂先をそろえ、secs 秒のあいだ踏み込んだ敵を止めて傷を負わせる */
-    u.atkT=.5;var ky0=kabeY();G.kabe={u:u,t0:G.t,t:G.t+(wz(u)>=1?12:NAGAE.secs),y:ky0,m:wz(u)>=2?1.3:1,osu:wz(u)>=3};ring(u.x,ky0,60,'#f0d8b0');
+    u.atkT=.5;var ky0=kabeY();G.kabe={u:u,t0:G.t,t:G.t+(wz(u)>=1?12:NAGAE.secs)*kb,y:ky0,m:wz(u)>=2?1.3:1,osu:wz(u)>=3};ring(u.x,ky0,60,'#f0d8b0');
   }else if(u.type==='takajo'){   /* 鷹の群れ: 戦場の敵へ鷹が襲いかかり、あらぬ方へ迷わせる */
     var tkn=wz(u)>=1?8:6,tkm=wz(u)>=2?1.3:1,tks=wz(u)>=2?3:2;
     var tmure=function(sc){var tl=shuffle(inRange(u.x,u.y,900).filter(function(z){return z.e.y>=0;})).slice(0,tkn);
@@ -5696,21 +5700,21 @@ function useSkill(u){
       (function(x,y,dl){fxAdd({k:'B',x1:u.x,y1:u.y-u.b.h*.6,x2:x,y2:y,t:.4,m:.4,dl:dl});
         later(.4+dl,function(){if(!G)return;boom(x,y,hr*.8);ring(x,y,hr,'#ff9040');G.shake=Math.max(G.shake,.15);var hl=inRange(x,y,hr);
           for(var j=0;j<hl.length;j++){var q=hl[j].e,o2=atkOf(u,q);hit(q,o2.a*5*hm2,u,o2.good);ignite(q,u,o2.a*.4,4);}
-          if(wz(u)>=3)zoneAdd({k:'hi',x:x,y:y,r:30,t:3,m:3,dps:atkOf(u,null).a*.6,u:u,n:1});
+          if(wz(u)>=3)zoneAdd({k:'hi',x:x,y:y,r:30,t:3,m:3,dps:atkOf(u,null).a*.6*KINB,u:u,n:1});
           if(wz(u)>=4)later(OKU4.horo.t,function(){if(!G)return;boom(x,y,hr*.8);ring(x,y,hr,'#ff9040');var hl2=inRange(x,y,hr);for(var j=0;j<hl2.length;j++){var q=hl2[j].e,o3=atkOf(u,q);hit(q,o3.a*5*hm2*OKU4.horo.m,alive(u)?u:null,o3.good);}});});})(he.x,he.y,hk*.12);}   /* 四段 置き焙烙 */
   }else if(u.type==='kusarigama'){   /* 手繰り寄せ: 奥にいる強い敵(中ボスを先に)を鎖で手前へ引き寄せ、縛って止める。武将は引かない */
-    var TG=TAGURI,tN=wz(u)>=1?TG.n1:TG.n,ks2=wz(u)>=2?TG.tome2:TG.tome,km2=wz(u)>=2?1.3:1;
+    var TG=TAGURI,tN=wz(u)>=1?TG.n1:TG.n,ks2=(wz(u)>=2?TG.tome2:TG.tome)*kb,kbig=TG.big*kb,km2=wz(u)>=2?1.3:1;
     var tz=G.enemies.filter(function(q){return q.hp>0&&q.y>=0&&q.type!=='boss';}),toku=tz.filter(function(q){return q.y<FENCE_Y-140;});   /* 奥(柵から140より向こう)の敵から選ぶ。奥にいなければ場の敵から */
     l=(toku.length?toku:tz).sort(function(a,b){return (b.type==='mid')-(a.type==='mid')||b.max-a.max||a.y-b.y;}).slice(0,tN);
     for(i=0;i<l.length;i++)(function(kq,ki){var ty=Math.max(kq.y,FENCE_Y-TG.mae-ki*22),tx=kq.x+(u.x-kq.x)*.35;
-      fxAdd({k:'C',p1:{x:u.x,y:u.y-u.b.h*.45},p2:kq,t:Math.min(1.2,ks2),m:Math.min(1.2,ks2)});kq.stun=Math.max(kq.stun,notBig(kq)?ks2:TG.big);if(wz(u)>=3)kq.shibaW=G.t+ks2;
+      fxAdd({k:'C',p1:{x:u.x,y:u.y-u.b.h*.45},p2:kq,t:Math.min(1.2,ks2),m:Math.min(1.2,ks2)});kq.stun=Math.max(kq.stun,notBig(kq)?ks2:kbig);if(wz(u)>=3)kq.shibaW=G.t+ks2;
       later(.25+ki*.05,function(){if(!G||!(kq.hp>0))return;kq.y=ty;kq.x=tx;ring(kq.x,kq.y,kq.r+8,'#c8ccd8');var o4=atkOf(u,kq);hit(kq,o4.a*TG.a*km2,u,o4.good);
-        if(wz(u)>=4){var kl=inRange(kq.x,kq.y,OKU4.kusa.r);for(var j=0;j<kl.length;j++){var kr=kl[j].e;if(kr===kq)continue;kr.stun=Math.max(kr.stun,notBig(kr)?ks2:TG.big);fxAdd({k:'C',p1:{x:kq.x,y:kq.y},p2:kr,t:.8,m:.8});}}});})(l[i],i);   /* 四段 鎖の輪 */
+        if(wz(u)>=4){var kl=inRange(kq.x,kq.y,OKU4.kusa.r);for(var j=0;j<kl.length;j++){var kr=kl[j].e;if(kr===kq)continue;kr.stun=Math.max(kr.stun,notBig(kr)?ks2:kbig);fxAdd({k:'C',p1:{x:kq.x,y:kq.y},p2:kr,t:.8,m:.8});}}});})(l[i],i);   /* 四段 鎖の輪 */
     if(l.length)txt(u.x,u.y-80,'手繰り寄せ','#c8ccd8');
   }else if(u.type==='kabuki'){   /* 天下御免: 近くの敵の1割(武将・中ボス・破城槌は除く)が、しばらく味方として戦う。寝返った敵は倒した数に数える */
-    u.atkT=1.1;var GM=GOMEN,mr=wz(u)>=2?GM.r2:GM.r,mw=wz(u)>=3?GM.wari3:(wz(u)>=1?GM.wari1:GM.wari),mt2=(wz(u)>=2?GM.t2:GM.t)+(wz(u)>=4?OKU4.kab.t:0),ma=u.b.atk*u.atkMul*(wz(u)>=2?GM.atk2:GM.atk)*(wz(u)>=4?OKU4.kab.atk:1);   /* 四段 天下の傾奇 */G.shake=.2;ring(u.x,u.y,mr,'#ff9ad8');
+    u.atkT=1.1;var GM=GOMEN,mr=wz(u)>=2?GM.r2:GM.r,mw=(wz(u)>=3?GM.wari3:(wz(u)>=1?GM.wari1:GM.wari))*kb,mt2=(wz(u)>=2?GM.t2:GM.t)+(wz(u)>=4?OKU4.kab.t:0),ma=u.b.atk*u.atkMul*(wz(u)>=2?GM.atk2:GM.atk)*(wz(u)>=4?OKU4.kab.atk:1);   /* 四段 天下の傾奇 */G.shake=.2;ring(u.x,u.y,mr,'#ff9ad8');
     l=inRange(u.x,u.y,mr).map(function(z){return z.e;}).filter(function(q){return q.y>=0&&notBig(q)&&q.type!=='siege';});shuffle(l);
-    var mn=Math.max(l.length?1:0,Math.round(l.length*mw));for(i=0;i<mn&&i<l.length;i++)negaeru(l[i],u,mt2,ma);
+    var mn=Math.max(l.length?1:0,Math.round(l.length*mw/kb));if(kb>1){var mx=l.length*mw;mn=Math.max(mn,Math.floor(mx)+(Math.random()<mx-Math.floor(mx)?1:0));}   /* 金: 割合が1.2倍。端数はくじで、ならすと1.2倍(水色の時より少なくはならない) */for(i=0;i<mn&&i<l.length;i++)negaeru(l[i],u,mt2,ma);
   }else if(u.type==='kusushi'){   /* 痺れ薬(2026-12-11 役目替え): 敵のいちばん固まった所に撒き、範囲の敵を KUSU.tome 秒止める(攻めも止まる)。痺れた敵は受ける痛手が KUSU.ue 倍。
        軍師の計略(場の敵みなを短く止める)と分けて、こちらは固まりを長めに止めて、まとめて倒す技を重ねる形。中ボスと武将は短く */
     u.atkT=1.1;var sr=wz(u)>=2?KUSU.rHiro:KUSU.r,sT=wz(u)>=1?6:KUSU.tome,sM=wz(u)>=3?KUSU.ueKiwa:KUSU.ue,sdone=[];
@@ -5718,12 +5722,12 @@ function useSkill(u){
         for(var b2=0;b2<G.enemies.length;b2++){var d2=G.enemies[b2];if(d2.hp>0&&sdone.indexOf(d2)<0&&(d2.x-c.x)*(d2.x-c.x)+(d2.y-c.y)*(d2.y-c.y)<=sr*sr)cn++;}
         if(cn>bn){bn=cn;best=c;}}
       if(!best)return;var bx=best.x,by=best.y,sl=inRange(bx,by,sr);ring(bx,by,sr,'#c8f08a');fxAdd({k:'q',x:bx,y:by,r:sr,t:.6,m:.6});
-      for(var a2=0;a2<sl.length;a2++){var se=sl[a2].e;if(se.hp<=0)continue;var st2=se.type==='boss'?KUSU.boss:(se.type==='mid'?KUSU.mid:sT);
+      for(var a2=0;a2<sl.length;a2++){var se=sl[a2].e;if(se.hp<=0)continue;var st2=(se.type==='boss'?KUSU.boss:(se.type==='mid'?KUSU.mid:sT))*kb;
         se.stun=Math.max(se.stun,st2);se.shibiT=G.t+st2;se.shibiM=sM;if(wz(u)>=4)se.hiyakuU=u;sdone.push(se);ring(se.x,se.y,se.r+6,'#c8f08a');}
       gainSasae(u,Math.min(sl.length,SODATE.gunN)*SODATE.gunshi*2);};
     maku();if(perk(u,2))maku();
   }else if(u.type==='yamabushi'){   /* 法螺貝: しばらくの間、味方みんなの攻撃が上がる(音の線は絵に描いてあるので重ねない) */
-    u.atkT=1.1;var yd=wz(u)>=1?20:15;G.horaT=G.t+yd;G.horaM=wz(u)>=2?1.4:1.3;G.horaM0=G.horaM;G.horaSaki=wz(u)>=4;   /* 四段 先駆けの法螺は、倒した時に足す(killed) */
+    u.atkT=1.1;var yd=(wz(u)>=1?20:15)*kb;G.horaT=G.t+yd;G.horaM=wz(u)>=2?1.4:1.3;G.horaM0=G.horaM;G.horaSaki=wz(u)>=4;   /* 四段 先駆けの法螺は、倒した時に足す(killed) */
     for(i=0;i<NSLOT;i++){var yt=G.units[i];if(!alive(yt))continue;yt.weakT=0;yt.hakaT=0;ring(yt.x,yt.y-20,30,'#ffd08a');}
     if(perk(u,1))for(i=0;i<G.enemies.length;i++)if(G.enemies[i].type!=='boss')G.enemies[i].slowT=Math.max(G.enemies[i].slowT,6);
     if(wz(u)>=3)later(yd,function(){if(!G)return;for(var j=0;j<G.enemies.length;j++){var q=G.enemies[j];if(q.hp<=0)continue;q.stun=Math.max(q.stun,q.type==='boss'?1:2);ring(q.x,q.y,16,'#ffd08a');}});
@@ -6179,11 +6183,12 @@ function update(dt){
   }
   for(i=0;i<NSLOT;i++){u=G.units[i];if(!u)continue;
     if(u.flash>0)u.flash-=dt;if(u.dash>0){u.dash-=dt;if(u.dashHits)for(var dh=0;dh<u.dashHits.length;dh++){var dq=u.dashHits[dh];if(!dq.done&&u.dash<=dq.at){dq.done=1;slash(dq.x,dq.y,'#fff1c0',u.face,true);thrust(dq.x,dq.y-6,-Math.PI/2);spark(dq.x,dq.y-6,'#ffd84a',true);}}}if(u.atkT>0)u.atkT-=dt;if(u.hitT>0)u.hitT-=dt;if(u.fumiT>0)u.fumiT-=dt;
-    if(u.downT>0){u.downT-=dt;if(u.downT<=0){u.hp=u.max*.5;oto('keraiOkiru');txt(u.x,u.y-52,'復帰','#bff0a8',true);}continue;}   /* 薬師がいれば、戻った時の体力を 5割→8割(秘伝の膏薬 Lv5 ですべて) */
+    if(u.downT>0){u.rdyT=null;u.downT-=dt;if(u.downT<=0){u.hp=u.max*.5;oto('keraiOkiru');txt(u.x,u.y-52,'復帰','#bff0a8',true);}continue;}   /* 薬師がいれば、戻った時の体力を 5割→8割(秘伝の膏薬 Lv5 ですべて) */
     u.hp=Math.min(u.max,u.hp+u.max*(u.type==='tono'?.01:.004)*dt);
     if(u.weakT>0){u.weakT-=dt;u.hp=Math.max(1,u.hp-u.max*.02*dt);}
     if(u.hakaT>0){u.hakaT-=dt;continue;}   /* 元就の謀: 動けない(攻撃も技のたまりも止まる) */
-    if(u.sk>0)u.sk-=dt*skRate(u);if(u.buffT>0){u.buffT-=dt;if(u.buffT<=0&&u.smoke){u.smoke=false;fxAdd({k:'q',x:u.x,y:u.y-120,r:120,t:.6,m:.6});var sl=inRange(u.x,u.y,rangeOf(u));for(j=0;j<sl.length;j++)if(sl[j].e.type!=='boss')sl[j].e.stun=Math.max(sl[j].e.stun,2);}}
+    if(u.sk>0)u.sk-=dt*skRate(u);if(u.sk<=0&&hasSkill(u)&&G.mode!=='tutskill'){if(u.rdyT==null)u.rdyT=G.t;}else u.rdyT=null;   /* 溜まった時を覚える(金になるまでの WAZA_KIN 秒を、絵を描かない時も数える) */
+    if(u.buffT>0){u.buffT-=dt;if(u.buffT<=0&&u.smoke){u.smoke=false;fxAdd({k:'q',x:u.x,y:u.y-120,r:120,t:.6,m:.6});var sl=inRange(u.x,u.y,rangeOf(u));for(j=0;j<sl.length;j++)if(sl[j].e.type!=='boss')sl[j].e.stun=Math.max(sl[j].e.stun,2);}}
     if(u.regenT>0){u.regenT-=dt;if(u.downT<=0)u.hp=Math.min(u.max,u.hp+u.max*.03*dt);}if(u.guardT>0)u.guardT-=dt;
     if(u.niouT>0){u.niouT-=dt;   /* 仁王立ちの間。柵があれば、取り付いた敵を押し返す。無ければ Lv5 で前の列の味方がじわじわ戻る。技を磨く三段で、終わりに大きな一撃(柵があれば柵の前の敵へ) */
       if(G.fence.hp>0){u.osuT-=dt;if(u.osuT<=0)niouOsu(u);}
@@ -8875,10 +8880,12 @@ function draw(){
       if(rdy&&G.mode!=='tutskill'){
         if(u.rdyT==null)u.rdyT=G.t;
         var wb=Math.sin(now/180+i)*2,wy=(ub?top+4:top-13)+wb,wpop=Math.max(0,1-(G.t-u.rdyT)/.25),wkin=wazaKin(u);
-        if(wkin){var whp=((G.t-u.rdyT-WAZA_KIN)%WAZA_HANE)/.35;if(whp<1){wpop=Math.max(wpop,.6*(1-whp));wy-=6*Math.sin(Math.PI*whp);}}
+        if(wkin){var wkt=G.t-u.rdyT-WAZA_KIN,whp=(wkt%WAZA_HANE)/.35;if(whp<1){wpop=Math.max(wpop,(wkt<WAZA_HANE?1:.6)*(1-whp));wy-=(wkt<WAZA_HANE?10:6)*Math.sin(Math.PI*whp);}}   /* 金になった最初の跳ねは大きく */
         var wsc=1+.5*wpop;
         if(wkin){var wq=.5+.5*Math.sin(now/130+i);ctx.fillStyle='rgba(255,205,90,'+(.35+.3*wq)+')';ctx.beginPath();ctx.arc(u.x,wy,24+8*wq,0,6.283);ctx.fill();}
         else{ctx.fillStyle='rgba(159,240,255,.28)';ctx.beginPath();ctx.arc(u.x,wy,16+2*Math.sin(now/130),0,6.283);ctx.fill();}
+        if(wkin&&wkt<.5){var wf=wkt/.5;ctx.save();ctx.globalCompositeOperation='lighter';var wg=ctx.createRadialGradient(u.x,wy,0,u.x,wy,30+30*wf);wg.addColorStop(0,'rgba(255,250,225,'+(.9*(1-wf))+')');wg.addColorStop(.5,'rgba(255,214,100,'+(.55*(1-wf))+')');wg.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=wg;ctx.beginPath();ctx.arc(u.x,wy,30+30*wf,0,6.283);ctx.fill();
+          ctx.strokeStyle='rgba(255,236,170,'+(1-wf)+')';ctx.lineWidth=3*(1-wf)+1;ctx.beginPath();ctx.arc(u.x,wy,16+46*wf,0,6.283);ctx.stroke();ctx.restore();}   /* 金に替わった瞬間(0.5秒): 札から白金の光が一度だけ広がる */
         ctx.save();ctx.translate(u.x,wy);ctx.scale(wsc,wsc);ctx.translate(-u.x,-wy);
         if(!nine('waza_fuda',u.x-20,wy-10,40,20,[0,29,0,30],[0,13,0,13.3])){rr(u.x-18,wy-9,36,18,7);ctx.fillStyle='#16224a';ctx.fill();ctx.strokeStyle='#e7b955';ctx.lineWidth=1.5;ctx.stroke();}
         ot('技',u.x,wy+.5,'bold 13px '+GO,wkin?'#ffe9a0':'#9ff0ff');
