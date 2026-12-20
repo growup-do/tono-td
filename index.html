@@ -6050,11 +6050,13 @@ function spawnPoint(center,fx){
   return {x:Math.max(16,Math.min(W-16,x)),y:y};
 }
 function neraiTg(){var b=null,i,u;for(i=0;i<5;i++){u=G.units[i];if(!alive(u)||u.type==='tono')continue;if(!b||(u.lvl||1)>(b.lvl||1)||((u.lvl||1)===(b.lvl||1)&&u.hp>b.hp))b=u;}return b||(alive(tono())?tono():null);}   /* いちばん Lv の高い家来(同じなら体力の多い方)。家来がいなければ殿 */
+/* 柵を越えてきた兵(忍び・武将や中ボスの技で呼ばれた兵・島左近)は、柵が立っている間は殿を狙わず家来を狙う。狙える家来が前の列にいない時だけ殿を狙う。柵が破られたら今までどおり(2026-12-20 本人の声「柵が無事なのに殿が攻撃受けて死ぬのおかしい」から、ディレクションの決め) */
+function koeYoke(e){if(!e.koe||!(G.fence.hp>0))return false;for(var i=0;i<5;i++){var u=G.units[i];if(alive(u)&&u.type!=='tono')return true;}return false;}
 function pickTarget(e){
   if(e.b.nerai)return neraiTg();
-  var tot=0,i,u,w=[];
+  var tot=0,i,u,w=[],ky=koeYoke(e);
   for(i=0;i<5;i++){u=G.units[i];if(!alive(u)){w.push(0);continue;}
-    var k=u.type==='tono'?1:(u.type==='ashigaru'?3:1.7);if(u.niouT>0)k*=8;   /* 仁王立ちの僧兵に引きつけられる */
+    var k=u.type==='tono'?(ky?0:1):(u.type==='ashigaru'?3:1.7);if(u.niouT>0)k*=8;   /* 仁王立ちの僧兵に引きつけられる */
     k*=1/(1+Math.abs(u.x-e.x)/160);w.push(k);tot+=k;}
   if(tot<=0)return null;
   var r=Math.random()*tot;
@@ -6347,7 +6349,7 @@ function update(dt){
     e.age+=dt;
     if(e.nige>0){e.nige-=dt;var ns=e.b.spd*e.wm.spd*1.6;e.y=Math.max(10,e.y-ns*dt);e.mv=true;e.wp=(e.wp==null?e.x*.37:e.wp)+ns*dt*(WALK[e.type]||WALK.def).f;continue;}   /* 釣り野伏せのおとり: 少しのあいだ退く(攻撃しない) */
     if(e.type==='siege'){if(alive(tono()))e.tg=tono();}
-    else if(!alive(e.tg))e.tg=pickTarget(e);
+    else if(!alive(e.tg)||(e.tg.type==='tono'&&koeYoke(e)))e.tg=pickTarget(e);   /* 越えてきた兵が殿を狙っていたら、家来へ狙いを替える */
     /* 鷹匠に目を突かれた敵: あらぬ方(横と少し奥)へ歩き、攻撃しない */
     if(e.mayoT>0){e.mayoT-=dt;var ms2=e.b.spd*e.wm.spd*.8;e.x+=e.mayoD*ms2*dt;e.y=Math.max(10,e.y-ms2*.35*dt);if(e.x<16||e.x>W-16){e.mayoD*=-1;e.x=Math.max(16,Math.min(W-16,e.x));}
       e.mv=true;e.wp=(e.wp==null?e.x*.37:e.wp)+ms2*dt*(WALK[e.type]||WALK.def).f;continue;}
