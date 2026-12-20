@@ -3987,9 +3987,9 @@ function batFire(e,mul){var tg=null,bd=BATEPPO.r*BATEPPO.r;for(var i=0;i<NSLOT;i
      築いた段の値打ちは残しつつ、たくさん築いても絶対には破られず、築かない人の柵もすぐには消えない。戦の途中に固めた分・補強した分は数えない
    大工(2026-12-13 ユーザーの声「大工がいると柵が絶対に壊されなくなってしまう」): nao=1秒に直す量(×大工の段×力×速さ。前は最大耐久の6%だった)、
      kata・kataL=突貫工事で増える耐久(kata×(1+kataL×段)。増えた分だけ戻り、満たんには戻さない。前は 200×攻撃の倍(後半は20倍を超え、1回で+4000)で満たんに戻していた)、
-     tate=壊れてから建て直すまでの秒、tateW=建て直した時の耐久の割合(2026-12-13 に 10秒・半分 から 5秒・8割 へ。大工を出さない人の方がよく勝っていたため)、
+     tate=壊れてから建て直すまでの秒、tateW=建て直した時の耐久の割合(2026-12-13 に 10秒・半分 から 5秒・8割 へ。大工を出さない人の方がよく勝っていたため。2026-12-20 に 3秒・満たん へ。柵を破られて負ける人の助け、ディレクションの決め)、
      ue=[第何戦から, 大工がいる間に柵が1秒に受ける痛手の上限(最大耐久の割合)]。敵の塊が来ても一息には壊れない。きつくするほど「絶対に壊れない」に近づくので、第40戦までは付けない */
-var SAKU_UKE={wari:.2,horo:1.5,tsuchi:3,totsu:10,haze:20,nami:[[1,.12,.3,.75,1,1.25,1.5],[41,.05,.12,.5,1.2,1.8,2.4]],oo:.5,ooS:.8,oo0:200,ooN:7,nao:1,kata:200,kataL:.05,tate:5,tateW:.8,ue:[[41,.15]]};
+var SAKU_UKE={wari:.2,horo:1.5,tsuchi:3,totsu:10,haze:20,nami:[[1,.12,.3,.75,1,1.25,1.5],[41,.05,.12,.5,1.2,1.8,2.4]],oo:.5,ooS:.8,oo0:200,ooN:7,nao:1,kata:200,kataL:.05,tate:3,tateW:1,ue:[[41,.15]]};
 function sakuNami(){var r=1;SAKU_UKE.nami.forEach(function(q){if(G.st.n>=q[0])r=q[Math.min(G.wave,q.length-1)]||1;});return r;}   /* 長い戦の7〜9波は、6波目の強さのまま */
 /* 僧兵の仁王立ちと不動(2026-12-14 ユーザーの声「僧兵のスキル、柵があるとあんま意味ない」→「い、ろ、両方で」)。
    仁王立ち(技): 柵が無事な間は、数珠の輪が柵の前に出て、柵の受ける痛手を niouW 倍(5割。磨くと3割)に。念仏(Lv3)があればさらに 8割。柵に取り付いた敵を ma 秒ごとに押し返す。
@@ -4021,6 +4021,7 @@ function ishikuKuzure(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==
 function sakuIta(v,bai,tataki){if(!(G.fence.hp>0))return;var hi=(G.sakuMoto||(G.sakuMoto=G.fence.max))/(SAKU_UKE.oo0+SAKU_UKE.ooN*G.st.n);var d0=v*SAKU_UKE.wari*(bai||1)*sakuNami()*Math.pow(hi,hi<1?SAKU_UKE.ooS:SAKU_UKE.oo),kb=Math.min(G.sakuHalf>G.t?.5:1,niouSaku()),ik=ishikuNe(),d=d0*Math.min(kb,ik);if(ik<kb)ishikuXp(d0*(kb-ik));   /* 石工の根石も「強い方だけ」 */
   var uw=0;SAKU_UKE.ue.forEach(function(q){if(G.st.n>=q[0])uw=q[1];});
   var uk=daikuIru()?uw:(uw>0&&ik<1?ISHI.ue:0);   /* 大工がいれば大工の上限。石工だけの時は、石工の上限(2026-12-18 sim で合わせて足した) */
+  if(G.kami&&(uk===0||uk>KAMI_SAKU))uk=KAMI_SAKU;   /* 神頼みの間は、大工がいなくても上限 KAMI_SAKU(ふつうも修羅も。2026-12-20 ディレクションの決め。本人の声「柵を破られて負ける」に、殿の体力だけでは効かないため) */
   if(uk>0){var kg=G.fence.max*uk,tm=G.sakuTm;if(!tm)tm=G.sakuTm={v:0,t:G.t};tm.v=Math.max(0,tm.v-(G.t-tm.t)*kg);tm.t=G.t;d=Math.max(0,Math.min(d,kg-tm.v));tm.v+=d;}   /* 大工が押さえている間は、1秒に受ける痛手に上限 */
   G.fence.hp-=d;G.sakuYure=G.t;if(tataki)G.sakuTata=true;
   if(G.fence.hp<=0){G.fence.hp=0;txt(W/2,FENCE_Y-14,'柵が破られた','#ff8a8a',true);niouYabure();ishikuKuzure();}}
@@ -4652,7 +4653,7 @@ function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('
     later(.6,function(){if(G&&G.mode==='play'){G.mode='luck';showLuck([{k:'nagaremono'}],function(){if(G&&G.mode==='luck')G.mode='play';},true);}});}
   /* 神頼み: 同じ戦いに3回続けて負けていたら、この挑戦だけ殿の体力が2割増し。5回続けて負けていたら4割5分増し(後半で何度も崩されて先へ進めなくなるのを防ぐ) */
   var mk=makeKazu(n,G.shura),mBai=G.shura?1.2:(mk>=KAMI2?1.45:1.2);
-  if(kamiAri(n,G.shura)){var kt=tono();if(kt){kt.max*=mBai;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(mBai>1.3?'4割5分':'2割')+'上がった',kt?[kt]:null,1);}
+  if(kamiAri(n,G.shura)){var kt=tono();if(kt){kt.max*=mBai;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(mBai>1.3?'4割5分':'2割')+(G.fence.max>0||S.owned.indexOf('daiku')>=0?'上がり、柵が崩れにくくなった':'上がった'),kt?[kt]:null,1);}
   if(mk>=(G.shura?SHURA_KAMI:KAMI_YOWA_KAI)){var YW=G.shura?SHURA_YOWA:KAMI_YOWA,yw=YW[Math.min(YW.length,mk-(G.shura?SHURA_KAMI:KAMI_YOWA_KAI)+1)-1];G.hardH*=yw;G.hardA*=yw;G.totalHP*=yw;}   /* 2026-12-11 強さの波: 同じ戦に3回を越えて負け続けないように、3回続けて負けたら敵の体力と攻撃を 0.8 倍、4回で 0.6 倍、5回から 0.45 倍(知らせは神頼みの帯だけ) */
   if(st.sokai){G.nextPick=SOKAI.pick0;G.pickGap=st.kazu[0]>SOKAI.kazu?SOKAI.gap:SOKAI.gap1;G.banner={s:'大軍来襲！',t:2.8,iro:'#ff9a6a'};setTimeout(function(){oto('taigunRaishu');},900);   /* 字は戦の前の画面の「大軍」の印と同じ朱 */}   /* 爽快な戦: 強化の間を詰め、戦の初めに帯を1回だけ */
   if(S.helper&&(S.helpTut||0)<1)later(1,function(){if(G.mode==='play')coachTateru({k:'dai1'});});   /* お助けを連れた最初の戦い: 始まって1秒で台の案内 */
@@ -4663,6 +4664,7 @@ var KAMI_YOWA_KAI=2;   /* 2026-12-19 ふつうの戦は、2回続けて負けた
 /* 2026-12-17 負けの数えを戦ごとに(ディレクションの決め): S.lsK={f:{戦:続けた負け},s:{戦:修羅で続けた負け}}。その戦に勝つまで消さず、ほかの戦の勝ち負けでは動かさない。
    前の記録の S.ls={n,c}(ひとつだけの数え)は、読む時に f へ移す。修羅にも、ふつうより弱い神頼み: 2回負けたら殿の体力+2割と敵の体力と攻撃 SHURA_YOWA[0]、3回で[1]、4回から[2](2026-12-20 ディレクションの決めで1回早めた。前は3回から。人に近い試走で修羅第40戦の2回負けた後が 72→85%)。殿が目安より4段低い人で、修羅第35戦の5回の後の勝ちが8割台になる値(ふつうの KAMI_YOWA より弱い) */
 var SHURA_KAMI=2;var SHURA_YOWA=[.85,.7,.55];
+var KAMI_SAKU=.15;   /* 神頼みの間、柵が1秒に受ける痛手の上限(柵の上限の割合。大工の押さえ SAKU_UKE.ue と同じ形で、厳しい方を使う) */
 function lsOf(){var o=S.lsK;if(!o||typeof o!=='object')o=S.lsK={};if(!o.f||typeof o.f!=='object')o.f={};if(!o.s||typeof o.s!=='object')o.s={};
   if(S.ls){if(S.ls.n>0&&S.ls.c>0)o.f[S.ls.n]=Math.max(o.f[S.ls.n]||0,S.ls.c);delete S.ls;}else if('ls' in S)delete S.ls;return o;}
 function makeKazu(n,shura){return lsOf()[shura?'s':'f'][n]||0;}
