@@ -3993,6 +3993,15 @@ function batFire(e,mul){var tg=null,bd=BATEPPO.r*BATEPPO.r;for(var i=0;i<NSLOT;i
    第 kara 戦から、上の oo・ooS の割り引き(大きい柵ほど削れも増える)を外し、柵が1秒に受ける痛手に、その戦の頃のふつうの柵(oo0+ooN×戦の番号)の ue 倍の上限を付ける。
    上限は柵の段とは関わらないので、段を上げて耐久が倍になれば、破るのにかかる秒の下限も倍になる。第40戦までは今のまま */
 var SAKU_SUNAO={kara:41,ue:.05};
+/* 武将の遠当て(2026-12-20 ディレクションの決め。本人の声「ボスってこっちに攻撃してなくない？」): 武将は柵の前まで来る前に倒される事が多く、手を出す場面がほとんど無かった。
+   柵が立っている間、武将(中ボスは除く)は歩きながら every 秒ごとに短く構え(kamae 秒、体が光る)、前の列に立つ家来1人へ遠くから一撃(一撃の bai 倍)を飛ばす。
+   続けて同じ家来は狙わない(1人しかいない時は除く)。殿には当てない。前の列に家来がいない時は撃たない。飛び道具の武将は弾、刀槍の武将は斬撃。神頼みの間も止めない */
+var TOOATE={every:5,bai:1,kamae:.55};   /* 入れた時に、柵0〜6段の人寄せが5点を超えて下がった戦は倍を下げて釣り合わせた(HOSEI 第15・20・25・30・40・50・70戦、SHURA_HOSEI 第55・60・85・90戦。2026-12-20 各200回) */
+function tooateMato(e){var c=[],i,u;for(i=0;i<5;i++){u=G.units[i];if(alive(u)&&u.type!=='tono')c.push(u);}if(!c.length)return null;if(c.length>1&&e.toeLast){var c2=c.filter(function(q){return q!==e.toeLast;});if(c2.length)c=c2;}return c[Math.floor(Math.random()*c.length)];}
+function tooateUtsu(e,dmg){var tg=e.toeTg;if(!alive(tg)||tg.type==='tono')tg=tooateMato(e);e.toeTg=null;if(!tg)return;e.toeLast=tg;e.atkT=.3;var ty=tg.y-tg.b.h*.5,dr=e.x<tg.x?1:-1;
+  var oy=e.topY!=null?e.y-(e.y-e.topY)*.5:e.y-e.r;if(e.b.range>0){shot(e.x,oy,tg.x,ty,'#ffe08a',3,.18);slash(tg.x,ty,'#ffe08a',dr,false,.16);oto('teppo');}
+  else{fxAdd({k:'zw',x1:e.x,y1:oy,x2:tg.x,y2:ty,col:'#ff4a3a',t:.24,m:.24,dl:0});slash(tg.x,ty,'#ff5a4a',dr,true,.22);oto('kiri');}
+  var td=dmg*TOOATE.bai;later(e.b.range>0?.16:.22,function(){if(G&&alive(tg))hurtUnit(tg,td);});}   /* 傷は、弾や斬撃が届いた時に入る */
 var SAKU_SHURA_UE=31;   /* 修羅だけ、大工の押さえ(SAKU_UKE.ue)を第31戦から掛ける。修羅第31〜40戦で柵が破られて負けるのが多かったため(2026-12-20 ディレクションの決め) */
 var SAKU_UKE={wari:.2,horo:1.5,tsuchi:3,totsu:10,haze:20,nami:[[1,.12,.3,.75,1,1.25,1.5],[41,.05,.12,.5,1.2,1.8,2.4]],oo:.5,ooS:.8,oo0:200,ooN:7,nao:1,kata:200,kataL:.05,tate:3,tateW:1,ue:[[41,.15]]};
 function sakuNami(){var r=1;SAKU_UKE.nami.forEach(function(q){if(G.st.n>=q[0])r=q[Math.min(G.wave,q.length-1)]||1;});return r;}   /* 長い戦の7〜9波は、6波目の強さのまま */
@@ -4561,7 +4570,7 @@ var TACHI={made:40,w:[.55,.8],s:[.9,1.6],ma:1.5,sk:{w:[.35,.65],ma:2.2},shura:[4
 function tachiOn(){return G.st.n<=TACHI.made||G.st.sokai||(G.shura&&TACHI.shura.indexOf(G.st.n)>=0);}   /* 第41戦から先は、爽快な戦と、修羅で第1波の負けが2割を超えた戦(TACHI.shura)だけに掛ける */   /* sk: 爽快な戦(頭数の多い第1波で押し切られやすい)は、w と ma をこちらに。ma: 第1波の敵の出る間の倍。s: 修羅の第1波・第2波は、修羅の倍を s 倍までに抑える(早くに修羅を覗いた人が第1波で潰れないように。後ろの波は修羅の強さのまま。2026-12-12) */   /* 2026-12-12 立ち上がりの波: 第 made 戦までは(第11〜40戦にも広げた)、第1波の敵の体力と攻撃を w[0] 倍、第2波を w[1] 倍に。後ろの波はそのまま(ユーザーの声「戦2が3回とも第1波を超えられない」) */
 function namiOf(n){return n<=3?1:NAMI[(n-1)%5];}
 /* 戦ごとの合わせ(試走 tools/sim.js の AWASE で決めた倍。強さの波を掛けた上で、ふつうだけで進む人が 楽な戦は1回目でほぼ勝ち、壁は2回負けて神頼みで越える、に合わせる)。第41〜100戦は 2026-12-20 に素直な柵(SAKU_SUNAO)を入れた時に測り直したが、倍は上げていない: 軽くなった分を半分戻すだけでも柵0〜3段の人が人寄せで5点を超えて勝ちにくくなったため。素直な柵のまま、柵6段の人が前より勝ちやすく、柵の低い人は前とほぼ同じ。第59・64・69・74・79・84戦は 2026-12-20 に、越えてきた兵が柵を叩く形(案c)で軽くなった分を、柵6段の人寄せが8割前後になるよう上げた(柵0〜3段が前より5点を超えて下がらない戦だけ) */
-var HOSEI={2:0.542,3:0.85,4:0.92,5:0.65,6:0.85,7:0.91,8:0.75,9:1.45,10:0.59,11:0.74,12:0.996,13:0.816,14:2.456,15:0.747,16:0.705,17:0.949,18:1.012,19:3.479,20:0.779,21:1.062,22:1.31,23:0.952,24:4.054,25:0.95,26:0.918,27:1.242,28:0.991,29:3.488,30:0.926,31:1.097,32:1.536,33:1.119,34:3.515,35:0.78,36:0.73,37:1.041,38:0.829,39:2.408,40:0.716,41:1.582,42:1.911,43:1.688,44:7.359,45:1.512,46:1.198,47:1.557,48:1.011,49:3.443,50:0.971,51:1.045,52:1.275,53:1.024,54:2.576,55:0.878,56:0.836,57:1.083,58:0.922,59:3.977,60:0.728,61:0.633,62:1.06,63:1.228,64:3.518,65:0.774,66:0.919,67:1.079,68:0.806,69:3.902,70:0.815,71:0.795,72:0.827,73:0.929,74:3.455,75:0.874,76:0.786,77:1.091,78:0.981,79:2.89,80:0.586,81:0.785,82:1.012,83:0.807,84:2.592,85:0.679,86:0.678,87:0.914,88:0.927,89:2.329,90:0.642,91:0.704,92:1.309,93:0.831,94:2.328,95:0.809,96:0.7,97:1.197,98:0.776,99:1.99,100:0.743};
+var HOSEI={2:0.542,3:0.85,4:0.92,5:0.65,6:0.85,7:0.91,8:0.75,9:1.45,10:0.59,11:0.74,12:0.996,13:0.816,14:2.456,15:0.722,16:0.705,17:0.949,18:1.012,19:3.479,20:0.756,21:1.062,22:1.31,23:0.952,24:4.054,25:0.93,26:0.918,27:1.242,28:0.991,29:3.488,30:0.905,31:1.097,32:1.536,33:1.119,34:3.515,35:0.78,36:0.73,37:1.041,38:0.829,39:2.408,40:0.685,41:1.582,42:1.911,43:1.688,44:7.359,45:1.512,46:1.198,47:1.557,48:1.011,49:3.443,50:0.934,51:1.045,52:1.275,53:1.024,54:2.576,55:0.878,56:0.836,57:1.083,58:0.922,59:3.977,60:0.728,61:0.633,62:1.06,63:1.228,64:3.518,65:0.774,66:0.919,67:1.079,68:0.806,69:3.902,70:0.788,71:0.795,72:0.827,73:0.929,74:3.455,75:0.874,76:0.786,77:1.091,78:0.981,79:2.89,80:0.586,81:0.785,82:1.012,83:0.807,84:2.592,85:0.679,86:0.678,87:0.914,88:0.927,89:2.329,90:0.642,91:0.704,92:1.309,93:0.831,94:2.328,95:0.809,96:0.7,97:1.197,98:0.776,99:1.99,100:0.743};
 /* 章ごとの上げ下げ(ユーザーが遊び直した声で、章ごとに1つの数で強さを動かす)。鍵は章の番号(第1〜5戦が1、第6〜10戦が2 … 第41〜45戦が9)、値は敵の体力と攻撃に掛ける倍。表に無い章は1
    SHOU_BAI はふつう(修羅にも掛かる)、SHURA_SHOU は修羅だけに上乗せ。第1戦のふつうは手ほどきの戦なので SHOU_BAI を掛けない
    2026-12-11 遊び直しの声「6戦まで普通、修羅やってるけどちょっと簡単すぎてドキドキしない。敵が登場してすぐ死ぬ」 */
@@ -4585,7 +4594,7 @@ var SHURA_SHOU={3:1.15,4:1.15};   /* 2026-12-11 修羅の第11〜20戦は、勝�
    2026-12-11 章の1番目の戦が、どの遊び方でもほぼ必ず勝てて攻め込みも薄かったので上げた */
 var BANME_BAI={1:1.4};
 /* 修羅の戦ごとの合わせ(試走 tools/sim.js の SAWASE で探し、SEME で測って手で直した倍。第31〜40戦は 2026-12-20 に大工の押さえを第31戦からにした時に掛け直した: 人寄せの1回目が3〜5割、sim の打ち方で6〜7割)。第59・60・69・72・74・77・79・82・84・85・98戦は 2026-12-20 に、越えてきた兵が柵を叩く形(案c)で軽くなった分の一部を戻した(城を上げる人が前の版より勝ちにくくならない所まで)。勝つたびに修羅も勝つまで遊ぶ人(ユーザーの遊び方)で、1回目で勝てるのが第1〜6戦で3〜5割、第7〜9戦で7〜9割、殿まで攻め込まれる戦が多い位。2026-12-11 */
-var SHURA_HOSEI={1:11.76,2:4.52,3:4.8,4:3.1,5:2.05,6:1.53,7:1.5,8:1.56,9:1.56,10:1.55,11:0.6,12:0.88,13:0.83,14:0.726,15:0.676,16:0.784,17:1.198,18:0.517,19:0.662,20:0.705,21:0.71,22:0.792,23:0.796,24:0.736,25:0.807,26:0.709,27:0.717,28:0.88,29:0.697,30:0.715,31:0.763,32:0.75,33:0.82,34:0.877,35:0.848,36:0.931,37:0.881,38:0.947,39:0.922,40:0.937,41:0.754,42:0.827,43:0.883,44:0.719,45:0.869,46:0.773,47:0.778,48:0.956,49:0.706,50:0.818,51:0.937,52:0.77,53:0.988,54:0.682,55:0.893,56:1.045,57:0.975,58:0.796,59:1.028,60:1.114,61:0.917,62:0.83,63:0.795,64:0.64,65:0.826,66:0.758,67:0.853,68:0.86,69:1.052,70:0.832,71:0.798,72:1.254,73:0.808,74:1.079,75:0.799,76:1.004,77:1.471,78:0.841,79:1.054,80:0.843,81:0.787,82:0.839,83:0.835,84:1.048,85:0.98,86:0.952,87:1.002,88:1.041,89:0.696,90:0.826,91:0.748,92:0.674,93:0.661,94:0.644,95:0.688,96:0.827,97:0.759,98:0.811,99:0.669,100:0.777};   /* 第1〜20戦: 勝つたびに修羅も遊ぶ試走の人(BOTK なし)で、1回目はまず負け、何度か挑んで抜ける位(1回の勝ち1〜5割)に合わせた。修羅は前の修羅に勝たないと次が開かないので、ほぼ勝てない戦を作ると鎖が切れる */
+var SHURA_HOSEI={1:11.76,2:4.52,3:4.8,4:3.1,5:2.05,6:1.53,7:1.5,8:1.56,9:1.56,10:1.55,11:0.6,12:0.88,13:0.83,14:0.726,15:0.676,16:0.784,17:1.198,18:0.517,19:0.662,20:0.705,21:0.71,22:0.792,23:0.796,24:0.736,25:0.807,26:0.709,27:0.717,28:0.88,29:0.697,30:0.715,31:0.763,32:0.75,33:0.82,34:0.877,35:0.848,36:0.931,37:0.881,38:0.947,39:0.922,40:0.937,41:0.754,42:0.827,43:0.883,44:0.719,45:0.869,46:0.773,47:0.778,48:0.956,49:0.706,50:0.818,51:0.937,52:0.77,53:0.988,54:0.682,55:0.845,56:1.045,57:0.975,58:0.796,59:1.028,60:1.025,61:0.917,62:0.83,63:0.795,64:0.64,65:0.826,66:0.758,67:0.853,68:0.86,69:1.052,70:0.832,71:0.798,72:1.254,73:0.808,74:1.079,75:0.799,76:1.004,77:1.471,78:0.841,79:1.054,80:0.843,81:0.787,82:0.839,83:0.835,84:1.048,85:0.92,86:0.952,87:1.002,88:1.041,89:0.696,90:0.785,91:0.748,92:0.674,93:0.661,94:0.644,95:0.688,96:0.827,97:0.759,98:0.811,99:0.669,100:0.777};   /* 第1〜20戦: 勝つたびに修羅も遊ぶ試走の人(BOTK なし)で、1回目はまず負け、何度か挑んで抜ける位(1回の勝ち1〜5割)に合わせた。修羅は前の修羅に勝たないと次が開かないので、ほぼ勝てない戦を作ると鎖が切れる */
 function shouBan(n){return Math.ceil(n/5);}   /* 章の番号(1〜20)。章の中身(軍・背景)を返す shouOf とは別(2026-12-11 同じ名前で上書きして、軍の絵と背景を壊していた誤りの直し) */
 function hoseiOf(n){return (HOSEI[n]||1)*(n>1?(SHOU_BAI[shouBan(n)]||1):1)*(n>10?(BANME_BAI[(n-1)%5+1]||1):1);}
 function shuraM(n){return (SHURA_SHOU[shouBan(n)]||1)*(SHURA_HOSEI[n]||1);}
@@ -5158,6 +5167,9 @@ function drawKataFx(f,a){var q=1-a,im;
 }
 /* 敵の上に重ねる印: 凍り・影縫い・呪印 */
 function drawEnemyMarks(e){
+  if(e.toeK>0){var tk=1-e.toeK/TOOATE.kamae,tc=e.b.range>0?'255,224,138':'255,64,52',th=e.topY!=null?Math.max(e.r*2,e.y-e.topY):e.b.sh,tcy=e.y-th*.5;ctx.save();   /* 武将の遠当ての構え: 体の周りが光り、輪が縮む */
+    var tg2=ctx.createRadialGradient(e.x,tcy,th*.1,e.x,tcy,th*.62);tg2.addColorStop(0,'rgba('+tc+','+(.18+.22*tk)+')');tg2.addColorStop(1,'rgba('+tc+',0)');ctx.fillStyle=tg2;ctx.beginPath();ctx.ellipse(e.x,tcy,th*.5,th*.62,0,0,6.283);ctx.fill();
+    ctx.globalAlpha=.55+.45*tk;ctx.strokeStyle='rgb('+tc+')';ctx.lineWidth=4;ctx.shadowColor='rgb('+tc+')';ctx.shadowBlur=16;ctx.beginPath();ctx.ellipse(e.x,tcy,th*(.62-.2*tk),th*(.7-.2*tk),0,0,6.283);ctx.stroke();ctx.restore();}
   if(e.kori>0){var im=kimg('kori'),w=e.r*2.6,h=e.b.sh*1.05;ctx.globalAlpha=im?.9:.75;if(im)ctx.drawImage(im,e.x-23,e.y+e.b.sh*.42-18-28,46,56);
     else{ctx.fillStyle='rgba(150,215,255,.55)';ctx.strokeStyle='#2a6a9a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(e.x-w*.45,e.y+e.b.sh*.42);ctx.lineTo(e.x-w*.5,e.y+e.b.sh*.42-h*.7);ctx.lineTo(e.x-w*.1,e.y+e.b.sh*.42-h);ctx.lineTo(e.x+w*.45,e.y+e.b.sh*.42-h*.8);ctx.lineTo(e.x+w*.45,e.y+e.b.sh*.42);ctx.closePath();ctx.fill();ctx.stroke();}
     ctx.globalAlpha=1;}
@@ -6375,6 +6387,10 @@ function update(dt){
     if(G.kt){G.kt.all+=dt;if(atFence)G.kt.fz+=dt;}   /* 戦の形を測る(試走用): 敵がいた時間と、そのうち柵の前で止まっていた時間 */
     var reach=rng>0?rng:e.r+26;
     var dmg=hyoA(e)*e.b.atk*G.atkMul*(G.hardA||1)*e.wm.atk*(1+LATE.atkWave*lateF(G.st.n)*(G.wave-1))*(e.dokuW>0?.8:1)*(e.juzuT>G.t?1-e.juzuR:1)*(e.hataB?HATA.atk:1)*(e.kak?1+KAKARE.atk*e.kak:1)*(furinK()==='ka'?FURIN.ka:1)*(rng===0&&G.st.n>=KATACHI.from?KATACHI.ken:1);   /* ken: 近くで戦う敵の一撃の倍(形の試し h) */   /* 旗持ちの周り・勝家の段・信玄の火 */   /* 数珠の結界の中は攻撃が落ちる */
+    if(e.type==='boss'&&G.fence.hp>0&&e.y<FENCE_Y-4&&e.y>40){   /* 武将の遠当て(TOOATE) */
+      if(e.toeK>0){e.toeK-=dt;e.callT=Math.max(e.callT,.05);if(e.toeK<=0)tooateUtsu(e,dmg);}
+      else{e.toeT=(e.toeT==null?TOOATE.every*.5:e.toeT)-dt;if(e.toeT<=0){e.toeT=TOOATE.every;e.toeTg=tooateMato(e);if(e.toeTg)e.toeK=TOOATE.kamae;}}}
+    else if(e.toeK>0){e.toeK=0;e.toeTg=null;}
     if(e.uchi){var soto=e.y<FENCE_Y,uy=soto?FENCE_Y-e.r:FENCE_Y+e.r+2,udy=uy-e.y,uad=Math.abs(udy);   /* 柵を叩く兵: 柵の際まで寄り、柵を叩く(内側からも外側からも) */
       if(uad>3){var usp=e.b.spd*e.wm.spd*1.15*(e.slowT>0?.6:1);e.y+=(udy>0?1:-1)*Math.min(uad,usp*dt);e.mv=true;e.wp=(e.wp==null?e.x*.37:e.wp)+usp*dt*(WALK[e.type]||WALK.def).f;}
       else{e.mv=false;e.t-=dt;if(e.t<=0){e.t=e.b.cd;e.atkT=.22;sakuIta(dmg,1,true);ring(e.x,FENCE_Y,10,'#c9a36a');}}
@@ -8890,6 +8906,10 @@ function draw(){
     else if(f.k==='f'){var fp_=1-a,fx_=f.x1+(f.x2-f.x1)*fp_,fy_=f.y1+(f.y2-f.y1)*fp_,fth=Math.atan2(f.y2-f.y1,f.x2-f.x1);ctx.globalAlpha=Math.min(1,a*2.2);ctx.lineCap='round';
       ctx.strokeStyle=f.col;ctx.lineWidth=6;ctx.beginPath();ctx.arc(fx_-Math.cos(fth)*12,fy_-Math.sin(fth)*12,18,fth-1.05,fth+1.05);ctx.stroke();
       ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(fx_-Math.cos(fth)*12,fy_-Math.sin(fth)*12,18,fth-.9,fth+.9);ctx.stroke();ctx.lineCap='butt';}
+    else if(f.k==='zw'){var zp=1-a,zx=f.x1+(f.x2-f.x1)*zp,zy=f.y1+(f.y2-f.y1)*zp,za=Math.atan2(f.y2-f.y1,f.x2-f.x1),zr=28;   /* 武将の遠当ての斬撃: 三日月の形で飛ぶ */
+      ctx.save();ctx.lineCap='round';ctx.globalAlpha=.35;ctx.strokeStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(zx-Math.cos(za)*80,zy-Math.sin(za)*80);ctx.lineTo(zx,zy);ctx.stroke();
+      ctx.globalAlpha=1;ctx.shadowColor=f.col;ctx.shadowBlur=14;ctx.strokeStyle=f.col;ctx.lineWidth=10;ctx.beginPath();ctx.arc(zx-Math.cos(za)*zr,zy-Math.sin(za)*zr,zr,za-1.15,za+1.15);ctx.stroke();
+      ctx.shadowBlur=0;ctx.strokeStyle='#fff4e8';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(zx-Math.cos(za)*zr,zy-Math.sin(za)*zr,zr,za-.9,za+.9);ctx.stroke();ctx.restore();}
     else if(f.k==='b'||f.k==='a'){var bp_=1-a,bx_=f.x1+(f.x2-f.x1)*bp_,by_=f.y1+(f.y2-f.y1)*bp_,bl_=Math.sqrt((f.x2-f.x1)*(f.x2-f.x1)+(f.y2-f.y1)*(f.y2-f.y1))||1,bux=(f.x2-f.x1)/bl_,buy=(f.y2-f.y1)/bl_;
       ctx.globalAlpha=1;ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(bx_-bux*26,by_-buy*26);ctx.lineTo(bx_,by_);ctx.stroke();
       ctx.strokeStyle='#15110d';ctx.lineWidth=f.w+1.6;ctx.beginPath();ctx.moveTo(bx_-bux*9,by_-buy*9);ctx.lineTo(bx_,by_);ctx.stroke();
