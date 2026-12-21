@@ -4045,7 +4045,7 @@ function daikuIru(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='da
    tsubu・tsubuT=石つぶて(Lv3)の痛手の倍・止める秒。nega=根固め(Lv5)で柵の所の敵の足を鈍らせる秒。mg1=技を磨く1段の量の倍、mg2・mg2T=2段の根石の倍と秒、mg3=3段で建て直した時に耐久の上限に足す割合(この戦で1回)。
    数は sim で合わせた(2026-12-18。第41〜100戦の記録6通りから1回ずつ、3回測った平均で「柵が一度も破られずに終わる戦の割合」が 石工だけ 約20%・大工だけ 約24%・両方 約30%。
    案の数(上限なし・上限の増えなし・積み直し3割)では 石工だけ 1% だった。tools/sim.js の SAKUWARI で測れる) */
-var ISHI={ue:.15,kata:500,kataL:.05,ne:.75,ne7:.65,nz:.5,nzL:.003,daiku:.5,tate:.8,tame:8,fm:250,tsubu:3,tsubuT:.6,nega:8,mg1:1.3,mg2:.8,mg2T:6,mg3:.1};   /* 2026-12-19 数合わせ: 柵が破られた後の勝ちが大工より低かった(48% と 68%)ので、破られている間の溜まりを2倍→8倍、建て直す量を6割→8割に(大工は5秒で8割)。sim の SAKUWARI で石工だけ・大工だけの勝ちがそろう */
+var ISHI={ue:.15,kata:500,kataL:.05,ne:.75,ne7:.65,nz:.5,nzL:.003,daiku:.5,tate:.8,tame:8,fm:250,tsubu:3,tsubuT:.6,nega:8,mg1:1.3,mg2:.8,mg2T:6,mg3:.1,nibu:.3,nibuR:.6,neMamo:.75};   /* 2026-12-21 後ろの席1つに見合うまで強めた: nibuR 届く敵(武将のほか)の足をいつも鈍らせる / neMamo 根固め(Lv5)で、柵が破られている間の味方の受ける痛手の倍。持つ人と持たない人の勝ちの差 平均 -10.2(最悪 -38)→ +0.5(最悪 -32) */   /* 2026-12-19 数合わせ: 柵が破られた後の勝ちが大工より低かった(48% と 68%)ので、破られている間の溜まりを2倍→8倍、建て直す量を6割→8割に(大工は5秒で8割)。sim の SAKUWARI で石工だけ・大工だけの勝ちがそろう */
 function ishikuNe(){var r=1;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u))r=Math.min(r,(perk(u,2)?ISHI.ne7:ISHI.ne)*(wz(u)>=2&&u.neT>G.t?ISHI.mg2:1));}return r;}
 function ishikuXp(v){if(!(v>0))return;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u))gainXp(u,v*.006*SODATE.ishiku/Math.max(1,u.lvl));}}   /* 大工の「直した量×.006×SODATE÷段」と同じ物差し */
 function ishikuKuzure(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u)&&perk(u,1)){G.negaT=G.t+ISHI.nega;txt(W/2,FENCE_Y-34,'崩れた石垣が足を止める','#d8d0b8');return;}}}   /* 根固め(Lv5) */
@@ -6131,7 +6131,8 @@ function nearestUnit(x,y){
    家来がまだそろわないうちに、遠くの弾で殿が倒れて、手を打つ前に負けるのを防ぐ。見せ方は足さない */
 var HAJIME={n:41,bai:.5,t0:30,t1:45,too1:2,osoi:.6,ato:1};   /* osoi: 第1波の前から6割は、遠くを撃つ兵を出さない(家来がそろう前に、弓の矢で殿が倒れるのを防ぐ。2026-12-11 ディレクションの決め) */   /* ato: 初めの後も、殿が遠くから撃たれる痛手はこの倍(第41戦から。2026-12-11 詰まりが残ったための決めの3つ目) */
 function hajimeMamori(tg,d){if(!tg||tg.type!=='tono'||!G.st||G.st.n<HAJIME.n)return d;if(G.t>=HAJIME.t1)return d*HAJIME.ato;var k=G.t<=HAJIME.t0?0:(G.t-HAJIME.t0)/(HAJIME.t1-HAJIME.t0);return d*(HAJIME.bai+(HAJIME.ato-HAJIME.bai)*k);}
-function hurtUnit(u,v){
+function ishikuMamo(){if(G.fence.hp>0)return 1;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u)&&perk(u,1))return ISHI.neMamo;}return 1;}   /* 石工の根固め(Lv5): 柵が破られている間、残った石垣が味方の受ける痛手を減らす */
+function hurtUnit(u,v){v*=ishikuMamo();
   if(u.hp<=0)return;if(u.type==='tono')oto('tonoItade');
   if(u.type==='ashigaru')v*=perk(u,2)?.64:(perk(u,0)?.8:1);
   if(u.type==='sohei'){if(perk(u,0))v*=.8;if(u.niouT>0)v*=u.niouW;}
@@ -6223,6 +6224,7 @@ function update(dt){
     if(u.type==='ishiku'){   /* 石工: 柵が無ければ建てる(大工と同じ。両方いても1回)。直し続けはしない。柵が壊れている間は技が早く溜まる。根固めの間は柵の所の敵の足を鈍らせる */
       if(G.fence.max<ISHI.fm){if(G.fence.max<=0)txt(W/2,FENCE_Y-14,'柵を建てた','#e8c98a',true);G.fence.hp+=ISHI.fm-G.fence.max;G.fence.max=ISHI.fm;}
       if(!(G.fence.hp>0)&&u.sk>0)u.sk-=dt*skRate(u)*(ISHI.tame-1);
+      for(var ig=inRange(u.x,u.y,ISHI.nibuR/u.b.range*rangeOf(u)),igi=0;igi<ig.length;igi++)if(ig[igi].e.type!=='boss')ig[igi].e.slowT=Math.max(ig[igi].e.slowT,ISHI.nibu);
       if(G.negaT>G.t)for(var ngi=0;ngi<G.enemies.length;ngi++){var nge=G.enemies[ngi];if(nge.hp>0&&nge.type!=='boss'&&nge.y>FENCE_Y-NIOU.mae&&nge.y<FENCE_Y+60)nge.slowT=Math.max(nge.slowT,.3);}
     }
     u.t-=dt;if(u.t>0)continue;
