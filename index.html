@@ -2193,13 +2193,12 @@ var JINYA_OPEN=50,JINYA_KAU=1500;
 var YAGURA_OPEN=56,YAGURA={cd:1,a:80,fl:.3};   /* 一矢 80×段(2026-12-19 ディレクション。前は40) */
 function yaguraKaeru(){return (S.cleared||0)>=YAGURA_OPEN;}
 function yaguraCost(d){return Math.round(100*Math.pow(1.6,d||0)/10)*10;}
-function yaguraPos(){var y=FENCE_Y-20;return {x:y-372>=70?26:74,y:y};}   /* 柵の左の端に、柵のすぐ後ろへ組む。足もとは柵の絵に隠れる(前の列の左の家来の技の札と重ならないように)。
-   上の端はよろずの品の札(7つで y=366 まで)の下に収める。三の矢倉の高さ yaguraH() を、足もとから y=372 までにする(70〜110。H=640 で 80)。
-   横に広く縦の短い窓(686×1000 で H=560)は品の札が柵の高さまで届き下に入らないので、札の右(x=74)に 80 の高さで建てる */
+function yaguraPos(){return {x:37,y:FENCE_Y-20};}   /* 柵の左の端に、柵のすぐ後ろへ組む。足もとは柵の絵に隠れる(前の列の左の家来の技の札と重ならないように)。
+   大きさは三の矢倉で 130(2026-12-21 本人の決め「今の場所で大きく。アイテムと被ってもOK」)。よろずの品の札と重なる所は、札を手前に描く。x は、いちばん幅のある三の矢倉(68)が射る時に左へ揺れても画面の左で切れない所 */
 /* 矢倉の絵(2026-12-21 イラスト 06eaf3b)。1〜2段・3〜5段・6段以上の3枚。3枚とも同じ倍率(いちばん高い三の矢倉が yaguraH())で、足もとをそろえる。
    saki: 弓の先(矢の出る所)の絵の中の位置(横・縦の割合)。弓兵は1枚絵なので、射る時は絵を後ろへ少し揺らし、弓の先を光らせる */
-var YAGURA_E={e:[null,{k:'yagura1',nh:210,saki:[.84,.52]},{k:'yagura2',nh:287,saki:[.83,.34]},{k:'yagura3',nh:300,saki:[.73,.36]}]};
-function yaguraH(){var y=yaguraPos().y-372;return y>=70?Math.min(110,y):80;}
+var YAGURA_E={e:[null,{k:'yagura1',nh:210,saki:[.84,.09]},{k:'yagura2',nh:287,saki:[.83,.34]},{k:'yagura3',nh:300,saki:[.73,.36]}]};
+function yaguraH(){return 130;}
 function yaguraE(){var d=S.yagura||0;return YAGURA_E.e[d>=6?3:d>=3?2:1];}
 function yaguraIm(){var e=yaguraE();if(!IMG[e.k]){var im=new Image();im.src='img/'+e.k+'.png';IMG[e.k]=im;}return ready(e.k)?IMG[e.k]:null;}
 function yaguraSaki(){var p=yaguraPos(),e=yaguraE(),h=yaguraH()*e.nh/300,im=IMG[e.k],w=im&&im.naturalWidth?h*im.naturalWidth/im.naturalHeight:h*.55;return {x:p.x-w/2+w*e.saki[0],y:p.y-h+h*e.saki[1]};}
