@@ -2641,9 +2641,9 @@ if(/[?&]shindan=1/.test(window.location?window.location.search:''))(function(){v
 
 /* ================= データ ================= */
 /* range は射程。殿の列から敵が出てくる所までの距離を1とした割合(1より大きければ、昼の晴れなら出てきた敵にすぐ届く)。実際の長さは rangeOf(u) */
-/* 石工(2026-12-18 ディレクションの決め。案 a〜e)。絵が届くまで閉じる。閉じている間は家来の表(UT・K_ORDER・EMAKI)から外し、第50戦の褒美にも付けないので、遊ぶ人には一切見えない。
+/* 石工(2026-12-18 ディレクションの決め。案 a〜e)。2026-12-21 本人の決め「すぐ開ける」で開けた。閉じている間は家来の表(UT・K_ORDER・EMAKI)から外し、第50戦の褒美にも付けないので、遊ぶ人には一切見えない。
    試しの入口 ?ishiku=1(DEV の時だけ)で開く。ISHIKU_KARI=絵がまだ無い間は、立ち絵・顔・ポーズの数を大工から借りる(DEV で開いた時だけ。2026-12-21 石工の絵が届いたので false) */
-var ISHIKU_OPEN=false,ISHIKU_KARI=false,ISHIKU_KAU=450;   /* 石工は第14戦に勝つと、よろず屋で雇える(450枚。2026-12-19 ユーザーの決め。第50戦の褒美と「城を訪ねてきた」はやめた) */
+var ISHIKU_OPEN=true,ISHIKU_KARI=false,ISHIKU_KAU=450;   /* 石工は第14戦に勝つと、よろず屋で雇える(450枚。2026-12-19 ユーザーの決め。第50戦の褒美と「城を訪ねてきた」はやめた) */
 if(DEV&&/[?&]ishiku=1/.test(window.location?window.location.search:''))ISHIKU_OPEN=true;
 var UT={
  tono:{name:'殿',h:72,hp:360,atk:20,cd:.55,range:1.08,skill:'一閃',scd:45,strong:null,desc:''},
@@ -2664,9 +2664,9 @@ var UT={
  kusarigama:{name:'鎖鎌使い',h:62,hp:200,atk:14,cd:.75,range:0.6,skill:'手繰り寄せ',scd:40,strong:'shinobi',desc:'分銅を当てた敵の足を鈍らせる。技で奥の強い敵を引き寄せて縛る。忍びに強い'},
  kabuki:{name:'傾奇者',h:64,hp:230,atk:25,cd:.85,range:0.36,skill:'天下御免',scd:45,strong:'juso',desc:'時々、敵を見惚れさせて止め、弱らせる。技で近くの敵を寝返らせる。重装兵に強い'},
  nagae:{name:'長柄足軽',h:64,hp:260,atk:19,cd:1.05,range:1.0,skill:'長柄の壁',scd:45,strong:'takeba',desc:'長い槍で上から叩き、敵を押し返す。技で穂先の壁を立てる。竹束兵に強い'},   /* 第30戦に勝つと城で雇える(2026-12-02。数字は仮) */
- yamabushi:{name:'山伏',h:62,hp:150,atk:0,cd:3,range:0,skill:'法螺貝',scd:50,strong:null,desc:'後ろで支える。味方みんなの攻撃が少し上がり、毒や弱りを払う'},
- kusushi:{name:'薬師',h:62,hp:130,atk:0,cd:1.3,range:0.6,skill:'痺れ薬',scd:20,strong:null,desc:'後ろで支える。傷の深い味方を回復する。技で、敵の固まった所を痺れさせて止める'}   /* 2026-12-11 ユーザーの決めで役目替え(いつもは姫と同じく回復、技は敵を痺れさせる)。第45戦に勝つと城で求められる */,
- ishiku:{name:'石工',h:62,hp:240,atk:10,cd:1.2,range:0.45,skill:'野面積み',scd:40,strong:null,desc:'後ろで支える。柵の根元に石垣を積んで固め、ときどき大きく積み直す'}   /* 2026-12-18 石工(閉じている間は下で外す) */
+ yamabushi:{name:'山伏',h:62,hp:150,atk:0,cd:3,range:0,skill:'法螺貝',scd:25,strong:null,desc:'後ろで支える。味方みんなの攻撃が大きく上がり、毒や弱りを払う'},
+ kusushi:{name:'薬師',h:62,hp:130,atk:0,cd:1.3,range:0.6,skill:'痺れ薬',scd:20,strong:null,desc:'後ろで支える。傷の深い味方を回復し、近づく敵の足を鈍らせる。技で、敵の固まった所を痺れさせて止める'}   /* 2026-12-11 ユーザーの決めで役目替え(いつもは姫と同じく回復、技は敵を痺れさせる)。第45戦に勝つと城で求められる */,
+ ishiku:{name:'石工',h:62,hp:240,atk:10,cd:1.2,range:0.45,skill:'野面積み',scd:40,strong:null,desc:'後ろで支える。石垣を積んで柵を固め、近づく敵の足を鈍らせる。ときどき大きく積み直す'}   /* 2026-12-18 石工(閉じている間は下で外す) */
 };
 if(!ISHIKU_OPEN)delete UT.ishiku;
 var DEBUT={
@@ -2736,9 +2736,9 @@ var PERK={
  kusarigama:[{lv:3,name:'絡め取り',d:'分銅で足を鈍らせる時間が2倍になる'},{lv:5,name:'二丁鎌',d:'3回に1回、近くの敵にも鎌を振るう'},{lv:7,name:'首刈り',d:'体力が3割を切った敵への痛手が2倍'}],
  kabuki:[{lv:3,name:'派手好み',d:'会心(2.5倍の痛手)が出やすくなる'},{lv:5,name:'花道',d:'見惚れた敵が受ける痛手がさらに上がる'},{lv:7,name:'傾き者',d:'3回に1回、敵を見惚れさせる'}],
  nagae:[{lv:3,name:'間合い',d:'叩いた敵を押し返す幅が倍になる'},{lv:5,name:'叩き伏せ',d:'3回に1回、叩いた敵を1秒止める'},{lv:7,name:'二段叩き',d:'叩いた敵のすぐ後ろの敵も叩く(6割の痛手)'}],
- yamabushi:[{lv:3,name:'加持',d:'毒や弱りを払うとき、その味方の体力も少し戻す'},{lv:5,name:'験力',d:'法螺貝を吹くと、敵すべての足が6秒鈍る'},{lv:7,name:'大峯の行',d:'ふだんの攻撃の上がり幅が広がる'}],
+ yamabushi:[{lv:3,name:'加持',d:'毒や弱りを払うとき、その味方の体力も少し戻す'},{lv:5,name:'験力',d:'法螺貝を吹くと、敵すべての足が12秒鈍る'},{lv:7,name:'大峯の行',d:'ふだんの攻撃の上がり幅が広がる'}],
  kusushi:[{lv:3,name:'早薬',d:'回復の間が2割短くなる'},{lv:5,name:'秘伝の膏薬',d:'回復の量が4割増える'},{lv:7,name:'痺れの霧',d:'痺れ薬を、2番目に固まった所にも撒く'}],
- ishiku:[{lv:3,name:'石つぶて',d:'野面積みの時、柵の前の敵に石が降る'},{lv:5,name:'根固め',d:'柵が壊れても、崩れた石垣が敵の足を鈍らせる'},{lv:7,name:'穴太積み',d:'柵の受ける痛手が、さらに減る'}]
+ ishiku:[{lv:3,name:'石つぶて',d:'野面積みの時、柵の前の敵に石が降る'},{lv:5,name:'根固め',d:'柵が破られても、残った石垣が味方の受ける痛手を減らす'},{lv:7,name:'穴太積み',d:'柵の受ける痛手が、さらに減る'}]
 };
 var SKD={tono:'一閃: 周りの敵すべてに大ダメージ',ashigaru:'槍衾: 近くの敵を押し返して動きを止める'};
 /* お助け武将。倒した武将が加わり、1人だけ連れて行ける。always=いつも働く効き目、ougi=奥義の名前、short=右の台に出す字 */
@@ -4048,7 +4048,7 @@ function daikuIru(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='da
 var ISHI={ue:.15,kata:500,kataL:.05,ne:.75,ne7:.65,nz:.5,nzL:.003,daiku:.5,tate:.8,tame:8,fm:250,tsubu:3,tsubuT:.6,nega:8,mg1:1.3,mg2:.8,mg2T:6,mg3:.1,nibu:.3,nibuR:.6,neMamo:.75};   /* 2026-12-21 後ろの席1つに見合うまで強めた: nibuR 届く敵(武将のほか)の足をいつも鈍らせる / neMamo 根固め(Lv5)で、柵が破られている間の味方の受ける痛手の倍。持つ人と持たない人の勝ちの差 平均 -10.2(最悪 -38)→ +0.5(最悪 -32) */   /* 2026-12-19 数合わせ: 柵が破られた後の勝ちが大工より低かった(48% と 68%)ので、破られている間の溜まりを2倍→8倍、建て直す量を6割→8割に(大工は5秒で8割)。sim の SAKUWARI で石工だけ・大工だけの勝ちがそろう */
 function ishikuNe(){var r=1;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u))r=Math.min(r,(perk(u,2)?ISHI.ne7:ISHI.ne)*(wz(u)>=2&&u.neT>G.t?ISHI.mg2:1));}return r;}
 function ishikuXp(v){if(!(v>0))return;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u))gainXp(u,v*.006*SODATE.ishiku/Math.max(1,u.lvl));}}   /* 大工の「直した量×.006×SODATE÷段」と同じ物差し */
-function ishikuKuzure(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u)&&perk(u,1)){G.negaT=G.t+ISHI.nega;txt(W/2,FENCE_Y-34,'崩れた石垣が足を止める','#d8d0b8');return;}}}   /* 根固め(Lv5) */
+function ishikuKuzure(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u)&&perk(u,1)){G.negaT=G.t+ISHI.nega;txt(W/2,FENCE_Y-34,'残った石垣が味方を守る','#d8d0b8');return;}}}   /* 根固め(Lv5) */
 /* 柵に痛手。v=その敵の攻め、bai=倍。tataki=近くで叩いた(削れる音を鳴らす。飛び道具は sakuDome が別の音を絞って鳴らす) */
 function sakuIta(v,bai,tataki){if(!(G.fence.hp>0))return;var fu=SAKU_UKE.oo0+SAKU_UKE.ooN*G.st.n,sn=G.st.n>=SAKU_SUNAO.kara,hi=(G.sakuMoto||(G.sakuMoto=G.fence.max))/fu;var d0=v*SAKU_UKE.wari*(bai||1)*sakuNami()*(sn?1:Math.pow(hi,hi<1?SAKU_UKE.ooS:SAKU_UKE.oo)),kb=Math.min(G.sakuHalf>G.t?.5:1,niouSaku()),ik=ishikuNe(),d=d0*Math.min(kb,ik);if(ik<kb)ishikuXp(d0*(kb-ik));   /* 石工の根石も「強い方だけ」 */
   var uw=0;SAKU_UKE.ue.forEach(function(q){if(G.st.n>=(G.shura?Math.min(q[0],SAKU_SHURA_UE):q[0]))uw=q[1];});   /* 修羅は大工の押さえを第31戦から(SAKU_SHURA_UE) */
@@ -5316,7 +5316,7 @@ function atkOf(u,e){
   if(e&&UY-e.y>reachD()*TOATE.half)a*=1+toateOf(u);
   var low=false,oi=e&&u.kata?kdan(u,'oiuchi'):0;if(oi&&e.hp<e.max*.3){a*=kiw(u,'oiuchi')?2.2:(oi>=2?1.8:1.5);low=true;}
   if(e&&u.kata)a*=sogekiMul(u,e);
-  var yb=backU('yamabushi');if(yb&&yb!==u)a*=1+(perk(yb,2)?.14:.08)*yb.pow*backF();   /* 山伏の加護: 後ろに山伏がいれば、ほかの味方みんなの攻撃が上がる */
+  var yb=backU('yamabushi');if(yb&&yb!==u)a*=1+(perk(yb,2)?.45:.35)*yb.pow*backF();   /* 2026-12-21 後ろの席1つに見合うまで強めた: 8→35%・大峯の行 14→45%、溜まり 50→25秒、験力 6→12秒。持つ人と持たない人の勝ちの差 平均 -12.4(最悪 -45)→ -2.2(最悪 -16) */   /* 山伏の加護: 後ろに山伏がいれば、ほかの味方みんなの攻撃が上がる */
   if(G.horaT>G.t)a*=G.horaM;   /* 法螺貝の間 */
   if(G.sogakariT>G.t&&u.slot<5)a*=OKU4.ashi.m;   /* 足軽の四段 総掛かり: 前の列みんな */
   if(u.hagemaT>G.t)a*=OKU4.hime.m;   /* 姫の四段 励まし */
@@ -5754,7 +5754,7 @@ function useSkill0(u,kb){
   }else if(u.type==='yamabushi'){   /* 法螺貝: しばらくの間、味方みんなの攻撃が上がる(音の線は絵に描いてあるので重ねない) */
     u.atkT=1.1;var yd=(wz(u)>=1?20:15)*kb;G.horaT=G.t+yd;G.horaM=wz(u)>=2?1.4:1.3;G.horaM0=G.horaM;G.horaSaki=wz(u)>=4;   /* 四段 先駆けの法螺は、倒した時に足す(killed) */
     for(i=0;i<NSLOT;i++){var yt=G.units[i];if(!alive(yt))continue;yt.weakT=0;yt.hakaT=0;ring(yt.x,yt.y-20,30,'#ffd08a');}
-    if(perk(u,1))for(i=0;i<G.enemies.length;i++)if(G.enemies[i].type!=='boss')G.enemies[i].slowT=Math.max(G.enemies[i].slowT,6);
+    if(perk(u,1))for(i=0;i<G.enemies.length;i++)if(G.enemies[i].type!=='boss')G.enemies[i].slowT=Math.max(G.enemies[i].slowT,12);
     if(wz(u)>=3)later(yd,function(){if(!G)return;for(var j=0;j<G.enemies.length;j++){var q=G.enemies[j];if(q.hp<=0)continue;q.stun=Math.max(q.stun,q.type==='boss'?1:2);ring(q.x,q.y,16,'#ffd08a');}});
   }
 }
@@ -6811,7 +6811,7 @@ var PICK_D={'攻撃':'','回復':'回復する量が増える','修理':'柵を�
   '飛ぶ斬撃':'斬撃をもう1本飛ばす','射程':'より遠くまで届く','遠当て':'奥半分の敵への痛手が増える','会心':'時々2.5倍の痛手','吸収':'与えた痛手で回復','足止め':'当てた敵の足が鈍る','気合':'技が3割早く溜まる','法力':'みんなの攻撃がさらに上がる'};
 var SHUTSU_D={ashigaru:'盾役。騎馬に強い',yumi:'遠くまで射る。歩兵に強い',samurai:'一撃が重い。武将に強い',ninja:'手数と毒。忍びに強い',hime:'後ろで味方を回復する',kiba:'駆けて突く。遠距離兵に強い',
   teppo:'後ろまで貫く。重装兵に強い',daiku:'後ろで柵を建てて直す',gunshi:'後ろで敵の足を鈍らせる',ozutsu:'固まりを吹き飛ばす',
-  sohei:'周りも払う。騎馬に強い',takajo:'鷹で襲う。遠距離兵に強い',horoku:'固まりを焼く。歩兵に強い',kusarigama:'足を鈍らせる。忍びに強い',kabuki:'見惚れさせて止める',nagae:'叩いて押し返す。竹束兵に強い',yamabushi:'後ろで味方の攻撃を上げる',kusushi:'後ろで回復し、技で敵を痺れさせる',ishiku:'後ろで石垣を積み、柵を固める'};
+  sohei:'周りも払う。騎馬に強い',takajo:'鷹で襲う。遠距離兵に強い',horoku:'固まりを焼く。歩兵に強い',kusarigama:'足を鈍らせる。忍びに強い',kabuki:'見惚れさせて止める',nagae:'叩いて押し返す。竹束兵に強い',yamabushi:'後ろで味方の攻撃を上げる',kusushi:'後ろで回復し、敵の足を鈍らせる',ishiku:'後ろで石垣を積み、柵を固める'};
 /* 札の窓の色(家来ごと。[暗い色, 明るい色])。絵の装束に合わせ、並んだ3枚が見分けやすいよう色相を散らしてある */
 var PICK_C={tono:['#101c54','#3458c8'],ashigaru:['#0c3c40','#2f9ca6'],yumi:['#22400e','#6aa22e'],samurai:['#4a1214','#b83a36'],ninja:['#1e1238','#5c3e9c'],hime:['#4a1632','#c4588c'],
   kiba:['#46200c','#b8622a'],teppo:['#1c232c','#5a6e84'],daiku:['#3a2c12','#a08440'],gunshi:['#1a4a44','#6ac8b0'],ozutsu:['#241c18','#70594a'],
