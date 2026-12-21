@@ -902,6 +902,8 @@ button.go.fude_b{font-weight:800;font-size:1.25em;letter-spacing:.2em}
 .kizuku .dan small{font-size:.6em;margin-left:.05em}
 .kizuku .dan.mada{font-size:.88em}
 .kizuku .tsugi{margin-top:.6em;font:700 .62em var(--go);color:#9aa7c0}
+.kizuku .hidari img.e{display:block;height:4.4em;width:auto;margin-top:.45em}
+.kizuku .dan.mada~img.e{opacity:.4}
 .kizuku .migi{flex:1;display:flex;flex-direction:column}
 .kizuku .kiki{font:500 .7em/1.5 var(--go);color:#cfc4ad}
 .kizuku .kawari{display:flex;align-items:baseline;gap:.38em;margin:.38em 0 .12em;font:800 .75em var(--go);color:#cfc4ad}
@@ -2191,13 +2193,26 @@ var JINYA_OPEN=50,JINYA_KAU=1500;
 var YAGURA_OPEN=56,YAGURA={cd:1,a:80,fl:.3};   /* 一矢 80×段(2026-12-19 ディレクション。前は40) */
 function yaguraKaeru(){return (S.cleared||0)>=YAGURA_OPEN;}
 function yaguraCost(d){return Math.round(100*Math.pow(1.6,d||0)/10)*10;}
-function yaguraPos(){return {x:18,y:FENCE_Y+8};}   /* 柵の左の端に組む(家来の座と重ならない所) */
+function yaguraPos(){var y=FENCE_Y-20;return {x:y-372>=70?26:74,y:y};}   /* 柵の左の端に、柵のすぐ後ろへ組む。足もとは柵の絵に隠れる(前の列の左の家来の技の札と重ならないように)。
+   上の端はよろずの品の札(7つで y=366 まで)の下に収める。三の矢倉の高さ yaguraH() を、足もとから y=372 までにする(70〜110。H=640 で 80)。
+   横に広く縦の短い窓(686×1000 で H=560)は品の札が柵の高さまで届き下に入らないので、札の右(x=74)に 80 の高さで建てる */
+/* 矢倉の絵(2026-12-21 イラスト 06eaf3b)。1〜2段・3〜5段・6段以上の3枚。3枚とも同じ倍率(いちばん高い三の矢倉が yaguraH())で、足もとをそろえる。
+   saki: 弓の先(矢の出る所)の絵の中の位置(横・縦の割合)。弓兵は1枚絵なので、射る時は絵を後ろへ少し揺らし、弓の先を光らせる */
+var YAGURA_E={e:[null,{k:'yagura1',nh:210,saki:[.84,.52]},{k:'yagura2',nh:287,saki:[.83,.34]},{k:'yagura3',nh:300,saki:[.73,.36]}]};
+function yaguraH(){var y=yaguraPos().y-372;return y>=70?Math.min(110,y):80;}
+function yaguraE(){var d=S.yagura||0;return YAGURA_E.e[d>=6?3:d>=3?2:1];}
+function yaguraIm(){var e=yaguraE();if(!IMG[e.k]){var im=new Image();im.src='img/'+e.k+'.png';IMG[e.k]=im;}return ready(e.k)?IMG[e.k]:null;}
+function yaguraSaki(){var p=yaguraPos(),e=yaguraE(),h=yaguraH()*e.nh/300,im=IMG[e.k],w=im&&im.naturalWidth?h*im.naturalWidth/im.naturalHeight:h*.55;return {x:p.x-w/2+w*e.saki[0],y:p.y-h+h*e.saki[1]};}
 function yaguraTick(dt){var d=S.yagura||0;if(!d)return;if(G.yaT==null)G.yaT=YAGURA.cd*.5;if(G.yaA>0)G.yaA-=dt;G.yaT-=dt;if(G.yaT>0)return;G.yaT=YAGURA.cd;
   var t=null;for(var j=0;j<G.enemies.length;j++){var q=G.enemies[j];if(q.hp>0&&q.y>=0&&(!t||q.y>t.y))t=q;}if(!t)return;   /* いちばん前(柵に近い)の敵 */
-  var p=yaguraPos(),sx=p.x,sy=p.y-50;G.yaA=.35;fly(sx,sy,t.x,t.y-t.r*.4,'fx_ya',YAGURA.fl,1.1);
+  var p=yaguraSaki(),sx=p.x,sy=p.y;G.yaA=.35;fly(sx,sy,t.x,t.y-t.r*.4,'fx_ya',YAGURA.fl,1.1);
   later(YAGURA.fl,function(){if(G&&t.hp>0)hit(t,YAGURA.a*d,null,false);});}
-function drawYagura(){if(!S.yagura)return;var p=yaguraPos(),k='side_yagura_'+(G.yaA>0&&ready('side_yagura_atk')?'atk':'idle');   /* 仮の絵: 砦の櫓の弓兵。矢倉の絵が届いたら差し替える */
-  if(ready(k))sprite(k,p.x,p.y,58,1,false);else{ctx.fillStyle='#6b4a2a';ctx.fillRect(p.x-13,p.y-40,26,40);}}
+function drawYagura(){if(!S.yagura)return;var p=yaguraPos(),e=yaguraE(),im=yaguraIm(),h=yaguraH()*e.nh/300,a=G.yaA>0?G.yaA/.35:0;
+  if(!im){ctx.fillStyle='#6b4a2a';ctx.fillRect(p.x-13,p.y-h,26,h);return;}
+  var w=h*im.naturalWidth/im.naturalHeight,yx=a>0?-1.6*Math.sin(Math.PI*Math.min(1,(1-a)*3)):0;   /* 射た瞬間、絵を左へ少し揺らす(弓を放った反動) */
+  ctx.drawImage(im,p.x-w/2+yx,p.y-h,w,h);
+  if(a>.4){var q=yaguraSaki(),r=4+7*(1-a),g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,r);g.addColorStop(0,'rgba(255,250,220,'+(a)+')');g.addColorStop(1,'rgba(255,214,110,0)');
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,r,0,6.283);ctx.fill();ctx.restore();}}   /* 弓の先が一瞬光る */
 function jinyaKaeru(){return (S.cleared||0)>=JINYA_OPEN;}
 function zaKata(){var j=!!(S&&S.jinya);NSLOT=j?9:8;BACK_SLOTS=j?[5,6,7,8]:[5,6,7];
   if(j){SLOT_X[5]=141;SLOT_X[6]=219;SLOT_X[7]=62;SLOT_X[8]=298;}else{SLOT_X[5]=78;SLOT_X[6]=282;SLOT_X[7]=180;SLOT_X.length=8;}}
@@ -8439,10 +8454,10 @@ function showCastle(){
   ng.appendChild(el('div','jibun','殿と家来 ▼'));o.appendChild(ng);
   var nk=el('div','naka');o.appendChild(nk);
   var pc=function(v){return Math.round(v*100);};
-  function kizuku(na,lv,kiki,mae,ato,label,cost,buy,meter){
+  function kizuku(na,lv,kiki,mae,ato,label,cost,buy,meter,e){
     var k=el('div','kizuku'),hd=el('div','hidari');hd.appendChild(el('div','na fude_a',na));
     var dn=el('div','dan fude_a'+(lv?'':' mada'));if(lv){dn.appendChild(document.createTextNode(kanNum(lv)));dn.appendChild(el('small',null,'段'));}else dn.textContent='まだ無い';hd.appendChild(dn);
-    hd.appendChild(el('div','tsugi','次は '+kanNum(lv+1)+'段'));k.appendChild(hd);
+    hd.appendChild(el('div','tsugi','次は '+kanNum(lv+1)+'段'));if(e){var ei=el('img','e');ei.alt='';ei.src=e;hd.appendChild(ei);}k.appendChild(hd);   /* e: 名の下に添える絵(矢倉)。まだ無い間は薄く */
     var mg=el('div','migi');mg.appendChild(el('div','kiki',kiki));
     var kw=el('div','kawari');kw.appendChild(document.createTextNode(mae[0]+' '));kw.appendChild(el('b',null,mae[1]));kw.appendChild(el('span','ya','▶'));kw.appendChild(el('b','ato',ato));mg.appendChild(kw);
     if(meter)mg.appendChild(meter);
@@ -8463,7 +8478,7 @@ function showCastle(){
       var jm=el('div','migi');jm.appendChild(el('div','kiki','後ろに立てる家来が4人になる'));var jkw=el('div','kawari');jkw.appendChild(document.createTextNode('後ろ '));jkw.appendChild(el('b',null,'3人'));jkw.appendChild(el('span','ya','▶'));jkw.appendChild(el('b','ato','4人'));jm.appendChild(jkw);
       var jb=btn('kau','',function(){if(!S.jinya&&S.koban>=JINYA_KAU){S.koban-=JINYA_KAU;oto('koban');S.jinya=1;save();showCastle();}});jb.appendChild(document.createTextNode('陣屋を広げる'));jb.appendChild(el('i'));jb.appendChild(document.createTextNode(JINYA_KAU));if(S.koban<JINYA_KAU)jb.disabled=true;
       jm.appendChild(jb);jk.appendChild(jm);nk.appendChild(jk);}}
-  if(yaguraKaeru()){var yd=S.yagura||0;kizuku('矢倉',yd,'柵の後ろから、いちばん前の敵に矢を射かける',['矢の痛手',yd?String(YAGURA.a*yd):'なし'],String(YAGURA.a*(yd+1)),yd?'もう1段組む':'矢倉を建てる',yaguraCost(yd),function(){S.yagura=(S.yagura||0)+1;});}   /* 矢倉(第56戦に勝つと) */
+  if(yaguraKaeru()){var yd=S.yagura||0;kizuku('矢倉',yd,'柵の後ろから、いちばん前の敵に矢を射かける',['矢の痛手',yd?String(YAGURA.a*yd):'なし'],String(YAGURA.a*(yd+1)),yd?'もう1段組む':'矢倉を建てる',yaguraCost(yd),function(){S.yagura=(S.yagura||0)+1;},null,'img/yagura_shiro.png');}   /* 矢倉(第56戦に勝つと) */
   var sh=el('div','shita');sh.appendChild(btn('','戻る',showHome));o.appendChild(sh);   /* 紺のふつうのボタン。金は「築く」だけ */
   o.classList.add('on');
   if(S.castleTut&&S.koban>=fc)coachIn(o,b1);   /* 初めて開いたとき: 柵の「築く」に光。築いたら消える */
@@ -8801,7 +8816,7 @@ function draw(){
   if(G.kabe)drawKabe();   /* 長柄の壁の槍は、敵と柵より奥に描く(柵の後ろから突き出て見え、敵の顔も隠さない) */
   var es=G.enemies.slice().sort(function(a,b){return a.y-b.y;}),sakuDone=false;
   for(i=0;i<es.length;i++){e=es[i];
-    if(!sakuDone&&e.y>FENCE_Y){drawSaku(now);drawYagura();sakuDone=true;ctx.textAlign='center';ctx.textBaseline='middle';}   /* 柵は、柵より奥の敵の手前、柵を越えた敵の奥に描く */
+    if(!sakuDone&&e.y>FENCE_Y){drawYagura();drawSaku(now);sakuDone=true;ctx.textAlign='center';ctx.textBaseline='middle';}   /* 柵は、柵より奥の敵の手前、柵を越えた敵の奥に描く */
     var ea=Math.max(0,Math.min(1,e.age/.5)*(e.fade==null?1:e.fade)),ek=ekey(e),ebig=e.big||e.b.big||1,sh=e.b.sh*ebig,drawn=false,ecy=e.y,etop=e.y-e.r,stt=ea>.6?stOf(e):'',efoot=e.y+e.b.sh*.42,esd=e.sid||(e.sid=Math.random());
     if(ek){
       var wk=WALK[e.type]||WALK.def,wm=e.mv&&!(e.hitT>0)&&!(e.stun>0)&&!(e.atkT>0),wph=e.wp||0,wst=Math.abs(Math.sin(wph));
@@ -8835,7 +8850,7 @@ function draw(){
     if(e.stun>0&&!ready('fx_kizetsu')){ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,ecy,e.r+4,0,6.283);ctx.stroke();}
     if(e.hp<e.max)bar(e.x-e.r,etop-6,e.r*2,3,e.hp/e.max,'#e0584a');
   }
-  if(!sakuDone){drawSaku(now);drawYagura();}   /* 矢倉は柵の左の端に、柵の手前に描く */
+  if(!sakuDone){drawYagura();drawSaku(now);}   /* 矢倉は柵の左の端に、柵のすぐ後ろ(柵より先に描き、足もとを柵で隠す) */
   drawFudou(now);
   drawKemu(now);
   drawNega(now);
