@@ -4875,12 +4875,16 @@ function wazaMax(t){return okugiAru(t)&&OKUGI[t]?4:3;}
 /* 技が溜まった土台の光。土台の色は変えず、縁に明滅する水色の輪と、上へ立ちのぼる光の筋を重ねる(sc=大きさ。後ろの枠は小さく) */
 /* 溜まって WAZA_KIN 秒たっても使っていない家来は、光を金に替え、札を WAZA_HANE 秒ごとに跳ね直す(2026-12-20 本人の決め「案A 待たせると金に」)。殿も同じ
    金の時に使った技は KIN_BAI 倍(2026-12-20 本人「5秒経ったら1.2倍強いスキル」)。傷の技(KIN_KIZU)は、その技と技から続く一撃の傷を KINB 倍。ほかの技は useSkill の中で効きの長さ・量・割合に kb を掛ける。お助けは対象外 */
+/* 2段目(2026-12-21 本人「10秒経つと技が1.5倍になるようにして」): 溜まって WAZA_KIN2 秒で KIN_BAI2 倍。中身は1段目と同じ物に掛ける。それより先は上がらない。見た目は金の外に朱の輪と光を重ね、「×1.5」の字を朱にして少し大きく */
+var WAZA_KIN2=10,KIN_BAI2=1.5,KIN_SHU='#ff9838',KIN_JI2=14;
 var WAZA_KIN=5,WAZA_HANE=1.6,KIN_BAI=1.2,KIN_JI=[30,-13,11],KIN_JI_B=[27,19],KINB=1,KIN_KIZU={tono:1,ashigaru:1,samurai:1,yumi:1,kiba:1,teppo:1,ozutsu:1,takajo:1,horoku:1};
-function wazaKin(u){return !!u&&u.rdyT!=null&&G.t-u.rdyT>=WAZA_KIN;}
+function wazaKin(u){if(!u||u.rdyT==null)return 0;var s=G.t-u.rdyT;return s>=WAZA_KIN2?2:(s>=WAZA_KIN?1:0);}   /* 0=水色 / 1=金(×1.2) / 2=金と朱(×1.5) */
+function kinBai(d){return d>1?KIN_BAI2:(d?KIN_BAI:1);}
 function wazaGlow(x,y,sc,now,sd,kin){var p=.5+.5*Math.sin(now/130+sd),rx=31*sc,ry=12.5*sc,c1=kin?'255,200,80':'120,230,255',c2=kin?'255,245,200':'220,250,255',c3=kin?'255,215,110':'140,235,255';ctx.save();
   ctx.globalCompositeOperation='lighter';ctx.shadowColor=kin?'#ffc94a':'#5fe0ff';ctx.shadowBlur=10*sc;
   ctx.strokeStyle='rgba('+c1+','+(.65+.35*p)+')';ctx.lineWidth=3*sc;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,6.283);ctx.stroke();
   ctx.shadowBlur=0;ctx.strokeStyle='rgba('+c2+','+(.5+.4*p)+')';ctx.lineWidth=1.2*sc;ctx.stroke();
+  if(kin>1){ctx.shadowColor='#ff5a2a';ctx.shadowBlur=9*sc;ctx.strokeStyle='rgba(255,110,60,'+(.6+.4*p)+')';ctx.lineWidth=2.4*sc;ctx.beginPath();ctx.ellipse(x,y,rx+5.5*sc,ry+3.6*sc,0,0,6.283);ctx.stroke();ctx.shadowBlur=0;}   /* 2段目: 金の輪の外に朱の輪 */
   for(var k=0;k<6;k++){var a=k*1.047+sd,ph=((now/900+k*.37+sd*.13)%1),lx=x+Math.cos(a)*rx*.92,ly=y+Math.sin(a)*ry*.92,lh=(10+8*Math.sin(k*2.1))*sc,yy=ly-ph*14*sc;
     var g=ctx.createLinearGradient(lx,yy,lx,yy-lh);g.addColorStop(0,'rgba('+c3+','+(.7*(1-ph))+')');g.addColorStop(1,'rgba('+c3+',0)');
     ctx.strokeStyle=g;ctx.lineWidth=2*sc;ctx.beginPath();ctx.moveTo(lx,yy);ctx.lineTo(lx,yy-lh);ctx.stroke();}
@@ -5375,7 +5379,7 @@ function shot(x1,y1,x2,y2,col,w,sec,dl){fxAdd({k:'b',x1:x1,y1:y1,x2:x2,y2:y2,col
 function muzzle(x,y,big,ang){fxAdd({k:'m',x:x,y:y,r:big?15:9,ang:ang||0,t:.11,m:.11});for(var i=0;i<(big?3:2);i++)fxAdd({k:'c',x:x+Math.random()*8-4,y:y-2-i*4,r:big?9:6,t:.55+i*.1,m:.55+i*.1});}
 function boom(x,y,r){fxAdd({k:'x',x:x,y:y,r:r,t:.3,m:.3});for(var i=0;i<3;i++)fxAdd({k:'c',x:x+Math.random()*r-r/2,y:y-Math.random()*10,r:r*.3,t:.6+i*.08,m:.6+i*.08});}
 function spark(x,y,col,gold){fxAdd({k:'k',x:x,y:y,col:col,gold:!!gold,ang:Math.random()*6.283,t:.16,m:.16});}
-function pillar(x,y,col){fxAdd({k:'p',x:x,y:y,col:col,pic:col==='#9ff0ff',t:.6,m:.6});}
+function pillar(x,y,col,hiro){fxAdd({k:'p',x:x,y:y,col:col,hiro:hiro||1,pic:col==='#9ff0ff',t:.6,m:.6});}
 /* コマの通常攻撃の見た目。弓=矢、忍者=くない、鉄砲隊=銃口の火花と弾の筋、ほか=斬撃 */
 /* 飛ぶ斬撃(殿・侍の強化)。自分の所から狙った敵へ飛び、その少し先まで抜けて、通り道の敵を斬る。
    reach=届く距離(敵が出てくる所までの距離に対する割合。弓兵 1.12・鉄砲隊 1.1 より短い)、pow=威力(刀の何割か)、max=1本で斬れる数(刀で斬りながら飛ばすとき)、
@@ -5610,10 +5614,11 @@ var HELP_MOTO=1.15;
 function skRate(u){return (G&&G.st&&G.st.sokai?SOKAI.charge:1)*(u.bgk||1)*u.charge*nearGunshi(u)*(S.helper==='motonari'?HELP_MOTO:1)*(okugiAru(u.type)?(u.type==='tono'?OKU_TAME_TONO:OKU_TAME):1);}   /* 奥義書を求めた家来は技が早く溜まる */
 function useSkill(u){
   if(!alive(u)||!hasSkill(u)||u.sk>0||u.hakaT>0)return;
-  var kb=wazaKin(u)?KIN_BAI:1,o0=KINB;KINB=kb>1&&KIN_KIZU[u.type]?kb:1;u.rdyT=null;try{useSkill0(u,kb);}finally{KINB=o0;}}
+  var kb=kinBai(wazaKin(u)),o0=KINB;KINB=kb>1&&KIN_KIZU[u.type]?kb:1;u.rdyT=null;try{useSkill0(u,kb);}finally{KINB=o0;}}
 function useSkill0(u,kb){
   u.sk=u.b.scd;u.atkT=.4;G.pickHold=.9;otoWaza(u.type);G.tWaza=(G.tWaza||0)+1;var i,l,o;
-  txt(u.x,u.y-56,u.b.skill+'！',kb>1?'#ffe08a':'#9ff0ff',true);pillar(u.x,u.y+2,u.type==='tono'||kb>1?'#ffd84a':'#9ff0ff');   /* 金で使った技は、技の名と光の柱も金 */
+  var kin2=kb>=KIN_BAI2;txt(u.x,u.y-56,u.b.skill+'！',kin2?KIN_SHU:(kb>1?'#ffe08a':'#9ff0ff'),true,kin2?20:0);if(kin2){var kf=G.fx[G.fx.length-1];kf.t=kf.m=1;pillar(u.x,u.y+2,'#ff6a34',1.9);ring(u.x,u.y,52,'#ff8a5a');}
+  pillar(u.x,u.y+2,u.type==='tono'||kb>1?'#ffd84a':'#9ff0ff');   /* 金で使った技は、技の名と光の柱も金。2段目は字を大きく朱にし、太い朱の柱と輪を重ねる */
   if(u.type==='tono'){
     var tr=(perk(u,2)?330:270)*(wz(u)>=1?1.15:1),tw=(wz(u)>=2?1.3:1)*(wz(u)>=4?1+Math.min(OKU4.tono.max,(G.kz||0)*OKU4.tono.per):1);ring(u.x,u.y,tr,'#ffd84a');   /* 四段 天下一閃: 倒した数ごとに強く */l=inRange(u.x,u.y,tr);
     for(i=0;i<l.length;i++){o=atkOf(u,l[i].e);slash(l[i].e.x,l[i].e.y-l[i].e.r*.3,tw>1?'#ffd84a':'#fff1c0',1,true,Math.min(.6,i*.03));hit(l[i].e,o.a*(perk(u,2)?12:9)*tw,u,o.good);}
@@ -5734,7 +5739,7 @@ function useSkill0(u,kb){
   }else if(u.type==='kabuki'){   /* 天下御免: 近くの敵の1割(武将・中ボス・破城槌は除く)が、しばらく味方として戦う。寝返った敵は倒した数に数える */
     u.atkT=1.1;var GM=GOMEN,mr=wz(u)>=2?GM.r2:GM.r,mw=(wz(u)>=3?GM.wari3:(wz(u)>=1?GM.wari1:GM.wari))*kb,mt2=(wz(u)>=2?GM.t2:GM.t)+(wz(u)>=4?OKU4.kab.t:0),ma=u.b.atk*u.atkMul*(wz(u)>=2?GM.atk2:GM.atk)*(wz(u)>=4?OKU4.kab.atk:1);   /* 四段 天下の傾奇 */G.shake=.2;ring(u.x,u.y,mr,'#ff9ad8');
     l=inRange(u.x,u.y,mr).map(function(z){return z.e;}).filter(function(q){return q.y>=0&&notBig(q)&&q.type!=='siege';});shuffle(l);
-    var mn=Math.max(l.length?1:0,Math.round(l.length*mw/kb));if(kb>1){var mx=l.length*mw;mn=Math.max(mn,Math.floor(mx)+(Math.random()<mx-Math.floor(mx)?1:0));}   /* 金: 割合が1.2倍。端数はくじで、ならすと1.2倍(水色の時より少なくはならない) */for(i=0;i<mn&&i<l.length;i++)negaeru(l[i],u,mt2,ma);
+    var mn=Math.max(l.length?1:0,Math.round(l.length*mw/kb));if(kb>1){var mx=l.length*mw;mn=Math.max(mn,Math.floor(mx)+(Math.random()<mx-Math.floor(mx)?1:0));}   /* 金: 割合が1.2倍(2段目は1.5倍)。端数はくじで、ならすとその倍(水色の時より少なくはならない) */for(i=0;i<mn&&i<l.length;i++)negaeru(l[i],u,mt2,ma);
   }else if(u.type==='kusushi'){   /* 痺れ薬(2026-12-11 役目替え): 敵のいちばん固まった所に撒き、範囲の敵を KUSU.tome 秒止める(攻めも止まる)。痺れた敵は受ける痛手が KUSU.ue 倍。
        軍師の計略(場の敵みなを短く止める)と分けて、こちらは固まりを長めに止めて、まとめて倒す技を重ねる形。中ボスと武将は短く */
     u.atkT=1.1;var sr=wz(u)>=2?KUSU.rHiro:KUSU.r,sT=wz(u)>=1?6:KUSU.tome,sM=wz(u)>=3?KUSU.ueKiwa:KUSU.ue,sdone=[];
@@ -8903,17 +8908,18 @@ function draw(){
       if(rdy&&G.mode!=='tutskill'){
         if(u.rdyT==null)u.rdyT=G.t;
         var wb=Math.sin(now/180+i)*2,wy=(ub?top+4:top-13)+wb,wpop=Math.max(0,1-(G.t-u.rdyT)/.25),wkin=wazaKin(u);
-        if(wkin){var wkt=G.t-u.rdyT-WAZA_KIN,whp=(wkt%WAZA_HANE)/.35;if(whp<1){wpop=Math.max(wpop,(wkt<WAZA_HANE?1:.6)*(1-whp));wy-=(wkt<WAZA_HANE?10:6)*Math.sin(Math.PI*whp);}}   /* 金になった最初の跳ねは大きく */
+        if(wkin){var wkt=G.t-u.rdyT-(wkin>1?WAZA_KIN2:WAZA_KIN),whp=(wkt%WAZA_HANE)/.35;if(whp<1){wpop=Math.max(wpop,(wkt<WAZA_HANE?1:.6)*(1-whp));wy-=(wkt<WAZA_HANE?10:6)*Math.sin(Math.PI*whp);}}   /* 金になった最初の跳ねは大きく */
         var wsc=1+.5*wpop;
-        if(wkin){var wq=.5+.5*Math.sin(now/130+i);ctx.fillStyle='rgba(255,205,90,'+(.35+.3*wq)+')';ctx.beginPath();ctx.arc(u.x,wy,24+8*wq,0,6.283);ctx.fill();}
+        if(wkin){var wq=.5+.5*Math.sin(now/130+i);ctx.fillStyle='rgba(255,205,90,'+(.35+.3*wq)+')';ctx.beginPath();ctx.arc(u.x,wy,24+8*wq,0,6.283);ctx.fill();
+          if(wkin>1){ctx.strokeStyle='rgba(255,110,60,'+(.55+.4*wq)+')';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(u.x,wy,22.5+4*wq,0,6.283);ctx.stroke();}}   /* 2段目: 札の光を朱の輪で縁取る */
         else{ctx.fillStyle='rgba(159,240,255,.28)';ctx.beginPath();ctx.arc(u.x,wy,16+2*Math.sin(now/130),0,6.283);ctx.fill();}
-        if(wkin&&wkt<.5){var wf=wkt/.5;ctx.save();ctx.globalCompositeOperation='lighter';var wg=ctx.createRadialGradient(u.x,wy,0,u.x,wy,30+30*wf);wg.addColorStop(0,'rgba(255,250,225,'+(.9*(1-wf))+')');wg.addColorStop(.5,'rgba(255,214,100,'+(.55*(1-wf))+')');wg.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=wg;ctx.beginPath();ctx.arc(u.x,wy,30+30*wf,0,6.283);ctx.fill();
-          ctx.strokeStyle='rgba(255,236,170,'+(1-wf)+')';ctx.lineWidth=3*(1-wf)+1;ctx.beginPath();ctx.arc(u.x,wy,16+46*wf,0,6.283);ctx.stroke();ctx.restore();}   /* 金に替わった瞬間(0.5秒): 札から白金の光が一度だけ広がる */
+        if(wkin&&wkt<.5){var wf=wkt/.5,wfR=(30+30*wf)*(wkin>1?1.35:1);ctx.save();ctx.globalCompositeOperation='lighter';var wg=ctx.createRadialGradient(u.x,wy,0,u.x,wy,wfR);wg.addColorStop(0,'rgba(255,250,225,'+(.9*(1-wf))+')');wg.addColorStop(.5,(wkin>1?'rgba(255,130,70,':'rgba(255,214,100,')+(.55*(1-wf))+')');wg.addColorStop(1,wkin>1?'rgba(255,90,40,0)':'rgba(255,200,80,0)');ctx.fillStyle=wg;ctx.beginPath();ctx.arc(u.x,wy,wfR,0,6.283);ctx.fill();
+          ctx.strokeStyle=(wkin>1?'rgba(255,170,130,':'rgba(255,236,170,')+(1-wf)+')';ctx.lineWidth=3*(1-wf)+1;ctx.beginPath();ctx.arc(u.x,wy,16+(wkin>1?64:46)*wf,0,6.283);ctx.stroke();ctx.restore();}   /* 金に替わった瞬間(0.5秒): 札から白金の光が一度だけ広がる */
         ctx.save();ctx.translate(u.x,wy);ctx.scale(wsc,wsc);ctx.translate(-u.x,-wy);
         if(!nine('waza_fuda',u.x-20,wy-10,40,20,[0,29,0,30],[0,13,0,13.3])){rr(u.x-18,wy-9,36,18,7);ctx.fillStyle='#16224a';ctx.fill();ctx.strokeStyle='#e7b955';ctx.lineWidth=1.5;ctx.stroke();}
         ot('技',u.x,wy+.5,'bold 13px '+GO,wkin?'#ffe9a0':'#9ff0ff');
         ctx.beginPath();ctx.moveTo(u.x-4,wy+10);ctx.lineTo(u.x+4,wy+10);ctx.lineTo(u.x,wy+15);ctx.closePath();ctx.fillStyle='#e7b955';ctx.fill();ctx.strokeStyle='#0d1530';ctx.lineWidth=1.2;ctx.stroke();
-        if(wkin)otNaka('×'+KIN_BAI,u.x+Math.min(ub?KIN_JI_B[0]:KIN_JI[0],(W-16-u.x)/wsc),wy+(ub?KIN_JI_B[1]:KIN_JI[1]),'bold '+KIN_JI[2]+'px '+GO,'#ffe08a');   /* 金の間は札の右上に「×1.2」(速さの×1と同じ書き方)。札と一緒に跳ねる。右端の家来は画面の端で切れないよう内へ寄せる。後ろの列は札が前の列の Lv の字と同じ高さにあるので、札の右下(後ろの家来の頭の脇)へ下げる(KIN_JI_B) */
+        if(wkin)otNaka('×'+kinBai(wkin),u.x+Math.min(ub?KIN_JI_B[0]:KIN_JI[0],(W-(wkin>1?21*wsc:16)-u.x)/wsc),wy+(ub?KIN_JI_B[1]:KIN_JI[1]),'bold '+(wkin>1?KIN_JI2:KIN_JI[2])+'px '+GO,wkin>1?KIN_SHU:'#ffe08a');   /* 金の間は札の右上に「×1.2」(速さの×1と同じ書き方)。札と一緒に跳ねる。右端の家来は画面の端で切れないよう内へ寄せる。後ろの列は札が前の列の Lv の字と同じ高さにあるので、札の右下(後ろの家来の頭の脇)へ下げる(KIN_JI_B) */
         ctx.restore();ctx.textAlign='center';ctx.textBaseline='middle';
         if(wz(u))wazaHishi(u.x,wy-15,wz(u));
       }else if(!rdy){u.rdyT=null;if(ue){bar(u.x-24,top+11,48,3,1-u.sk/u.b.scd,'#5fb8c9');if(wz(u))wazaHishi(u.x+34,top+4,wz(u));}else{var sy=Math.min(UY+31,H-6);bar(u.x-13,sy,26,3,1-u.sk/u.b.scd,'#5fb8c9');if(wz(u))wazaHishi(u.x,Math.min(UY+38,sy-9),wz(u));}}
@@ -8951,7 +8957,7 @@ function draw(){
     else if(f.k==='x'){var xp=1-a;ctx.globalAlpha=Math.max(0,a)*.75;ctx.fillStyle='#ff8a30';ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.35+xp*.65),0,6.283);ctx.fill();
       ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.2+xp*.35),0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(f.x,f.y,f.r*.22*a,0,6.283);ctx.fill();}
     else if(f.k==='k'||f.k==='d'){var kr=5+(1-a)*8;ctx.lineCap='round';ctx.strokeStyle=f.col;ctx.lineWidth=2;ctx.beginPath();for(var ki=0;ki<4;ki++){var ka=f.ang+ki*1.571;ctx.moveTo(f.x+Math.cos(ka)*kr*.35,f.y+Math.sin(ka)*kr*.35);ctx.lineTo(f.x+Math.cos(ka)*kr,f.y+Math.sin(ka)*kr);}ctx.stroke();ctx.lineCap='butt';}
-    else if(f.k==='p'){var ph_=120*(1-a*.3),pg=ctx.createLinearGradient(0,f.y-ph_,0,f.y);pg.addColorStop(0,'rgba(255,255,255,0)');pg.addColorStop(1,f.col);ctx.globalAlpha=Math.max(0,a)*.7;ctx.fillStyle=pg;ctx.fillRect(f.x-18*(.6+a*.4),f.y-ph_,36*(.6+a*.4),ph_);
+    else if(f.k==='p'){var ph_=120*(1-a*.3),pg=ctx.createLinearGradient(0,f.y-ph_,0,f.y);pg.addColorStop(0,'rgba(255,255,255,0)');pg.addColorStop(1,f.col);ctx.globalAlpha=Math.max(0,a)*.7;ctx.fillStyle=pg;ctx.fillRect(f.x-18*f.hiro*(.6+a*.4),f.y-ph_,36*f.hiro*(.6+a*.4),ph_);
       ctx.globalAlpha=Math.max(0,a);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(f.x,f.y,30+(1-a)*14,11+(1-a)*5,0,0,6.283);ctx.stroke();}
     else if(f.k==='u'){var ul=14+(1-a)*20;ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(f.x-Math.cos(f.ang)*ul,f.y-Math.sin(f.ang)*ul);ctx.lineTo(f.x+Math.cos(f.ang)*ul*.6,f.y+Math.sin(f.ang)*ul*.6);ctx.stroke();ctx.lineCap='butt';}
     else if(f.k==='i'){var il=40+(1-a)*50;ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.lineWidth=4*a+1;ctx.beginPath();ctx.moveTo(f.x-il,f.y);ctx.lineTo(f.x+il,f.y);ctx.stroke();ctx.lineCap='butt';}
