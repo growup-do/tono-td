@@ -4277,7 +4277,7 @@ function poseKey(u){
 
 /* ================= 保存 ================= */
 var KEY=TAIKEN?'tonoTD_taiken_v1':'tonoTD_proto_v2';   /* 体験版は作業場と同じドメインに置くので、記録が混ざらないよう別の鍵 */
-function fresh(){return {v:3,tonoSkill:false,cleared:0,koban:0,kai:0,kan:{hon:0,sekai:0},kokoku:{},hashiTori:[],owned:[],lv:{tono:{l:1,x:0}},fence:0,moat:0,helpers:[],helper:null,helperUsed:false,helpTut:0,swapTut:false,navTut:'',seenSide:{},mute:false,lastLost:null,fast:false,items:{},kiroku:{sen:0,uchi:0,kara:0}};}
+function fresh(){return {v:3,tonoSkill:false,cleared:0,koban:0,kai:0,kan:{hon:0,sekai:0},kokoku:{},hashiTori:[],owned:[],lv:{tono:{l:1,x:0}},fence:0,moat:0,helpers:[],helper:null,helperUsed:false,helpTut:0,kinTut:0,swapTut:false,navTut:'',seenSide:{},mute:false,lastLost:null,fast:false,items:{},kiroku:{sen:0,uchi:0,kara:0}};}
 S=fresh();
 /* 保存の入れ物の版 v(2026-12-16 売り場の土台で 3)。前の記録は読む時にここで移す。前の物は消さない(paid は残して見ない)。
    v3: 買った巻 kan、広告で開いた戦 kokoku(作業場で第11戦より先まで勝っていた戦は、開いたままにする。ディレクションの決め)、買う通貨 kai(遊んで得る小判 koban とは別の持ち物。名前は未定)、殻の取引の番号 hashiTori */
@@ -4291,7 +4291,7 @@ function hozonYoyaku(){if(typeof Hashi==='undefined'||!Hashi||HOZON_T)return;HOZ
 function hozonSugu(){if(!Hashi)return;if(HOZON_T){clearTimeout(HOZON_T);HOZON_T=null;}if(!TRIAL)Hashi.kaku();}
 load();kaiChou();lsOf();   /* 帳面の無い新しい記録にも、空の帳面を持たせる */
 /* 開発用: アドレスに ?all=1 を付けると、全コマ所持・全ステージ解放で始まる(記録は保存しない) */
-if(DEV&&/[?&]all=1/.test(window.location?window.location.search:'')){TRIAL=true;S=fresh();S.tonoSkill=true;S.cleared=PLAY_N;S.koban=500;if(!/[?&]coach=1/.test(window.location.search)){S.helpTut=2;S.swapTut=true;S.seenSide={hyakusho:true,yagura:true,ronin:true};S.buguSeen=1;S.tsutoSeen=1;S.tsutoIntro=1;}   /* 案内は ?all=1&coach=1 のときだけ出す */
+if(DEV&&/[?&]all=1/.test(window.location?window.location.search:'')){TRIAL=true;S=fresh();S.tonoSkill=true;S.cleared=PLAY_N;S.koban=500;if(!/[?&]coach=1/.test(window.location.search)){S.helpTut=2;S.kinTut=2;S.swapTut=true;S.seenSide={hyakusho:true,yagura:true,ronin:true};S.buguSeen=1;S.tsutoSeen=1;S.tsutoIntro=1;}   /* 案内は ?all=1&coach=1 のときだけ出す */
   
   S.owned=Object.keys(UT).filter(function(k){return k!=='tono';});S.lv.tono={l:10,x:0};S.owned.forEach(function(k){S.lv[k]={l:4,x:0};});S.helpers=['yoshimoto','dosan','nagamasa'];S.helper='yoshimoto';S.helperUsed=true;ITEM_KEYS.forEach(function(k){S.items[k]=3;});}
 
@@ -4301,7 +4301,7 @@ if(DEV&&/[?&]all=1/.test(window.location?window.location.search:'')){TRIAL=true;
 var TAMESHI_N=0,TAMESHI_SHITA=5,TAMESHI_SASA={hime:1,gunshi:1,daiku:1,yamabushi:1,kusushi:1,ishiku:1};
 var TAMESHI={41:'23|379|0|0|ashigaru12,yumi26,samurai21,ninja2,hime24,kiba15,teppo4,daiku16,sohei9,takajo5,gunshi46,horoku9,ozutsu20,yamabushi10,kusarigama10,nagae10,kabuki12',42:'24|157|2|1|ashigaru12,yumi27,samurai21,ninja2,hime25,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi47,horoku9,ozutsu20,yamabushi10,kusarigama10,nagae10,kabuki12',43:'24|318|2|1|ashigaru12,yumi27,samurai21,ninja2,hime25,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu20,yamabushi10,kusarigama11,nagae10,kabuki12',44:'24|293|2|2|ashigaru12,yumi27,samurai21,ninja2,hime26,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu21,yamabushi10,kusarigama11,nagae11,kabuki12',45:'24|182|3|2|ashigaru12,yumi27,samurai21,ninja2,hime26,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu21,yamabushi10,kusarigama11,nagae11,kabuki12',46:'24|329|3|2|ashigaru12,yumi28,samurai21,ninja2,hime27,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu22,yamabushi10,kusarigama11,nagae11,kabuki12',47:'24|174|3|3|ashigaru12,yumi29,samurai21,ninja2,hime27,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu23,yamabushi10,kusarigama11,nagae11,kabuki12',48:'25|327|3|3|ashigaru12,yumi29,samurai21,ninja2,hime27,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu23,yamabushi10,kusarigama11,nagae11,kabuki12',49:'25|483|3|3|ashigaru12,yumi29,samurai22,ninja2,hime27,kiba15,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu23,yamabushi10,kusarigama11,nagae11,kabuki12',50:'25|259|4|3|ashigaru12,yumi29,samurai22,ninja2,hime27,kiba16,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku9,ozutsu24,yamabushi10,kusarigama11,nagae11,kabuki12',51:'25|421|4|3|ashigaru12,yumi29,samurai22,ninja2,hime28,kiba16,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku10,ozutsu24,yamabushi10,kusarigama11,nagae11,kabuki12',52:'25|614|4|3|ashigaru12,yumi29,samurai22,ninja2,hime28,kiba16,teppo4,daiku17,sohei10,takajo5,gunshi50,horoku10,ozutsu25,yamabushi10,kusarigama11,nagae11,kabuki12',53:'26|376|4|4|ashigaru13,yumi31,samurai22,ninja2,hime30,kiba17,teppo4,daiku18,sohei10,takajo5,gunshi50,horoku10,ozutsu25,yamabushi10,kusarigama11,nagae12,kabuki13',54:'27|547|4|4|ashigaru13,yumi32,samurai22,ninja2,hime31,kiba18,teppo4,daiku18,sohei10,takajo5,gunshi50,horoku10,ozutsu25,yamabushi10,kusarigama12,nagae12,kabuki13',55:'27|779|4|4|ashigaru13,yumi32,samurai24,ninja2,hime34,kiba18,teppo4,daiku19,sohei10,takajo5,gunshi50,horoku10,ozutsu26,yamabushi10,kusarigama12,nagae12,kabuki13',56:'27|301|5|4|ashigaru13,yumi32,samurai24,ninja2,hime35,kiba18,teppo4,daiku19,sohei10,takajo5,gunshi50,horoku10,ozutsu26,yamabushi10,kusarigama12,nagae12,kabuki13',57:'28|481|5|4|ashigaru13,yumi32,samurai24,ninja2,hime35,kiba18,teppo4,daiku19,sohei10,takajo5,gunshi50,horoku10,ozutsu26,yamabushi10,kusarigama12,nagae12,kabuki14',58:'28|695|5|4|ashigaru14,yumi32,samurai24,ninja2,hime40,kiba18,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu27,yamabushi10,kusarigama12,nagae13,kabuki14',59:'28|881|5|4|ashigaru14,yumi33,samurai24,ninja2,hime40,kiba18,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu28,yamabushi10,kusarigama12,nagae13,kabuki14',60:'28|285|5|5|ashigaru14,yumi33,samurai24,ninja2,hime40,kiba18,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu28,yamabushi10,kusarigama12,nagae13,kabuki14',61:'28|477|5|5|ashigaru14,yumi33,samurai24,ninja2,hime41,kiba18,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu28,yamabushi11,kusarigama12,nagae13,kabuki14',62:'29|672|5|5|ashigaru14,yumi33,samurai24,ninja2,hime41,kiba19,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu28,yamabushi11,kusarigama12,nagae13,kabuki14',63:'29|903|5|5|ashigaru14,yumi33,samurai24,ninja2,hime42,kiba19,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu28,yamabushi11,kusarigama12,nagae14,kabuki14',64:'29|1138|5|5|ashigaru14,yumi34,samurai25,ninja2,hime42,kiba19,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu29,yamabushi11,kusarigama12,nagae14,kabuki14',65:'29|292|6|5|ashigaru14,yumi34,samurai25,ninja2,hime42,kiba19,teppo4,daiku20,sohei10,takajo5,gunshi50,horoku12,ozutsu29,yamabushi11,kusarigama12,nagae14,kabuki14'};
 if(DEV){var tmq=/[?&]tameshi=(\d+)/.exec(window.location?window.location.search:'');if(tmq&&TAMESHI[+tmq[1]]){TAMESHI_N=+tmq[1];var tmd=TAMESHI[TAMESHI_N].split('|');
-  TRIAL=true;S=fresh();S.tonoSkill=true;S.cleared=TAMESHI_N-1;S.koban=+tmd[1];S.helpTut=2;S.swapTut=true;S.seenSide={hyakusho:true,yagura:true,ronin:true};S.buguSeen=1;S.tsutoSeen=1;S.tsutoIntro=1;
+  TRIAL=true;S=fresh();S.tonoSkill=true;S.cleared=TAMESHI_N-1;S.koban=+tmd[1];S.helpTut=2;S.kinTut=2;S.swapTut=true;S.seenSide={hyakusho:true,yagura:true,ronin:true};S.buguSeen=1;S.tsutoSeen=1;S.tsutoIntro=1;
   S.fence=+tmd[2];S.moat=+tmd[3];S.lv.tono={l:+tmd[0],x:0};S.owned=[];tmd[4].split(',').forEach(function(w){var m=/^([a-z]+)(\d+)$/.exec(w);if(m&&UT[m[1]]){S.owned.push(m[1]);S.lv[m[1]]={l:+m[2],x:0};}});
   STAGES.forEach(function(q){var hk=q.boss===true?'yoshimoto':q.boss;if(hk&&HELPERS[hk]&&q.n<=S.cleared&&S.helpers.indexOf(hk)<0)S.helpers.push(hk);});S.helper=S.helpers[0]||null;S.helperUsed=true;
   /* ふつうに進めた人に寄せる(2026-12-10 ディレクションの決定): 家来の段の下限を「殿の段 − TAMESHI_SHITA」に。武具は、殿と家来みなに並の武具を1つ(前の家来は打刀、後ろの支えの家来は采配)。柵と堀は、残った小判で安い方から */
@@ -6012,10 +6012,19 @@ function mauDraw(kind,p,v){var n=kind==='doku'?7:kind==='hane'?16:24;ctx.save();
    (2026-12-11 ユーザーの声「初めての武将のスキルを使うタイミングで家来を追加するタイミングが被るとゲームが固まっちゃった」。
     台が初めて満ちた案内と「次の一手」が同じ瞬間に立ち、置き場所を選ぶ間に台を押すと、奥義が play でない間は進まず、押しも奥義の間は捨てるので、互いに待って止まっていた) */
 function coachTateru(c){if(G.mode==='play'&&!G.ougi&&!G.bossIn&&!G.coach)G.coach=c;else G.coachQ=c;}
+/* 技が待つと強くなる手ほどき(2026-12-21 本人「技の1.2倍はステージ2、1.5倍はステージ3でチュートリアル出して」)。kin1=5秒で×1.2(第2戦から)、kin2=10秒で×1.5(第3戦から)。1回ずつ(S.kinTut 0→1→2)、1つの戦で1つだけ。
+   札が金・朱に替わって KIN_ANNAI.ato 秒(替わる光と跳ねが済んだ所)で戦を止め、その札を指す。どこを押しても続く(替わった時、敵はまだ技の届く所にいない事が多く、すぐ使わせると空振りになる)。
+   溜まるとすぐ使う人には替わる場面が来ないので、第2・3戦では、技をもう使い、最後の波まで替わらなければ、次に溜まった時に同じ文で見せる。来なければ次の戦へ持ち越す。前からの記録の人にも、お助けの台・加勢と同じく、次に場面が来た時に1回出す */
+var KIN_ANNAI={ato:.55,sugu:.3,mada:.4};   /* mada=出てすぐの押しを数えない秒(技を押そうとした指で、読む前に閉じないように) */
+function kinAnnai(){var k=(S.kinTut||0)+1,n=G.st.n;if(k>2||n<k+1||G.kinAnnaiMita||G.mode!=='play'||G.coach||G.coachQ||G.ougi||G.bossIn)return;
+  var saigo=n<=3&&!G.shura&&(G.tWaza||0)>0&&G.wave>=waveCount(G.st,G.shura),J=[2,1,3,0,4,5,6,7,8];
+  for(var i=0;i<J.length;i++){var u=G.units[J[i]];if(!u||!alive(u)||u.rdyT==null)continue;var s=G.t-u.rdyT;
+    if(s>=(k>1?WAZA_KIN2:WAZA_KIN)+KIN_ANNAI.ato||(saigo&&s>=KIN_ANNAI.sugu)){holdEnd(false);G.kinAnnaiMita=1;coachTateru({k:'kin'+k,u:u,s:0});return;}}}
 function coachTap(x,y){
   var c=G.coach;if(!c)return;
   if(c.k==='side'){if(!S.seenSide)S.seenSide={};S.seenSide[c.kind]=true;save();G.coach=null;}
   else if(c.k==='dai1'){G.coach=null;S.helpTut=1;save();}
+  else if(c.u){if(c.s<KIN_ANNAI.mada)return;G.coach=null;S.kinTut=c.k==='kin2'?2:1;save();}
   else if(c.k==='dai2'&&x>=HELP.x-8&&x<=HELP.x+HELP.w+8&&y>=HELP.y-8&&y<=HELP.y+HELP.h+8){G.coach=null;S.helpTut=2;save();if(G.mode==='play')useHelper();}
 }
 function drawCoach(now){
@@ -6034,6 +6043,7 @@ function drawCoach(now){
     ctx.fillStyle='#3a2a14';ctx.font='12px '+GO;ctx.fillText(c.l1,0,30,W-30);ctx.restore();
     ctx.save();ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(255,226,160,'+(.65+.35*Math.sin(now/260))+')';ctx.font='bold 12px '+GO;ctx.fillText('画面を押して戦いを始める ▶',W/2,oy+85);ctx.restore();
     return;}
+  if(c.u){drawKinAnnai(now,c);return;}
   var cx=HELP.x+HELP.w/2,cy=HELP.y+HELP.h/2,full=c.k==='dai2';
   ctx.save();
   var gr=ctx.createRadialGradient(cx,cy,30,cx,cy,120);gr.addColorStop(0,'rgba(5,6,12,0)');gr.addColorStop(.55,'rgba(5,6,12,0)');gr.addColorStop(1,'rgba(5,6,12,.78)');
@@ -6051,6 +6061,22 @@ function drawCoach(now){
   else{var dy=4*Math.sin(now/160),ax=cx,ay=HELP.y+HELP.h+14+dy;   /* 台を指す金の矢印(下から上へ、ゆれる) */
     ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+13,ay+16);ctx.lineTo(ax+5,ay+16);ctx.lineTo(ax+5,ay+30);ctx.lineTo(ax-5,ay+30);ctx.lineTo(ax-5,ay+16);ctx.lineTo(ax-13,ay+16);ctx.closePath();
     ctx.fillStyle='#ffd56a';ctx.strokeStyle='#1a1004';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();ctx.fill();}
+  ctx.restore();
+}
+function drawKinAnnai(now,c){   /* 技の札を指す。形はお助けの台の案内と同じ(まわりを暗く・金の輪・和紙の吹き出し) */
+  var u=c.u,two=c.k==='kin2',wy=u.wyF||u.y-80,cx=u.x,y0=wy-52,y1=u.y+28,cy=(y0+y1)/2,ry=(y1-y0)/2,rx=62;
+  ctx.save();
+  var gr=ctx.createRadialGradient(cx,cy,ry*.4,cx,cy,ry*1.5);gr.addColorStop(0,'rgba(5,6,12,0)');gr.addColorStop(.55,'rgba(5,6,12,0)');gr.addColorStop(1,'rgba(5,6,12,.78)');
+  ctx.save();ctx.translate(cx,cy);ctx.scale(rx/ry,1);ctx.translate(-cx,-cy);ctx.fillStyle=gr;ctx.fillRect(-W*3,-H*2,W*7,H*5);ctx.restore();if(obiTori)obiMaku.push([0,0,W,H,'rgba(5,6,12,.78)',1]);
+  var pp=1+.05*Math.sin(now/175);ctx.beginPath();ctx.ellipse(cx,cy,rx*pp,ry*pp,0,0,6.283);
+  ctx.lineWidth=2;ctx.strokeStyle='rgba(255,214,110,.9)';ctx.shadowColor='rgba(255,214,110,.8)';ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0;
+  var bw=212,bh=109,bx=Math.max(8,Math.min(W-bw-8,cx-bw/2)),by=y0-18-bh,tx=Math.max(bx+18,Math.min(bx+bw-18,cx));
+  rr(bx,by,bw,bh,10);var bg=ctx.createLinearGradient(0,by,0,by+bh);bg.addColorStop(0,'#f6ecd3');bg.addColorStop(1,'#e6d6b0');ctx.fillStyle=bg;ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;
+  ctx.beginPath();ctx.moveTo(tx-7,by+bh-1);ctx.lineTo(tx,by+bh+11);ctx.lineTo(tx+7,by+bh-1);ctx.fillStyle='#e6d6b0';ctx.fill();
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#7a1a10';ctx.font='bold 11px '+GO;ctx.fillText(two?'さらに待つと、もっと強い':'技は、待つと強くなる',bx+14,by+24);
+  var L=two?['技が溜まって10秒待つと、','1.5倍の強さで使える。']:['技が溜まって5秒待つと、','1.2倍の強さで使える。'];
+  ctx.fillStyle='#2a1a08';ctx.font='14px '+GO;for(var i=0;i<L.length;i++)ctx.fillText(L[i],bx+14,by+48+i*21,bw-24);
+  ctx.fillStyle='#7a5a2a';ctx.font='bold 11px '+GO;ctx.textAlign='right';ctx.fillText('画面を押して続ける ▶',bx+bw-14,by+bh-12);
   ctx.restore();
 }
 function drawOugi(now){
@@ -6174,7 +6200,8 @@ function update(dt){
   /* 奥義の場面の間は戦いを止める(エフェクトだけ進める)。終わりぎわに効き目を出す */
   if(!G.coach&&G.coachQ&&!G.ougi&&!G.bossIn){G.coach=G.coachQ;G.coachQ=null;}   /* 預けておいた案内を、空いた所で出す */
   if(enshutsuTick(dt))return;   /* 武将の場面と奥義を先に終わらせる(その間は押しを捨てるので、案内を先にすると互いに待って止まる) */
-  if(G.coach){tickFx(dt);return;}   /* 案内の間は戦いを止める */
+  if(!G.coach)kinAnnai();
+  if(G.coach){if(G.coach.u)G.coach.s+=dt;tickFx(dt);return;}   /* 案内の間は戦いを止める */
   if(G.tsurubeT>G.t){G.tsurubeK-=dt;while(G.tsurubeK<=0){G.tsurubeK+=MASA_H.ma;var tj=(G.tsurubeN++)%MASA_H.n,tp=tsurubePos(tj),tb=null;for(var ti=0;ti<G.enemies.length;ti++){var tz=G.enemies[ti];if(tz.hp>0&&tz.y<tp.y+20&&!(tz.tsuruT>G.t)&&(!tb||tz.y>tb.y))tb=tz;}if(!tb)for(ti=0;ti<G.enemies.length;ti++){tz=G.enemies[ti];if(tz.hp>0&&(!tb||tz.y>tb.y))tb=tz;}if(tb){tb.tsuruT=G.t+.6;shot(tp.x,tp.y-34,tb.x,tb.y-tb.r*.5,'#fff0a0',3);spark(tb.x,tb.y-tb.r*.4,'#ffe0a0',false);hit(tb,MASA_H.kizu*(tb.type==='boss'?.5:1),null,false);}}}   /* お助けの政宗のつるべ撃ち: 柵に近い敵から順に(撃ったばかりの敵は飛ばす) */
   if(G.sogeH){G.sogeH.t-=dt;var sq=G.sogeH.e;if(!sq||sq.hp<=0)G.sogeH=null;else if(G.sogeH.t<=0){G.sogeH=null;shot(W+10,sq.y-20,sq.x,sq.y-sq.r*.5,'#fff0a0',5);boom(sq.x,sq.y-sq.r*.5,34);G.shake=Math.max(G.shake,.25);hit(sq,sq.max*(sq.type==='boss'?MAGO_H.bwari:MAGO_H.wari),null,false);}}   /* お助けの孫市の狙撃(右の陣から撃つ) */
   G.t+=dt;if(G.shake>0)G.shake-=dt;shiraseTick(isFast()?dt/2:dt);hashiSTick(dt);aratateTick();if(G.banner&&!G.shirase){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null;}
@@ -8909,7 +8936,7 @@ function draw(){
         if(u.rdyT==null)u.rdyT=G.t;
         var wb=Math.sin(now/180+i)*2,wy=(ub?top+4:top-13)+wb,wpop=Math.max(0,1-(G.t-u.rdyT)/.25),wkin=wazaKin(u);
         if(wkin){var wkt=G.t-u.rdyT-(wkin>1?WAZA_KIN2:WAZA_KIN),whp=(wkt%WAZA_HANE)/.35;if(whp<1){wpop=Math.max(wpop,(wkt<WAZA_HANE?1:.6)*(1-whp));wy-=(wkt<WAZA_HANE?10:6)*Math.sin(Math.PI*whp);}}   /* 金になった最初の跳ねは大きく */
-        var wsc=1+.5*wpop;
+        var wsc=1+.5*wpop;u.wyF=wy;   /* 札の高さ(手ほどきが指す所) */
         if(wkin){var wq=.5+.5*Math.sin(now/130+i);ctx.fillStyle='rgba(255,205,90,'+(.35+.3*wq)+')';ctx.beginPath();ctx.arc(u.x,wy,24+8*wq,0,6.283);ctx.fill();
           if(wkin>1){ctx.strokeStyle='rgba(255,110,60,'+(.55+.4*wq)+')';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(u.x,wy,22.5+4*wq,0,6.283);ctx.stroke();}}   /* 2段目: 札の光を朱の輪で縁取る */
         else{ctx.fillStyle='rgba(159,240,255,.28)';ctx.beginPath();ctx.arc(u.x,wy,16+2*Math.sin(now/130),0,6.283);ctx.fill();}
@@ -9076,6 +9103,7 @@ function draw(){
 }
 /* 1こまぶん進める(試走の確かめ KATAMARI からも呼ぶ) */
 function susumu(dt){
+  if(G&&G.coach&&G.coach.u&&G.mode!=='play')G.coach.s+=dt;   /* 案内の上に札が開いた時も、押しを待つ秒は進める(play の間は update で進める) */
   if(G&&G.mode==='play'){update(dt);if(G&&G.mode==='play'&&isFast()&&!G.ougi&&!G.bossIn&&!G.coach)update(dt);}else if(G&&G.mode==='cheer')cheerTick(dt);
   else if(G&&G.mode!=='pause'&&G.mode!=='end'&&(G.ougi||G.bossIn))enshutsuTick(dt);   /* 置き場所選びや札の画面の間に奥義や武将の場面が立っても、必ず終わらせる(押しは演出の間は捨てるので、止めたままだと固まる) */
 }
@@ -9094,6 +9122,7 @@ if(DEV)window.__T={
   okosu:function(k){var t0=tono();
     if(k==='fuda'){G.pick1=true;G.pickHold=0;G.nextPick=(G.kz||0)+.001;}   /* 次に1人倒した時に「次の一手」(台が満ちるのと同じ1人で両方立つように) */
     else if(k==='dai2'){S.helpTut=1;G.gauge=Math.max(0,G.gmax-.01);}   /* 次に倒した時に台が初めて満ちる */
+    else if(k==='kin1'||k==='kin2'){S.kinTut=k==='kin2'?1:0;G.kinAnnaiMita=0;if(t0&&G.st.n>=3){t0.sk=0;t0.rdyT=G.t-20;}}   /* 次のこまで、技が待つと強くなる手ほどきが立つ */
     else if(k==='roul')G.pendRoul=true;
     else if(k==='bossIn')G.bossIn={t:2.4,b:{},e:null,stamp:0};
     else if(k==='ougi'){G.gauge=G.gmax;useHelper();}
