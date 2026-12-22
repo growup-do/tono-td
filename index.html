@@ -5319,6 +5319,9 @@ function tono(){return G.units[2];}
 function alive(u){return u&&u.downT<=0;}
 function hasSkill(u){return u.type==='tono'?!!S.tonoSkill:u.lvl>=2;}
 function nearTono(u){return u.type!=='tono'&&Math.abs(u.slot-2)===1&&alive(tono());}
+/* 山伏の加護の伸び(2026-12-22 ユーザーの声「山伏、少し強めて」): 段が kara を超えた分だけ、上がり幅が1段につき per ずつ伸びる(段 made まで)。早い戦(第30戦の頃まで)は段が低いので、ほとんど変わらない。
+   持つ人と持たない人の勝ちの差 平均 -4.6(最悪 -20)→ -3.2(最悪 -15)。残りの差は山伏の力ではなく、後ろの家来が増えて大工の札に当たりにくくなる分なので、山伏だけを強めても0にはならない */
+var YAMA_NOBI={kara:15,made:45,per:.02};
 function backU(t){for(var k=5;k<NSLOT;k++){var g=G.units[k];if(alive(g)&&g.type===t)return g;}return null;}
 /* 軍師の采配: 後ろに軍師がいれば、ほかの味方みんなの技が早く溜まる(前は隣だけ +30%。みんなに効くので +12% に弱めた) */
 /* 後ろの支えの重なり: 後ろに3人そろうと、皆への効き目(姫・軍師・山伏・大工)をそれぞれ BACK3 倍に。合計は2人の約1.2倍(3人目も効くが、足し算にはならない) */
@@ -5348,7 +5351,7 @@ function atkOf(u,e){
   if(e&&UY-e.y>reachD()*TOATE.half)a*=1+toateOf(u);
   var low=false,oi=e&&u.kata?kdan(u,'oiuchi'):0;if(oi&&e.hp<e.max*.3){a*=kiw(u,'oiuchi')?2.2:(oi>=2?1.8:1.5);low=true;}
   if(e&&u.kata)a*=sogekiMul(u,e);
-  var yb=backU('yamabushi');if(yb&&yb!==u)a*=1+(perk(yb,2)?.45:.35)*yb.pow*backF();   /* 2026-12-21 後ろの席1つに見合うまで強めた: 8→35%・大峯の行 14→45%、溜まり 50→25秒、験力 6→12秒。持つ人と持たない人の勝ちの差 平均 -12.4(最悪 -45)→ -2.2(最悪 -16) */   /* 山伏の加護: 後ろに山伏がいれば、ほかの味方みんなの攻撃が上がる */
+  var yb=backU('yamabushi');if(yb&&yb!==u)a*=1+((perk(yb,2)?.45:.35)+YAMA_NOBI.per*Math.max(0,Math.min(YAMA_NOBI.made,yb.lvl)-YAMA_NOBI.kara))*yb.pow*backF();   /* 2026-12-21 後ろの席1つに見合うまで強めた: 8→35%・大峯の行 14→45%、溜まり 50→25秒、験力 6→12秒。持つ人と持たない人の勝ちの差 平均 -12.4(最悪 -45)→ -2.2(最悪 -16) */   /* 山伏の加護: 後ろに山伏がいれば、ほかの味方みんなの攻撃が上がる */
   if(G.horaT>G.t)a*=G.horaM;   /* 法螺貝の間 */
   if(G.sogakariT>G.t&&u.slot<5)a*=OKU4.ashi.m;   /* 足軽の四段 総掛かり: 前の列みんな */
   if(u.hagemaT>G.t)a*=OKU4.hime.m;   /* 姫の四段 励まし */
