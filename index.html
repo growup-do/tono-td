@@ -2055,7 +2055,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 #ovMusubi .kao.mada{display:flex;align-items:center;justify-content:center;font:700 1.05em var(--min);color:#e8d3a0;background:radial-gradient(circle at 50% 40%,#4a3a2a,#1e140c)}
 #ovMusubi .wa h1{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50%,-50%);font-weight:400;white-space:nowrap}
 #ovMusubi .wa h1.kari{writing-mode:vertical-rl;font:400 3.6em/1.2 "Yuji Syuku",var(--min);color:#fff6df;letter-spacing:.04em;text-shadow:0 0 .25em rgba(255,190,80,.7),0 .04em 0 #000}
-#ovMusubi .wa h1 img.moji{display:block;height:9.5em;width:auto;filter:drop-shadow(0 0 .25em rgba(255,190,80,.7))}   /* 作字 daiji_tenkataihei が届いた時(縦書き2行の絵を想定。高さで合わせる) */
+#ovMusubi .wa h1 img.moji{display:block;height:6.4em;width:auto;filter:drop-shadow(0 0 .25em rgba(255,190,80,.7))}   /* 作字 daiji_tenkataihei(縦書き2行を1枚に組んだ絵。2026-12-23)。幅375の画面で高さ135ほど。武将の輪との間を空ける */
 #ovMusubi .kotoba{position:relative;margin:.6em 0 0;font:600 .94em/1.75 var(--min);color:#ffe9b8;text-align:center;letter-spacing:.06em;text-shadow:0 0 .4em rgba(0,0,0,.8)}
 #ovMusubi .kiroku{position:relative;margin:auto 0 0;width:calc(100% - 2.4em);display:flex;justify-content:center;color:#fff6df}
 #ovMusubi .kiroku>div{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
@@ -2072,7 +2072,7 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 #ovMusubi.hikui{padding:1em 0 1em}
 #ovMusubi.hikui .wa{width:17.6em;height:17.6em}
 #ovMusubi.hikui .wa h1.kari{font-size:3.2em}
-#ovMusubi.hikui .wa h1 img.moji{height:8.4em}
+#ovMusubi.hikui .wa h1 img.moji{height:5.7em}
 #ovMusubi.hikui .kao{width:2.35em;height:2.35em;margin:-1.175em 0 0 -1.175em}
 #ovMusubi.hikui .kotoba{margin-top:.3em}
 #ovMusubi.hikui button.tojiru{font-size:1.35em}
@@ -3366,7 +3366,7 @@ var IMG={};
 /* まきびしの粒(384×64 に 64×64 を形違いで6こ)。読めない間は何も描かず、読めなかった時だけ × で描く(makiDraw) */
 (function(){var im=new Image();im.onerror=function(){IMG.makiNG=true;};im.src='img/ui/makibishi_tsubu.png';IMG.maki=im;})();
 ['fx_tobizan','fx_tobizan_kin'].forEach(function(k){var im=new Image();im.onerror=function(){IMG[k]=null;};im.src='img/ui/'+k+'.png';IMG[k]=im;});   /* 近型の遠くへの剣気(UIに頼んだ絵)。届くまでは読めず、kyKenki が図形で描く */
-['w_shori','w_haiboku','w_shutsujin_in','w_tsuginoitte','b_imagawa','b_saito','b_azai','b_hojo','b_mori','b_chosokabe','b_shibata','b_matsunaga','b_takeda','b_uesugi','b_shimazu','b_date','b_akechi','b_ishida','b_sanada','b_tokugawa','b_toyotomi','b_oda','o_fuurinkazan','o_kurumagakari','o_tsurinobuse','o_tsurubeuchi','o_tokiwaima','o_kakuyoku','o_rokumonsen','o_aoinooozutsu','o_hyourouzeme','o_tenkaittou','o_hiragumo','b_saika'].forEach(function(k){var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
+['w_shori','w_haiboku','w_shutsujin_in','w_tsuginoitte','b_imagawa','b_saito','b_azai','b_hojo','b_mori','b_chosokabe','b_shibata','b_matsunaga','b_takeda','b_uesugi','b_shimazu','b_date','b_akechi','b_ishida','b_sanada','b_tokugawa','b_toyotomi','b_oda','o_fuurinkazan','o_kurumagakari','o_tsurinobuse','o_tsurubeuchi','o_tokiwaima','o_kakuyoku','o_rokumonsen','o_aoinooozutsu','o_hyourouzeme','o_tenkaittou','o_hiragumo','o_sogeki','b_saika'].forEach(function(k){var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
 var GUIDE_MOJI={'武具蔵':'daiji_bugugura','よろず屋':'w_yorozuya','召し抱え':'w_meshikakae','城の建築':'w_kenchiku'};   /* 新たに開いた画面の題字の筆文字の絵(10番) */
 var BUSHO_MOJI={'今川義元':'b_imagawa','斎藤道三':'b_saito','浅井長政':'b_azai','北条氏康':'b_hojo','毛利元就':'b_mori','長宗我部元親':'b_chosokabe','柴田勝家':'b_shibata','松永久秀':'b_matsunaga','雑賀孫市':'b_saika','武田信玄':'b_takeda','上杉謙信':'b_uesugi','島津義弘':'b_shimazu','伊達政宗':'b_date','明智光秀':'b_akechi','石田三成':'b_ishida','真田幸村':'b_sanada','徳川家康':'b_tokugawa','豊臣秀吉':'b_toyotomi','織田信長':'b_oda'};   /* 武将の名前の筆文字の絵 */
 /* 筆文字の絵を canvas に描く。left で左寄せ、maxW を超えるときは縮める。絵がまだ読めていなければ false(呼んだ側が字で描く) */
@@ -7437,7 +7437,7 @@ function cheerNext(){
 }
 /* ================= 結びの巻物(第100戦に初めて勝った時に1度だけ。案B 2026-12-11) =================
    顔は第5戦ごとの武将を戦の順に(信長=第100戦の相手は入れない)。今川義元が真上、右回り。顔の絵がまだ無い武将は、暗い丸に名の一字(絵が届いて BIMG_KARI から外れれば顔に替わる)。
-   真ん中の「天下泰平」は作字 img/moji/daiji_tenkataihei.png が届けばその絵、無い間は仮の字(Yuji Syuku をその4字だけ読む。読めない時は明朝)。
+   真ん中の「天下泰平」は作字 img/moji/daiji_tenkataihei.png が届けばその絵、読めない時は仮の字(Yuji Syuku をその4字だけ読む。読めない時は明朝)。
    記録: 戦った数・討った敵は S.kiroku(終えた戦の数と、そこで討った数)。数え始めが第1戦でない時は「第n戦から」と添える(前の記録には数えが無いため、うその数は出さない) */
 var MUSUBI_N=100;
 function musubiBusho(){var o=[];STAGES.forEach(function(q){if(q.n>=MUSUBI_N||q.n%5||!q.boss)return;var k=q.boss===true?'yoshimoto':q.boss;if(BOSS[k]&&o.indexOf(k)<0)o.push(k);});return o;}
@@ -9490,7 +9490,7 @@ var SHIRASE={
   kakuyoku:    {m:['o_kakuyoku'],ji:'鶴翼の陣',      c:'255,224,160'},
   rokumon:     {m:['o_rokumonsen'],ji:'六文銭',     c:'255,90,74'},     /* 幸村の六文銭(2026-12-11 作字) */
   oozutsu:     {m:['o_aoinooozutsu'],ji:'葵の大筒', c:'255,200,110'},   /* 家康の葵の大筒(2026-12-11 作字) */
-  sogekiH:     {m:[],ji:'狙撃',             c:'255,90,80'},     /* お助けの孫市の狙撃(作字は無い。字のまま) */
+  sogekiH:     {m:['o_sogeki'],ji:'狙撃',   c:'255,90,80'},     /* お助けの孫市の狙撃(2026-12-23 作字が届いた) */
   hiragumo:    {m:['o_hiragumo'],ji:'平蜘蛛',    c:'255,150,70'},    /* お助けの久秀の平蜘蛛(作字) */
   hyoro:       {m:['o_hyourouzeme'],ji:'兵糧攻め',  c:'255,214,90'},    /* 秀吉の兵糧攻めの前触れ(2026-12-11 作字) */
   toitsu:      {m:['o_tenkaittou'],ji:'天下一統',  c:'255,120,90'},    /* 信長の天下一統(2026-12-11 作字) */   /* 三成の鶴翼の陣(2026-12-11) */
