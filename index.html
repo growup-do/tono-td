@@ -4071,7 +4071,7 @@ function sakuIta(v,bai,tataki){if(!(G.fence.hp>0))return;var fu=SAKU_UKE.oo0+SAK
   if(sn){var ab=SAKU_SUNAO.ue*fu;t2=G.sakuTm2;if(!t2)t2=G.sakuTm2={v:0,t:G.t};t2.v=Math.max(0,t2.v-(G.t-t2.t)*ab);t2.t=G.t;d=Math.max(0,Math.min(d,ab-t2.v));}   /* 素直な柵: 柵の段とは関わらない決まった量の上限。上の割合の上限と重なる時は、厳しい方(両方を満たす量)になる */
   if(tm)tm.v+=d;if(t2)t2.v+=d;
   G.fence.hp-=d;G.sakuYure=G.t;if(tataki)G.sakuTata=true;
-  if(G.fence.hp<=0){G.fence.hp=0;txt(W/2,FENCE_Y-14,'柵が破られた','#ff8a8a',true);niouYabure();ishikuKuzure();}}
+  if(G.fence.hp<=0){G.fence.hp=0;G.sakuYabu=1;txt(W/2,FENCE_Y-14,'柵が破られた','#ff8a8a',true);niouYabure();ishikuKuzure();}}
 /* 敵の鉄砲の弾は、柵が立っている間は柵に当たって止まる(2026-12-11 ユーザーの声「敵に鉄砲が現れた場合、塀があるのに攻撃くらう」)。
    撃つ兵が柵の外、狙われた家来が柵の内のとき。柵の削れは SAKU_UKE。柵が壊れていれば今までどおり家来に届く。2026-12-13 から、弓の矢・焙烙玉・孫市のふだんの弾も同じ。v=その敵の攻め、kata='ya'(矢)・'horo'(焙烙玉)・無し(弾) */
 function sakuDome(e,tg,v,kata){if(!(G.fence.hp>0)||e.y>=FENCE_Y-4||!tg||tg.y<=FENCE_Y||e.koe)return false;
@@ -7404,9 +7404,10 @@ function finish(win){bgmKake(null);oto(win?'kachi':'make');furue(win?'kachi':'ma
     /* 絵は hintFor が返すキー(armyT / itemK)で出す。文から名前を拾うのは、キーが無いときだけの予備 */
     var picks=function(tx,keys,nm){return keys.map(function(k){return {k:k,i:tx?tx.indexOf(nm(k)):-1};}).filter(function(q){return q.i>=0;}).sort(function(a,b){return a.i-b.i;}).map(function(q){return q.k;});};
     var aT=hi.armyT||picks(hi.army,S.owned,function(t){return UT[t].name;}),iK=hi.itemK||picks(hi.item,ITEM_KEYS,function(k){return ITEMS[k].short;});
+    var shi=shiroHint();if(shi)gyo('城','shu',[{src:'img/ui/shirushi_kenchiku.png'}],shi);
     gyo('構成','',aT.map(function(t){return {src:'img/ui/icon_'+t+'.png'};}),hi.army);
     gyo('道具',/使わなかった/.test(hi.item)?'shu':'',iK.map(function(k){return {src:'img/ui/item_'+k+'.png',nai:itemCount(k)<=0};}),hi.item);
-    gyo('一言','midori',null,hi.word);
+    if(!shi)gyo('一言','midori',null,hi.word);   /* 「城」の行が出る時は一言を出さない(心得は3行のまま。ディレクションの決め) */
     if(!G.shura&&shuraOpen()&&makeKazu(st.n,false)>=2)gyo('修羅','shura',null,'勝った戦の修羅で鍛えて、また挑もう');   /* 2026-12-11 ディレクションの決め: ふつうの戦で同じ戦に2回目から負けた時。ほかの3行と同じ形。修羅を勝手に選ぶ事はしない */
     G.hint=hi;pn.appendChild(kk);}
   if(!win&&!G.shura&&st.n>40&&himeSusume(st.n)){var hb=el('div','box withpic');hb.appendChild(wakuOf('img/ui/icon_hime.png',UT.hime.name,null,'img/hime.png'));
@@ -8533,6 +8534,12 @@ function kaiTutBox(t,then){var o=$('ovShop'),c=el('div','kaitut'),bx=el('div','b
 /* 柵と堀は、コマと同じく段(レベル)に上限が無い。値段は1段ごとに1.6倍(5枚きざみ)。柵 100→160→255→410…、堀 120→190→305→490… */
 /* 残った小判で、柵と堀を安い方から上げる(試走の前提「城に小判を使う人」と、試しの入口 ?tameshi=n で使う。ふつうの遊びでは呼ばない) */
 function shiroKau(){for(var g=0;g<60;g++){var fc=fenceCost(S.fence),mc=moatCost(S.moat),f=fc<=mc;if(S.koban<(f?fc:mc))break;S.koban-=f?fc:mc;if(f)S.fence++;else S.moat++;}}
+/* 負けの画面の心得の「城」の1行(2026-12-23 ユーザーの了承「1 ok」。文は一字も変えない)。出す時: 城が開いた後に、柵が破られて負けた時と、柵が無いまま負けた時。ふつう・修羅とも。
+   城の柵が無くても、大工・石工・強化の札で建てた柵が破られた時は「破られた」の文(戦の中では柵が見えていたため)。建てた柵が残っていれば出さない。柵の段に上限は無いので「もう上げられない時」は起きない */
+function shiroHint(){if(!G||S.cleared<CASTLE_OPEN)return null;var c=fenceCost(S.fence),ok=S.koban>=c,d=S.fence+1;
+  if(G.sakuYabu)return ok?'柵が破られた。小判'+c+'枚で、柵を'+d+'段にできる':'柵が破られた。小判をためて、柵を'+d+'段にしよう';
+  if(S.fence<1&&!(G.fence.max>0))return ok?'柵が無い。小判'+c+'枚で、城に柵を築ける':'柵が無い。小判をためて、城に柵を築こう';
+  return null;}
 function fenceCost(lv){return Math.round(100*Math.pow(1.6,lv)/5)*5;}
 function moatCost(lv){return Math.round(120*Math.pow(1.6,lv)/5)*5;}
 /* 柵の耐久。段が上がるほど伸びが小さくなる(1段150、2段260、3段360、5段545、10段945) */
