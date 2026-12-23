@@ -4250,8 +4250,9 @@ var G_TAMA=null;
 function drawWa(now,a,ry){var t=juzuTama(),cx=W/2,cy=FENCE_Y-40,rx=W/2-12,n=44,p=now/9000;if(!t)return;ctx.save();ctx.globalAlpha=a*(.2+.07*Math.sin(now/160));ctx.fillStyle='#ffe08a';ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,6.283);ctx.fill();
   ctx.globalAlpha=a;for(var i=0;i<n;i++){var q=(i/n+p%1)*6.2832,x=cx+Math.cos(q)*rx,y=cy+Math.sin(q)*ry;ctx.drawImage(t[0],x-6,y-6,12,12);}
   ctx.drawImage(t[1],cx-10,cy+ry-10,20,28);ctx.restore();}
+/* 輪は出た最初のコマから同じ透け方。前は 10秒(13秒)-残り で浮き上がらせていて、金の技(1.2倍・1.5倍)で残りが延びると透け具合が負になり、画面が負の値を無視して不透明に塗っていた(2026-12-23 本人の声) */
 function drawNiou(now){
-  if(G.fence.hp>0){for(var i=0;i<5;i++){var u=G.units[i];if(u&&u.type==='sohei'&&alive(u)&&u.niouT>0){var nt=(wz(u)>=1?13:10)-u.niouT,pu=u.niouP!=null?Math.max(0,1-(G.t-u.niouP)/.35):0;drawWa(now,Math.min(1,nt/.25,u.niouT/.4),24+6*pu);break;}}return;}
+  if(G.fence.hp>0){for(var i=0;i<5;i++){var u=G.units[i];if(u&&u.type==='sohei'&&alive(u)&&u.niouT>0){var pu=u.niouP!=null?Math.max(0,1-(G.t-u.niouP)/.35):0;drawWa(now,Math.min(1,u.niouT/.4),24+6*pu);break;}}return;}
   if(!fudouOn())return;var f=G.fudou,k=Math.min(1,(G.t-f.t0)/.18),o=Math.min(1,(f.t-G.t)/.25);drawWa(now,k*o,24);}
 /* 不動: 僧兵が枠から柵の破れ目へ飛び出し、大きく立つ。敵より手前に描く */
 function drawFudou(now){if(!fudouOn())return;var f=G.fudou,u=f.u,k=Math.min(1,(G.t-f.t0)/.18),b=Math.min(k,(f.t-G.t)/.18);b=Math.max(0,b);var x=u.x+(W/2-u.x)*b,y=UY+6+(FENCE_Y+14-UY-6)*b,h=u.b.h*(1+.6*b);
