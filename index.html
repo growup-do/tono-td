@@ -126,8 +126,12 @@ button.oto img{width:1.75em;height:1.75em;position:relative;left:-.046em}   /* �
 .daiji.shizuka img{animation:none}
 @keyframes daijiIn{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
 .daiji.ji{top:4.4em}
-/* おまじないの札(次の1戦だけ効く)。題字の下に小さく出す */
-.omaji{position:absolute;left:0;right:0;top:14.8em;text-align:center;z-index:4;pointer-events:none;font-size:.72em;font-weight:700;color:#fff6df;text-shadow:0 0 .3em #000,0 0 .3em #000}
+/* おまじないの札(次の1戦だけ効く)。殿の札の左下に、お守りの絵と小さい字で(2026-12-23 ユーザーの注文。前は題字の下に1行)。神頼みは城の画面には出さない */
+.omaji{position:absolute;left:.75em;top:4.05em;z-index:4;pointer-events:none;display:flex;align-items:center;gap:.3em}
+.omaji .e{position:relative;width:1.45em;height:2em;flex-shrink:0;background:url(img/ui/kouun_omamori.png) center/contain no-repeat;filter:drop-shadow(0 .1em .15em rgba(0,0,0,.6))}
+.omaji .e b{position:absolute;left:46%;top:57%;transform:translate(-50%,-50%);font:900 .62em/1 var(--min);color:#7a1a10}
+.omaji .s{font-size:.72em;font-weight:800;line-height:1.25;color:#fff6df;text-shadow:0 0 .25em #000,0 0 .25em #000,0 0 .12em #000}
+.omaji .s i{font-style:normal;color:#ffe2a0;margin-left:.4em}
 .daiji b{display:inline-block;font-size:2.06em;font-weight:900;line-height:1.1;transform:rotate(-3deg);
   background:linear-gradient(180deg,#fff3c4 0%,#ffd56a 38%,#d9921e 62%,#ffe7a0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 .06em 0 #3a2208) drop-shadow(0 0 .03em #3a2208) drop-shadow(0 0 .25em rgba(0,0,0,.8))}
@@ -4240,7 +4244,7 @@ function drawSaku(now){
   }
   drawSakuYa(yx);
 }
-/* 柵の耐久の棒。突貫工事で固めた時は、棒が前の長さから伸びて金に光る。固めた回数は棒の左に「固め×N」で出し、柵が壊れている間も残す(固めた分は消えない) */
+/* 柵の耐久の棒。突貫工事で固めた時は、棒が前の長さから伸びて金に光る。固めた回数は棒の左に「固め×N」(石工が積んだ回数は「石積み×N」)で出し、柵が壊れている間も残す(固めた分は消えない) */
 /* 2026-12-13 柵が矢も受けるようになったので、減りが目に入るように: 棒を太く、減った分は明るく残ってから縮む。半分から橙、残り3割を切ると赤く明滅する。
    柵の下に描くと、右端の家来の頭と体力の棒に隠れて読めなかったので、柵のすぐ上へ移し、敵と火花より手前に描く(draw から呼ぶ) */
 var SAKU_KIWA=.3;
@@ -4250,12 +4254,14 @@ function sakuBar(){if(!(G.fence.max>0))return;var hp=G.fence.hp,bx=W-102,by=(G.s
   var ab=sakuAbunai(),mei=ab?.5+.5*Math.sin(G.t*9):0;
   if(nb&&k>=1)G.sakuNobi=null;
   var ln=k<1?bw*(nb.r+(1-nb.r)*Math.min(1,k/.45)):bw;
-  if(hp>0||G.sakuKata){ctx.fillStyle=ab?'rgba('+Math.round(120*mei)+',0,0,.75)':'rgba(0,0,0,.6)';ctx.fillRect(bx-1,by-1,bw+2,bh+2);
+  if(hp>0||G.sakuKata||G.ishiKazu){ctx.fillStyle=ab?'rgba('+Math.round(120*mei)+',0,0,.75)':'rgba(0,0,0,.6)';ctx.fillRect(bx-1,by-1,bw+2,bh+2);
     if(hp>0&&k>=1&&ok.w>wa){ctx.fillStyle='#fff3d8';ctx.fillRect(bx,by,bw*ok.w,bh);}
     if(hp>0){ctx.fillStyle=k<1?'#ffe9a0':(ab?(mei>.5?'#ff8a6a':'#e8382a'):(wa<=.5?'#f0953a':'#d9b36a'));ctx.fillRect(bx,by,ln*wa,bh);}
+    if(hp>0&&G.ishiBun){var ib0=1-Math.min(.9,G.ishiBun/G.fence.max),ix=bx+bw*ib0,iw=ln*wa-bw*ib0;   /* 石工が積んだ分: 帯の右を石の色で(2026-12-23 本人の決め「案1」) */
+      if(iw>0){ctx.fillStyle='#aeb4b8';ctx.fillRect(ix,by,iw,bh);ctx.fillStyle='#565c62';for(var jx=ix;jx<ix+iw;jx+=9)ctx.fillRect(jx,by,1.2,bh);ctx.fillRect(ix,by+bh/2-.5,iw,1);}}
     if(k<1){ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle='#ffd56a';ctx.lineWidth=2;ctx.shadowColor='#ffd56a';ctx.shadowBlur=8;ctx.strokeRect(bx-2,by-2,bw+4,bh+4);ctx.restore();}}
-  if(G.sakuKata){ctx.save();ctx.font='800 10px '+GO;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';
-    var s='固め×'+G.sakuKata;ctx.strokeText(s,bx-4,by+2);ctx.fillStyle=k<1?'#fff3c0':'#ffd56a';ctx.fillText(s,bx-4,by+2);ctx.restore();}}
+  if(G.sakuKata||G.ishiKazu){ctx.save();ctx.font='800 10px '+GO;ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';
+    var s=[G.sakuKata?'固め×'+G.sakuKata:'',G.ishiKazu?'石積み×'+G.ishiKazu:''].filter(Boolean).join(' ');ctx.strokeText(s,bx-4,by+2);ctx.fillStyle=k<1?'#fff3c0':'#ffd56a';ctx.fillText(s,bx-4,by+2);ctx.restore();}}
 function ready(k){var im=IMG[k];return !!(im&&im.complete&&im.naturalWidth);}
 function ekey(e){
   if(e.kuni){var kp='e_tokugawa_oozutsu';if(ready(kp+'_walk')){var kz=e.hitT>0?'_hit':(e.kuniA>0?'_atk':(e.kuniT<1.5?'_charge2':(e.kuniT<KUNI.tame*.55?'_charge1':'_walk')));return ready(kp+kz)?kp+kz:kp+'_walk';}}   /* 家康の据える大筒: 据え → 溜め1 → 溜め2(撃つ1.5秒前) → 撃つ */
@@ -5717,7 +5723,7 @@ function useSkill0(u,kb){
     G.fence.max+=tkAdd;G.fence.hp+=tkAdd;u.rb=0;G.moat+=tkH;if(wz(u)>=3)G.sakuHalf=G.t+6;
     G.sakuKata=(G.sakuKata||0)+1;G.sakuNobi={t0:G.t,r:tkM0>0?tkM0/G.fence.max:0};   /* 耐久の棒が金に光って伸びる(1.2秒) */
     /* 知らせ(2026-12-10 ユーザーの指摘「大工のスキルが分かりづらい」): 強くなった事と、どれだけかを出す。効き目と数字は前のまま */
-    ring(W/2,FENCE_Y,150,'#e8c98a');for(i=0;i<5;i++)thud(W/2-88+i*44,FENCE_Y-4,i*.06);txt(W/2,FENCE_Y-30,'柵を固めた 耐久+'+Math.round(tkAdd),'#ffe08a',true);txt(W/2,FENCE_Y-12,'堀を'+(tkH>1?'2段':'')+'深くした','#9fd8ff');
+    ring(W/2,FENCE_Y,150,'#e8c98a');for(i=0;i<5;i++)thud(W/2-88+i*44,FENCE_Y-4,i*.06);txt(W/2,FENCE_Y-50,'柵を固めた 耐久+'+Math.round(tkAdd),'#ffe08a',true);txt(W/2,FENCE_Y-12,'堀を'+(tkH>1?'2段':'')+'深くした','#9fd8ff');
     if(perk(u,1))summon('yagura',UY-400,30);
     if(wz(u)>=4){G.jingamaeT=G.t+OKU4.daiku.t;txt(W/2,FENCE_Y+40,'陣構え','#ffe08a');}   /* 四段 陣構え */
   }else if(u.type==='ishiku'){   /* 野面積み: 柵を一度に大きく積み直す。壊れていれば、その場で建て直す */
@@ -5726,7 +5732,7 @@ function useSkill0(u,kb){
     if(!(G.fence.hp>0)){if(wz(u)>=3&&!G.ishiMg3){G.ishiMg3=1;G.fence.max*=1+ISHI.mg3;}nzM=G.fence.max*Math.min(1,ISHI.tate*kb);G.fence.hp=nzM;
       for(i=0;i<NSLOT;i++){var rbU=G.units[i];if(rbU&&rbU.type==='daiku')rbU.rb=0;}   /* 建て直しは先に動いた方の1回 */
       txt(W/2,FENCE_Y-30,'野面積み 柵を建て直した','#ffe08a',true);}
-    else{var nzK=ISHI.kata*(1+ISHI.kataL*u.lvl)*(daikuIru()?ISHI.daiku:1)*kb;G.fence.max+=nzK;nzM=Math.min(G.fence.max-G.fence.hp,nzA+nzK);G.fence.hp+=nzM;txt(W/2,FENCE_Y-30,'野面積み 耐久+'+Math.round(nzM),'#ffe08a',true);}   /* kata: 積むたびに耐久の上限も増える(大工の突貫工事と同じ形の数) */
+    else{var nzK=ISHI.kata*(1+ISHI.kataL*u.lvl)*(daikuIru()?ISHI.daiku:1)*kb;G.sakuNobi={t0:G.t,r:G.fence.max/(G.fence.max+nzK)};G.ishiKazu=(G.ishiKazu||0)+1;G.ishiBun=(G.ishiBun||0)+nzK;G.fence.max+=nzK;nzM=Math.min(G.fence.max-G.fence.hp,nzA+nzK);G.fence.hp+=nzM;txt(W/2,FENCE_Y-67,'野面積み 耐久+'+Math.round(nzM),'#ffe08a',true);}   /* kata: 積むたびに耐久の上限も増える(大工の突貫工事と同じ形の数) */
     ishikuXp(nzM);if(wz(u)>=2)u.neT=G.t+ISHI.mg2T;
     ring(W/2,FENCE_Y,150,'#d8d0b8');for(i=0;i<5;i++)thud(W/2-88+i*44,FENCE_Y-4,i*.06);
     if(wz(u)>=4)G.kenjoT=G.t+OKU4.ishi.t;   /* 四段 堅城 */
@@ -7959,7 +7965,7 @@ function showHome(){kokokuTorikesu();bgmKake('shiro');var kidoNow=bootTitle;   /
   if(tsutoOpen()){var T0=tsutoInit(),sm0=tsutoSumi(T0),hl=btn('htsuto','',function(){showTsuto(o,hl);});hl.setAttribute('aria-label','本日の務め');hl.appendChild(el('span','na','務め'));hl.appendChild(el('b',null,sm0+'/'+TSUTO_N));tsutoIriNuri(hl);if(!S.tsutoSeen)hl.classList.add('new');o.appendChild(hl);
     if(!S.tsutoIntro&&!kidoNow)showTsutoHajime(o,hl);}
   homeQuiet=false;
-  if(S.charm&&CHARM[S.charm]){var om=el('div','omaji');om.appendChild(el('span','chip midori','おまじない'));om.appendChild(document.createTextNode(CHARM[S.charm].name+'(次の戦いだけ、'+CHARM[S.charm].d+')'));o.appendChild(om);}
+  if(S.charm&&CHARM[S.charm]){var om=el('div','omaji'),oe=el('span','e'),oj=el('span','s',CHARM[S.charm].name);oe.appendChild(el('b',null,CHARM[S.charm].name.charAt(0)));oj.appendChild(el('i',null,CHARM[S.charm].d));om.appendChild(oe);om.appendChild(oj);o.appendChild(om);}
   /* 殿と家来: 全員を広場に */
   var nw=tenshuNiwa();o.appendChild(nw);niwaUgokasu(nw);   /* 57章 */
   if(tkH.niwa!=='none')nw.style.filter=tkH.niwa;   /* 夕方・夜は庭の家来の色も合わせる(img ではなく箱に掛ける。img のアニメ・drop-shadow とぶつけない) */
