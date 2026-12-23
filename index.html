@@ -4730,8 +4730,9 @@ function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('
   var mk=makeKazu(n,G.shura),mBai=G.shura?1.2:(mk>=KAMI2?1.45:1.2);
   if(kamiAri(n,G.shura)){var kt=tono();if(kt){kt.max*=mBai;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(mBai>1.3?'4割5分':'2割')+(G.fence.max>0||S.owned.indexOf('daiku')>=0?'上がり、柵が崩れにくくなった':'上がった'),kt?[kt]:null,1);}
   if(mk>=(G.shura?SHURA_KAMI:KAMI_YOWA_KAI)){var YW=G.shura?SHURA_YOWA:KAMI_YOWA,yw=YW[Math.min(YW.length,mk-(G.shura?SHURA_KAMI:KAMI_YOWA_KAI)+1)-1];G.hardH*=yw;G.hardA*=yw;G.totalHP*=yw;}   /* 2026-12-11 強さの波: 同じ戦に3回を越えて負け続けないように、3回続けて負けたら敵の体力と攻撃を 0.8 倍、4回で 0.6 倍、5回から 0.45 倍(知らせは神頼みの帯だけ) */
-  if(st.sokai){G.nextPick=SOKAI.pick0;G.pickGap=st.kazu[0]>SOKAI.kazu?SOKAI.gap:SOKAI.gap1;G.banner={s:'大軍来襲！',t:2.8,iro:'#ff9a6a'};setTimeout(function(){oto('taigunRaishu');},900);   /* 字は戦の前の画面の「大軍」の印と同じ朱 */}   /* 爽快な戦: 強化の間を詰め、戦の初めに帯を1回だけ */
-  if(S.helper&&(S.helpTut||0)<1)later(1,function(){if(G.mode==='play')coachTateru({k:'dai1'});});   /* お助けを連れた最初の戦い: 始まって1秒で台の案内 */
+  if(st.sokai){G.nextPick=SOKAI.pick0;G.pickGap=st.kazu[0]>SOKAI.kazu?SOKAI.gap:SOKAI.gap1;setTimeout(function(){oto('taigunRaishu');},900);}   /* 爽快な戦: 強化の間を詰める */
+  shiraseSaki(st.sokai?['taigun','nami1']:['nami1']);   /* 戦の初めの作字。爽快な戦は「大軍来襲！」の後に「第一波」。おまじない・神頼みなどの知らせは、その後に続く */
+  if(S.helper&&(S.helpTut||0)<1)later((st.sokai?4.4:2.6)*(isFast()?2:1),function(){if(G.mode==='play')coachTateru({k:'dai1'});});   /* お助けを連れた最初の戦い: 「第一波」の作字(始まって .6〜2.4秒。大軍の戦は 4.2秒まで)が引いてから台の案内 */
   hideAll();
 }
 var KAMI2=5;var KAMI_YOWA=[.8,.6,.45];
@@ -6191,7 +6192,7 @@ function spawn(type,x,y){
   if(kzA!==1||(G.st.hs&&!big)||shSp){var wk={};for(var wq in e.wm)wk[wq]=e.wm[wq];wk.atk=(wk.atk||1)*kzA;if(G.st.hs&&!big)wk.spd=(wk.spd||1)*G.st.hs;if(shSp)wk.spd=(wk.spd||1)*SHURA.spd;e.wm=wk;}   /* 修羅は兵の足も速い(武将・中ボスも) */   /* hs: その戦の兵の足の速さの倍(第51戦から先。体力を下げて短くした分、速く攻め寄せる) */
   G.enemies.push(e);
   if(type==='mid')shirase('shutsugen',G.st.mid,'が現れた',[e]);
-  if(type==='boss'){G.banner=null;oto('bushoRaishu');loadButai(b.img||'yoshimoto');G.bossIn={t:2.4,b:b,e:e,stamp:0};G.bossAlive=true;}   /* 武将は特別な場面で出る(中ボスは知らせの帯のまま) */
+  if(type==='boss'){G.banner=null;namiKesu();oto('bushoRaishu');loadButai(b.img||'yoshimoto');G.bossIn={t:2.4,b:b,e:e,stamp:0};G.bossAlive=true;}   /* 武将は特別な場面で出る(中ボスは知らせの帯のまま) */
   return e;
 }
 function nearestUnit(x,y){
@@ -6264,7 +6265,7 @@ function update(dt){
   if(G.queue.length){
     if(G.queue[0]==='gap'){
       G.gapT+=dt;
-      if(G.enemies.length<=(G.st.pace?G.st.pace.gap:8)||G.gapT>25){G.queue.shift();G.gapT=0;G.wave++;G.spawnT=2;oto('nami');G.banner={s:'第'+G.wave+'波',t:2.2,small:true};if(G.st.kuruma){G.kuruma=(G.wave-1)%3;G.banner.s+=' 車懸り・'+['左','真ん中','右'][G.kuruma]+'から';if(G.wave>1)shirase('kuruma',['左','真ん中','右'][G.kuruma]+'から','敵が攻め寄せる');}}   /* 車懸り: 波ごとに敵の出る筋を回す */
+      if(G.enemies.length<=(G.st.pace?G.st.pace.gap:8)||G.gapT>25){G.queue.shift();G.gapT=0;G.wave++;G.spawnT=2;oto('nami');shiraseSaki(['nami'+G.wave]);if(G.st.kuruma){G.kuruma=(G.wave-1)%3;if(G.wave>1)shirase('kuruma',['左','真ん中','右'][G.kuruma]+'から','敵が攻め寄せる');}}   /* 作字「第○波」を先に、車懸りの戦は続けて作字「車懸り」と向き。車懸り: 波ごとに敵の出る筋を回す */
     }else{
       G.spawnT-=dt;
       if(G.spawnT<=0&&!((G.st.kazu||G.st.n>60)&&G.enemies.length>=(G.st.sokai?SOKAI.max:KAZU_MAX))){   /* 頭数を増やした戦と第61戦から先は、同時にいる敵を KAZU_MAX までにする(多いと iPhone の Safari で重くなるおそれ) */
@@ -9093,7 +9094,7 @@ function draw(){
     if(nine('boss_waku',16,52,328,14,[0,47,0,48],[0,15.7,0,16])){ctx.fillStyle=bcol;ctx.fillRect(31.3,56.6,297.4*bp,4.7);}else bar(40,55,W-80,7,bp,bcol);
     ot(bossE.type==='boss'?ET.boss.name:st.mid,180,59,'bold 9px '+GO,'#fff');}
   var ibd=itemButtons();
-  /* 波の帯(「第2波」など)。道具の札があっても無くても幅いっぱいに描き、字は画面の真ん中(ユーザーの指摘 2026-12-10「第2波の枠、文字がセンターからずれている」)。
+  /* 帯。2026-12-23 から「第○波」「大軍来襲！」は作字(shiraseSaki)になり、ここに出るのは技の説明の1行だけ。道具の札があっても無くても幅いっぱいに描き、字は画面の真ん中(ユーザーの指摘 2026-12-10「第2波の枠、文字がセンターからずれている」)。
      道具が2つ以上あると札(y=76 から 42 ずつ下)が帯(y=150〜190)に掛かるので、帯は札より先に描いて札を前に出し、札がある時は字の幅を左右 56 ずつ空けて札に潜らせない */
   if(G.banner&&!G.shirase){ctx.textAlign='center';ctx.textBaseline='middle';if(!nine('shirase_obi',0,150,W,40,[0,172,0,155],[0,57.3,0,51.7])){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(0,150,W,40);}ctx.fillStyle=G.banner.iro||(G.banner.small?'#9ff0ff':'#ff9ad8');ctx.font='bold '+(G.banner.small?14:18)+'px '+GO;ctx.fillText(G.banner.s,W/2,171,W-(ibd.length?112:16));}
   for(var bi=0;bi<ibd.length;bi++){var ib=ibd[bi],iau=!!ITEMS[ib.k].auto,iok=iau?!G.autoRev:G.used<BAG_MAX,iim=IMG['ui_item_'+ib.k];
@@ -9487,10 +9488,19 @@ var SHIRASE={
   hyoro:       {m:['o_hyourouzeme'],ji:'兵糧攻め',  c:'255,214,90'},    /* 秀吉の兵糧攻めの前触れ(2026-12-11 作字) */
   toitsu:      {m:['o_tenkaittou'],ji:'天下一統',  c:'255,120,90'},    /* 信長の天下一統(2026-12-11 作字) */   /* 三成の鶴翼の陣(2026-12-11) */
   kakari:      {m:[],ji:'懸かれ',                   c:'255,120,80'},    /* 豊久が兵の足を速める(字のまま) */   /* 謙信が殿へ斬り込む(作字しない。字のまま) */
+  taigun:      {m:['daiji_taigun'],ji:'大軍来襲！',  c:'255,120,80'},   /* 爽快な戦の初め */
   kiwami:      {m:['daiji_kiwami'],                 c:'255,214,90'}    /* 型の極み */
 },SHIRASE_T={iri:.3,owari:1.8,kie:.3,y:.2,h:48};
-['daiji_chinori','daiji_kasei','daiji_kamidanomi','daiji_omamori','daiji_shutsugen','daiji_rojo','daiji_hakarigoto','daiji_saiki','daiji_kakare','daiji_kiwami'].forEach(function(k){if(IMG['moji_'+k])return;var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
+['daiji_chinori','daiji_kasei','daiji_kamidanomi','daiji_omamori','daiji_shutsugen','daiji_rojo','daiji_hakarigoto','daiji_saiki','daiji_kakare','daiji_kiwami','daiji_taigun','daiji_nami1','daiji_nami2','daiji_nami3','daiji_nami4','daiji_nami5','daiji_nami6','daiji_nami7','daiji_nami8','daiji_nami9'].forEach(function(k){if(IMG['moji_'+k])return;var im=new Image();im.src='img/moji/'+k+'.png';IMG['moji_'+k]=im;});
 /* k=SHIRASE の名、dare=誰に(金の字)、nani=何が起きたか(白の字)、mato=場で光らせる相手の配列、hp=1 なら添える文の頭にハートの印 */
+/* 波の作字(2026-12-23 ユーザーの注文「戦中の第1波とかの表記も」「帯なしで大きく」)。nami1〜9。絵が無い時は字の「第○波」 */
+for(var nmi=1;nmi<=9;nmi++)SHIRASE['nami'+nmi]={m:['daiji_nami'+nmi],ji:'第'+nmi+'波',c:'150,205,255'};
+/* 波と大軍の作字は、待っている知らせより先に出す(後に回すと、波が替わってから遅れて出るため)。出ている知らせは途中で切らない */
+function shiraseSaki(ks){if(!G)return;if(!G.shiraseQ)G.shiraseQ=[];var c=G.shirase,mae=c&&c.t<0,q=ks.filter(function(k){return SHIRASE[k];}).map(function(k){return {k:k,dare:'',nani:'',mato:null,hp:false,n:1,t:0};});if(!q.length)return;
+  if(c&&!mae){G.shiraseQ=q.concat(G.shiraseQ);return;}
+  var t0=mae?c.t:(G.t<.2?-.6:0);if(mae){c.t=0;q.push(c);}q[0].t=t0;G.shirase=q.shift();G.shiraseQ=q.concat(G.shiraseQ);}
+/* 武将が現れる時は、まだ出ている・待っている波の作字を片付ける(前は帯を消していた) */
+function namiKesu(){var na=function(o){return /^nami\d/.test(o.k);};if(G.shiraseQ)G.shiraseQ=G.shiraseQ.filter(function(o){return !na(o);});if(G.shirase&&na(G.shirase))G.shirase=(G.shiraseQ||[]).shift()||null;}
 function shirase(k,dare,nani,mato,hp){if(!G||!SHIRASE[k])return;if(!G.shiraseQ)G.shiraseQ=[];var c=G.shirase,i;
   if(c&&c.k===k){c.n++;c.dare=dare||'';c.nani=nani||'';c.mato=mato||c.mato;if(c.t>SHIRASE_T.iri)c.t=SHIRASE_T.iri;c.bump=0;return;}
   for(i=0;i<G.shiraseQ.length;i++)if(G.shiraseQ[i].k===k){G.shiraseQ[i].n++;G.shiraseQ[i].dare=dare||'';G.shiraseQ[i].nani=nani||'';return;}
