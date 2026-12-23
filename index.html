@@ -4059,7 +4059,7 @@ function daikuIru(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='da
    数は sim で合わせた(2026-12-18。第41〜100戦の記録6通りから1回ずつ、3回測った平均で「柵が一度も破られずに終わる戦の割合」が 石工だけ 約20%・大工だけ 約24%・両方 約30%。
    案の数(上限なし・上限の増えなし・積み直し3割)では 石工だけ 1% だった。tools/sim.js の SAKUWARI で測れる) */
 var ISHI={ue:.15,kata:500,kataL:.05,ne:.75,ne7:.65,nz:.5,nzL:.003,daiku:.5,tate:.8,tame:8,fm:250,tsubu:3,tsubuT:.6,nega:8,mg1:1.3,mg2:.8,mg2T:6,mg3:.1,nibu:.3,nibuR:.6,neMamo:.75};   /* 2026-12-21 後ろの席1つに見合うまで強めた: nibuR 届く敵(武将のほか)の足をいつも鈍らせる / neMamo 根固め(Lv5)で、柵が破られている間の味方の受ける痛手の倍。持つ人と持たない人の勝ちの差 平均 -10.2(最悪 -38)→ +0.5(最悪 -32) */   /* 2026-12-19 数合わせ: 柵が破られた後の勝ちが大工より低かった(48% と 68%)ので、破られている間の溜まりを2倍→8倍、建て直す量を6割→8割に(大工は5秒で8割)。sim の SAKUWARI で石工だけ・大工だけの勝ちがそろう */
-function ishikuNe(){var r=1;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u))r=Math.min(r,(perk(u,2)?ISHI.ne7:ISHI.ne)*(wz(u)>=2&&u.neT>G.t?ISHI.mg2:1));}return r;}
+function ishikuNe(){var r=1;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u))r=Math.min(r,1-(1-(perk(u,2)?ISHI.ne7:ISHI.ne)*(wz(u)>=2&&u.neT>G.t?ISHI.mg2:1))*Math.min(1,naoshiDan()));}return r;}
 function ishikuXp(v){if(!(v>0))return;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u))gainXp(u,v*.006*SODATE.ishiku/Math.max(1,u.lvl));}}   /* 大工の「直した量×.006×SODATE÷段」と同じ物差し */
 function ishikuKuzure(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u)&&perk(u,1)){G.negaT=G.t+ISHI.nega;txt(W/2,FENCE_Y-34,'残った石垣が味方を守る','#d8d0b8');return;}}}   /* 根固め(Lv5) */
 /* 柵に痛手。v=その敵の攻め、bai=倍。tataki=近くで叩いた(削れる音を鳴らす。飛び道具は sakuDome が別の音を絞って鳴らす) */
@@ -4071,13 +4071,18 @@ function ishikuKuzure(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==
    第14〜40戦: 柵の耐久は城の画面の数のとおりに効く(割り引き無し)。wari=敵が柵に与える痛手の割。小さくするほど、柵の段の差が勝ちに出る / nai=柵を直す家来(大工・石工)が場にいない間、wari にさらに掛ける倍(家来は運で決まるので、出なかっただけで負けないように)
      sakuUe=柵が1秒に受ける痛手の上限 / tate・tateW=大工が建て直す秒と割合 / kata=技で固める量(城の柵の耐久の割合)、kataM=その混ぜ具合(1=全部この量、0=前の決まった量)
      tai=敵の体力 / namiT・namiK=波ごとの敵の体力・攻めの倍、namiTM・namiKM=その効き具合
+   2026-12-23 もう一段(本人の声「まだ難易度物足りない。負ける気がしない」「柵も破られない」。ディレクションの決め): 第14〜40戦で、城の柵の段の差を大きくした
+     dan=柵の段が上がるほど削れにくくする(削れ × 柵の段^-dan) / miau=その戦に見合う柵の段
+     大工・石工の直し・固め・建て直し・根石は、(柵の段÷miau)の naoG 乗に比例する。見合う段で1倍。柵が見合う段より低い時は naoL 乗(第31〜38戦は naoL を小さくして、低い柵でも大工・石工を連れて損をしないようにした)
+     naiG=大工も石工もいない時の助け(nai)も、柵が低いほど小さくする強さ
+     kerai は、第41戦から先は keraiD。第24・39・40戦は軽すぎたので、敵の体力と dan で別に重くしてある
    第38〜41戦で、大工・石工・波の倍を少しずつ元へ戻す。第41戦から先は、決まりの分だけ楽になるので敵の体力を ato 倍にして前の重さに合わせた */
-var HIYARI={kara:14,made:40,mato:3,kerai:.55,ue:.25,ato:1.08,
-  wari:[[14,.005],[16,.0095],[26,.0095],[31,.006],[37,.006],[39,.0105],[40,.03],[41,.2]],nai:[[16,.2],[18,.07],[26,.07],[28,.15],[31,.25],[38,.35],[41,1]],
-  sakuUe:[[37,.4],[40,.12],[41,.05]],
+var HIYARI={kara:14,made:40,mato:3,kerai:[[14,.55],[20,.85],[23,.85],[24,1.1],[25,.85],[37,.85],[38,.775],[39,.8],[40,.8],[41,.55]],keraiD:.55,naiG:2.2,dan:[[14,0],[20,1.3],[23,1.3],[24,4],[25,1.3],[26,1.3],[28,1.75],[37,1.75],[38,1.3667],[39,3.6],[40,3.6],[41,0]],miau:[[16,1],[20,2],[24,2],[28,3]],naoG:[[14,1],[28,1],[31,.6],[38,.6],[41,0]],naoL:[[14,1],[28,1],[31,.25],[34,.2],[37,0],[41,0]],ue:.25,ato:1.08,
+  wari:[[14,.005],[16,.0095],[18,.02],[20,.0475],[23,.049],[24,.08],[25,.05],[26,.052],[28,.06],[31,.04],[37,.044],[38,.045],[39,.09],[40,.09],[41,.2]],nai:[[16,.2],[18,.05],[23,.028],[24,.012],[25,.018],[26,.02],[28,.045],[29,.016],[30,.018],[31,.08],[34,.07],[37,.1],[38,.11],[39,.08],[40,.08],[41,1]],
+  sakuUe:[[37,.4],[39,.2133],[40,.3],[41,.05]],
   tate:[[38,10],[40,8],[41,3]],tateW:[[38,.4],[40,.6],[41,1]],kata:.4,kataM:[[38,1],[40,.6],[41,0]],
-  tai:[[15,1],[16,.95],[17,1],[18,.87],[19,.9],[20,.86],[21,.76],[22,1],[23,.96],[24,.88],[25,.71],[26,.9],[27,1.06],[28,1.1],[30,1.12],[31,1.1],[33,1.08],[36,1.05],[37,1.06],[38,1.27],[39,1.2],[40,1.32],[41,1.08]],
-  namiT:[1,1.05,1.15,1.4,1.9,2.4],namiTM:[[14,.2],[21,1],[39,1],[40,.8],[41,0]],namiK:[.7,.7,.7,.7,.75,.8],namiKM:[[38,1],[39,.3],[40,.2],[41,0]]};
+  tai:[[15,1],[16,.95],[17,1],[18,.82],[19,.86],[20,.82],[21,.74],[22,1],[23,.89],[24,1.38],[25,.93],[26,1.04],[27,1.21],[28,1.18],[29,1.37],[30,1.36],[31,1.05],[32,1.17],[33,1.26],[34,1.21],[35,1.21],[36,1.2],[37,1.1],[38,1.29],[39,2.0],[40,1.6],[41,1.08]],
+  namiT:[1,1.05,1.15,1.4,1.9,2.4],namiTM:[[14,.2],[21,1],[39,1],[40,.8],[41,0]],namiK:[.7,.7,.7,.7,.75,.8],namiKM:[[23,1.0],[24,.4],[25,1.0],[38,1],[39,.2],[40,.1],[41,0]]};
 function hiyariKimari(){return !!G&&!G.shura&&G.st.n>=HIYARI.kara;}   /* 狙い直しと1秒の上限 */
 function hiyariOn(){return hiyariKimari()&&G.st.n<=HIYARI.made;}   /* 第14〜40戦の数 */
 function hiyariSaka(k){var v=HIYARI[k],n=G.st.n,i;for(i=1;i<v.length;i++)if(n<=v[i][0]){var a=v[i-1],b=v[i];return a[1]+(b[1]-a[1])*Math.max(0,n-a[0])/(b[0]-a[0]);}return v[v.length-1][1];}
@@ -4085,12 +4090,18 @@ function hiyariV(k,d){return hiyariOn()?hiyariSaka(k):d;}
 function hiyariNami(k){if(!hiyariOn())return 1;var t=HIYARI[k];return 1+(t[Math.min(G.wave,t.length)-1]-1)*hiyariSaka(k+'M');}
 function hiyariTai(){return !hiyariKimari()?1:hiyariOn()?hiyariSaka('tai'):HIYARI.ato;}
 function sakuKataRyo(){if(!hiyariOn()||!(S.fence>0))return SAKU_UKE.kata;var m=hiyariSaka('kataM');return m*fenceHp(S.fence)*HIYARI.kata+(1-m)*SAKU_UKE.kata;}   /* 大工・石工の技で足す耐久の元 */
+function sakuDanKoi(){return hiyariOn()&&S.fence>1?Math.pow(S.fence,-hiyariSaka('dan')):1;}
+/* 大工・石工の直しと固めの倍(HIYARI の naoG・naoL)。見合う段で1、低いと小さく、上げるほど大きい */
+function miauWari(){return Math.max(.5,S.fence)/hiyariSaka('miau');}
+function naoshiDan(){if(!hiyariOn())return 1;var r=miauWari();return Math.pow(r,hiyariSaka(r<1?'naoL':'naoG'));}
+function tateDo(v){return Math.min(Math.max(v,.95),v*naoshiDan());}   /* 建て直す割合。満たんは越えない */
+function tateMoto(v,bai){return hiyariOn()&&S.fence>0?fenceHp(S.fence)*(bai||1):v;}   /* 大工・石工が建てる耐久の元。城に柵がある時は、その柵の耐久から */
 /* 柵を直す家来が場にいない間、柵の削れを抑える倍 */
-function naoshiNai(){if(!hiyariOn())return 1;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&(u.type==='daiku'||u.type==='ishiku'))return 1;}return hiyariSaka('nai');}
+function naoshiNai(){if(!hiyariOn())return 1;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&(u.type==='daiku'||u.type==='ishiku'))return 1;}return Math.min(1,hiyariSaka('nai')/Math.pow(miauWari(),hiyariSaka('naoG')*HIYARI.naiG));}
 function hiyariYabu(){return hiyariKimari()&&G.fence.max>0&&!(G.fence.hp>0);}   /* 柵が破られている間 */
 /* 殿が受ける痛手を、1秒あたり体力の HIYARI.ue までに抑える */
 function tonoUe(u,v){if(u.type!=='tono'||!hiyariKimari())return v;var k=u.max*HIYARI.ue,q=G.tonoTm;if(!q)q=G.tonoTm={v:0,t:G.t};q.v=Math.max(0,q.v-(G.t-q.t)*k);q.t=G.t;v=Math.max(0,Math.min(v,k-q.v));q.v+=v;return v;}
-function sakuIta(v,bai,tataki){if(!(G.fence.hp>0))return;var fu=SAKU_UKE.oo0+SAKU_UKE.ooN*G.st.n,sn=G.st.n>=SAKU_SUNAO.kara||hiyariOn(),hi=(G.sakuMoto||(G.sakuMoto=G.fence.max))/fu;var d0=v*hiyariV('wari',SAKU_UKE.wari)*naoshiNai()*(bai||1)*sakuNami()*(sn?1:Math.pow(hi,hi<1?SAKU_UKE.ooS:SAKU_UKE.oo)),kb=Math.min(G.sakuHalf>G.t?.5:1,niouSaku()),ik=ishikuNe(),d=d0*Math.min(kb,ik);if(ik<kb)ishikuXp(d0*(kb-ik));   /* 石工の根石も「強い方だけ」 */
+function sakuIta(v,bai,tataki){if(!(G.fence.hp>0))return;var fu=SAKU_UKE.oo0+SAKU_UKE.ooN*G.st.n,sn=G.st.n>=SAKU_SUNAO.kara||hiyariOn(),hi=(G.sakuMoto||(G.sakuMoto=G.fence.max))/fu;var d0=v*hiyariV('wari',SAKU_UKE.wari)*naoshiNai()*sakuDanKoi()*(bai||1)*sakuNami()*(sn?1:Math.pow(hi,hi<1?SAKU_UKE.ooS:SAKU_UKE.oo)),kb=Math.min(G.sakuHalf>G.t?.5:1,niouSaku()),ik=ishikuNe(),d=d0*Math.min(kb,ik);if(ik<kb)ishikuXp(d0*(kb-ik));   /* 石工の根石も「強い方だけ」 */
   var uw=0;SAKU_UKE.ue.forEach(function(q){if(G.st.n>=(G.shura?Math.min(q[0],SAKU_SHURA_UE):q[0]))uw=q[1];});   /* 修羅は大工の押さえを第31戦から(SAKU_SHURA_UE) */
   var uk=daikuIru()?uw:(uw>0&&ik<1?ISHI.ue:0);   /* 大工がいれば大工の上限。石工だけの時は、石工の上限(2026-12-18 sim で合わせて足した) */
   if(G.kami&&(uk===0||uk>KAMI_SAKU))uk=KAMI_SAKU;   /* 神頼みの間は、大工がいなくても上限 KAMI_SAKU(ふつうも修羅も。2026-12-20 ディレクションの決め。本人の声「柵を破られて負ける」に、殿の体力だけでは効かないため) */
@@ -5751,7 +5762,7 @@ function useSkill0(u,kb){
       for(var q3=0;q3<best.l.length;q3++){var e3=best.l[q3];if(e3.hp<=0)continue;var o3=atkOf(u,e3);spark(e3.x,e3.y-e3.r*.3,'#ffe9a8');hit(e3,o3.a*tw3,u,o3.good);if(n3===tn3-1&&perk(u,2)&&e3.hp>0)ignite(e3,u,o3.a*.3,4);
         if(n3===2&&wz(u)>=4&&q3<OKU4.teppo.n)blast(u,e3,o3.a*tw3*OKU4.teppo.a,OKU4.teppo.r);}});})(k3);   /* 四段 大筒並み: 3発目は当たった所で爆ぜる(1発で4か所まで) */
   }else if(u.type==='daiku'){
-    var tkAdd=sakuKataRyo()*(wz(u)>=1?1.5:1)*(1+SAKU_UKE.kataL*u.lvl)*kb,tkM0=G.fence.max,tkH=wz(u)>=2?2:1;
+    var tkAdd=sakuKataRyo()*(wz(u)>=1?1.5:1)*(1+SAKU_UKE.kataL*u.lvl)*kb*naoshiDan(),tkM0=G.fence.max,tkH=wz(u)>=2?2:1;
     G.fence.max+=tkAdd;G.fence.hp+=tkAdd;u.rb=0;G.moat+=tkH;if(wz(u)>=3)G.sakuHalf=G.t+6;
     G.sakuKata=(G.sakuKata||0)+1;G.sakuNobi={t0:G.t,r:tkM0>0?tkM0/G.fence.max:0};   /* 耐久の棒が金に光って伸びる(1.2秒) */
     /* 知らせ(2026-12-10 ユーザーの指摘「大工のスキルが分かりづらい」): 強くなった事と、どれだけかを出す。効き目と数字は前のまま */
@@ -5759,12 +5770,12 @@ function useSkill0(u,kb){
     if(perk(u,1))summon('yagura',UY-400,30);
     if(wz(u)>=4){G.jingamaeT=G.t+OKU4.daiku.t;txt(W/2,FENCE_Y+40,'陣構え','#ffe08a');}   /* 四段 陣構え */
   }else if(u.type==='ishiku'){   /* 野面積み: 柵を一度に大きく積み直す。壊れていれば、その場で建て直す */
-    var nzA=G.fence.max*(ISHI.nz+ISHI.nzL*u.lvl)*u.pow*(wz(u)>=1?ISHI.mg1:1)*(daikuIru()?ISHI.daiku:1)*kb,nzM;
-    if(G.fence.max<=0){G.fence.max=ISHI.fm;G.fence.hp=0;}
-    if(!(G.fence.hp>0)){if(wz(u)>=3&&!G.ishiMg3){G.ishiMg3=1;G.fence.max*=1+ISHI.mg3;}nzM=G.fence.max*Math.min(1,ISHI.tate*kb);G.fence.hp=nzM;
+    var nzA=G.fence.max*(ISHI.nz+ISHI.nzL*u.lvl)*u.pow*(wz(u)>=1?ISHI.mg1:1)*(daikuIru()?ISHI.daiku:1)*kb*naoshiDan(),nzM;
+    if(G.fence.max<=0){G.fence.max=tateMoto(ISHI.fm);G.fence.hp=0;}
+    if(!(G.fence.hp>0)){if(wz(u)>=3&&!G.ishiMg3){G.ishiMg3=1;G.fence.max*=1+ISHI.mg3;}nzM=G.fence.max*Math.min(1,tateDo(ISHI.tate)*kb);G.fence.hp=nzM;
       for(i=0;i<NSLOT;i++){var rbU=G.units[i];if(rbU&&rbU.type==='daiku')rbU.rb=0;}   /* 建て直しは先に動いた方の1回 */
       txt(W/2,FENCE_Y-30,'野面積み 柵を建て直した','#ffe08a',true);}
-    else{var nzK=ISHI.kata*(sakuKataRyo()/SAKU_UKE.kata)*(1+ISHI.kataL*u.lvl)*(daikuIru()?ISHI.daiku:1)*kb;G.sakuNobi={t0:G.t,r:G.fence.max/(G.fence.max+nzK)};G.ishiKazu=(G.ishiKazu||0)+1;G.ishiBun=(G.ishiBun||0)+nzK;G.fence.max+=nzK;nzM=Math.min(G.fence.max-G.fence.hp,nzA+nzK);G.fence.hp+=nzM;txt(W/2,FENCE_Y-67,'野面積み 耐久+'+Math.round(nzM),'#ffe08a',true);}   /* kata: 積むたびに耐久の上限も増える(大工の突貫工事と同じ形の数) */
+    else{var nzK=ISHI.kata*(sakuKataRyo()/SAKU_UKE.kata)*(1+ISHI.kataL*u.lvl)*(daikuIru()?ISHI.daiku:1)*kb*naoshiDan();G.sakuNobi={t0:G.t,r:G.fence.max/(G.fence.max+nzK)};G.ishiKazu=(G.ishiKazu||0)+1;G.ishiBun=(G.ishiBun||0)+nzK;G.fence.max+=nzK;nzM=Math.min(G.fence.max-G.fence.hp,nzA+nzK);G.fence.hp+=nzM;txt(W/2,FENCE_Y-67,'野面積み 耐久+'+Math.round(nzM),'#ffe08a',true);}   /* kata: 積むたびに耐久の上限も増える(大工の突貫工事と同じ形の数) */
     ishikuXp(nzM);if(wz(u)>=2)u.neT=G.t+ISHI.mg2T;
     ring(W/2,FENCE_Y,150,'#d8d0b8');for(i=0;i<5;i++)thud(W/2-88+i*44,FENCE_Y-4,i*.06);
     if(wz(u)>=4)G.kenjoT=G.t+OKU4.ishi.t;   /* 四段 堅城 */
@@ -6237,7 +6248,7 @@ function nearestUnit(x,y){
 var HAJIME={n:41,bai:.5,t0:30,t1:45,too1:2,osoi:.6,ato:1};   /* osoi: 第1波の前から6割は、遠くを撃つ兵を出さない(家来がそろう前に、弓の矢で殿が倒れるのを防ぐ。2026-12-11 ディレクションの決め) */   /* ato: 初めの後も、殿が遠くから撃たれる痛手はこの倍(第41戦から。2026-12-11 詰まりが残ったための決めの3つ目) */
 function hajimeMamori(tg,d){if(!tg||tg.type!=='tono'||!G.st||G.st.n<HAJIME.n)return d;if(G.t>=HAJIME.t1)return d*HAJIME.ato;var k=G.t<=HAJIME.t0?0:(G.t-HAJIME.t0)/(HAJIME.t1-HAJIME.t0);return d*(HAJIME.bai+(HAJIME.ato-HAJIME.bai)*k);}
 function ishikuMamo(){if(G.fence.hp>0)return 1;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u)&&perk(u,1))return ISHI.neMamo;}return 1;}   /* 石工の根固め(Lv5): 柵が破られている間、残った石垣が味方の受ける痛手を減らす */
-function hurtUnit(u,v){v*=ishikuMamo();if(u.type!=='tono'&&hiyariYabu())v*=HIYARI.kerai;
+function hurtUnit(u,v){v*=ishikuMamo();if(u.type!=='tono'&&hiyariYabu())v*=hiyariV('kerai',HIYARI.keraiD);
   if(u.hp<=0)return;if(u.type==='tono')oto('tonoItade');
   if(u.type==='ashigaru')v*=perk(u,2)?.64:(perk(u,0)?.8:1);
   if(u.type==='sohei'){if(perk(u,0))v*=.8;if(u.niouT>0)v*=u.niouW;}
@@ -6323,13 +6334,13 @@ function update(dt){
       else if(perk(u,1))for(j=0;j<5;j++){var nh=G.units[j];if(alive(nh))nh.hp=Math.min(nh.max,nh.hp+nh.max*.015*dt);}
       if(u.niouT<=0&&wz(u)>=3){var ns=G.fence.hp>0;ring(ns?W/2:u.x,ns?FENCE_Y-20:u.y,160,'#ffd84a');G.shake=.2;var nl=ns?sakuMae().map(function(q){return {e:q};}):inRange(u.x,u.y,160);for(j=0;j<nl.length;j++){var no=atkOf(u,nl[j].e);thud(nl[j].e.x,nl[j].e.y-nl[j].e.r*.4,Math.min(.3,j*.02));hit(nl[j].e,no.a*8,u,no.good);}}}
     if(u.type==='daiku'){
-      var fm=perk(u,2)?375:250;G.thorn=perk(u,0)?10*G.hpMul/1.75*u.atkMul:0;
+      var fm=tateMoto(perk(u,2)?375:250,perk(u,2)?1.5:1);G.thorn=perk(u,0)?10*G.hpMul/1.75*u.atkMul:0;
       if(G.fence.max<fm){if(G.fence.max<=0)txt(W/2,FENCE_Y-14,'柵を建てた','#e8c98a',true);G.fence.hp+=fm-G.fence.max;G.fence.max=fm;}
-      else if(G.fence.hp<=0){u.rb+=dt*u.spd;if(u.rb>=hiyariV('tate',SAKU_UKE.tate)){u.rb=0;G.fence.hp=G.fence.max*hiyariV('tateW',SAKU_UKE.tateW);u.atkT=.4;txt(W/2,FENCE_Y-14,G.sakuKata?'柵を建て直した(固めた分は残る)':'柵を建て直した','#e8c98a',true);}}
-      else if(G.fence.hp<G.fence.max){var fq=SAKU_UKE.nao*u.lvl*u.pow*u.spd*backF()*dt,fr=Math.min(G.fence.max-G.fence.hp,fq);G.fence.hp+=fr;gainXp(u,.006*u.pow*u.spd*backF()*dt*(fr/fq)*SODATE.daiku);}   /* 大工の技は支える働きの限りの外(2026-12-11 ディレクションの決め。柵を直すだけで、ほかを強くしないため) */
+      else if(G.fence.hp<=0){u.rb+=dt*u.spd;if(u.rb>=hiyariV('tate',SAKU_UKE.tate)){u.rb=0;G.fence.hp=G.fence.max*tateDo(hiyariV('tateW',SAKU_UKE.tateW));u.atkT=.4;txt(W/2,FENCE_Y-14,G.sakuKata?'柵を建て直した(固めた分は残る)':'柵を建て直した','#e8c98a',true);}}
+      else if(G.fence.hp<G.fence.max){var fq=SAKU_UKE.nao*u.lvl*u.pow*u.spd*backF()*dt*naoshiDan(),fr=Math.min(G.fence.max-G.fence.hp,fq);G.fence.hp+=fr;gainXp(u,.006*u.pow*u.spd*backF()*dt*(fr/fq)*SODATE.daiku);}   /* 大工の技は支える働きの限りの外(2026-12-11 ディレクションの決め。柵を直すだけで、ほかを強くしないため) */
     }
     if(u.type==='ishiku'){   /* 石工: 柵が無ければ建てる(大工と同じ。両方いても1回)。直し続けはしない。柵が壊れている間は技が早く溜まる。根固めの間は柵の所の敵の足を鈍らせる */
-      if(G.fence.max<ISHI.fm){if(G.fence.max<=0)txt(W/2,FENCE_Y-14,'柵を建てた','#e8c98a',true);G.fence.hp+=ISHI.fm-G.fence.max;G.fence.max=ISHI.fm;}
+      var ifm=tateMoto(ISHI.fm);if(G.fence.max<ifm){if(G.fence.max<=0)txt(W/2,FENCE_Y-14,'柵を建てた','#e8c98a',true);G.fence.hp+=ifm-G.fence.max;G.fence.max=ifm;}
       if(!(G.fence.hp>0)&&u.sk>0)u.sk-=dt*skRate(u)*(ISHI.tame-1);
       for(var ig=inRange(u.x,u.y,ISHI.nibuR/u.b.range*rangeOf(u)),igi=0;igi<ig.length;igi++)if(ig[igi].e.type!=='boss')ig[igi].e.slowT=Math.max(ig[igi].e.slowT,ISHI.nibu);
       if(G.negaT>G.t)for(var ngi=0;ngi<G.enemies.length;ngi++){var nge=G.enemies[ngi];if(nge.hp>0&&nge.type!=='boss'&&nge.y>FENCE_Y-NIOU.mae&&nge.y<FENCE_Y+60)nge.slowT=Math.max(nge.slowT,.3);}
