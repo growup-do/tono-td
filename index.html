@@ -4055,7 +4055,7 @@ function daikuIru(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='da
    ne=根石: いる間、柵の受ける痛手の倍(Lv7 穴太積みで ne7)。大工の技を磨いた守り・僧兵の仁王立ちと同じ「強い方だけ」の仲間(掛け合わせない)。
    nz・nzL=野面積みで一度に積み直す量(最大耐久の nz+nzL×段。上限は越えない)。daiku=大工がいる間の量の倍(大工が絶えず直しているため)。
    tate=壊れた柵を野面積みで建て直す割合(大工のように自動では建て直さない)。tame=柵が壊れている間の技の溜まりの速さの倍。fm=柵が無い時に建てる耐久(大工と同じ。両方いても1回)。
-   tsubu・tsubuT=石つぶて(Lv3)の痛手の倍・止める秒。nega=根固め(Lv5)で柵の所の敵の足を鈍らせる秒。mg1=技を磨く1段の量の倍、mg2・mg2T=2段の根石の倍と秒、mg3=3段で建て直した時に耐久の上限に足す割合(この戦で1回)。
+   tsubu・tsubuT=石つぶて(Lv3)の痛手の倍・止める秒。nega=根固め(Lv5)で柵の所の敵の足を鈍らせる秒。mg1=技を磨く1段の量の倍(札の「積み直し +30%」と同じく、戻す量・増える上限・建て直しの全部に掛かる。建て直しで満たんを越えた分は、戦の初めの柵の割合だけ上限に足す。2026-12-24)、mg2・mg2T=2段の根石の倍と秒、mg3=3段で建て直した時に耐久の上限に足す割合(この戦で1回)。
    数は sim で合わせた(2026-12-18。第41〜100戦の記録6通りから1回ずつ、3回測った平均で「柵が一度も破られずに終わる戦の割合」が 石工だけ 約20%・大工だけ 約24%・両方 約30%。
    案の数(上限なし・上限の増えなし・積み直し3割)では 石工だけ 1% だった。tools/sim.js の SAKUWARI で測れる) */
 var ISHI={ue:.15,kata:500,kataL:.05,ne:.75,ne7:.65,nz:.5,nzL:.003,daiku:.5,tate:.8,tame:8,fm:250,tsubu:3,tsubuT:.6,nega:8,mg1:1.3,mg2:.8,mg2T:6,mg3:.1,nibu:.3,nibuR:.6,neMamo:.75};   /* 2026-12-21 後ろの席1つに見合うまで強めた: nibuR 届く敵(武将のほか)の足をいつも鈍らせる / neMamo 根固め(Lv5)で、柵が破られている間の味方の受ける痛手の倍。持つ人と持たない人の勝ちの差 平均 -10.2(最悪 -38)→ +0.5(最悪 -32) */   /* 2026-12-19 数合わせ: 柵が破られた後の勝ちが大工より低かった(48% と 68%)ので、破られている間の溜まりを2倍→8倍、建て直す量を6割→8割に(大工は5秒で8割)。sim の SAKUWARI で石工だけ・大工だけの勝ちがそろう */
@@ -5770,12 +5770,12 @@ function useSkill0(u,kb){
     if(perk(u,1))summon('yagura',UY-400,30);
     if(wz(u)>=4){G.jingamaeT=G.t+OKU4.daiku.t;txt(W/2,FENCE_Y+40,'陣構え','#ffe08a');}   /* 四段 陣構え */
   }else if(u.type==='ishiku'){   /* 野面積み: 柵を一度に大きく積み直す。壊れていれば、その場で建て直す */
-    var nzA=G.fence.max*(ISHI.nz+ISHI.nzL*u.lvl)*u.pow*(wz(u)>=1?ISHI.mg1:1)*(daikuIru()?ISHI.daiku:1)*kb*naoshiDan(),nzM;
+    var nzB=u.pow*(wz(u)>=1?ISHI.mg1:1),nzA=G.fence.max*(ISHI.nz+ISHI.nzL*u.lvl)*nzB*(daikuIru()?ISHI.daiku:1)*kb*naoshiDan(),nzM;
     if(G.fence.max<=0){G.fence.max=tateMoto(ISHI.fm);G.fence.hp=0;}
-    if(!(G.fence.hp>0)){if(wz(u)>=3&&!G.ishiMg3){G.ishiMg3=1;G.fence.max*=1+ISHI.mg3;}nzM=G.fence.max*Math.min(1,tateDo(ISHI.tate)*kb);G.fence.hp=nzM;
+    if(!(G.fence.hp>0)){if(wz(u)>=3&&!G.ishiMg3){G.ishiMg3=1;G.fence.max*=1+ISHI.mg3;}var nzR=Math.min(1,tateDo(ISHI.tate)*kb)*nzB;if(nzR>1){var nzU=(nzR-1)*Math.min(G.fence.max,G.sakuMoto||tateMoto(ISHI.fm));G.fence.max+=nzU;G.ishiBun=(G.ishiBun||0)+nzU;nzM=G.fence.max;}else nzM=G.fence.max*nzR;G.fence.hp=nzM;
       for(i=0;i<NSLOT;i++){var rbU=G.units[i];if(rbU&&rbU.type==='daiku')rbU.rb=0;}   /* 建て直しは先に動いた方の1回 */
       txt(W/2,FENCE_Y-30,'野面積み 柵を建て直した','#ffe08a',true);}
-    else{var nzK=ISHI.kata*(sakuKataRyo()/SAKU_UKE.kata)*(1+ISHI.kataL*u.lvl)*(daikuIru()?ISHI.daiku:1)*kb*naoshiDan();G.sakuNobi={t0:G.t,r:G.fence.max/(G.fence.max+nzK)};G.ishiKazu=(G.ishiKazu||0)+1;G.ishiBun=(G.ishiBun||0)+nzK;G.fence.max+=nzK;nzM=Math.min(G.fence.max-G.fence.hp,nzA+nzK);G.fence.hp+=nzM;txt(W/2,FENCE_Y-67,'野面積み 耐久+'+Math.round(nzM),'#ffe08a',true);}   /* kata: 積むたびに耐久の上限も増える(大工の突貫工事と同じ形の数) */
+    else{var nzK=ISHI.kata*(sakuKataRyo()/SAKU_UKE.kata)*(1+ISHI.kataL*u.lvl)*nzB*(daikuIru()?ISHI.daiku:1)*kb*naoshiDan();G.sakuNobi={t0:G.t,r:G.fence.max/(G.fence.max+nzK)};G.ishiKazu=(G.ishiKazu||0)+1;G.ishiBun=(G.ishiBun||0)+nzK;G.fence.max+=nzK;nzM=Math.min(G.fence.max-G.fence.hp,nzA+nzK);G.fence.hp+=nzM;txt(W/2,FENCE_Y-67,'野面積み 耐久+'+Math.round(nzM),'#ffe08a',true);}   /* kata: 積むたびに耐久の上限も増える(大工の突貫工事と同じ形の数) */
     ishikuXp(nzM);if(wz(u)>=2)u.neT=G.t+ISHI.mg2T;
     ring(W/2,FENCE_Y,150,'#d8d0b8');for(i=0;i<5;i++)thud(W/2-88+i*44,FENCE_Y-4,i*.06);
     if(wz(u)>=4)G.kenjoT=G.t+OKU4.ishi.t;   /* 四段 堅城 */
