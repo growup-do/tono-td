@@ -5400,7 +5400,9 @@ function yamaKiku(n){var y=yamaIma();if(n<=40&&n<=(S.cleared||0))y=Math.min(y,AT
    2026-12-26 ディレクションの指摘(大工がいるかで差が付きすぎる・長い戦がある)で、体力と攻めの倍はすべて1に、痛手の倍は最大8から4までに下げた */
 function atoR(st){var a=ATO.t[st.n];return a&&a[2]||1;}
 function atoBai(st,sh){var a=!sh&&ATO.t[st.n];return a?1+(a[0]-1)*yamaIma():1;}
-function yamaUgoku(win){if(G.dotouHatsu){S.yamaS=Math.round(100*Math.max(0,Math.min(DOTOU.saki,dotouIma(G.st.n)+(win?DOTOU.kachi:-DOTOU.make))))/100;return;}if(!G.yamaHatsu)return;var yi=yamaIma();S.yamaV=2;S.yama=Math.round(100*Math.max(0,Math.min(G.st.n<ATO.kara?1:ATO.saki,yi+(win?ATO.kachi:-ATO.make))))/100;}
+/* 続けて勝つほど、重さの上がりを増やす(2026-12-26 ディレクションの決め。重さがつり合うまでが遅く、本人には簡単な戦が続くため)。前までの連勝 0・1・2から で 1・1.7・2.7倍。負けると0に戻る */
+function renBai(r){return [1,1.7,2.7][Math.min(2,r||0)];}
+function yamaUgoku(win){if(G.dotouHatsu){S.yamaS=Math.round(100*Math.max(0,Math.min(DOTOU.saki,dotouIma(G.st.n)+(win?DOTOU.kachi:-DOTOU.make))))/100;return;}if(!G.yamaHatsu)return;var yr=win?(S.yamaR||0)+1:0;var yi=yamaIma();S.yamaV=2;S.yama=Math.round(100*Math.max(0,Math.min(G.st.n<ATO.kara?1:ATO.saki,yi+(win?ATO.kachi*renBai(S.yamaR):-ATO.make))))/100;S.yamaR=yr;}
 /* 修羅の怒涛(2026-12-26 本人の声「修羅も18から24までやったけど簡単すぎる」「もっと修羅という名前らしく、敵が怒涛に攻めてきて欲しい」)。修羅の第11〜40戦。敵の体力は上げない。
    Y=S.yamaS(人に合わせる勢い 0〜saki。まだ勝っていない修羅に勝つと +kachi、負けると -make。始めは、殿の段が目安をどれだけ越えているかで 0〜1)。q=Y×t[戦][0]×波の坂(第1波 r0 → 最後の波 1)。
    頭数 1+c×q 倍(増えた分は歩兵と騎馬 kiba、yoko の割合は左右の端から)、出る間 1/(1+(c+m)×q)、次の波を敵が g×q 人多く残るうちに出す、兵の足 1+sp 倍、大工の柵の1秒の上限 1+ue×q 倍。
