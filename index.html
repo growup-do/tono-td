@@ -4162,7 +4162,7 @@ function sakuIta(v,bai,tataki){if(!(G.fence.hp>0))return;v*=atoN('k');var fu=SAK
   var uk=daikuIru()?uw:(uw>0&&ik<1?ISHI.ue:0);   /* 大工がいれば大工の上限。石工だけの時は、石工の上限(2026-12-18 sim で合わせて足した) */
   if(G.kami&&(uk===0||uk>KAMI_SAKU))uk=KAMI_SAKU;   /* 神頼みの間は、大工がいなくても上限 KAMI_SAKU(ふつうも修羅も。2026-12-20 ディレクションの決め。本人の声「柵を破られて負ける」に、殿の体力だけでは効かないため) */
   var tm=null,t2=null;
-  if(uk>0){var kg=G.fence.max*uk;tm=G.sakuTm;if(!tm)tm=G.sakuTm={v:0,t:G.t};tm.v=Math.max(0,tm.v-(G.t-tm.t)*kg);tm.t=G.t;d=Math.max(0,Math.min(d,kg-tm.v));}   /* 大工が押さえている間は、1秒に受ける痛手に上限 */
+  if(uk>0){var kg=G.fence.max*uk*(1+DOTOU.ue*dotouG());tm=G.sakuTm;if(!tm)tm=G.sakuTm={v:0,t:G.t};tm.v=Math.max(0,tm.v-(G.t-tm.t)*kg);tm.t=G.t;d=Math.max(0,Math.min(d,kg-tm.v));}   /* 大工が押さえている間は、1秒に受ける痛手に上限 */
   if(sn){var ab=hiyariV('sakuUe',SAKU_SUNAO.ue)*fu*hb;t2=G.sakuTm2;if(!t2)t2=G.sakuTm2={v:0,t:G.t};t2.v=Math.max(0,t2.v-(G.t-t2.t)*ab);t2.t=G.t;d=Math.max(0,Math.min(d,ab-t2.v));}   /* 素直な柵: 柵の段とは関わらない決まった量の上限。上の割合の上限と重なる時は、厳しい方(両方を満たす量)になる */
   if(tm)tm.v+=d;if(t2)t2.v+=d;
   G.fence.hp-=d;G.sakuYure=G.t;if(tataki)G.sakuTata=true;
@@ -4804,7 +4804,7 @@ function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('
   for(qi=0;qi<G.queue.length;qi++){var qt=G.queue[qi];
     if(qt==='gap'){wv++;continue;}if(qt==='fuse')continue;
     qt=qType(qt);th+=ET[qt].hp*(qt==='boss'?ET.boss.hm:(qt==='mid'?(1+(st.n-1)*.12):G.hpMul*waveMul(st.n,wv)/(st.kazu?st.kazu[0]:1)));}
-  var ab=atoBai(st,G.shura);G.hardH=ab*hardHP(st.n)*namiOf(st.n)*hoseiOf(st.n)*(G.shura?shuraHp(st.n):karukuOf(st.n))*hiyariTai();G.hardA=ab*hardATK(st.n)*namiOf(st.n)*hoseiOf(st.n)*(G.shura?shuraAtk(st.n):karukuOf(st.n));G.totalHP=th*G.hardH;
+  var ab=atoBai(st,G.shura);G.hardH=ab*hardHP(st.n)*namiOf(st.n)*hoseiOf(st.n)*(G.shura?shuraHp(st.n):karukuOf(st.n))*hiyariTai();G.hardA=ab*hardATK(st.n)*namiOf(st.n)*hoseiOf(st.n)*(G.shura?shuraAtk(st.n):karukuOf(st.n));if(dotouAri(st,G.shura))G.hardA*=1+(DOTOU.t[n][1]-1)*dotouKiku(n);G.totalHP=th*G.hardH;
   if(S.helper==='ujiyasu'&&G.fence.max>0){G.fence.max*=UJI.saku;G.fence.hp=G.fence.max;}   /* 北条氏康: 柵の耐久 +30% */
   G.sakuMoto=G.fence.max;   /* 戦の初めの柵。戦の途中に固めた分・補強した分は入れない(sakuIta) */
   G.units[2]=makeUnit('tono',2);
@@ -4823,7 +4823,7 @@ function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('
   if(n>=2&&lucky('nagaremono')){addSides('ronin',UY-240);if(!S.seenSide)S.seenSide={};S.seenSide.ronin=true;   /* 流れ者は幸運の札が説明を兼ねる(初めての加勢の説明は出さない)。札の間は G.mode='luck' で戦いが止まる */
     later(.6,function(){if(G&&G.mode==='play'){G.mode='luck';showLuck([{k:'nagaremono'}],function(){if(G&&G.mode==='luck')G.mode='play';},true);}});}
   /* 神頼み: 同じ戦いに3回続けて負けていたら、この挑戦だけ殿の体力が2割増し。5回続けて負けていたら4割5分増し(後半で何度も崩されて先へ進めなくなるのを防ぐ) */
-  G.atoS=G.shura||!ATO.t[n]?0:ATO.t[n][1];G.yamaHatsu=!G.shura&&n>=ATO.kara&&n>(S.cleared||0);
+  G.atoS=G.shura||!ATO.t[n]?0:ATO.t[n][1];G.yamaHatsu=!G.shura&&n>=ATO.miru&&n>(S.cleared||0);G.dotouHatsu=dotouAri(st,G.shura)&&!shuraKachi(n);
   var mk=makeKazu(n,G.shura),mBai=G.shura?1.2:(mk>=KAMI2?1.45:1.2);
   if(kamiAri(n,G.shura)){var kt=tono();if(kt){kt.max*=mBai;kt.hp=kt.max;kt.max0=kt.max;}G.kami=true;shirase('kamidanomi','殿の体力','が'+(mBai>1.3?'4割5分':'2割')+(G.fence.max>0||S.owned.indexOf('daiku')>=0?'上がり、柵が崩れにくくなった':'上がった'),kt?[kt]:null,1);}
   if(mk>=(G.shura?SHURA_KAMI:KAMI_YOWA_KAI)){var YW=G.shura?SHURA_YOWA:KAMI_YOWA,yw=YW[Math.min(YW.length,mk-(G.shura?SHURA_KAMI:KAMI_YOWA_KAI)+1)-1];G.hardH*=yw;G.hardA*=yw;G.totalHP*=yw;}   /* 2026-12-11 強さの波: 同じ戦に3回を越えて負け続けないように、3回続けて負けたら敵の体力と攻撃を 0.8 倍、4回で 0.6 倍、5回から 0.45 倍(知らせは神頼みの帯だけ) */
@@ -5385,12 +5385,26 @@ function waveMoto(st){return st.n<=5?3:(st.n<=7?5:6);}   /* 1波の厚みを決�
    ue=殿が1秒に受ける痛手の上限(HIYARI.ue)のゆるめ。前の上限では、群がられても殿が倒れなかった。
    山の高さは人に合わせる: p に S.yama(0〜saki)を掛ける。まだ勝っていない戦に勝つと +kachi、負けると -make(途中でやめて負けに数えた時も)。始めは hajime。
    同じ重さでは、上手い人の勝ちが6〜7割の時、柵1の人は1割も勝てなかった。0 の時は、山を入れる前と同じ重さ */
-var ATO={kara:41,w0:2,h:.35,k:3.5,c:.4,m:2,g:25,ue:.8,hajime:1,kachi:.1,make:.2,saki:1.3,
-  t:{41:[1,2.5],42:[1,2.6],43:[1,3.1],44:[1.6,1.6],45:[1.1,7.2],46:[1,3.2],47:[1,3.6],48:[1,0.8],49:[1.7,2.5],50:[1.15,8],51:[1.1,4.8],52:[1.1,5.5],53:[1.4,3],54:[1.4,2],55:[1.15,8],56:[1,5],57:[1,4],58:[1,3],59:[1,1.5],60:[1,5.5],61:[1.5,2],62:[1.4,2],63:[1.4,2],64:[1.4,1],65:[1.6,2],66:[1.4,2],67:[1.5,2],68:[1.5,2],69:[1.4,1],70:[1.6,2],71:[1.5,2],72:[1.5,2],73:[1.5,2],74:[1.4,1],75:[1.6,2],76:[1.5,2],77:[1.4,2],78:[1.4,2],79:[1.4,1],80:[1.6,2],81:[1.5,2],82:[1.5,2],83:[1.5,2],84:[1.4,1],85:[1.6,2],86:[1.5,2],87:[1.5,2],88:[1.5,2],89:[1.4,1],90:[1.5,1],91:[1.5,2],92:[1.5,2],93:[1.5,2],94:[1.4,1],95:[1.6,2],96:[1.5,2],97:[1.5,2],98:[1.5,2],99:[1.4,1],100:[1.6,2]}};
-function atoP(st,sh,w){if(sh||st.n<ATO.kara||!ATO.t[st.n]||w<=ATO.w0)return 0;return yamaIma()*(w-ATO.w0)/(waveCount(st,sh)-ATO.w0);}
-function yamaIma(){return S.yama==null?ATO.hajime:S.yama;}
+var ATO={kara:31,miru:21,w0:2,h:.35,k:3.5,c:.4,m:2,g:25,ue:.8,hajime:.6,hajime3:.2,sumi:.25,kachi:.15,make:.3,saki:2,yoyu:.15,
+  t:{31:[1,2.2],32:[1,2],33:[1,2],34:[1,2],35:[1,2.6],36:[1,2],37:[1,2],38:[1,2],39:[1,2],40:[1,1.6],41:[1,2.5],42:[1,2.6],43:[1,3.1],44:[1.6,1.6],45:[1.1,7.2],46:[1,3.2],47:[1,3.6],48:[1,0.8],49:[1.7,2.5],50:[1.15,8],51:[1.1,4.8],52:[1.1,5.5],53:[1.4,3],54:[1.4,2],55:[1.15,8],56:[1,5],57:[1,4],58:[1,3],59:[1,1.5],60:[1,5.5],61:[1.5,2],62:[1.4,2],63:[1.4,2],64:[1.4,1],65:[1.6,2],66:[1.4,2],67:[1.5,2],68:[1.5,2],69:[1.4,1],70:[1.6,2],71:[1.5,2],72:[1.5,2],73:[1.5,2],74:[1.4,1],75:[1.6,2],76:[1.5,2],77:[1.4,2],78:[1.4,2],79:[1.4,1],80:[1.6,2],81:[1.5,2],82:[1.5,2],83:[1.5,2],84:[1.4,1],85:[1.6,2],86:[1.5,2],87:[1.5,2],88:[1.5,2],89:[1.4,1],90:[1.5,1],91:[1.5,2],92:[1.5,2],93:[1.5,2],94:[1.4,1],95:[1.6,2],96:[1.5,2],97:[1.5,2],98:[1.5,2],99:[1.4,1],100:[1.6,2]}};
+function atoP(st,sh,w){if(sh||st.n<ATO.kara||!ATO.t[st.n]||w<=ATO.w0)return 0;return yamaKiku(st.n)*(w-ATO.w0)/(waveCount(st,sh)-ATO.w0);}
+function yamaIma(){return S.yama!=null?S.yama:(S.cleared||0)<ATO.kara-1?0:S.cleared<40?ATO.hajime3:ATO.hajime;}
+/* 効かせる高さ: 第40戦までは、yoyu より上の分だけ・同じ戦に2回続けて負けたら0(柵の低い人の負け続けを、前より増やさないため)。もう勝った戦は sumi まで(先へ進んで重くなった人が戻っても、勝てなくならないように) */
+function yamaKiku(n){var y=yamaIma();if(n<=40&&n<=(S.cleared||0))y=Math.min(y,ATO.sumi);return n>40?y:makeKazu(n,false)>=2?0:Math.max(0,y-ATO.yoyu);}
 function atoBai(st,sh){var a=!sh&&ATO.t[st.n];return a?1+(a[0]-1)*yamaIma():1;}
-function yamaUgoku(win){if(!G.yamaHatsu)return;S.yama=Math.round(100*Math.max(0,Math.min(ATO.saki,yamaIma()+(win?ATO.kachi:-ATO.make))))/100;}
+function yamaUgoku(win){if(G.dotouHatsu){S.yamaS=Math.round(100*Math.max(0,Math.min(DOTOU.saki,dotouIma(G.st.n)+(win?DOTOU.kachi:-DOTOU.make))))/100;return;}if(!G.yamaHatsu)return;S.yama=Math.round(100*Math.max(0,Math.min(G.st.n<ATO.kara?1:ATO.saki,yamaIma()+(win?ATO.kachi:-ATO.make))))/100;}
+/* 修羅の怒涛(2026-12-26 本人の声「修羅も18から24までやったけど簡単すぎる」「もっと修羅という名前らしく、敵が怒涛に攻めてきて欲しい」)。修羅の第11〜40戦。敵の体力は上げない。
+   Y=S.yamaS(人に合わせる勢い 0〜saki。まだ勝っていない修羅に勝つと +kachi、負けると -make。始めは、殿の段が目安をどれだけ越えているかで 0〜1)。q=Y×t[戦][0]×波の坂(第1波 r0 → 最後の波 1)。
+   頭数 1+c×q 倍(増えた分は歩兵と騎馬 kiba、yoko の割合は左右の端から)、出る間 1/(1+(c+m)×q)、次の波を敵が g×q 人多く残るうちに出す、兵の足 1+sp 倍、大工の柵の1秒の上限 1+ue×q 倍。
+   t[戦][2]=兵の体力の倍(第26戦から先。数を増やした分だけ柔らかく)。t[戦][1]=攻めの倍(殿の段が目安よりずっと高い戦は、数だけでは傷が付かないため)。max=同時に出る敵の上限(爽快な戦と同じ)。増えた分は、札が早く来ないよう1人を軽く数える */
+var DOTOU={kachi:.12,make:.15,saki:2,yoyu:.12,c:2,m:3,g:28,r0:.4,yoko:.35,kiba:.15,ue:.5,sp:.4,max:90,
+  t:{11:[1,5],12:[1,3.6],13:[1,2.55],14:[1,5],15:[1,4.3],16:[1,2.1],17:[1,2],18:[1,4.914],19:[1,4.914],20:[1,2.876],21:[1,1.274],22:[1,1.706],23:[1,1.194],24:[1,2.982],25:[1,1.52],26:[0.7,1,0.991],27:[0.7,1,0.991],28:[0.7,1,0.869],29:[1,4.688],30:[0.7,1,0.963],31:[0.7,1,0.728],32:[0.7,1,0.738],33:[0.7,1,0.719],34:[0.7,1,0.887],35:[0.7,1,0.812],36:[0.7,1,0.569],37:[0.7,1,0.591],38:[0.7,1,0.558],39:[0.7,1,0.7],40:[0.7,1,0.525]}};
+function dotouIma(n){return S.yamaS!=null?S.yamaS:Math.max(0,Math.min(1,(S.lv.tono.l-meyasuLv(n)-HADOME_SHURA.ue)/4));}
+/* 効かせる勢い: yoyu より上の分だけ。同じ修羅に3回続けて負けたら半分 */
+function dotouKiku(n){return Math.max(0,dotouIma(n)-DOTOU.yoyu)*(makeKazu(n,true)>=3?.5:1);}
+function dotouAri(st,sh){return !!sh&&!!DOTOU.t[st.n];}
+function dotouP(st,sh,w){return dotouAri(st,sh)?dotouKiku(st.n)*DOTOU.t[st.n][0]*(DOTOU.r0+(1-DOTOU.r0)*(w-1)/(waveCount(st,sh)-1)):0;}
+function dotouG(){return dotouP(G.st,G.shura,G.wave);}
 function atoN(k){return 1+ATO[k]*(G.atoS||0)*atoP(G.st,G.shura,G.wave);}
 function waveCount(st,sh){return nagaiOn(st,sh)?NAGAI.nami:waveMoto(st);}
 function buildQueue(st,shura){
@@ -5401,7 +5415,7 @@ function buildQueue(st,shura){
     if(w>0)q.push('gap');var w0=q.length,tooN=0;
     if(st.mid&&w===midW)q.push('mid');
     if(st.boss&&w===waves-1)q.push('boss');
-    var pw=Math.round(per*(1+ATO.c*atoP(st,shura,w+1)));
+    var pw=Math.round(per*(1+ATO.c*atoP(st,shura,w+1))*(1+DOTOU.c*dotouP(st,shura,w+1)));
     for(i=0;i<pw;i++,idx++){
       if(idx<6){q.push('keiso');continue;}
       if(tutor&&(idx===6||idx===8||idx===10)){q.push('kiba');continue;}
@@ -5415,6 +5429,7 @@ function buildQueue(st,shura){
       if(st.n>=HAJIME.n&&w<1&&(t==='enkyori'||t==='nerai')){if(i<per*HAJIME.osoi||tooN>=HAJIME.too1)t='keiso';else tooN++;}   /* 初めの守り: 第41戦から、第1波の遠くを撃つ兵は HAJIME.too1 人まで(超えた分は歩兵に。頭数は変えない) */
       if(st.sokai&&SOKAI.omoi[t]&&Math.random()<SOKAI.omoi[t])t='keiso';   /* 爽快な戦: 重い兵は多くを歩兵に */
       if(st.kazu&&KAZU_SOTO[t]&&Math.random()>1/st.kazu[0])t='keiso';   /* 倍の外の兵は、増えた頭数の分を歩兵に替えて、数を前のままに */   /* 赤備えは第3波から(家来が揃う前の第1・2波に来ると、柵と殿が一気に削られていた) */   /* 騎馬の敵は第2波から(第8戦で、殿1人の序盤に騎馬に一気に詰められていた) */   /* 破城槌は第3波から。第17戦だけ第4波から */
+      if(i>=per&&dotouAri(st,shura)){t=w>0&&Math.random()<DOTOU.kiba?'kiba':'keiso';if(w>0&&Math.random()<DOTOU.yoko)t+=i%2?'<':'>';}
       q.push(t);
     }
     /* 戦ごとの仕掛け(敵の顔ぶれで手応えを変える)。ev:[[波,形,数,種類]]。その波の後ろの数を入れ換えるので、敵の数は変わらない
@@ -5716,7 +5731,7 @@ function killed(e,src){
   if(S.helper==='hisahide'&&e.type!=='boss'&&Math.random()<HISA_H.wari)hisaKoBaku(e.x,e.y);   /* 松永久秀: 倒した敵の3割が小さく爆ぜる */
   if(e.type!=='boss'){var tr=G.taore||(G.taore=[]);tr.push({type:e.type,x:e.x,y:e.y,gt:G.t,kesu:(e.burn>0||e.poison>0)?1:0});if(tr.length>30)tr.shift();}   /* 元親の再起のための控え */
   var kw=(e.type==='mid'||e.type==='boss'||!G.st.kazu||KAZU_SOTO[e.type])?1:1/G.st.kazu[0];   /* 頭数を増やした戦では、1人を 1/k に数える(家来を選ぶ間・奥義の台・負けた時の小判・務めの討ち取りは今までと同じ量に) */
-  oto(e.type==='boss'||e.type==='mid'?'bossTaore':'tekiTaore');G.kills++;G.kz=(G.kz||0)+kw;var g0=G.gauge;G.gauge=Math.min(G.gmax,G.gauge+(e.type==='mid'?4:kw));
+  oto(e.type==='boss'||e.type==='mid'?'bossTaore':'tekiTaore');G.kills++;kw/=1+DOTOU.c*dotouG();G.kz=(G.kz||0)+kw;var g0=G.gauge;G.gauge=Math.min(G.gmax,G.gauge+(e.type==='mid'?4:kw));
   if(S.helper&&S.helpTut===1&&g0<G.gmax&&G.gauge>=G.gmax)coachTateru({k:'dai2'});   /* 初めて台が満ちたとき: 戦いを止めて、台を押させる */
   ring(e.x,e.y,e.r+10,'#ffffff');
   G.dead.push({type:e.type,x:e.x,y:e.y,flip:e.flip,t0:Date.now(),kuni:e.kuni?1:0});if(G.dead.length>40)G.dead.shift();
@@ -6293,7 +6308,7 @@ function spawn(type,x,y){
   var b=ET[type],big=(type==='mid'||type==='boss');
   var hm=type==='boss'?b.hm:(big?(1+(G.st.n-1)*.12):G.hpMul*waveMul(G.st.n,G.wave));
   var sp0=spawnPoint(big,side);if(side!=null){var bz=BGZ[bgKey()],br=bgRect();sp0.x=side<.5?Math.max(52,bz.fl?br.x+bz.fl*br.w:0):W-52;sp0.y+=40+Math.random()*30;}   /* 挟み: 道の外、画面の左右の端の野から出る */
-  hm*=(G.hardH||1)*hiyariNami('namiT')*(big?1:atoN('h'));
+  hm*=(G.hardH||1)*hiyariNami('namiT')*(big?1:atoN('h')*(dotouAri(G.st,G.shura)?1+((DOTOU.t[G.st.n][2]||1)-1)*Math.min(1,dotouKiku(G.st.n)):1));
   var kzA=1;if(!big&&G.st.kazu&&!KAZU_SOTO[type]){hm/=G.st.kazu[0];kzA=G.st.kazu[1];}
   if(!big&&G.st.sokai)hm*=SOKAI.hp;   /* 爽快な戦: 頭数で割った体力に、さらに掛ける */   /* 頭数を増やした戦(kazu:[倍,攻め]): 1人の体力を割り、攻めも下げる */
   if(retsu&&x==null){if(!(G.retsuT>G.t-1.2))G.retsuX=sp0.x;G.retsuT=G.t;x=G.retsuX;}   /* 列の先頭が筋を決め、続く者は同じ筋から */
@@ -6303,7 +6318,7 @@ function spawn(type,x,y){
   if(type!=='boss'&&tachiOn()){var tf=(G.st.sokai?TACHI.sk.w:TACHI.w)[G.wave-1];if(tf){var th=tf,ta=tf;if(G.shura){th*=Math.min(1,TACHI.s[G.wave-1]/shuraHp(G.st.n));ta*=Math.min(1,TACHI.s[G.wave-1]/shuraAtk(G.st.n));}e.hp*=th;e.max*=th;e.wm.atk*=ta;}}   /* 立ち上がりの波: 第1波・第2波の敵は、体力と攻撃を軽く(始めたばかりでも第1波で負けないように) */
   if(KATACHI.koe&&G.st.n>=KATACHI.from&&type==='shinobi')e.koe=1;   /* 柵を越える兵は忍びだけ(武将・中ボスの技で出る兵は、それぞれの所で koe を付ける)。2026-12-13 から、左右の端から来るふつうの兵と騎馬は越えない */
   var shSp=G.shura&&SHURA.spd!==1;
-  if(kzA!==1||(G.st.hs&&!big)||shSp){var wk={};for(var wq in e.wm)wk[wq]=e.wm[wq];wk.atk=(wk.atk||1)*kzA;if(G.st.hs&&!big)wk.spd=(wk.spd||1)*G.st.hs;if(shSp)wk.spd=(wk.spd||1)*SHURA.spd;e.wm=wk;}   /* 修羅は兵の足も速い(武将・中ボスも) */   /* hs: その戦の兵の足の速さの倍(第51戦から先。体力を下げて短くした分、速く攻め寄せる) */
+  if(kzA!==1||(G.st.hs&&!big)||shSp){var wk={};for(var wq in e.wm)wk[wq]=e.wm[wq];wk.atk=(wk.atk||1)*kzA;if(G.st.hs&&!big)wk.spd=(wk.spd||1)*G.st.hs;if(shSp)wk.spd=(wk.spd||1)*SHURA.spd*(big||!dotouAri(G.st,true)?1:1+DOTOU.sp*Math.min(1.5,dotouKiku(G.st.n)*DOTOU.t[G.st.n][0]));e.wm=wk;}   /* 修羅は兵の足も速い(武将・中ボスも) */   /* hs: その戦の兵の足の速さの倍(第51戦から先。体力を下げて短くした分、速く攻め寄せる) */
   if(hiyariOn()){var hyw={};for(var hyk in e.wm)hyw[hyk]=e.wm[hyk];hyw.atk=(hyw.atk||1)*hiyariNami('namiK');e.wm=hyw;}
   G.enemies.push(e);
   if(type==='mid')shirase('shutsugen',G.st.mid,'が現れた',[e]);
@@ -6381,11 +6396,11 @@ function update(dt){
   if(G.queue.length){
     if(G.queue[0]==='gap'){
       G.gapT+=dt;
-      if(G.enemies.length<=(G.st.pace?G.st.pace.gap:8)+ATO.g*atoP(G.st,G.shura,G.wave+1)||G.gapT>25){G.queue.shift();G.gapT=0;G.wave++;G.spawnT=2;oto('nami');shiraseSaki(['nami'+G.wave]);if(G.st.kuruma){G.kuruma=(G.wave-1)%3;if(G.wave>1)shirase('kuruma',['左','真ん中','右'][G.kuruma]+'から','敵が攻め寄せる');}}   /* 作字「第○波」を先に、車懸りの戦は続けて作字「車懸り」と向き。車懸り: 波ごとに敵の出る筋を回す */
+      if(G.enemies.length<=(G.st.pace?G.st.pace.gap:8)+ATO.g*atoP(G.st,G.shura,G.wave+1)+DOTOU.g*dotouP(G.st,G.shura,G.wave+1)||G.gapT>25){G.queue.shift();G.gapT=0;G.wave++;G.spawnT=2;oto('nami');shiraseSaki(['nami'+G.wave]);if(G.st.kuruma){G.kuruma=(G.wave-1)%3;if(G.wave>1)shirase('kuruma',['左','真ん中','右'][G.kuruma]+'から','敵が攻め寄せる');}}   /* 作字「第○波」を先に、車懸りの戦は続けて作字「車懸り」と向き。車懸り: 波ごとに敵の出る筋を回す */
     }else{
       G.spawnT-=dt;
-      if(G.spawnT<=0&&!((G.st.kazu||G.st.n>60)&&G.enemies.length>=(G.st.sokai?SOKAI.max:KAZU_MAX))){   /* 頭数を増やした戦と第61戦から先は、同時にいる敵を KAZU_MAX までにする(多いと iPhone の Safari で重くなるおそれ) */
-        var q0=G.queue.shift();if(q0==='fuse'){tsuriDo();q0='~';}else{spawn(q0);G.spawned++;}G.spawnT=G.baseInt*(G.spawned<(G.st.n>20?LATE.calm2:G.st.n>10?LATE.calm:10)?2.2:1)*(G.bossAlive?1.4:1)*(G.st.pace?G.st.pace.int:1)/(G.st.kazu?G.st.kazu[0]:1)/(1+(ATO.c+ATO.m)*atoP(G.st,G.shura,G.wave));if(G.wave===1&&tachiOn())G.spawnT*=G.st.sokai?TACHI.sk.ma:TACHI.ma;   /* 立ち上がりの波: 第1波は敵の出る間を TACHI.ma 倍に(一度に押し寄せて第1波で潰れないように) */   /* pace: 敵の出る間を詰め、前へ同時に着く数を増やす(第18〜20戦) */
+      if(G.spawnT<=0&&!(dotouAri(G.st,G.shura)?G.enemies.length>=DOTOU.max:(G.st.kazu||G.st.n>60)&&G.enemies.length>=(G.st.sokai?SOKAI.max:KAZU_MAX))){   /* 頭数を増やした戦と第61戦から先は、同時にいる敵を KAZU_MAX までにする(多いと iPhone の Safari で重くなるおそれ) */
+        var q0=G.queue.shift();if(q0==='fuse'){tsuriDo();q0='~';}else{spawn(q0);G.spawned++;}G.spawnT=G.baseInt*(G.spawned<(G.st.n>20?LATE.calm2:G.st.n>10?LATE.calm:10)?2.2:1)*(G.bossAlive?1.4:1)*(G.st.pace?G.st.pace.int:1)/(G.st.kazu?G.st.kazu[0]:1)/(1+(ATO.c+ATO.m)*atoP(G.st,G.shura,G.wave))/(1+(DOTOU.c+DOTOU.m)*dotouG());if(G.wave===1&&tachiOn())G.spawnT*=G.st.sokai?TACHI.sk.ma:TACHI.ma;   /* 立ち上がりの波: 第1波は敵の出る間を TACHI.ma 倍に(一度に押し寄せて第1波で潰れないように) */   /* pace: 敵の出る間を詰め、前へ同時に着く数を増やす(第18〜20戦) */
         if(q0.indexOf('~')>=0&&G.queue[0]&&G.queue[0].indexOf('~')>=0)G.spawnT=G.t-(G.tsuriT||-9)<6?TSURI.ma:.28;   /* 伏兵はさらに間を詰めて一斉に */
         if(G.queue[0]==='fuse')G.spawnT=TSURI.mati;   /* おとりが駆け込んでから、伏兵の合図まで */   /* 群れは間を詰めて続けて出る */
         if(G.tut===0&&G.spawned>=5&&G.spawned<12)G.spawnT=.38;if(G.tut===2&&G.wave===2&&G.st.n===1){G.spawnT=TUT_RUSH.gap;var re=G.enemies[G.enemies.length-1];re.rush=TUT_RUSH.spd;re.gx=(Math.random()*2-1)*TUT_RUSH.wide;re.gy=Math.random()*TUT_RUSH.deep;if(G.rushT==null)G.rushT=G.t;}   /* 殿の技を教える前の群れ(第2波): 間を詰めて湧かせ、殿の目の前の集まる場所を1体ずつ決める */
