@@ -2128,6 +2128,16 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .otoichi .otogumi{display:flex;flex-wrap:wrap;gap:.35em}
 .otoichi .otob{width:auto;min-width:0;margin:0;flex:0 0 auto;font-size:.85em;padding:.45em .7em;border-radius:.4em;border:1px solid #c9a24a;background:#1c2540;color:#f3ead8}
 .otoichi .otoclose{display:block;width:auto;margin:1.4em auto 0;font-size:1em;padding:.6em 2.2em;border-radius:.5em;border:2px solid #e0b450;background:#3a2a10;color:#ffe27a}
+/* 家来の画面の下の3つのボタン(2026-12-25)。左右は「戻る」より控えめで同じ幅、両端は上の枠にそろえる */
+#ovShop .kerai.mbari .shita{align-items:center;gap:.75em;padding:1.35em .8em .75em}
+#ovShop .kerai.mbari .shita>button:not(.mb){width:8.6em;min-width:0;height:2.5em;flex:0 0 auto;font-size:.86em}
+#ovShop .kerai button.mb{position:relative;overflow:visible;box-sizing:border-box;width:auto;min-width:0;height:2.75em;min-height:0;margin:0;padding:0;flex:1 1 0;border:0;border-image:none;border-radius:.5em;background:rgba(20,28,60,.94);box-shadow:0 0 0 .09em rgba(231,185,85,.5);font:800 .72em/1 var(--go);letter-spacing:.04em;color:#e6d8b2;text-shadow:none;white-space:nowrap}
+#ovShop .kerai button.mb::before{content:none}
+#ovShop .kerai button.mb::after{content:'';position:absolute;left:0;right:0;top:-.5em;bottom:-.5em;width:auto;height:auto;margin:0;border:0;background:none;box-shadow:none;transform:none;animation:none}   /* 見た目より上下に少し広く押せる */
+#ovShop .kerai button.mb:disabled{opacity:.45}
+#ovShop .kerai button.mb.modosu{color:#2a1404;background:linear-gradient(#ffe7a0,#e0a944)}
+/* 縦が短めの画面だけ、ボタンの上を空けるために、立ち絵の段と強さの枠を少し詰める */
+@container (min-aspect-ratio:1/2){#ovShop .kerai.mbari .hon{height:15em}#ovShop .kerai.mbari .fudagyo{margin-top:.5em}.kerai.mbari .hon .eb:not(.nagae):not(.k_teppo){font-size:1.12em}.kerai.mbari .hon .eb.nagae{font-size:1em}#ovShop .kerai.mbari .fudanaka.p1{margin-top:.6em;padding-top:.5em;padding-bottom:.55em}#ovShop .kerai.mbari .fudanaka.p1 .bkiki{margin-top:.2em;font-size:.74em;line-height:1.35;column-gap:.55em}#ovShop .kerai.mbari .fudanaka.p1 .setsu{line-height:1.2;margin-bottom:.1em}}
 </style>
 </head>
 <body>
@@ -2876,6 +2886,45 @@ function buguMotsu(t,key,rui,i){
 function buguKo(b,t){return b.o&&t&&TOATE.dare[t]?'o':b.k;}
 function buguOf(t){var e=S&&S.bugu&&S.bugu.eq&&S.bugu.eq[t];if(!e||!e.w)return null;var o=null;
   ['w','b'].forEach(function(r){e[r].forEach(function(k){if(!k)return;var p=k.split('.'),b=BUGU[p[0]];if(!b)return;o=o||{};var q=buguKo(b,t);o[q]=(o[q]||0)+(b[q==='o'?'o':'v'][+p[1]]||0)*BUGU_BAI;});});return o;}
+/* おまかせ(2026-12-25 ユーザーの決め「あくまで選んだ家来のその時点の最強の装備になる」「手元の物だけ」): 家来 t だけの6枠を、今着けている物と手元に余っている物から組む。ほかの家来の物には触らない。
+   いちばん強い=「格ごとの効き目 × 重み(BUGU_OMOMI)」の合計が、武器3・防具3でいちばん大きい組。ただし攻撃・速さ・遠当て・技の溜まり・体力・痛手が今より下がる組は選ばない(重みの軽い旗指物と陣羽織だけは、ほかの種に場所を譲る事がある)。
+   効かない種は着けない(buguOmomi が0)。もう着けている効かない物は、枠が余っていれば残す */
+var BUGU_OMOMI={a:1,s:1,o:.5,k:.7,h:.5,d:.5,t:.35,j:.15},BUGU_SHITA=['a','s','o','k','h','d'];
+function buguOmomi(b,t){var q=buguKo(b,t),w=BUGU_OMOMI[q],ato=isBack(t);
+  if(t==='tono')return q==='t'||q==='j'?0:w;   /* 殿: 得意な敵が無い。倒れたら負けなので起き上がりも無い */
+  if(!ato)return w;
+  if(q==='t'||q==='o'||(q==='a'&&t!=='ishiku'))return 0;   /* 後ろの家来は攻撃しない(石工だけは石つぶてに攻撃が効く) */
+  if(q==='s')return t==='daiku'||t==='ishiku'?0:w*.8;   /* 柵の直しに籠手は効かない */
+  return q==='k'?1:q==='a'?.1:q==='j'?.05:.1;}   /* 後ろは狙われにくいので、防具の守りは軽く見る */
+function buguTe(key){return (S.bugu.mochi[key]||0)-buguTsukau(key);}   /* 手元に余っている数 */
+/* 家来 t のいちばん強い6枠 {w:[3],b:[3]}。今より強くならなければ null */
+function buguSaikyo(t){
+  if(!S.bugu||!S.bugu.mochi)return null;
+  var e=buguEq(t),kumi={};
+  ['w','b'].forEach(function(r){var c=[];Object.keys(BUGU).forEach(function(kd){var b=BUGU[kd],g,k,om;if(b.r!==r)return;
+      for(g=2;g>=0;g--){k=kd+'.'+g;if(e[r].indexOf(k)>=0||buguTe(k)>0)break;}
+      if(g<0)return;om=buguOmomi(b,t);var ki=e[r].filter(function(x){return x&&x.split('.')[0]===kd;})[0];if(!(om>0)){if(!ki)return;k=ki;g=+ki.split('.')[1];}
+      var q=buguKo(b,t);c.push({kd:kd,k:k,q:q,v:b[q==='o'?'o':'v'][g],om:om>0?om:1e-6});});
+    var l=[],n,j;for(n=0;n<1<<c.length;n++){var x=[];for(j=0;j<c.length;j++)if(n>>j&1)x.push(c[j]);if(x.length<=BUGU_WAKU)l.push(x);}
+    kumi[r]=l;});
+  var ima={},ten0=0,best=null,bt=0;['w','b'].forEach(function(r){e[r].forEach(function(k){if(!k)return;var b=BUGU[k.split('.')[0]];if(!b)return;var q=buguKo(b,t),v=b[q==='o'?'o':'v'][+k.split('.')[1]];ima[q]=(ima[q]||0)+v;ten0+=v*(buguOmomi(b,t)||1e-6);});});
+  bt=ten0+1e-5;
+  kumi.w.forEach(function(w){kumi.b.forEach(function(b){var x=w.concat(b),o={},ten=0;x.forEach(function(y){o[y.q]=(o[y.q]||0)+y.v;ten+=y.v*y.om;});
+    if(ten<=bt||BUGU_SHITA.some(function(q){return (o[q]||0)<(ima[q]||0)-1e-9;}))return;bt=ten;best={w:w,b:b};});});
+  if(!best)return null;
+  var ato={};['w','b'].forEach(function(r){var nk=best[r].slice(),a=[null,null,null];   /* 同じ種は今の枠のまま。新しい種は空いた枠へ */
+    e[r].forEach(function(k,i){if(!k)return;for(var j=0;j<nk.length;j++)if(nk[j].kd===k.split('.')[0]){a[i]=nk[j].k;nk.splice(j,1);break;}});
+    nk.forEach(function(y){a[a.indexOf(null)]=y.k;});ato[r]=a;});
+  return ato;}
+/* 「元に戻す」の覚え(記録には残さない)。o=家来ごとの、おまかせの前の6枠。z=全員外す前の {eq,o}。家来の画面を閉じる(showHome)と忘れる */
+var buguMae={o:{},z:null};
+function buguMaeWasure(){buguMae={o:{},z:null};}
+function buguOmakase(t){var B=buguInit(),a=buguSaikyo(t);if(!a)return;buguMae.o[t]=JSON.stringify(buguEq(t));B.eq[t]=a;save();}
+/* おまかせの前へ戻せるか。その間にほかの家来が使って手元に足りなければ戻せない */
+function buguModoseru(t){var m=buguMae.o[t];if(!m)return null;m=JSON.parse(m);var e=buguEq(t),ok=true;['w','b'].forEach(function(r){m[r].forEach(function(k){if(k&&buguTe(k)+(e[r].indexOf(k)>=0?1:0)<1)ok=false;});});return ok?m:null;}
+function buguModosu(t){var m=buguModoseru(t);if(!m)return;buguMae.o[t]=null;S.bugu.eq[t]=m;save();}
+function buguZenHazusu(){var B=buguInit();buguMae={o:{},z:{eq:JSON.stringify(B.eq),o:buguMae.o}};Object.keys(B.eq).forEach(function(x){B.eq[x]={w:[null,null,null],b:[null,null,null]};});save();}
+function buguZenModosu(){var z=buguMae.z;if(!z)return;S.bugu.eq=JSON.parse(z.eq);buguMae={o:z.o,z:null};save();}
 var OIKAZE=1.1;   /* おまじない「追い風」の速さの倍 */
 var CHARM={oikaze:{name:'追い風',d:'攻撃の速さ +10%'},buun:{name:'武運',d:'会心 +10%'},fuku:{name:'福',d:'もらえる小判が1.5倍'}};
 /* 側面に立つ味方。敵に狙われない。強さはステージに合わせて伸びる */
@@ -7988,7 +8037,7 @@ function tenshuBossen(o,st,ik,e){
   ik.classList.add('bossen');ik.insertBefore(raishuEl(),ik.firstChild);
   e.classList.add('bossen');
 }
-function showHome(){kokokuTorikesu();bgmKake('shiro');var kidoNow=bootTitle;   /* 起動の画面(音のあり・なし)を出している間は、務めの説明や案内の吹き出しを出さない。選んだ後に showHome を組み直して出す(2026-12-11 務めの札が起動の画面の後ろに透けていた) */
+function showHome(){kokokuTorikesu();buguMaeWasure();bgmKake('shiro');var kidoNow=bootTitle;   /* 起動の画面(音のあり・なし)を出している間は、務めの説明や案内の吹き出しを出さない。選んだ後に showHome を組み直して出す(2026-12-11 務めの札が起動の画面の後ろに透けていた) */
   if(!bootTitle&&keraiOld()){G=null;showGuide('kerai',showHome);return;}
   if(!bootTitle&&buguOld()){G=null;showGuide('bugu',showHome);return;}
   G=null;okiteru(false);hideAll();resetArmed=false;emakiOiTsuki();
@@ -8355,6 +8404,12 @@ function showKerai(t){
     o.appendChild(og);}
   if(ks){var k0=ks[0];kataSetsu(kataNa(t,k0),'',KATA[k0].d);}else wazaSetsu();
   o=o0;var sh=el('div','shita');sh.appendChild(btn('','戻る',function(){ov.classList.remove('keraiov');showHome();}));o.appendChild(sh);
+  if(has&&buguOpen()){   /* 「戻る」の左右に、全員外す・おまかせ(2026-12-25)。押すと「元に戻す」に変わる */
+    var bmz=!!buguMae.z,bmo=!!buguModoseru(t),osu=function(f){return function(){var x=kao.scrollLeft;f(t);showKerai(t);var k2=$('ovShop').querySelector('.kao');if(k2)k2.scrollLeft=x;};};
+    var bz=btn('mb'+(bmz?' modosu':''),bmz?'元に戻す':'全員外す',osu(bmz?buguZenModosu:buguZenHazusu)),bo=btn('mb'+(bmo?' modosu':''),bmo?'元に戻す':'おまかせ',osu(bmo?buguModosu:buguOmakase));
+    bz.setAttribute('aria-label',bmz?'全員の武具を元に戻す':'全員の武具を外す');bo.setAttribute('aria-label',bmo?b.name+'の武具を元に戻す':b.name+'の武具をおまかせで着ける');
+    if(!bmz&&!buguDareMo())bz.disabled=true;if(!bmo&&!buguSaikyo(t))bo.disabled=true;
+    o.classList.add('mbari');sh.insertBefore(bz,sh.firstChild);sh.appendChild(bo);}
 }
 /* ================= 絵巻(UI 39章) ================= */
 /* 公開の切り替え。false にすると入口も届くのも出さない(?all=1&emaki=1 で試せる) */
