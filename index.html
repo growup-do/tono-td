@@ -4050,6 +4050,7 @@ function niouHiku(u){for(var i=0;i<G.enemies.length;i++){var q=G.enemies[i];if(q
 function fudouOn(){return !!(G.fudou&&G.fudou.t>G.t&&alive(G.fudou.u)&&!(G.fence.hp>0));}
 function niouYabure(){for(var i=0;i<5;i++){var u=G.units[i];if(!u||u.type!=='sohei'||!alive(u))continue;if(u.niouT>0){ring(u.x,u.y,170,'#ffd84a');niouHiku(u);}
     if(perk(u,1)&&!(u.hakaT>0)&&!(G.fudouM>G.t)){G.fudou={u:u,t0:G.t,t:G.t+FUDOU.secs};G.fudouM=G.t+FUDOU.tame;niouOsu(u,true);ring(W/2,FENCE_Y-20,150,'#ffd84a');G.shake=Math.max(G.shake||0,.2);txt(W/2,FENCE_Y-96,'不動 ここは通さぬ','#ffe08a',true);}}}
+/* 大工と石工は同じ戦に出ない(genOptions)。ISHI.daiku(2人が一緒の時に石工の足す分を減らす)は、今は働かない */
 function daikuIru(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='daiku'&&alive(u))return true;}return false;}
 /* 石工(2026-12-18 ディレクションの決め。案 a)。直し続けず、柵を固めて、技の時に大きく積み直す。
    ue=石工だけの時(大工がいない時)に、第41戦から柵が1秒に受ける痛手の上限(最大耐久の割合。大工の SAKU_UKE.ue と同じ)。案には無かったが、上限が無いと柵がほとんど守れなかった(破られずに終わる戦 1%)ので足した。
@@ -6646,7 +6647,9 @@ function genOptions(){
   for(i=0;i<5;i++){if(!G.units[i])empties++;else on[G.units[i].type]=1;}
   for(i=5;i<NSLOT;i++)if(G.units[i]){backN++;on[G.units[i].type]=1;}
   /* 前の枠が空いていれば前の家来、後ろが3人そろっていなければ後ろの家来の出陣札を出す(後ろが3人そろったら、残りの後ろの家来の札は出さない) */
-  var cand0=S.owned.filter(function(t){return !on[t]&&(isBack(t)?backN<BACK_SLOTS.length:empties>0);});
+  /* 大工と石工は同じ戦に出さない(2026-12-25 ユーザーの決め「塀が強くなりすぎる」)。片方が場にいれば、もう片方の出陣の札は出ない。どちらが先に出るかは運のまま。
+     戦の初めに置く新しい家来(S.hatsu)は1人だけなので、出陣の札だけで防げる */
+  var cand0=S.owned.filter(function(t){return !on[t]&&!(t==='daiku'&&on.ishiku)&&!(t==='ishiku'&&on.daiku)&&(isBack(t)?backN<BACK_SLOTS.length:empties>0);});
   if(cand0.length){
     /* 買ったばかりの家来(kaiNew)は、次の戦の最初の「どうする？」で1回だけ必ず入れる。
        2026-12-16 家来を多く持つと弱くなる不具合の直し: 前は選ばれるまで毎回、2枚の出陣の札の1枚を取っていた(段の低い家来の札が残り続け、強化の札も、育った家来の札も減っていた) */
