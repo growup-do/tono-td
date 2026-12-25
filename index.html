@@ -2763,7 +2763,7 @@ var HELPERS={
  /* 第35・40戦の武将(仮組み。数字は試走で合わせる。絵が届くまで pic は侍大将の絵) */
  motochika:{name:'長宗我部元親',title:'土佐の鬼若子',pic:'img/motochika.png',line:'「土佐の兵は、倒れても立つ。力を貸そう」',always:'倒れた家来が、1戦に1回だけすぐ起き上がる(体力3割)',ougi:'一領具足',short:'具足',alwaysS:'倒れた家来が/1度起き上がる',odescS:'半農の兵が/敵を食い止める',odesc:'道の手前に半農の兵の列が立ち、12秒のあいだ敵を食い止めて傷を負わせる(武将は通る)'},
  katsuie:{name:'柴田勝家',title:'鬼柴田',pic:'img/katsuie.png',line:'「かかれ柴田の槍、貸してやろう」',always:'殿の体力が半分を切ると、殿と家来の攻撃が30%上がる',ougi:'瓶割り',short:'瓶割り',alwaysS:'殿が手負いで/攻撃 +30%',odescS:'技がすべて溜まり/殿の体力が戻る',odesc:'家来の技がすべて今すぐ溜まり、殿の体力が2割戻る'},
- magoichi:{name:'雑賀孫市',title:'八咫烏の頭目',pic:'img/magoichi.png',line:'「雑賀の鉄砲、貸してやろう」',always:'家来の届く距離が10%のびる。弓や鉄砲などは、代わりに遠当て+30%',ougi:'狙撃',short:'狙撃',alwaysS:'届く距離 +10%/弓や鉄砲は/遠当て +30%',odescS:'強い敵1人を/1秒後に撃ち抜く',odesc:'いちばん体力の多い敵1人に照準を付け、1秒後に体力の5割を撃ち抜く(武将は8%)'},
+ magoichi:{name:'雑賀孫市',title:'八咫烏の頭目',pic:'img/magoichi.png',line:'「雑賀の鉄砲、貸してやろう」',always:'家来の会心が10%上がる。弓や鉄砲などは、代わりに遠当て+30%',ougi:'狙撃',short:'狙撃',alwaysS:'会心 +10%/弓や鉄砲は/遠当て +30%',odescS:'強い敵1人を/1秒後に撃ち抜く',odesc:'いちばん体力の多い敵1人に照準を付け、1秒後に体力の5割を撃ち抜く(武将は8%)'},
  hisahide:{name:'松永久秀',title:'大和の梟雄',pic:'img/hisahide.png',line:'「この茶釜ごと、爆ぜてみせよう」',always:'倒した敵の3割が小さく爆ぜ、周りの敵に傷を負わせる',ougi:'平蜘蛛',short:'平蜘蛛',alwaysS:'倒した敵の3割が/爆ぜる',odescS:'敵の固まり3か所で/爆ぜて2秒止める',odesc:'敵の固まり3か所で爆ぜ、傷を負わせて2秒止める(武将は傷が半分、止めは1秒)'},
  masamune:{name:'伊達政宗',title:'独眼竜',pic:'img/masamune.png',line:'「遅れてきた竜、力を貸そう」',always:'戦の初めに、家来の技が3割溜まっている',ougi:'つるべ撃ち',short:'つるべ撃ち',alwaysS:'家来の技が/初めから3割溜まる',odescS:'騎馬鉄砲4騎が/8秒撃ち続ける',odesc:'騎馬鉄砲4騎が左右から駆け、8秒のあいだ柵に近い敵から順に撃つ(武将への傷は半分)'},
  ieyasu:{name:'徳川家康',title:'天下の大御所',pic:'img/ieyasu.png',line:'「葵の大筒、ここに据えよう」',always:'後ろの列の家来の受ける痛手が30%減る',ougi:'葵の大筒',short:'葵の大筒',alwaysS:'後ろの列の痛手/-30%',odescS:'敵の固まりへ大筒3発/1.5秒止める',odesc:'敵の固まり3か所へ大筒を撃ち込み、大きな傷を負わせて1.5秒止める(武将は傷が半分、止めは0.75秒)'},
@@ -2805,7 +2805,7 @@ function lucky(k){return LUCK_TEST===k||Math.random()<LUCK[k];}
 /* おまじない(次の1戦だけ効く札) */
 /* 武具蔵(2026-12-02)。中身の決まった蔵から1枚ずつ引き(蔵開き)、引いた札は蔵から減る
    武具6枠(ユーザーの決定「その案で進める」2026-12-03): 家来1人に、武器3枠・防具3枠。同じ種は1人に1つ(重ねない)。効き目は種ごとに足す
-   BUGU: 武具8種。r は類(w=武器 b=防具)。k は効き目(a=攻撃 s=攻撃の速さ r=射程 t=得意な敵への攻撃 h=体力 k=技の溜まり d=受ける痛手を減らす j=倒れから起き上がる速さ)
+   BUGU: 武具8種。r は類(w=武器 b=防具)。k は効き目(a=攻撃 s=攻撃の速さ t=得意な敵への攻撃 h=体力 k=技の溜まり d=受ける痛手を減らす j=倒れから起き上がる速さ)
      v は格(0=並 1=上 2=極上品)ごとの、1枠だった時の上げ幅。戦では BUGU_BAI を掛けて使う(6枠で強くなりすぎないよう、試走で決めた割合)
    1枠の時の極上品の数字は試走で決めた(2026-12-02): 出る家来全員に持たせて、第5〜30戦の平均の手こずりが 1.93→1.84。並は極上品のおよそ5分の1、上は半分
    BUGU_KURA: 蔵。open の戦に勝つと開く。naka は武具ごとの [並,上,極上品] の枚数。兜・陣羽織は二の蔵から
@@ -2814,7 +2814,7 @@ function lucky(k){return LUCK_TEST===k||Math.random()<LUCK[k];}
 var BUGU={
  katana:{name:'打刀',r:'w',k:'a',v:[.06,.16,.32]},
  kote:{name:'籠手',r:'w',k:'s',v:[.05,.12,.24]},
- megane:{name:'遠眼鏡',r:'w',k:'r',v:[.05,.12,.24],o:[.10,.24,.48]},
+ megane:{name:'遠眼鏡',r:'w',k:'k',v:[.05,.12,.24],o:[.10,.24,.48]},
  hata:{name:'旗指物',r:'w',k:'t',v:[.10,.24,.48]},
  gusoku:{name:'具足',r:'b',k:'h',v:[.08,.20,.40]},
  saihai:{name:'采配',r:'b',k:'k',v:[.06,.16,.32]},
@@ -2871,11 +2871,13 @@ function buguMotsu(t,key,rui,i){
   save();return true;
 }
 /* 家来 t の武具の効き目を、効き目ごとに足したもの。{a:.18,h:.22,...}(BUGU_BAI を掛けた後)。何も無ければ null */
-/* 遠眼鏡は、はじめから遠くまで届く家来(TOATE.dare)が着けると、射程でなく遠当て(o。数は BUGU の o)として働く */
+/* 遠眼鏡は、はじめから遠くまで届く家来(TOATE.dare)が着けると遠当て(o。数は BUGU の o)、ほかの家来には技の溜まり(k)として働く。
+   2026-12-25 ユーザーの決め「射程強化は意味をあまり感じないし、いらないと思う」で、射程を伸ばす強化は札・追い風・遠眼鏡・雑賀孫市のどれからもなくした(天気と時刻の射程は残る) */
 function buguKo(b,t){return b.o&&t&&TOATE.dare[t]?'o':b.k;}
 function buguOf(t){var e=S&&S.bugu&&S.bugu.eq&&S.bugu.eq[t];if(!e||!e.w)return null;var o=null;
   ['w','b'].forEach(function(r){e[r].forEach(function(k){if(!k)return;var p=k.split('.'),b=BUGU[p[0]];if(!b)return;o=o||{};var q=buguKo(b,t);o[q]=(o[q]||0)+(b[q==='o'?'o':'v'][+p[1]]||0)*BUGU_BAI;});});return o;}
-var CHARM={oikaze:{name:'追い風',d:'射程 +15%'},buun:{name:'武運',d:'会心 +10%'},fuku:{name:'福',d:'もらえる小判が1.5倍'}};
+var OIKAZE=1.1;   /* おまじない「追い風」の速さの倍 */
+var CHARM={oikaze:{name:'追い風',d:'攻撃の速さ +10%'},buun:{name:'武運',d:'会心 +10%'},fuku:{name:'福',d:'もらえる小判が1.5倍'}};
 /* 側面に立つ味方。敵に狙われない。強さはステージに合わせて伸びる */
 var SIDE={
  hyakusho:{name:'百姓',atk:5.5,cd:1.1,range:190,body:'#8a6a3a',hat:'#d9c48a',shot:'#d8d2c0'},
@@ -2903,7 +2905,7 @@ function drawKuruma(){var left=G.kurumaT-G.t,al=Math.min(1,left/.5),im=IMG['kiba
     if(sn){ctx.globalAlpha=.8*al;var ss=18;ctx.save();ctx.translate(p.x-Math.cos(p.a+Math.PI/2)*26,p.y-20);ctx.rotate(G.t*2+j);ctx.drawImage(sn,-ss/2,-ss/2,ss,ss);ctx.restore();}}
   ctx.restore();}   /* 騎馬は味方の騎馬兵の絵。回る向きに顔を向ける。後ろに雪の結晶 */
 var YOSHI_H={kiwa:.3,secs:10,mamori:.5,modosu:70,kizu:70,n:2,ma:.35};   /* お助けの島津義弘: いつもは殿の体力が kiwa を切ると、1戦に1回 secs 秒、殿の受ける痛手 ×mamori。奥義「釣り野伏せ」は敵を modosu 引き戻し、左右の伏兵が n 度(ma 秒おき)撃って kizu の傷(武将は引き戻さず半分。合わせて援軍・夜戦と同じ段) */
-var MAGO_H={tobu:1.1,too:.3,aim:1,wari:.5,bwari:.08};   /* お助けの雑賀孫市: いつもは家来(殿を除く)の届く距離 ×1.1。はじめから遠くまで届く家来(TOATE.dare)は、代わりに遠当て +too(2026-12-14)。奥義「狙撃」は体力のいちばん多い敵に照準を付け、aim 秒後に体力の wari(武将は bwari) */
+var MAGO_H={kai:.1,too:.3,aim:1,wari:.5,bwari:.08};   /* お助けの雑賀孫市: いつもは家来(殿を除く)の会心 +kai(2026-12-25 までは届く距離 ×1.1)。はじめから遠くまで届く家来(TOATE.dare)は、代わりに遠当て +too(2026-12-14)。奥義「狙撃」は体力のいちばん多い敵に照準を付け、aim 秒後に体力の wari(武将は bwari) */
 var HISA_H={wari:.3,kr:40,kkizu:25,n:3,r:62,kizu:110,tome:2};   /* お助けの松永久秀: いつもは倒した敵の3割が半径 kr で kkizu の傷。奥義「平蜘蛛」は固まり n か所で半径 r、kizu の傷と tome 秒止め(武将は傷半分・止め1秒) */
 function hisaKoBaku(x,y){later(.05,function(){if(!G)return;boom(x,y,HISA_H.kr*.8);var l=inRange(x,y,HISA_H.kr);for(var i=0;i<l.length;i++)hit(l[i].e,HISA_H.kkizu,null,false);});}   /* 間を置いて爆ぜる(続けて倒れても深く入れ子にならない) */
 function drawSogeH(){var o=G.sogeH,e=o&&o.e;if(!e||e.hp<=0)return;var k=Math.max(0,o.t/MAGO_H.aim),r=e.r+14+26*k,x=e.x,y=e.y-e.r*.5;ctx.save();ctx.strokeStyle='rgba(255,70,60,.95)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.stroke();
@@ -4652,8 +4654,8 @@ function makeUnit(type,slot){
   var b=UT[type],p=lvOf(type),hp=b.hp*lvHpM(p.l);
   if(S.helper==='yoshimoto')hp*=YOSHI.tai;
   var bg=buguOf(type),bv=function(k){return bg&&bg[k]?1+bg[k]:1;};hp*=bv('h');   /* 武具(6枠の効き目を足したもの) */
-  return {bga:bv('a'),bgs:bv('s'),bgr:bv('r'),bgo:bv('o')-1,bgk:bv('k'),bgt:bv('t'),bgd:bv('d'),bgj:bv('j'),type:type,b:b,slot:slot,x:SLOT_X[slot],y:slot>=5?BY:UY,hp:hp,max:hp,max0:hp,atkMul:lvAtkM(p.l)*(S.helper==='dosan'?1.1:1),pow:1,spd:1,lvl:p.l,xp:p.x,
-          multi:0,yoko:b.yoko?1:0,tate:b.tate?1:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,rng:ch==='oikaze'?1.15:1,crit:(ch==='buun'?.1:0)+(type==='kabuki'&&p.l>=3?.12:0),leech:0,slow:0,charge:1,t:.3,sk:b.scd*(.6-(S.helper==='masamune'?MASA_H.tame:0)),buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
+  return {bga:bv('a'),bgs:bv('s'),bgo:bv('o')-1,bgk:bv('k'),bgt:bv('t'),bgd:bv('d'),bgj:bv('j'),type:type,b:b,slot:slot,x:SLOT_X[slot],y:slot>=5?BY:UY,hp:hp,max:hp,max0:hp,atkMul:lvAtkM(p.l)*(S.helper==='dosan'?1.1:1),pow:1,spd:ch==='oikaze'?OIKAZE:1,oi:ch==='oikaze'?OIKAZE:1,lvl:p.l,xp:p.x,
+          multi:0,yoko:b.yoko?1:0,tate:b.tate?1:0,tobi:0,hane:0,pierce:b.pierce||0,rb:0,crit:(ch==='buun'?.1:0)+(S.helper==='magoichi'&&magoKai(type)?MAGO_H.kai:0)+(type==='kabuki'&&p.l>=3?.12:0),leech:0,slow:0,charge:1,t:.3,sk:b.scd*(.6-(S.helper==='masamune'?MASA_H.tame:0)),buffT:0,downT:0,flash:0,dash:0,atkT:0,hitT:0,eng:false,face:1,wm:wmU(type,G.st.tm,G.st.wx)};
 }
 /* 修羅の戦(ハードモード。ディレクション経由の注文 2026-12-09「形は任せる」)。新しい絵は使わない。
    勝った戦から開く(ユーザーの決定 2026-12-09。第1戦に勝てば第1戦の修羅が遊べる)。もう勝った戦だけを、ホームの出陣の札か出陣の前の画面で「修羅」に切り替えて遊べる(選んだ方を S.shuraSel に覚える)。
@@ -5386,7 +5388,7 @@ function isStrong(u,e){var s=u.b.strong;if(!s||!e)return false;if(s==='boss')ret
 var TOATE={bai:.5,half:.5,dare:{yumi:1,ninja:1,teppo:1,ozutsu:1,takajo:1,horoku:1,kiba:1}};
 /* 遠当ての足し = 札(u.toate)+遠眼鏡(u.bgo)+雑賀孫市(MAGO_H.too) */
 function magoToo(u){return S.helper==='magoichi'&&MAGO_H.too>0&&!!TOATE.dare[u.type];}
-function magoTobu(u){return S.helper==='magoichi'&&u.type!=='tono'&&!magoToo(u)?MAGO_H.tobu:1;}
+function magoKai(t){return t!=='tono'&&!TOATE.dare[t]&&UT[t].atk>0;}   /* 孫市の会心が付く家来(攻撃しない姫・軍師・山伏・薬師には付けず、行も出さない) */
 function toateOf(u){return (u.toate||0)+(u.bgo||0)+(magoToo(u)?MAGO_H.too:0);}
 function atkOf(u,e){
   var a=u.b.atk*u.atkMul*u.pow*u.wm.atk*(u.bga||1);
@@ -5472,12 +5474,12 @@ function pillar(x,y,col,hiro){fxAdd({k:'p',x:x,y:y,col:col,hiro:hiro||1,pic:col=
 var TOBI={reach:.72,pow:.5,max:3,maxFar:2,slow:1.6,past:60};
 /* 近・中・遠の型(攻撃の間合い)。段は、前の列から奥へ測った深さ(敵が出てくる所までを1)で分ける。b1 より手前が「近」、b2 より奥が「遠」、あいだが「中」。
    mul=段ごとの威力の倍率[近,中,遠]。far=近型が飛ぶ斬撃で届く深さ(刀の射程とは別。刀の届く所より奥は、弱い飛ぶ斬撃になる)。
-   射程を伸ばすもの(遠眼鏡・射程+・追い風)は、強い間合いの段を広げる。騎馬兵と後ろの列は型の外 */
+   夜などで射程が下がると、強い間合いの段は狭まる(射程を伸ばす強化は 2026-12-25 になくした)。騎馬兵と後ろの列は型の外 */
 var KYORI={b1:.36,b2:.68,far:1.0,tooshi:3,semaru:3,mul:{chika:[1.8,.75,.5],naka:[.95,1.4,.7],too:[.9,1.15,1.3]}};
 var KYORI_KATA={tono:'chika',samurai:'chika',kabuki:'chika',sohei:'chika',ashigaru:'naka',nagae:'naka',kusarigama:'naka',ninja:'naka',yumi:'too',teppo:'too',ozutsu:'too',takajo:'too',horoku:'too'};
 var KYORI_TSUYOI={chika:0,naka:1,too:2};
 function kyKata(u){return KYORI_KATA[u.type]||null;}
-function kySc(u){return (u.rng||1)*(u.bgr||1)*(u.wm?u.wm.range:1)*magoTobu(u);}
+function kySc(u){return u.wm?u.wm.range:1;}
 function kySakai(u){var k=kyKata(u),s=kySc(u),b1=KYORI.b1,b2=KYORI.b2;if(k==='chika')b1*=s;else if(k==='naka'){b1/=s;b2*=s;}else if(k==='too')b2/=s;return [b1,b2];}   /* その家来の段の境(深さ) */
 function kyBan(u,e){var d=(UY-e.y)/reachD(),b=kySakai(u);return d<b[0]?0:(d<b[1]?1:2);}
 function kyMul(u,e){var k=kyKata(u);return k?KYORI.mul[k][kyBan(u,e)]:1;}
@@ -5655,7 +5657,7 @@ function killed(e,src){
 }
 /* 殿の列から、敵が出てくる所までの距離。画面の高さが変わっても、射程の届き方が同じになるようにする */
 function reachD(){return UY-spawnPoint(true).y;}
-function rangeOf(u){return u.b.range*reachD()*u.wm.range*u.rng*(u.bgr||1)*magoTobu(u);}   /* 雑賀孫市: 家来の届く距離 +10% */
+function rangeOf(u){return u.b.range*reachD()*u.wm.range;}
 /* 的(2026-12-09 ユーザーの注文「タップで攻撃ターゲットを定めたい」)。戦の間に敵を押すと G.mato。届く家来は、ふだんの狙いより先に的を狙う。
    的は一度にひとつ。別の敵を押すと移り、同じ敵をもう一度押すと外れ、倒れると外れる。回復や柵直しなど、敵を狙わない家来には関わらない */
 var MATO={hiro:24,tipSec:4.5};   /* hiro=押す当たりの余裕(敵の体の丸に足す)。tipSec=初めの一度だけの説明を出す秒 */
@@ -6614,14 +6616,13 @@ function upsFor(u){
   if(!isBack(u.type))a.push({t:n+'の体力 +40%',d:'最大体力が上がり全回復'+(u.type==='tono'?'':'(戦闘不能からも復帰)'),f:function(){u.max*=1.4;u.hp=u.max;u.downT=0;}});
   var sn=G.st.n,ty=u.type,has=function(list){return list.indexOf(ty)>=0;};
   /* どの強化をどのコマが取れるかは、コマの特性に合わせて絞ってある(第2弾の案.md の 1-1 の表) */
-  if(sn>=3&&u.multi<2&&has(['yumi','ninja','takajo']))a.push({t:n+'の複数攻撃',d:'手前の敵に加えて、射程内の敵をランダムにもう1体攻撃する(威力6割)',f:function(){u.multi++;}});
+  if(sn>=3&&u.multi<2&&has(['yumi','ninja','takajo','kusarigama']))a.push({t:n+'の複数攻撃',d:'手前の敵に加えて、射程内の敵をランダムにもう1体攻撃する(威力6割)',f:function(){u.multi++;}});
   if(sn>=4&&u.pierce<2&&has(['teppo']))a.push({t:n+'の貫通',d:'攻撃が後ろの敵まで突き抜ける(威力6割)',f:function(){u.pierce++;}});
   if(sn>=2&&u.tate>0&&u.tate<3&&ty==='ashigaru')a.push({t:n+'の突き通し',d:(u.tate===1?'槍が奥まで届き、威力が4割から6割に上がる':'槍がさらに奥まで届く'),f:function(){u.tate++;}});
   if(sn>=2&&u.yoko<2&&has(['tono','samurai']))a.push({t:n+'の横薙ぎ',d:(u.yoko?(u.b.yoko&&u.yoko===1?'横薙ぎの幅が広がり、威力が4割から6割に上がる':'横薙ぎの幅がさらに広がる'):'狙った敵の左右にいる敵も、まとめて斬る(威力6割)'),f:function(){u.yoko++;}});
   if(sn>=3&&u.hane<2&&has(['yumi']))a.push({t:n+'の跳弾',d:(u.hane?'跳ねる回数がさらに2回増える':'当たった弾が、近くの敵へ2回まで跳ねる(威力6割)'),f:function(){u.hane++;}});
   if(sn>=4&&u.tobi<2&&has(['tono','samurai']))a.push({t:n+'の飛ぶ斬撃',d:'飛ぶ斬撃がもう1本増える',f:function(){u.tobi++;}});
   if(sn>=5&&has(Object.keys(TOATE.dare)))a.push({t:n+'の遠当て +'+Math.round(TOATE.bai*100)+'%',d:'道の奥半分にいる敵への痛手が上がる',f:function(){u.toate=(u.toate||0)+TOATE.bai;}});
-  if(sn>=5&&has(['gunshi','kusarigama']))a.push({t:n+'の射程 +25%',d:(ty==='gunshi'?'足を鈍らせる範囲が広がる':'より遠くの敵に届く'),f:function(){u.rng*=1.25;}});
   if(sn>=6&&has(['tono','samurai','yumi','ninja','kiba','teppo','sohei','takajo','kusarigama','kabuki','nagae'])&&u.crit<.5)a.push({t:n+'の会心',d:(u.crit?'会心の確率がさらに15%上がる':'2割の確率で2.5倍のダメージ'),f:function(){u.crit+=u.crit?.15:.2;}});
   if(sn>=7&&has(['tono']))a.push({t:n+'の吸収',d:'与えたダメージの8%だけ体力が回復する',f:function(){u.leech+=.08;}});
   if(sn>=8&&!u.slow&&has(['ashigaru','yumi','ninja','sohei','nagae']))a.push({t:n+'の足止め',d:'攻撃した敵の足を2秒のあいだ遅くする',f:function(){u.slow=1;}});
@@ -6820,7 +6821,7 @@ function effectsOf(u){
   if(S.helper==='masamune'&&hasSkill(u))a.push(['midori','伊達政宗','技が初めから3割溜まる']);
   if(S.helper==='hideyoshi')a.push(['midori','豊臣秀吉','受ける痛手 -'+Math.round((1-HIDE_H.mamori)*100)+'%']);
   if(S.helper==='ieyasu'&&u.slot>=5)a.push(['midori','徳川家康','受ける痛手 -'+Math.round((1-IEYA_H.mamori)*100)+'%']);
-  if(S.helper==='magoichi'&&u.type!=='tono')a.push(['midori','雑賀孫市',magoToo(u)?'遠当て(道の奥半分の敵へ +'+Math.round(MAGO_H.too*100)+'%)':'届く距離 +'+Math.round((MAGO_H.tobu-1)*100)+'%']);
+  if(S.helper==='magoichi'&&(magoToo(u)||magoKai(t)))a.push(['midori','雑賀孫市',magoToo(u)?'遠当て(道の奥半分の敵へ +'+Math.round(MAGO_H.too*100)+'%)':'会心 +'+Math.round(MAGO_H.kai*100)+'%']);
   if(S.helper==='katsuie')a.push(['midori','柴田勝家','殿が手負いで攻撃 +'+Math.round((KATSU.atk-1)*100)+'%']);
   if(nearHime(u))a.push(['midori','姫の支え','攻撃の間隔が少し短くなる']);
   if(nearGunshi(u)>1)a.push(['midori','軍師の采配','技が '+pct(nearGunshi(u))+'% 早く溜まる']);
@@ -6829,7 +6830,7 @@ function effectsOf(u){
   if(u.hakaT>0)a.push(['shu','元就の謀','動けない(あと'+Math.ceil(u.hakaT)+'秒)。姫の祈りで解ける']);
   if(u.weakT>0)a.push(['shu','道三の毒','攻撃 −30%(あと'+Math.ceil(u.weakT)+'秒)。姫の技で消える']);
   if(u.pow>1.001)a.push(['','強化',(t==='hime'?'回復':(t==='daiku'?'修理':(t==='ishiku'?'積み直し':(t==='gunshi'?'采配':'攻撃'))))+' +'+pct(u.pow)+'%']);
-  if(u.spd>1.001)a.push(['','強化','速さ +'+pct(u.spd)+'%']);
+  if(u.spd>u.oi*1.001)a.push(['','強化','速さ +'+pct(u.spd/u.oi)+'%']);   /* 追い風の分は「おまじない」の行に出す */
   if(!isBack(t)&&u.max0&&u.max>u.max0*1.001)a.push(['','強化','体力 +'+pct(u.max/u.max0)+'%']);
   if(u.multi>0)a.push(['','強化','複数攻撃(手前の敵に加えて、ランダムにもう'+u.multi+'体)']);
   if(u.tate>1)a.push(['','強化','突き通し(槍が奥まで届き、威力も上がる)']);
@@ -6838,7 +6839,6 @@ function effectsOf(u){
   if(u.hane>0)a.push(['','強化','跳弾(近くの敵へ'+u.hane*2+'回まで跳ねる)']);
   if(u.pierce>(b.pierce||0))a.push(['','強化','貫通(後ろの敵まで突き抜ける)']);
   if(G.charm)a.push(['midori','おまじない',CHARM[G.charm].name+'('+CHARM[G.charm].d+')']);
-  if(u.rng>1.001)a.push(['','強化','射程 +'+pct(u.rng)+'%']);
   if(u.toate>0)a.push(['','強化','遠当て(道の奥半分の敵へ +'+Math.round(u.toate*100)+'%)']);
   if(u.crit>0)a.push(['','強化','会心 '+Math.round(u.crit*100)+'%(2.5倍のダメージ)']);
   if(u.leech>0)a.push(['','強化','吸収(与えたダメージの'+Math.round(u.leech*100)+'%を回復)']);
@@ -6921,7 +6921,7 @@ function showUnitInfo(u){
 /* 「どうする？」の絵札(27章)。札の短い説明。強化は題の「〇〇の」より後ろで引く */
 var PICK_D={'攻撃':'','回復':'回復する量が増える','修理':'柵を直すのが速い','采配':'みんなの技がさらに早く溜まる','速さ':'攻撃の間が短くなる','体力':'全回復。倒れていても戻る',
   '複数攻撃':'もう1体にも当たる','貫通':'後ろの敵まで撃ち抜く','突き通し':'槍が奥まで届く','横薙ぎ':'左右の敵もまとめて斬る','跳弾':'当たると近くの敵へ跳ねる',
-  '飛ぶ斬撃':'斬撃をもう1本飛ばす','射程':'より遠くまで届く','遠当て':'奥半分の敵への痛手が増える','会心':'時々2.5倍の痛手','吸収':'与えた痛手で回復','足止め':'当てた敵の足が鈍る','気合':'技が3割早く溜まる','法力':'みんなの攻撃がさらに上がる'};
+  '飛ぶ斬撃':'斬撃をもう1本飛ばす','遠当て':'奥半分の敵への痛手が増える','会心':'時々2.5倍の痛手','吸収':'与えた痛手で回復','足止め':'当てた敵の足が鈍る','気合':'技が3割早く溜まる','法力':'みんなの攻撃がさらに上がる'};
 var SHUTSU_D={ashigaru:'盾役。騎馬に強い',yumi:'遠くまで射る。歩兵に強い',samurai:'一撃が重い。武将に強い',ninja:'手数と毒。忍びに強い',hime:'後ろで味方を回復する',kiba:'駆けて突く。遠距離兵に強い',
   teppo:'後ろまで貫く。重装兵に強い',daiku:'後ろで柵を建てて直す',gunshi:'後ろで敵の足を鈍らせる',ozutsu:'固まりを吹き飛ばす',
   sohei:'周りも払う。騎馬に強い',takajo:'鷹で襲う。遠距離兵に強い',horoku:'固まりを焼く。歩兵に強い',kusarigama:'足を鈍らせる。忍びに強い',kabuki:'見惚れさせて止める',nagae:'叩いて押し返す。竹束兵に強い',yamabushi:'後ろで味方の攻撃を上げる',kusushi:'後ろで回復し、敵の足を鈍らせる',ishiku:'後ろで石垣を積み、柵を固める'};
@@ -7036,7 +7036,7 @@ function kujiFit(){
 }
 window.addEventListener('resize',kujiFit);
 /* ================= 武具蔵の画面 ================= */
-var BUGU_JI={katana:'刀',gusoku:'具',kote:'籠',megane:'眼',saihai:'采',hata:'旗',kabuto:'兜',jinbaori:'陣'},BUGU_KIKI={a:'攻撃',h:'体力',s:'攻撃の速さ',r:'射程',o:'遠当て',k:'技の溜まり',t:'得意な敵への攻撃',d:'受ける痛手',j:'起き上がる速さ'};   /* 兜・陣羽織の絵(bugu_kabuto.png・bugu_jinbaori.png)が無い間は1字の丸 */
+var BUGU_JI={katana:'刀',gusoku:'具',kote:'籠',megane:'眼',saihai:'采',hata:'旗',kabuto:'兜',jinbaori:'陣'},BUGU_KIKI={a:'攻撃',h:'体力',s:'攻撃の速さ',o:'遠当て',k:'技の溜まり',t:'得意な敵への攻撃',d:'受ける痛手',j:'起き上がる速さ'};   /* 兜・陣羽織の絵(bugu_kabuto.png・bugu_jinbaori.png)が無い間は1字の丸 */
 /* 武具の印。絵(img/ui/bugu_<武具>.png)がまだ無ければ、丸に1字 */
 function buguImg(b,cls){var im=el('img',cls||null);im.alt='';im.onerror=function(){this.onerror=null;this.src=jiIcon(BUGU_JI[b]||'?');};im.src='img/ui/bugu_'+b+'.png';return im;}
 function buguNa(key){var p=key.split('.');return (+p[1]===2?'極上品 ':+p[1]===1?'上 ':'')+BUGU[p[0]].name;}
@@ -7329,7 +7329,7 @@ function kujiKira(kz,i){
   });
 }
 /* 幸運の札(25章)。list は [{k:'otoshimono'}|{k:'akindo',it:'trap'}|{k:'omajinai',c:'oikaze'}|{k:'nagaremono'}]。閉じたら done() */
-var CHARM_KIKI={oikaze:'射程',buun:'会心',fuku:'小判'},luckDone=null;
+var CHARM_KIKI={oikaze:'速さ',buun:'会心',fuku:'小判'},luckDone=null;
 /* 43章: 幸運の中身(名・効き目・ボタンの字)と絵 */
 var LUCK_E={otoshimono:'kouun_otoshimono',akindo:'kouun_akindo',omajinai:'kouun_omamori',nagaremono:'kouun_ronin'},luckQ=[];
 function luckNaiyo(x){
