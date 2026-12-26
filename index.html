@@ -712,6 +712,7 @@ button.shutsujin small{position:absolute;left:50%;top:-.69em;transform:translate
 .bsho .ue .shiru img{width:1.75em;height:1.75em}
 .bsho .ikusa .bsr{align-self:center;padding:.18em .55em;border:.1em solid #ffd56a;border-radius:.4em;background:linear-gradient(#cf3a22,#7a140a);color:#fff0e0;font:800 .9em/1 var(--go);letter-spacing:.2em;text-indent:.2em;box-shadow:0 0 .5em rgba(230,70,40,.55)}   /* 修羅の印(武将の扉絵) */
 .bsho .bsrsetu{position:absolute;left:50%;bottom:100%;margin-bottom:0;transform:translateX(-50%);z-index:2;font:700 .7em/1.1 var(--go);color:#ffc8b8;text-align:center;white-space:nowrap;width:max-content;text-shadow:0 .08em .2em #000,0 0 .3em #000;pointer-events:none}
+.bsrsetu span{display:block}.bsrsetu .hatsu{color:#ffe08a}
 /* 真ん中: 立ち絵と名前 */
 .bsho .butai{position:relative;flex:1;min-height:0;width:100%}
 .bsho .yuka{position:absolute;left:50%;bottom:7.4em;width:16em;height:2.9em;margin-left:-8em;border-radius:50%;background:radial-gradient(ellipse,var(--hika) 0%,transparent 70%)}
@@ -2853,14 +2854,14 @@ function buguOpen(){return BUGU_HIRAKU&&S.cleared>=BUGU_OPEN;}
 function buguNokori(){var B=buguInit(),r=[0,0,0,0];Object.keys(B.kura).forEach(function(kid){var o=B.kura[kid];Object.keys(o).forEach(function(b){for(var g=0;g<3;g++){r[g]+=o[b][g];r[3]+=o[b][g];}});});return r;}
 function buguTadaMax(){return 1+(isPaid()?1:0);}
 /* 今引けるか。'tada'(ただ)・'koban'(小判で)・null(今日はもう引けない、小判が足りない、蔵が空) */
-function buguCan(){var B=buguInit();if(!buguOpen()||!buguNokori()[3])return null;if(B.tada<buguTadaMax())return 'tada';if(B.tsuto>0)return 'tsuto';if(B.koban<BUGU_KOBAN_MAX&&S.koban>=BUGU_NEDAN)return 'koban';return null;}
+function buguCan(){var B=buguInit();if(!buguOpen()||!buguNokori()[3])return null;if(B.tada<buguTadaMax())return 'tada';if(B.tsuto>0)return 'tsuto';if(B.shu>0)return 'shu';if(B.koban<BUGU_KOBAN_MAX&&S.koban>=BUGU_NEDAN)return 'koban';return null;}
 /* 1枚引く。残りの札1枚ずつが同じ確からしさ。返すのは {b:'katana',g:2,key:'katana.2'} */
 function buguHiku(){oto('kura');
   var how=buguCan();if(!how)return null;var B=S.bugu,all=[];
   Object.keys(B.kura).forEach(function(kid){var o=B.kura[kid];Object.keys(o).forEach(function(b){for(var g=0;g<3;g++)for(var i=0;i<o[b][g];i++)all.push([kid,b,g]);});});
   var x=all[Math.floor(Math.random()*all.length)];
   B.kura[x[0]][x[1]][x[2]]--;
-  if(how==='tada')B.tada++;else if(how==='tsuto')B.tsuto--;else{B.koban++;S.koban-=BUGU_NEDAN;}   /* 務めの褒美の1回は、ただ・小判の回数とは別に数える */
+  if(how==='tada')B.tada++;else if(how==='tsuto')B.tsuto--;else if(how==='shu')B.shu--;else{B.koban++;S.koban-=BUGU_NEDAN;}   /* 務めの褒美の1回は、ただ・小判の回数とは別に数える */
   var key=x[1]+'.'+x[2];B.mochi[key]=(B.mochi[key]||0)+1;save();
   return {b:x[1],g:x[2],key:key,how:how};
 }
@@ -4764,6 +4765,10 @@ function shuraOpen(){return S.cleared>=SHURA_OPEN;}
 function shuraDekiru(n){return shuraOpen()&&n<=S.cleared&&(n<=1||shuraKachi(n-1)||shuraKachi(n));}   /* 第n戦の修羅は、第n戦のふつうと第n−1戦の修羅を済ませてから(ユーザーの注文 2026-12-11)。もう勝った修羅は取り上げない */
 function shuraJo(n){return shuraOpen()&&n<=S.cleared&&!shuraDekiru(n);}   /* ふつうは済んだが、前の戦の修羅がまだ(錠の印) */
 function shuraKachi(n){return (S.shuraKachi||[]).indexOf(n)>=0;}
+/* 修羅に初めて勝った時の褒美(2026-12-26 本人の決め「修羅の勝ちは経験値を大きくもらえる / 武将や大軍の時は武具蔵を1回引ける」「修羅の武将と大軍、経験値は普通で武具蔵だけ」)。どちらか1つで、重ねない。
+   xp=育ちすぎの歯止め(mawariK)の代わりに掛ける倍。2回目からは歯止めのまま / 武将の戦と大軍の戦は経験は今のままで、蔵開き1回(S.bugu.shu。使うまで消えない)。蔵が空の時は小判 */
+var SHURA_HATSU={xp:2};
+function shuraKuraAri(n){var st=STAGES[n-1];return BUGU_HIRAKU&&!!st&&(!!st.boss||sokaiOf(n));}
 function shuraHatsuKb(n){return Math.round((12+n*3)/2*(n<=SHURA_JO.n?SHURA_JO.hatsu:1));}
 /* 出陣の前の画面の「ふつう / 修羅」の切り替え。修羅が選べない戦では null */
 /* 出陣の前の画面の印(ユーザーの決定 2026-12-09「出陣押した後の画面では切り替えは不要」)。選ぶのはホームの札だけ。
@@ -4772,6 +4777,7 @@ function shuraShirushi(n){if(!shuraIku(n))return null;var w=el('div','shurak shu
   w.appendChild(el('span','shurain','修羅'));
   var kb=shuraKbOf(n);setu.appendChild(el('span',null,'敵の体力'+shuraHp(n)+'倍・攻撃'+shuraAtk(n)+'倍'+(SHURA.spd>1?'・足が速い':'')));
   setu.appendChild(el('span',null,(kb>1?'勝てば小判'+kb+'倍':'勝てば小判はふつうの勝ち直しと同じ')+(shuraKachi(n)||!shuraHatsuKb(n)?'':'(初めては +'+shuraHatsuKb(n)+'枚)')));
+  if(!shuraKachi(n))setu.appendChild(el('span',null,shuraKuraAri(n)?'初めて勝てば、武具蔵を1回':'初めて勝てば、経験を多く'));
   w.appendChild(setu);return w;}
 /* 出陣の札の左上に斜めに掛ける題字「武将来襲！」(2026-12-10 ユーザーの注文)。題字の絵(img/ui/daiji_raishu.png)が読めたら絵に、読めない間は字の札。
    斜めにする transform は外の箱(.raishu)だけに掛け、中には動きを付けない(Safari の決まり) */
@@ -6092,11 +6098,13 @@ function showBushoIntro(n){
      縦の並びに入れると、その高さの分だけ名前の塊が上へ押されて顔に掛かったので、どちらも並びの外に置く:
      印は上の段の「第○戦」の隣に小さく、説明は出陣のすぐ上の空き(ふつうの時にも空いている帯)に1行だけ。背の低い画面では説明を出さない */
   if(shuraIku(n)){ik.appendChild(el('span','bsr','修羅'));var kb=shuraKbOf(n);
-    sh.appendChild(el('div','bsrsetu','敵の体力'+shuraHp(n)+'倍・攻撃'+shuraAtk(n)+'倍 / 小判'+(kb>1?kb+'倍':'ふつうの勝ち直しと同じ')));}
+    var bsr=el('div','bsrsetu');bsr.appendChild(el('span','tsu','敵の体力'+shuraHp(n)+'倍・攻撃'+shuraAtk(n)+'倍 / 小判'+(kb>1?kb+'倍':'ふつうの勝ち直しと同じ')));
+    if(!shuraKachi(n))bsr.appendChild(el('span','hatsu',shuraKuraAri(n)?'初めて勝てば、武具蔵を1回':'初めて勝てば、経験を多く'));sh.appendChild(bsr);}
   var gb=btn('go','',function(){startBattle(n,shuraIku(n));});gb.appendChild(moji('w_shutsujin','出陣'));if(ikusaJo(n))o.appendChild(michiEl(n,function(){showBushoIntro(n);}));else sh.appendChild(gb);o.appendChild(sh);
   ov.classList.add('on');
   bushoOki(o,id);   /* 46章 */
-  var bs=o.querySelector('.bsrsetu');if(bs&&bs.getBoundingClientRect().top<tr.getBoundingClientRect().bottom-1)bs.style.display='none';   /* 修羅の説明が敵の丸の並びに掛かる背の低い画面では、説明を出さず印だけ */
+  var bs=o.querySelector('.bsrsetu'),bh=bs&&bs.querySelector('.hatsu');if(bh&&bs.getBoundingClientRect().top<tr.getBoundingClientRect().bottom-1)bs.querySelector('.tsu').style.display='none';   /* 2行が掛かる時は、初めての勝ちの褒美の行だけ残す */
+  if(bs&&bs.getBoundingClientRect().top<tr.getBoundingClientRect().bottom-1)bs.style.display='none';   /* 修羅の説明が敵の丸の並びに掛かる背の低い画面では、説明を出さず印だけ */
 }
 /* 46章: 戦の前の画面の、武将の大きな絵・炎・一言・敵の顔の並びの縮め。showBushoIntro の ov.classList.add('on') の後で呼ぶ */
 /* 一言は BUTAI の iu(武将ごとの2行)から読む。書き換えは BUTAI の所だけでよい */
@@ -7176,17 +7184,17 @@ function showKura(){
   function jotai(){
     var c=buguCan(),B2=S.bugu,tm=buguTadaMax(),n2=buguNokori(),tada=Math.max(0,tm-B2.tada);
     nokoriNuri();go.disabled=!c;go.innerHTML='';go.removeAttribute('aria-label');
-    go.classList.toggle('kane',c!=='tada'&&c!=='tsuto');gw.classList.toggle('kobanb',c==='koban');
-    if(c==='tada'||c==='tsuto'){go.appendChild(el('i','han'+(c==='tsuto'?' tsu':''),c==='tsuto'?'務め':null));go.appendChild(el('b',null,'蔵を開く'));go.setAttribute('aria-label',(c==='tada'?'無料で':'務めの褒美で')+'蔵を開く');}
+    go.classList.toggle('kane',c!=='tada'&&c!=='tsuto'&&c!=='shu');gw.classList.toggle('kobanb',c==='koban');
+    if(c==='tada'||c==='tsuto'||c==='shu'){go.appendChild(el('i','han'+(c==='tada'?'':' tsu'),c==='tsuto'?'務め':c==='shu'?'修羅':null));go.appendChild(el('b',null,'蔵を開く'));go.setAttribute('aria-label',(c==='tada'?'無料で':c==='shu'?'修羅の褒美で':'務めの褒美で')+'蔵を開く');}
     else if(c==='koban'){go.appendChild(el('i','kb'));go.appendChild(el('em',null,String(BUGU_NEDAN)));go.appendChild(el('s'));go.appendChild(el('b',null,'小判で開く'));go.setAttribute('aria-label','小判'+BUGU_NEDAN+'枚で開く');}
     else go.appendChild(el('b','sm',!n2[3]?'蔵は空になった':(B2.koban>=BUGU_KOBAN_MAX?'また明日':'小判が足りない')));
     /* 無料・務めの回が尽きて、小判で開く形に替わった時は、ボタンを光らせて揺らす(個別の scale・rotate だけ) */
     if(c==='koban'&&mae&&mae!=='koban'){go.classList.remove('kawari');void go.offsetWidth;go.classList.add('kawari');}
     mae=c;
     kyo.innerHTML='';
-    var p1=el('div','p'+(tada||B2.tsuto>0?'':' nashi'));p1.appendChild(el('i','han'));p1.appendChild(el('span',null,'残り'));p1.appendChild(el('b',null,String(tada)));
-    if(B2.tsuto>0){p1.appendChild(el('span','tsu','務め'));p1.appendChild(el('b',null,String(B2.tsuto)));}
-    p1.setAttribute('aria-label','今日の無料の残り '+tada+'回'+(B2.tsuto>0?'・務めの褒美 '+B2.tsuto+'回':''));
+    var p1=el('div','p'+(tada||B2.tsuto>0||B2.shu>0?'':' nashi'));p1.appendChild(el('i','han'));p1.appendChild(el('span',null,'残り'));p1.appendChild(el('b',null,String(tada)));
+    var hk=(B2.tsuto||0)+(B2.shu||0);if(hk>0){p1.appendChild(el('span','tsu',B2.tsuto>0&&B2.shu>0?'褒美':B2.shu>0?'修羅':'務め'));p1.appendChild(el('b',null,String(hk)));}   /* 務めと修羅の両方がある時は「褒美」にまとめる(幅375の画面で列がはみ出すため) */
+    p1.setAttribute('aria-label','今日の無料の残り '+tada+'回'+(B2.tsuto>0?'・務めの褒美 '+B2.tsuto+'回':'')+(B2.shu>0?'・修羅の褒美 '+B2.shu+'回':''));
     var kr=Math.max(0,BUGU_KOBAN_MAX-B2.koban),p2=el('div','p');p2.appendChild(el('i','kb'));p2.appendChild(el('span',null,'今日あと'));p2.appendChild(el('b',null,String(kr)));p2.appendChild(el('span',null,'回'));
     p2.setAttribute('aria-label','今日 小判で開ける残り '+kr+'回');
     var p3=el('div','p');p3.appendChild(el('i','yama'));p3.appendChild(el('b',null,kanma(S.koban)));p3.setAttribute('aria-label','手持ちの小判 '+kanma(S.koban)+'枚');
@@ -7461,7 +7469,7 @@ function sodatsu(win){
   for(i=0;i<NSLOT;i++){var u=G.units[i];if(!u)continue;L.push(u);if(u.type==='tono')tn=u;top=Math.max(top,u.hata||0);}
   L.sort(function(a,b){return (a.type==='tono'?0:1)-(b.type==='tono'?0:1);});   /* 殿を先に(追いつきは育った後の殿の段まで) */
   if(!win&&nagaiOn(G.st,G.shura))base=Math.max(base,SODACHI.kachi*Math.max(0,G.wave-1)/waveCount(G.st,G.shura));   /* 長い戦の負け: 終えた波の割合の経験(上乗せと多い方) */
-  if(tn)base*=mawariK(G.st.n,tn.lvl,G.shura);
+  if(tn)base*=win&&G.shura&&!shuraKachi(G.st.n)&&!shuraKuraAri(G.st.n)?SHURA_HATSU.xp:mawariK(G.st.n,tn.lvl,G.shura);
   L.forEach(function(u){var l0=u.lvl,x0=u.xp/need(u.lvl),v=base,maxL=0;
     if(win&&top>0)v+=base*SODACHI.ue*(u.hata||0)/top;
     if(u.type!=='tono'&&tn){var sa=tn.lvl-u.lvl;maxL=tn.lvl;if(sa>=SODACHI.oiSa)v*=Math.min(SODACHI.oiMax,1+SODACHI.oiK*(sa-SODACHI.oiSa));}
@@ -7479,7 +7487,8 @@ function finish(win){yamaUgoku(win);bgmKake(null);oto(win?'kachi':'make');furue(
   var st=G.st,first=win&&S.cleared<st.n,lines=[],gain=0,tOk=tsutoOpen();   /* 務めは、開いたあとの戦から数える */
   if(win){
     gain=first?(12+st.n*3):(4+st.n);if(nagaiOn(st,G.shura))gain=Math.round(gain*NAGAI.kb);   /* 初めて勝ったとき 12+3n、もう勝った戦いは 4+n */
-    var shuraLuck=null;if(G.shura){gain=Math.round(gain*shuraKbOf(st.n));if(!shuraKachi(st.n)){var hk=shuraHatsuKb(st.n);gain+=hk;if(!S.shuraKachi)S.shuraKachi=[];S.shuraKachi.push(st.n);if(hk)shuraLuck='修羅の戦に初めて勝った。小判が増えた';}}
+    if(G.shura){gain=Math.round(gain*shuraKbOf(st.n));if(!shuraKachi(st.n)){var hk=shuraHatsuKb(st.n);gain+=hk;if(!S.shuraKachi)S.shuraKachi=[];S.shuraKachi.push(st.n);lines.push({kind:'shuraHatsu',xp:!shuraKuraAri(st.n)});
+      if(shuraKuraAri(st.n)){var sB=buguInit(),kara=buguOpen()&&!buguNokori()[3];if(kara)gain+=BUGU_NEDAN;else sB.shu=(sB.shu||0)+1;lines.push({kind:'shuraKura',kara:kara,boss:!!st.boss});}}}
     var luck=[],luckK=[];
     if(G.charm==='fuku'){gain=Math.round(gain*1.5);luck.push('おまじない「福」で、小判が1.5倍になった');}
     if(lucky('otoshimono')){gain*=2;luck.push('道に小判が落ちていた。小判が2倍になった');luckK.push({k:'otoshimono'});}
@@ -7487,7 +7496,6 @@ function finish(win){yamaUgoku(win);bgmKake(null);oto(win?'kachi':'make');furue(
     lines.push({kind:'koban',n:gain});
     if(S.cleared>=SHOP_OPEN&&lucky('akindo')){var ak=['herb','trap','bomb'][Math.floor(Math.random()*3)];S.items[ak]=itemCount(ak)+1;luck.push('行商人が「'+ITEMS[ak].name+'」をおまけしてくれた');luckK.push({k:'akindo',it:ak});}
     if(!S.charm&&lucky('omajinai')){var ck=Object.keys(CHARM)[Math.floor(Math.random()*3)];S.charm=ck;luck.push('おまじないの札「'+CHARM[ck].name+'」をもらった。次の戦いだけ、'+CHARM[ck].d);luckK.push({k:'omajinai',c:ck});}
-    if(shuraLuck)luck.unshift(shuraLuck);
     luck.forEach(function(x){lines.push({kind:'luck',s:x});});
     if(S.hatsu&&S.hatsuN===st.n){S.hatsu=null;S.hatsuN=null;}   /* 初めから並べていた戦に勝ったので、もう並べない */
     if(first){setTimeout(function(){oto('hanko');},600);
@@ -7531,6 +7539,9 @@ function finish(win){yamaUgoku(win);bgmKake(null);oto(win?'kachi':'make');furue(
         var xb=el('div','xb'),xi=el('i');xi.style.width=(up?0:q.x0*100)+'%';xb.appendChild(xi);g.appendChild(xb);gr.appendChild(g);
         setTimeout(function(){xi.style.width=Math.min(100,q.x1*100)+'%';},60);});pn.appendChild(gr);}
     else if(x.kind==='hiraku'){var hb0=el('div','box');hb0.appendChild(el('span','chip midori',x.na));hb0.appendChild(document.createTextNode(x.s));pn.appendChild(hb0);}
+    else if(x.kind==='shuraHatsu'){var sb=el('div','box');sb.appendChild(el('span','chip shu','修羅'));sb.appendChild(document.createTextNode(x.xp?'初めての勝ち。小判と経験を多くもらった':'初めての勝ち。小判を多くもらった'));pn.appendChild(sb);}
+    else if(x.kind==='shuraKura'){var kb1=el('div','box withpic');kb1.appendChild(wakuOf('img/ui/shirushi_kura.png','武具蔵',null,'img/ui/shirushi_kura.png'));
+      kb1.appendChild(el('div',null,(x.boss?'武将を討った褒美。':'大軍を退けた褒美。')+(x.kara?'蔵は空なので、小判'+BUGU_NEDAN+'枚をもらった':buguOpen()?'武具蔵を1回引ける':'武具蔵が開いたら、1回引ける')));pn.appendChild(kb1);}
     else if(x.kind==='ishi'){var ib=el('div','box');ib.appendChild(el('span','chip midori','石垣'));ib.appendChild(document.createTextNode('城に石垣ができた。柵が破城槌から受ける痛手が半分になる'));pn.appendChild(ib);}
     else if(x.kind==='tsuto'){var tb=el('div','box');tb.appendChild(el('span','chip midori','務め'));tb.appendChild(document.createTextNode(x.r.list.map(function(q){return '「'+q.na+'」';}).join('')+'を果たした。天守の高札で褒美を受け取る'));   /* 小判は高札で受け取る形(2026-12-03) */pn.appendChild(tb);}
     else if(x.kind==='luck'){var lb=el('div','box');lb.appendChild(el('span','chip midori','幸運'));lb.appendChild(document.createTextNode(x.s));pn.appendChild(lb);}
@@ -7554,7 +7565,8 @@ function finish(win){yamaUgoku(win);bgmKake(null);oto(win?'kachi':'make');furue(
     var hDashi=G.units.some(function(q){return q&&q.type==='hime';});   /* 姫がいない時・連れて行かなかった時・段が低い時で言葉を分ける(2026-12-11 ディレクションの決め) */
     hb.appendChild(el('div',null,S.owned.indexOf('hime')<0?'殿を守り切れなかった。姫を家来に迎えると、殿の体力を戻してくれる':(!hDashi?'殿を守り切れなかった。姫を連れて行くと、殿の体力を戻してくれる':'殿を守り切れなかった。姫の段を上げると、殿の体力を戻す力が強くなる')));pn.appendChild(hb);}
   /* ショップが開いてから(第5戦に勝ってから)は、勝っても負けても城へ戻る。道具を買い、城を築いてから次の戦へ出る */
-  if(S.cleared>=SHOP_OPEN){o.appendChild(btn('go','城へ戻る',function(){emakiThen(showHome);}));}
+  if(S.cleared>=SHOP_OPEN){o.appendChild(btn('go','城へ戻る',function(){emakiThen(showHome);}));
+    if(buguOpen()&&lines.some(function(x){return x.kind==='shuraKura'&&!x.kara;}))o.appendChild(btn('sm','武具蔵へ行く',function(){emakiThen(showKura);}));}
   else{
     if(win&&st.n<PLAY_N)o.appendChild(btn('go','次の戦へ',function(){emakiThen(function(){showIntro(st.n+1);});}));
     if(!win)o.appendChild(btn('go','もう一度',function(){emakiThen(function(){showIntro(st.n);});}));
