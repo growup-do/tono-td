@@ -2128,16 +2128,16 @@ svg.shirushi{display:block;width:.9em;height:.9em;fill:currentColor;stroke:curre
 .otoichi .otogumi{display:flex;flex-wrap:wrap;gap:.35em}
 .otoichi .otob{width:auto;min-width:0;margin:0;flex:0 0 auto;font-size:.85em;padding:.45em .7em;border-radius:.4em;border:1px solid #c9a24a;background:#1c2540;color:#f3ead8}
 .otoichi .otoclose{display:block;width:auto;margin:1.4em auto 0;font-size:1em;padding:.6em 2.2em;border-radius:.5em;border:2px solid #e0b450;background:#3a2a10;color:#ffe27a}
-/* 家来の画面の下の3つのボタン(2026-12-25)。左右は「戻る」より控えめで同じ幅、両端は上の枠にそろえる */
-#ovShop .kerai.mbari .shita{align-items:center;gap:.75em;padding:1.35em .8em .75em}
-#ovShop .kerai.mbari .shita>button:not(.mb){width:8.6em;min-width:0;height:2.5em;flex:0 0 auto;font-size:.86em}
-#ovShop .kerai button.mb{position:relative;overflow:visible;box-sizing:border-box;width:auto;min-width:0;height:2.75em;min-height:0;margin:0;padding:0;flex:1 1 0;border:0;border-image:none;border-radius:.5em;background:rgba(20,28,60,.94);box-shadow:0 0 0 .09em rgba(231,185,85,.5);font:800 .72em/1 var(--go);letter-spacing:.04em;color:#e6d8b2;text-shadow:none;white-space:nowrap}
+/* 稽古のボタンの下の「すべて外す」「おまかせ」(2026-12-26 本人の決め「稽古の下の方にして」「上、真ん中のマージンを適切にとって」) */
+#ovShop .kerai .mbgyo{display:flex;gap:.9em;margin:.95em .3em 0;align-self:stretch}
+#ovShop .kerai button.mb{position:relative;overflow:visible;box-sizing:border-box;width:auto;min-width:0;height:2.7em;min-height:0;margin:0;padding:0;flex:1 1 0;border:0;border-image:none;border-radius:.5em;background:rgba(20,28,60,.94);box-shadow:0 0 0 .09em rgba(231,185,85,.5);font:800 .68em/1 var(--go);letter-spacing:.03em;color:#e6d8b2;text-shadow:none;white-space:nowrap}
 #ovShop .kerai button.mb::before{content:none}
 #ovShop .kerai button.mb::after{content:'';position:absolute;left:0;right:0;top:-.5em;bottom:-.5em;width:auto;height:auto;margin:0;border:0;background:none;box-shadow:none;transform:none;animation:none}   /* 見た目より上下に少し広く押せる */
 #ovShop .kerai button.mb:disabled{opacity:.45}
 #ovShop .kerai button.mb.modosu{color:#2a1404;background:linear-gradient(#ffe7a0,#e0a944)}
-/* 縦が短めの画面だけ、ボタンの上を空けるために、立ち絵の段と強さの枠を少し詰める */
-@container (min-aspect-ratio:1/2){#ovShop .kerai.mbari .hon{height:15em}#ovShop .kerai.mbari .fudagyo{margin-top:.5em}.kerai.mbari .hon .eb:not(.nagae):not(.k_teppo){font-size:1.12em}.kerai.mbari .hon .eb.nagae{font-size:1em}#ovShop .kerai.mbari .fudanaka.p1{margin-top:.6em;padding-top:.5em;padding-bottom:.55em}#ovShop .kerai.mbari .fudanaka.p1 .bkiki{margin-top:.2em;font-size:.74em;line-height:1.35;column-gap:.55em}#ovShop .kerai.mbari .fudanaka.p1 .setsu{line-height:1.2;margin-bottom:.1em}}
+.kerai .hon .migi.mbm{top:.15em}.kerai .migi.mbm .na{font-size:2.05em}.kerai .migi.mbm .lvgyo b{font-size:2.05em}.kerai .migi.mbm .tsuyosa{margin-top:.42em;gap:.24em}   /* 下の「武器」「防具」の見出しとの間を空けるため、右の列を少し詰める */
+.kerai .migi.mbm .lvgyo{position:relative}.kerai .hon .migi.mbm .gokuin{position:absolute;left:auto;right:calc(100% + .45em);top:50%;transform:translateY(-50%);flex-direction:row-reverse;gap:.35em;margin:0;font-size:.58em}   /* 極の印は Lv の左へ、行の高さを広げずに置く(広げるとボタンが下の見出しに重なる) */
+@container (min-aspect-ratio:1/2){#ovShop .kerai.mbk .fudagyo{margin-top:.45em}#ovShop .kerai.mbk .fudagyo button{height:2.15em}#ovShop .kerai.mbk .fudanaka.p1{margin-top:.6em;padding-top:.45em;padding-bottom:.45em}#ovShop .kerai.mbk .fudanaka.p1 .setsu{line-height:1.25;min-height:0;margin-bottom:.1em}#ovShop .kerai.mbk .fudanaka.p1 .tokui img{width:1.95em;height:1.95em}#ovShop .kerai.mbk .fudanaka.p1 .bkiki{margin-top:.2em;font-size:.74em;line-height:1.3;row-gap:0;column-gap:.55em}}   /* 縦が短めの画面だけ: 武具の効き目が2行でも下の帯に掛からないように */
 </style>
 </head>
 <body>
@@ -2916,15 +2916,14 @@ function buguSaikyo(t){
     e[r].forEach(function(k,i){if(!k)return;for(var j=0;j<nk.length;j++)if(nk[j].kd===k.split('.')[0]){a[i]=nk[j].k;nk.splice(j,1);break;}});
     nk.forEach(function(y){a[a.indexOf(null)]=y.k;});ato[r]=a;});
   return ato;}
-/* 「元に戻す」の覚え(記録には残さない)。o=家来ごとの、おまかせの前の6枠。z=全員外す前の {eq,o}。家来の画面を閉じる(showHome)と忘れる */
-var buguMae={o:{},z:null};
-function buguMaeWasure(){buguMae={o:{},z:null};}
-function buguOmakase(t){var B=buguInit(),a=buguSaikyo(t);if(!a)return;buguMae.o[t]=JSON.stringify(buguEq(t));B.eq[t]=a;save();}
-/* おまかせの前へ戻せるか。その間にほかの家来が使って手元に足りなければ戻せない */
-function buguModoseru(t){var m=buguMae.o[t];if(!m)return null;m=JSON.parse(m);var e=buguEq(t),ok=true;['w','b'].forEach(function(r){m[r].forEach(function(k){if(k&&buguTe(k)+(e[r].indexOf(k)>=0?1:0)<1)ok=false;});});return ok?m:null;}
-function buguModosu(t){var m=buguModoseru(t);if(!m)return;buguMae.o[t]=null;S.bugu.eq[t]=m;save();}
-function buguZenHazusu(){var B=buguInit();buguMae={o:{},z:{eq:JSON.stringify(B.eq),o:buguMae.o}};Object.keys(B.eq).forEach(function(x){B.eq[x]={w:[null,null,null],b:[null,null,null]};});save();}
-function buguZenModosu(){var z=buguMae.z;if(!z)return;S.bugu.eq=JSON.parse(z.eq);buguMae={o:z.o,z:null};save();}
+/* 「元に戻す」の覚え(記録には残さない)。家来ごとに、いちばん新しい1手だけ。o=おまかせの前の6枠、z=すべて外す前の6枠。家来の画面を閉じる(showHome)と忘れる */
+var buguMae={o:{},z:{}};
+function buguMaeWasure(){buguMae={o:{},z:{}};}
+function buguOmakase(t){var B=buguInit(),a=buguSaikyo(t);if(!a)return;buguMae.o[t]=JSON.stringify(buguEq(t));buguMae.z[t]=null;B.eq[t]=a;save();}
+/* k(o か z)の前へ戻せるか。その間にほかの家来が使って手元に足りなければ戻せない */
+function buguModoseru(t,k){var m=buguMae[k][t];if(!m)return null;m=JSON.parse(m);var e=buguEq(t),ok=true;['w','b'].forEach(function(r){m[r].forEach(function(x){if(x&&buguTe(x)+(e[r].indexOf(x)>=0?1:0)<1)ok=false;});});return ok?m:null;}
+function buguModosu(t,k){var m=buguModoseru(t,k);if(!m)return;buguMae[k][t]=null;S.bugu.eq[t]=m;save();}
+function buguHazusu(t){var B=buguInit();buguMae.z[t]=JSON.stringify(buguEq(t));buguMae.o[t]=null;B.eq[t]={w:[null,null,null],b:[null,null,null]};save();}   /* 見ている家来だけ(2026-12-26 本人の声「外すは全員じゃなくて選んでいる家来の装備だけを外す」) */
 var OIKAZE=1.1;   /* おまじない「追い風」の速さの倍 */
 var CHARM={oikaze:{name:'追い風',d:'攻撃の速さ +10%'},buun:{name:'武運',d:'会心 +10%'},fuku:{name:'福',d:'もらえる小判が1.5倍'}};
 /* 側面に立つ味方。敵に狙われない。強さはステージに合わせて伸びる */
@@ -8401,6 +8400,12 @@ function showKerai(t){
   if(has&&t!=='tono'&&keikoOpen()){var kj=lv>=keikoJogen(),kc=keikoCost(lv),kb=btn('keiko','',function(){if(keikoTsukeru(t)){oto('danUp');var x=kao.scrollLeft;showKerai(t);var k2=$('ovShop').querySelector('.kao');if(k2)k2.scrollLeft=x;}});   /* 稽古: 殿の段まで来たら、押せない形で「殿の段まで」 */
     kb.appendChild(el('b',null,'稽古をつける'));var ks0=el('span');if(kj)ks0.textContent='殿の段まで';else{ks0.appendChild(document.createTextNode('Lv'+(lv+1)+' へ'));ks0.appendChild(el('i'));ks0.appendChild(document.createTextNode(kc+' 枚'));}kb.appendChild(ks0);
     if(kj||S.koban<kc)kb.disabled=true;kb.setAttribute('aria-label',kj?'稽古をつける(殿の段まで)':'稽古をつける。Lv'+(lv+1)+' へ '+kc+'枚');mg.appendChild(kb);}
+  if(has&&buguOpen()){   /* 稽古の下に、すべて外す・おまかせ。どちらも見ている家来だけ。押すと「元に戻す」に変わる */
+    var bmz=!!buguModoseru(t,'z'),bmo=!!buguModoseru(t,'o'),bne=buguEq(t),osu=function(f,k){return function(){var x=kao.scrollLeft;f(t,k);showKerai(t);var k2=$('ovShop').querySelector('.kao');if(k2)k2.scrollLeft=x;};};
+    var bz=btn('mb'+(bmz?' modosu':''),bmz?'元に戻す':'すべて外す',osu(bmz?buguModosu:buguHazusu,'z')),bo=btn('mb'+(bmo?' modosu':''),bmo?'元に戻す':'おまかせ',osu(bmo?buguModosu:buguOmakase,'o'));
+    bz.setAttribute('aria-label',bmz?b.name+'の武具を元に戻す':b.name+'の武具をすべて外す');bo.setAttribute('aria-label',bmo?b.name+'の武具を元に戻す':b.name+'の武具をおまかせで着ける');
+    if(!bmz&&!bne.w.concat(bne.b).some(Boolean))bz.disabled=true;if(!bmo&&!buguSaikyo(t))bo.disabled=true;
+    var mbg=el('div','mbgyo');mbg.appendChild(bz);mbg.appendChild(bo);mg.appendChild(mbg);mg.classList.add('mbm');o.classList.add('mbk');}
   hon.appendChild(mg);o.appendChild(hon);
   var bg=el('div','bugugyo');if(ef)bg.appendChild(ef);if(has&&buguOpen())bg.appendChild(buguRan(t));if(bg.firstChild)o.appendChild(bg);   /* 61章: 絵巻の札・武器・防具 */
   p1.insertBefore(el('div','setsu',keraiYaku(t)),p1.firstChild);   /* 強さの札の頭に、何をする家来かを1行(全員) */
@@ -8449,12 +8454,6 @@ function showKerai(t){
     o.appendChild(og);}
   if(ks){var k0=ks[0];kataSetsu(kataNa(t,k0),'',KATA[k0].d);}else wazaSetsu();
   o=o0;var sh=el('div','shita');sh.appendChild(btn('','戻る',function(){ov.classList.remove('keraiov');showHome();}));o.appendChild(sh);
-  if(has&&buguOpen()){   /* 「戻る」の左右に、全員外す・おまかせ(2026-12-25)。押すと「元に戻す」に変わる */
-    var bmz=!!buguMae.z,bmo=!!buguModoseru(t),osu=function(f){return function(){var x=kao.scrollLeft;f(t);showKerai(t);var k2=$('ovShop').querySelector('.kao');if(k2)k2.scrollLeft=x;};};
-    var bz=btn('mb'+(bmz?' modosu':''),bmz?'元に戻す':'全員外す',osu(bmz?buguZenModosu:buguZenHazusu)),bo=btn('mb'+(bmo?' modosu':''),bmo?'元に戻す':'おまかせ',osu(bmo?buguModosu:buguOmakase));
-    bz.setAttribute('aria-label',bmz?'全員の武具を元に戻す':'全員の武具を外す');bo.setAttribute('aria-label',bmo?b.name+'の武具を元に戻す':b.name+'の武具をおまかせで着ける');
-    if(!bmz&&!buguDareMo())bz.disabled=true;if(!bmo&&!buguSaikyo(t))bo.disabled=true;
-    o.classList.add('mbari');sh.insertBefore(bz,sh.firstChild);sh.appendChild(bo);}
 }
 /* ================= 絵巻(UI 39章) ================= */
 /* 公開の切り替え。false にすると入口も届くのも出さない(?all=1&emaki=1 で試せる) */
