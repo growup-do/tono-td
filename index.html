@@ -4786,7 +4786,7 @@ function shuraHatsuKb(n){return Math.round((12+n*3)/2*(n<=SHURA_JO.n?SHURA_JO.ha
    修羅で出る時だけ、押せない朱の印「修羅」と、敵の強さと小判の短い説明を出す。ふつうの時は何も出さない */
 function shuraShirushi(n){if(!shuraIku(n))return null;var w=el('div','shurak shura'),setu=el('div','setu');
   w.appendChild(el('span','shurain','修羅'));
-  var kb=shuraKbOf(n);setu.appendChild(el('span',null,dotouAri(STAGES[n-1],true)?shuraTsuyo(n):'敵の体力'+shuraHp(n)+'倍・攻撃'+shuraAtk(n)+'倍'+(SHURA.spd>1?'・足が速い':'')));
+  var kb=shuraKbOf(n);setu.appendChild(el('span',null,shuraJitsuDasu(n)?shuraTsuyo(n):'敵の体力'+shuraHp(n)+'倍・攻撃'+shuraAtk(n)+'倍'+(SHURA.spd>1?'・足が速い':'')));
   setu.appendChild(el('span',null,(kb>1?'勝てば小判'+kb+'倍':'勝てば小判はふつうの勝ち直しと同じ')+(shuraKachi(n)||!shuraHatsuKb(n)?'':'(初めては +'+shuraHatsuKb(n)+'枚)')));
   if(!shuraKachi(n))setu.appendChild(el('span',null,shuraKuraAri(n)?'初めて勝てば、武具蔵を1回':'初めて勝てば、経験を多く'));
   w.appendChild(setu);return w;}
@@ -4828,7 +4828,8 @@ function shuraJitsu(n){var st=sokaiOf(n)?sokaiSt(STAGES[n-1]):STAGES[n-1],G0=G,r
     w.forEach(function(c,i){G.wave=i+1;var t=tachiBai()||[1,1];k+=c;h+=c*waveMul(n,G.wave)*hiyariNami('namiT')*heiBai()*t[0];a+=c*hiyariNami('namiK')*t[1];});
     var y=yowaBai(n,sh);return [k,h/k*b[0]*y,a/k*b[1]*y];});}finally{G=G0;}
   return [r[1][0]/r[0][0],r[1][1]/r[0][1],r[1][2]/r[0][2]];}
-/* 修羅の怒涛の戦(第11〜40戦)の行に出す言葉(2026-12-27 本人の決め「案1で」)。ふつうより強い物だけを、数・体力・攻撃の順に */
+/* 修羅の第11戦から先の行に出す言葉(2026-12-27 本人の決め「案1で」、第41戦から先も「修羅も直して」)。ふつうより強い物だけを、数・体力・攻撃の順に。第1〜10戦は前の行のまま */
+function shuraJitsuDasu(n){return n>10;}
 function shuraTsuyoL(n){var j=shuraJitsu(n),o=[];['数','体力','攻撃'].forEach(function(k,i){var v=Math.round(j[i]*10)/10;if(v>1)o.push(k+v+'倍');});return o;}
 function shuraTsuyo(n){return '敵の'+shuraTsuyoL(n).concat(['足が速い']).join('・');}
 function startBattle(n,shura){bgmKake(bgmBasho(n,!!shura&&shuraDekiru(n)));oto('shutsujin');furue('karui');okiteru(true);   /* 曲を先に(戦の大きさにしてから法螺貝) */
@@ -6127,7 +6128,7 @@ function showBushoIntro(n){
      縦の並びに入れると、その高さの分だけ名前の塊が上へ押されて顔に掛かったので、どちらも並びの外に置く:
      印は上の段の「第○戦」の隣に小さく、説明は出陣のすぐ上の空き(ふつうの時にも空いている帯)に1行だけ。背の低い画面では説明を出さない */
   if(shuraIku(n)){ik.appendChild(el('span','bsr','修羅'));var kb=shuraKbOf(n);
-    var bsr=el('div','bsrsetu'),bd=dotouAri(st,true),hj=shuraKuraAri(n)?'初めて勝てば、武具蔵を1回':'初めて勝てば、経験を多く';
+    var bsr=el('div','bsrsetu'),bd=shuraJitsuDasu(n),hj=shuraKuraAri(n)?'初めて勝てば、武具蔵を1回':'初めて勝てば、経験を多く';
     if(bd)bsr.appendChild(el('span',shuraKachi(n)?'tsu':'hatsu','敵の'+(shuraTsuyoL(n)[0]||'足が速い')+' / '+(shuraKachi(n)?'小判'+kb+'倍':hj)));   /* 場所が1行なので、いちばん先の言葉だけ */
     else bsr.appendChild(el('span','tsu','敵の体力'+shuraHp(n)+'倍・攻撃'+shuraAtk(n)+'倍 / 小判'+(kb>1?kb+'倍':'ふつうの勝ち直しと同じ')));
     if(!bd&&!shuraKachi(n))bsr.appendChild(el('span','hatsu',hj));sh.appendChild(bsr);}
