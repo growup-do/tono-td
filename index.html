@@ -4819,7 +4819,7 @@ function tekiBai(st,sh){var n=st.n,ab=atoBai(st,sh),h=ab*hardHP(n)*namiOf(n)*hos
   if(dotouAri(st,sh))a*=1+(DOTOU.t[n][1]-1)*dotouKiku(n);if(!sh&&MOTO[n]){a*=1+(MOTO[n][1]-1)*(makeKazu(n,false)>=2?0:1);h*=MOTO[n][2];}return [h,a];}
 function atoSof(n,sh){return sh||!ATO.t[n]?0:ATO.t[n][1];}
 function yowaBai(n,sh){var k=sh?SHURA_KAMI:KAMI_YOWA_KAI,Y=sh?SHURA_YOWA:KAMI_YOWA,mk=makeKazu(n,sh);return mk>=k?Y[Math.min(Y.length,mk-k+1)-1]:1;}
-function heiBai(){return atoN('h')*(dotouAri(G.st,G.shura)?1+((DOTOU.t[G.st.n][2]||1)-1)*Math.min(1,dotouKiku(G.st.n)):1);}
+function heiBai(){return atoN('h')*(dotouAri(G.st,G.shura)?1+((DOTOU.t[G.st.n][2]||1)-1)*(G.st.n>40?1:Math.min(1,dotouKiku(G.st.n))):1);}
 function tachiBai(){if(!tachiOn())return null;var tf=(G.st.sokai?TACHI.sk.w:TACHI.w)[G.wave-1];if(!tf)return null;var th=tf,ta=tf;if(G.shura){th*=Math.min(1,TACHI.s[G.wave-1]/shuraHp(G.st.n));ta*=Math.min(1,TACHI.s[G.wave-1]/shuraAtk(G.st.n));}return [th,ta];}
 /* 今その修羅へ出たら、ふつうの戦の何倍か: [敵の数, 兵1人の体力, 兵1人の攻撃]。体力と攻撃は、波ごとの倍を敵の数で均した物。計算の間だけ G を仮の物に替える */
 function shuraJitsu(n){var st=sokaiOf(n)?sokaiSt(STAGES[n-1]):STAGES[n-1],G0=G,r;
@@ -5438,17 +5438,20 @@ function atoBai(st,sh){var a=!sh&&ATO.t[st.n];return a?1+(a[0]-1)*yamaIma():1;}
 /* 続けて勝つほど、重さの上がりを増やす(2026-12-26 ディレクションの決め。重さがつり合うまでが遅く、本人には簡単な戦が続くため)。前までの連勝 0・1・2から で 1・1.7・2.7倍。負けると0に戻る */
 function renBai(r){return [1,1.7,2.7][Math.min(2,r||0)];}
 function yamaUgoku(win){if(G.dotouHatsu){S.yamaS=Math.round(100*Math.max(0,Math.min(DOTOU.saki,dotouIma(G.st.n)+(win?DOTOU.kachi:-DOTOU.make))))/100;return;}if(!G.yamaHatsu)return;var yr=win?(S.yamaR||0)+1:0;var yi=yamaIma();S.yamaV=2;S.yama=Math.round(100*Math.max(0,Math.min(G.st.n<ATO.kara?1:ATO.saki,yi+(win?ATO.kachi*renBai(S.yamaR):-ATO.make))))/100;S.yamaR=yr;}
-/* 修羅の怒涛(2026-12-26 本人の声「修羅も18から24までやったけど簡単すぎる」「もっと修羅という名前らしく、敵が怒涛に攻めてきて欲しい」)。修羅の第11〜40戦。敵の体力は上げない。
+/* 修羅の怒涛(2026-12-26 本人の声「修羅も18から24までやったけど簡単すぎる」「もっと修羅という名前らしく、敵が怒涛に攻めてきて欲しい」)。修羅の第11戦から先(第41〜100戦は 2026-12-27 に足した)。敵の体力は上げない。
    Y=S.yamaS(人に合わせる勢い 0〜saki。まだ勝っていない修羅に勝つと +kachi、負けると -make。始めは、殿の段が目安をどれだけ越えているかで 0〜1)。q=Y×t[戦][0]×波の坂(第1波 r0 → 最後の波 1)。
    頭数 1+c×q 倍(増えた分は歩兵と騎馬 kiba、yoko の割合は左右の端から)、出る間 1/(1+(c+m)×q)、次の波を敵が g×q 人多く残るうちに出す、兵の足 1+sp 倍、大工の柵の1秒の上限 1+ue×q 倍。
-   t[戦][2]=兵の体力の倍(第26戦から先。数を増やした分だけ柔らかく)。t[戦][1]=攻めの倍(殿の段が目安よりずっと高い戦は、数だけでは傷が付かないため)。max=同時に出る敵の上限(爽快な戦と同じ)。増えた分は、札が早く来ないよう1人を軽く数える */
-var DOTOU={kachi:.12,make:.15,saki:2,yoyu:.12,c:2,m:3,g:28,r0:.4,yoko:.35,kiba:.15,ue:.5,sp:.4,max:90,
-  t:{11:[1.6,7],12:[1,3.6],13:[1,2.55],14:[1.7,12],15:[1,4.3],16:[1,2.1],17:[1,2],18:[1,4.914],19:[1,4.914],20:[1,2.876],21:[1,1.274],22:[1,1.706],23:[1,1.194],24:[1,2.982],25:[1,1.52],26:[0.7,1,0.991],27:[0.7,1,0.991],28:[0.7,1,0.869],29:[1,4.688],30:[0.7,1,0.963],31:[0.7,1,0.728],32:[0.7,1,0.738],33:[0.7,1,0.719],34:[0.7,1,0.887],35:[0.7,1,0.812],36:[0.7,1,0.569],37:[0.7,1,0.591],38:[0.7,1,0.558],39:[0.7,1,0.7],40:[0.7,1,0.525]}};
+   t[戦][2]=兵の体力の倍(第26戦から先。数を増やした分だけ柔らかく)。t[戦][1]=攻めの倍(殿の段が目安よりずっと高い戦は、数だけでは傷が付かないため)。max=同時に出る敵の上限(爽快な戦と同じ)。増えた分は、札が早く来ないよう1人を軽く数える。
+   第41戦から先: 勢いが低くても、頭数は必ず「今ふつうへ出た時」の yuka 倍以上(ふつうの山場で増えた分も入れて比べる)。いつも数が多い分、t[戦][2] は勢いと関わらず全部掛ける。
+   第44・49・54戦の t[戦][2] は1より大きいが、修羅の倍が低い戦なので、兵の体力はふつうの戦とほぼ同じか下 */
+var DOTOU={kachi:.12,make:.15,saki:2,yoyu:.12,c:2,m:3,g:28,r0:.4,yoko:.35,kiba:.15,ue:.5,sp:.4,max:90,yuka:1.3,
+  t:{11:[1.6,7],12:[1,3.6],13:[1,2.55],14:[1.7,12],15:[1,4.3],16:[1,2.1],17:[1,2],18:[1,4.914],19:[1,4.914],20:[1,2.876],21:[1,1.274],22:[1,1.706],23:[1,1.194],24:[1,2.982],25:[1,1.52],26:[0.7,1,0.991],27:[0.7,1,0.991],28:[0.7,1,0.869],29:[1,4.688],30:[0.7,1,0.963],31:[0.7,1,0.728],32:[0.7,1,0.738],33:[0.7,1,0.719],34:[0.7,1,0.887],35:[0.7,1,0.812],36:[0.7,1,0.569],37:[0.7,1,0.591],38:[0.7,1,0.558],39:[0.7,1,0.7],40:[0.7,1,0.525],41:[1,1,0.72],42:[1,1,0.59],43:[1,1,0.62],44:[1,3,1.25],45:[1,1,0.69],46:[1,1,0.6],47:[1,1,0.7],48:[1,1,0.48],49:[1,3,1.25],50:[1,1,0.85],51:[1,1,0.69],52:[1,1,0.82],53:[1,1,0.81],54:[1,3,1.3],55:[1,1,0.77],56:[1,1,0.55],57:[1,1,0.46],58:[1,1,0.65],59:[1,1,0.52],60:[1,1,0.75],61:[1,1,0.62],62:[1,1,0.6],63:[1,1,0.62],64:[1,1,0.81],65:[1,1,0.64],66:[1,1,0.69],67:[1,1,0.63],68:[1,1,0.76],69:[1,1,0.65],70:[1,1,0.6],71:[1,1,0.73],72:[1,1,0.43],73:[1,1,0.75],74:[1,1,0.5],75:[1,1,0.58],76:[1,1,0.45],77:[1,1,0.47],78:[1,1,0.59],79:[1,1,0.67],80:[1,1,0.65],81:[1,1,0.61],82:[1,1,0.45],83:[1,1,0.6],84:[1,1,0.63],85:[1,1,0.62],86:[1,1,0.55],87:[1,1,0.47],88:[1,1,0.42],89:[1,1.6,1],90:[1,1,0.87],91:[1,1,0.69],92:[1,1,0.64],93:[1,1,0.6],94:[1,1.6,1.15],95:[1,1,0.73],96:[1,1,0.6],97:[1,1,0.62],98:[1,1,0.52],99:[1,2.4,1.05],100:[1,1,0.7]}};
 function dotouIma(n){return S.yamaS!=null?S.yamaS:Math.max(0,Math.min(1,(S.lv.tono.l-meyasuLv(n)-HADOME_SHURA.ue)/4));}
 /* 効かせる勢い: yoyu より上の分だけ。同じ修羅に3回続けて負けたら半分 */
 function dotouKiku(n){return Math.max(0,dotouIma(n)-DOTOU.yoyu)*(makeKazu(n,true)>=3?.5:1);}
 function dotouAri(st,sh){return !!sh&&!!DOTOU.t[st.n];}
-function dotouP(st,sh,w){return dotouAri(st,sh)?dotouKiku(st.n)*DOTOU.t[st.n][0]*(DOTOU.r0+(1-DOTOU.r0)*(w-1)/(waveCount(st,sh)-1)):0;}
+function dotouP(st,sh,w){if(!dotouAri(st,sh))return 0;var q=dotouKiku(st.n)*DOTOU.t[st.n][0]*(DOTOU.r0+(1-DOTOU.r0)*(w-1)/(waveCount(st,sh)-1));
+  return st.n>40?Math.max(q,(DOTOU.yuka*(1+ATO.c*atoR(st)*atoP(st,false,w))/SHURA.kazu-1)/DOTOU.c):q;}
 function dotouG(){return dotouP(G.st,G.shura,G.wave);}
 function atoN(k){return 1+ATO[k]*(G.atoS||0)*atoP(G.st,G.shura,G.wave);}
 function waveCount(st,sh){return nagaiOn(st,sh)?NAGAI.nami:waveMoto(st);}
