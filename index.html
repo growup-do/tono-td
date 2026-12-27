@@ -4115,15 +4115,22 @@ function ishikuNe(){var r=1;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.ty
 function ishikuXp(v){if(!(v>0))return;for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u))gainXp(u,v*.006*SODATE.ishiku/Math.max(1,u.lvl));}}   /* 大工の「直した量×.006×SODATE÷段」と同じ物差し */
 function ishikuKuzure(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==='ishiku'&&alive(u)&&perk(u,1)){G.negaT=G.t+ISHI.nega;txt(W/2,FENCE_Y-34,'残った石垣が味方を守る','#d8d0b8');return;}}}   /* 根固め(Lv5) */
 /* 終わりの破城槌の捨て身(2026-12-27 本人の声「最後、攻城兵だけが残ってるけど塀をどんどん強化するから全然攻め落としてこなくて楽。なのに体力だけがやたらあるから、なかなか倒せない無駄な時間が続く」、ディレクションの決め)。
-   最後の波の敵が出そろい、破城槌のほかの敵が hoka 人以下(武将・中ボスは残っていない)になったら、破城槌の体力(残りも上限も)を hp 倍、足を spd 倍にする。それまでの破城槌は前のまま。
+   最後の波の敵が出そろい、破城槌のほかの敵が hoka 人以下(武将・中ボスは残っていない)になったら、破城槌の体力(残りも上限も)を元の hp 倍(HAJO で下げてある時は、その分を差し引く)、足を spd 倍にする。それまでの破城槌は HAJO。
    捨て身の間は、柵への一撃に「大工・石工が戦の途中に増やした耐久」の kasa 倍を足す(叩くたびに +noru ずつ重くなる)。固めるほど一撃も重くなるので、固め続けても安心しきれない。
    大工も石工もいない時と、神頼みの間は足さない。技の守り(大工の三段・仁王立ち・根石)は、この分にも効く。柵が1秒に受ける痛手の上限は、この分には掛けない(上限があると、固めた柵にはほとんど傷が付かない)。
    kara・karaS=ふつう・修羅の第何戦から(始めは 31・25。同じ間延びが前の戦にもあったので、どちらも 14 に下げた。破城槌が最初に出る戦) */
 var SUTEMI={kara:14,karaS:14,hoka:4,hp:.3,spd:3,kasa:.12,noru:.5};
+/* 戦の間じゅうの破城槌(2026-12-27 本人の声「変わらず塀は簡単にレベルアップできて突破されないし、破城槌は固くて無駄に生き延びてる時間が長い」、ディレクションの決め)。
+   前は、第39戦の1台が 106〜147 秒も生きるのに、捨て身になるまで柵をほとんど削らなかった(固いだけの的)。体力を hp 倍、足を spd 倍にし、柵への一撃に「大工・石工が戦の途中に増やした耐久」の割合を足す。
+   割合=固め・石積みの回数が yoyu を越えた分×kasa(saiko まで)。叩くたびに +noru ずつ重くなる。固めが少ない人(負けやすい人)には足さない。大工も石工もいない時と神頼みの間も足さない。
+   kara=第何戦から(ふつうも修羅も) / madeS=修羅は第何戦まで(その先は石工の勝ちが大きく下がったので外した) */
+var HAJO={kara:14,madeS:40,hp:.3,spd:2,yoyu:5,kasa:.04,saiko:.4,noru:.5};
+function hajoOn(){return G.st.n>=HAJO.kara&&!(G.shura&&G.st.n>HAJO.madeS);}
+function hajoWari(){return Math.min(HAJO.saiko,HAJO.kasa*Math.max(0,(G.sakuKata||0)+(G.ishiKazu||0)-HAJO.yoyu));}
 function sutemiTick(){if(G.queue.length||G.okiN>0||G.st.n<(G.shura?SUTEMI.karaS:SUTEMI.kara))return;var l=G.enemies,i,e,n=0;
   for(i=0;i<l.length;i++){e=l[i];if(e.hp>0&&e.type!=='siege'&&(!notBig(e)||++n>SUTEMI.hoka))return;}
-  for(i=0;i<l.length;i++){e=l[i];if(e.type==='siege'&&e.hp>0&&!e.sute){e.sute=1;e.hp*=SUTEMI.hp;e.max*=SUTEMI.hp;}}}
-function sutemiKizu(e,mamori){if(!e||!e.sute||G.kami||!naoshiIru())return 0;e.suteN=(e.suteN||0)+1;return Math.max(0,G.fence.max-(G.sakuMoto||0))*SUTEMI.kasa*(1+SUTEMI.noru*(e.suteN-1))*mamori;}
+  for(i=0;i<l.length;i++){e=l[i];if(e.type==='siege'&&e.hp>0&&!e.sute){e.sute=1;e.suteN=0;var sh=hajoOn()?Math.min(1,SUTEMI.hp/HAJO.hp):SUTEMI.hp;e.hp*=sh;e.max*=sh;}}}
+function sutemiKizu(e,mamori){if(!e||e.type!=='siege'||!(e.sute||hajoOn())||G.kami||!naoshiIru())return 0;e.suteN=(e.suteN||0)+1;return Math.max(0,G.fence.max-(G.sakuMoto||0))*(e.sute?SUTEMI.kasa:hajoWari())*(1+(e.sute?SUTEMI:HAJO).noru*(e.suteN-1))*mamori;}
 /* 柵に痛手。v=その敵の攻め、bai=倍。tataki=近くで叩いた(削れる音を鳴らす。飛び道具は sakuDome が別の音を絞って鳴らす) */
 /* 2026-12-23 第14戦から先の強さの作り直し(ふつうの戦だけ。修羅には掛けない)。本人の声「簡単すぎる。ピンチが無い」。ディレクションの決め。
    同じ日の直し: 本人の声「柵を越えた敵が殿だけを狙ってくる。家来とバランスよく攻め込んできて」「殿が集中攻撃喰らったが、ほとんどダメージがなく余裕だった」から、狙いを家来と殿に分け、殿の痛手の上限をゆるめた。
@@ -6366,6 +6373,7 @@ function spawn(type,x,y){
   if(retsu&&x==null){if(!(G.retsuT>G.t-1.2))G.retsuX=sp0.x;G.retsuT=G.t;x=G.retsuX;}   /* 列の先頭が筋を決め、続く者は同じ筋から */
   var e={type:type,b:b,age:0,tg:null,x:x!=null?x:sp0.x,y:y!=null?y:sp0.y,hp:b.hp*hm,max:b.hp*hm,
          t:.5,stun:0,slowT:0,flash:0,atkT:0,hitT:0,callT:0,mv:false,flip:G.enemies.length%2===1,r:b.r,poison:0,pdps:0,psrc:null,wm:wmE(type,G.st.tm,G.st.wx),sumT:5};
+  if(type==='siege'&&hajoOn()){e.hp*=HAJO.hp;e.max*=HAJO.hp;}
   if(otori)e.otori=true;
   var tcb=type!=='boss'?tachiBai():null;if(tcb){e.hp*=tcb[0];e.max*=tcb[0];e.wm.atk*=tcb[1];}   /* 立ち上がりの波: 第1波・第2波の敵は、体力と攻撃を軽く(始めたばかりでも第1波で負けないように) */
   if(KATACHI.koe&&G.st.n>=KATACHI.from&&type==='shinobi')e.koe=1;   /* 柵を越える兵は忍びだけ(武将・中ボスの技で出る兵は、それぞれの所で koe を付ける)。2026-12-13 から、左右の端から来るふつうの兵と騎馬は越えない */
@@ -6696,7 +6704,7 @@ function update(dt){
       else if(e.t<=0){e.t=e.b.cd;e.atkT=.22;if(rng>0)shot(e.x,e.y-e.r,tg.x,tg.y-tg.b.h*.5,'#ffb0a0',2);
         if((rng>0&&G.st.wx==='霧'&&Math.random()<MISS)||(e.kemuT>G.t&&Math.random()<.5))txt(tg.x,tg.y-tg.b.h-6,'外れ','#c9d2da');else{if(rng>0)dmg=hajimeMamori(tg,dmg);if(tg.type==='tono'){G.dmgBy=G.dmgBy||{};G.dmgBy[e.type]=(G.dmgBy[e.type]||0)+dmg;}if(tg.b)slash(tg.x,tg.y-tg.b.h*.5,'#ff8a70',e.x<tg.x?1:-1,e.type==='mid'||e.type==='boss'||e.type==='juso');hurtUnit(tg,dmg);}}
     }else{
-      var sp=e.b.spd*e.wm.spd*1.15*(e.sute?SUTEMI.spd:1);if(e.slowT>0)sp*=.6;if(G.hyoHT>G.t)sp*=e.type==='boss'?HIDE_H.bspd:HIDE_H.spd;   /* 秀吉の兵糧攻め */if(G.kakuT>G.t&&e.type!=='boss')sp*=KAKU.spd;if(e.sakoT>G.t)sp*=SAKON.spd;if(e.b.totsu&&!e.totsuD)sp*=TOTSU.spd;var fk=furinK();if(fk==='fu'&&e.type!=='boss')sp*=FURIN.fu;if(fk==='zan'&&e.type==='boss')sp=0;if(e.juzuT>G.t)sp*=1-e.juzuR;
+      var sp=e.b.spd*e.wm.spd*1.15*(e.sute?SUTEMI.spd:e.type==='siege'&&hajoOn()?HAJO.spd:1);if(e.slowT>0)sp*=.6;if(G.hyoHT>G.t)sp*=e.type==='boss'?HIDE_H.bspd:HIDE_H.spd;   /* 秀吉の兵糧攻め */if(G.kakuT>G.t&&e.type!=='boss')sp*=KAKU.spd;if(e.sakoT>G.t)sp*=SAKON.spd;if(e.b.totsu&&!e.totsuD)sp*=TOTSU.spd;var fk=furinK();if(fk==='fu'&&e.type!=='boss')sp*=FURIN.fu;if(fk==='zan'&&e.type==='boss')sp=0;if(e.juzuT>G.t)sp*=1-e.juzuR;
       if(slow>0&&e.y>MOAT_Y&&e.y<MOAT_Y+MOAT_H)sp*=(1-slow);
       if(e.hataB)sp*=HATA.spd;if(e.ikioT>G.t)sp*=KAKARE.ikio;if(e.kak)sp*=1+KAKARE.spd*e.kak;
       if(G.nukaY&&e.type!=='ichiryo'&&e.y>G.nukaY.y&&e.y<G.nukaY.y2)sp*=e.type==='kiba'?NUKA.kiba:NUKA.m;   /* ぬかるみの田 */
