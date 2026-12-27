@@ -4118,8 +4118,8 @@ function ishikuKuzure(){for(var i=0;i<NSLOT;i++){var u=G.units[i];if(u&&u.type==
    最後の波の敵が出そろい、破城槌のほかの敵が hoka 人以下(武将・中ボスは残っていない)になったら、破城槌の体力(残りも上限も)を hp 倍、足を spd 倍にする。それまでの破城槌は前のまま。
    捨て身の間は、柵への一撃に「大工・石工が戦の途中に増やした耐久」の kasa 倍を足す(叩くたびに +noru ずつ重くなる)。固めるほど一撃も重くなるので、固め続けても安心しきれない。
    大工も石工もいない時と、神頼みの間は足さない。技の守り(大工の三段・仁王立ち・根石)は、この分にも効く。柵が1秒に受ける痛手の上限は、この分には掛けない(上限があると、固めた柵にはほとんど傷が付かない)。
-   kara・karaS=ふつう・修羅の第何戦から(始めは 31・25。同じ間延びが前の戦にもあったので 18・14 に下げた) */
-var SUTEMI={kara:18,karaS:14,hoka:4,hp:.3,spd:3,kasa:.12,noru:.5};
+   kara・karaS=ふつう・修羅の第何戦から(始めは 31・25。同じ間延びが前の戦にもあったので、どちらも 14 に下げた。破城槌が最初に出る戦) */
+var SUTEMI={kara:14,karaS:14,hoka:4,hp:.3,spd:3,kasa:.12,noru:.5};
 function sutemiTick(){if(G.queue.length||G.okiN>0||G.st.n<(G.shura?SUTEMI.karaS:SUTEMI.kara))return;var l=G.enemies,i,e,n=0;
   for(i=0;i<l.length;i++){e=l[i];if(e.hp>0&&e.type!=='siege'&&(!notBig(e)||++n>SUTEMI.hoka))return;}
   for(i=0;i<l.length;i++){e=l[i];if(e.type==='siege'&&e.hp>0&&!e.sute){e.sute=1;e.hp*=SUTEMI.hp;e.max*=SUTEMI.hp;}}}
