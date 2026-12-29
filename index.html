@@ -4130,10 +4130,15 @@ function hajoWari(){return Math.min(HAJO.saiko,HAJO.kasa*Math.max(0,(G.sakuKata|
 /* 固めた柵に敵が応える: 破城槌の新手(2026-12-27 本人の声「塀は簡単にレベルアップできて突破されない」、ディレクションの決め)。
    固め・石積みが yoyu 回を越えてから goto 回増えるたびに、破城槌が1台、上から加わる(1戦で dai 台まで)。足は HAJO の spd 倍。
    敵がすべて出た後は、破城槌のほかが nokori 人以下なら来ない(終わりの間延びを戻さないため)。場の敵が上限(ふだん KAZU_MAX、爽快な戦は SOKAI.max)に届いている間は待つ。大工も石工もいない時は来ない。
-   kara・made=ふつうの第何戦から何戦まで。修羅には出ない */
-var KOTAE={kara:14,made:100,yoyu:5,goto:2,dai:6,spd:2,nokori:20};
+   kara・made=ふつうの第何戦から何戦まで。修羅には出ない
+   ishi=石工がいる時だけ、yoyu・goto を戦ごとに替える {戦:[yoyu,goto,負けの数]}。その戦に続けて「負けの数」だけ負けたら、元の yoyu・goto に戻す。
+     2026-12-29 本人の声(第39戦)「石積み強化してだいぶ余裕」: 石積みは1回で耐久が大きく増えて6〜7回で約1万になるのに、新手は7回目からで、ほとんど来ていなかった。大工の人と、どちらもいない人には効かない */
+var KOTAE={kara:14,made:100,yoyu:5,goto:2,dai:6,spd:2,nokori:20,ishi:{39:[1,1,2]}};
+function kotaeKazu(){var k=KOTAE.ishi[G.st.n],n=(G.sakuKata||0)+(G.ishiKazu||0),y=KOTAE.yoyu,g=KOTAE.goto;   /* 固め・石積みの数から、来てよい新手の台数 */
+  if(k&&makeKazu(G.st.n,false)<k[2]&&G.units.some(function(u){return u&&u.type==='ishiku';})){y=k[0];g=k[1];}
+  return Math.min(KOTAE.dai,Math.floor((n-y)/g));}
 function kotaeTick(){if(G.shura||G.st.n<KOTAE.kara||G.st.n>KOTAE.made||!G.enemies.length||G.enemies.length>=(G.st.sokai?SOKAI.max:KAZU_MAX)||!naoshiIru())return;
-  if((G.kotae||0)>=Math.min(KOTAE.dai,Math.floor(((G.sakuKata||0)+(G.ishiKazu||0)-KOTAE.yoyu)/KOTAE.goto)))return;
+  if((G.kotae||0)>=kotaeKazu())return;
   if(!G.queue.length&&G.enemies.filter(function(e){return e.hp>0&&e.type!=='siege';}).length<=KOTAE.nokori)return;
   G.kotae=(G.kotae||0)+1;var e=spawn('siege');if(e)e.kotae=1;}
 function sutemiTick(){if(G.queue.length||G.okiN>0||G.st.n<(G.shura?SUTEMI.karaS:SUTEMI.kara))return;var l=G.enemies,i,e,n=0;
